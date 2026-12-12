@@ -16,16 +16,16 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 
 | Area | Swift | Windows | Golden / test |
 | --- | --- | --- | --- |
-| Capture parser, listing parser | ✅ | — | parser.json, listing.json |
-| Options, aliases, construction resolve, grouping | ✅ | — | options.json |
-| Data folder JSON format (db/, config/) | ✅ | — | library-sample round trip |
-| Store: atomic writes, snapshots, backups to keep | ✅ | — | |
-| Device client (read-only GETs, guarded delete) | ✅ | — | |
-| Sync: incremental, full check, pending updates | ✅ | — | |
-| Tone DNA model (fitted / heuristic, "not rated" all-100s) | ✅ | — | analysis.json |
-| Similarity, pairing, load model, treble bleed | ✅ | — | analysis.json |
-| Library views, search query, formatting | ✅ | — | analysis.json, format.json |
-| Backup archive (zip export / open / restore) | ✅ | — | cross-platform zip |
+| Capture parser, listing parser | ✅ | ✅ | parser.json, listing.json |
+| Options, aliases, construction resolve, grouping | ✅ | ✅ | options.json |
+| Data folder JSON format (db/, config/) | ✅ | ✅ | library-sample round trip |
+| Store: atomic writes, snapshots, backups to keep | ✅ | ✅ | StoreTests, library-sample import |
+| Device client (read-only GETs, guarded delete) | ✅ | ✅ | loopback wire tests |
+| Sync: incremental, full check, pending updates | ✅ | ✅ | SyncTests (fake device) |
+| Tone DNA model (fitted / heuristic, "not rated" all-100s) | ✅ | ✅ | analysis.json |
+| Similarity, pairing, load model, treble bleed | ✅ | ✅ | analysis.json |
+| Library views, search query, formatting | ✅ | ✅ | analysis.json, format.json |
+| Backup archive (zip export / open / restore) | ✅ | ✅ | cross-platform zip |
 
 ## App
 
