@@ -1,0 +1,92 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
+using PickupLab.App.Services;
+using PickupLab.App.ViewModels;
+
+namespace PickupLab.App.Views;
+
+/// WPF side of IDialogService: owned windows, message boxes and file pickers.
+public sealed class DialogService(Window owner) : IDialogService
+{
+    /// Set right after the AppViewModel is made (it needs this service first).
+    public AppViewModel? App { get; set; }
+
+    SettingsWindow? _settings;
+
+    public void ShowSettings()
+    {
+        if (App is null) return;
+        if (_settings is { IsLoaded: true })
+        {
+            _settings.Activate();
+            return;
+        }
+        _settings = new SettingsWindow { Owner = owner, DataContext = new SettingsViewModel(App) };
+        _settings.Closed += (_, _) => _settings = null;
+        _settings.Show();
+    }
+
+    public void EditDeviceAddress()
+    {
+        if (App is null) return;
+        var vm = new DeviceAddressViewModel(App);
+        var w = new DeviceAddressWindow { Owner = owner, DataContext = vm };
+        vm.Close = w.Close;
+        w.ShowDialog();
+    }
+
+    public void ShowError(string title, string message) =>
+        MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+
+    public bool Confirm(string title, string message) =>
+        MessageBox.Show(owner, message, title, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
+
+    public void ShowText(string title, string text)
+    {
+        var box = new TextBox
+        {
+            Text = text,
+            IsReadOnly = true,
+            FontFamily = new FontFamily("Cascadia Mono, Consolas"),
+            FontSize = 12,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            TextWrapping = TextWrapping.NoWrap,
+            AcceptsReturn = true,
+            Margin = new Thickness(12),
+        };
+        new Window
+        {
+            Title = title,
+            Owner = owner,
+            Width = 720,
+            Height = 600,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = box,
+        }.Show();
+    }
+
+    public string? PickFolder(string? initial)
+    {
+        var d = new OpenFolderDialog();
+        if (initial is not null && Directory.Exists(initial)) d.InitialDirectory = initial;
+        return d.ShowDialog(owner) == true ? d.FolderName : null;
+    }
+
+    public string? PickFile(string filter, string? initial)
+    {
+        var d = new OpenFileDialog { Filter = filter, CheckFileExists = true };
+        if (initial is not null && Directory.Exists(initial)) d.InitialDirectory = initial;
+        return d.ShowDialog(owner) == true ? d.FileName : null;
+    }
+
+    public void OpenFolder(string path)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
+        catch (Exception ex) { ShowError("Could not open the folder", ex.Message); }
+    }
+}

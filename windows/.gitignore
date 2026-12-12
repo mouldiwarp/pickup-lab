@@ -4,3 +4,6 @@ obj/
 .vs/
 TestResults/
 publish/
+
+# The root .gitignore has *.app (the built Mac app); git on macOS ignores case, so it also matches this folder.
+!/src/PickupLab.App/
