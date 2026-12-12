@@ -1,0 +1,328 @@
+{
+  "dnaAxes" : [
+    {
+      "help" : "How much upper-mid and treble sparkle the pickup delivers.",
+      "id" : "brightness",
+      "label" : "Brightness"
+    },
+    {
+      "help" : "Note separation and definition in chords, especially with drive.",
+      "id" : "clarity",
+      "label" : "Clarity"
+    },
+    {
+      "help" : "How much the pickup evens out picking dynamics. Higher feels smoother, lower feels more touch-sensitive.",
+      "id" : "compression",
+      "label" : "Compression"
+    },
+    {
+      "help" : "How fast and pronounced the front edge of each note is.",
+      "id" : "attack",
+      "label" : "Attack"
+    },
+    {
+      "help" : "Low-mid weight and warmth.",
+      "id" : "body",
+      "label" : "Body"
+    }
+  ],
+  "hzTick" : [
+    "20",
+    "50",
+    "100",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "20k"
+  ],
+  "metric" : {
+    "calculatedLoadedResonantHz" : [
+      "—",
+      "0 Hz",
+      "0 Hz",
+      "1 Hz",
+      "8 Hz",
+      "1.23 kHz",
+      "12.35 kHz",
+      "-3 Hz"
+    ],
+    "capacitancePf" : [
+      "—",
+      "0 pF",
+      "0 pF",
+      "1 pF",
+      "8 pF",
+      "1234 pF",
+      "12346 pF",
+      "-3 pF"
+    ],
+    "gauss" : [
+      "—",
+      "0",
+      "0",
+      "1",
+      "8",
+      "1234",
+      "12346",
+      "-3"
+    ],
+    "inductanceH" : [
+      "—",
+      "0.00 H",
+      "0.12 H",
+      "1.00 H",
+      "7.89 H",
+      "1234.50 H",
+      "12345.68 H",
+      "-3.25 H"
+    ],
+    "inductanceResonanceHz" : [
+      "—",
+      "0 Hz",
+      "0 Hz",
+      "1 Hz",
+      "8 Hz",
+      "1.23 kHz",
+      "12.35 kHz",
+      "-3 Hz"
+    ],
+    "loadedPeakLossDb" : [
+      "—",
+      "0.0 dB",
+      "+0.1 dB",
+      "+1.0 dB",
+      "+7.9 dB",
+      "+1234.5 dB",
+      "+12345.7 dB",
+      "-3.2 dB"
+    ],
+    "loadedResonantHz" : [
+      "—",
+      "0 Hz",
+      "0 Hz",
+      "1 Hz",
+      "8 Hz",
+      "1.23 kHz",
+      "12.35 kHz",
+      "-3 Hz"
+    ],
+    "loadedResonantPeakDb" : [
+      "—",
+      "0.0 dB",
+      "+0.1 dB",
+      "+1.0 dB",
+      "+7.9 dB",
+      "+1234.5 dB",
+      "+12345.7 dB",
+      "-3.2 dB"
+    ],
+    "qLoaded" : [
+      "—",
+      "0.00",
+      "0.12",
+      "1.00",
+      "7.89",
+      "1234.50",
+      "12345.68",
+      "-3.25"
+    ],
+    "qUnloaded" : [
+      "—",
+      "0.00",
+      "0.12",
+      "1.00",
+      "7.89",
+      "1234.50",
+      "12345.68",
+      "-3.25"
+    ],
+    "resistance" : [
+      "—",
+      "0.00 kΩ",
+      "0.00 kΩ",
+      "0.00 kΩ",
+      "0.01 kΩ",
+      "1.23 kΩ",
+      "12.35 kΩ",
+      "-0.00 kΩ"
+    ],
+    "resistance20C" : [
+      "—",
+      "0.00 kΩ",
+      "0.00 kΩ",
+      "0.00 kΩ",
+      "0.01 kΩ",
+      "1.23 kΩ",
+      "12.35 kΩ",
+      "-0.00 kΩ"
+    ],
+    "selfResonantHz" : [
+      "—",
+      "0 Hz",
+      "0 Hz",
+      "1 Hz",
+      "8 Hz",
+      "1.23 kHz",
+      "12.35 kHz",
+      "-3 Hz"
+    ],
+    "selfResonantPeakDb" : [
+      "—",
+      "0.0 dB",
+      "+0.1 dB",
+      "+1.0 dB",
+      "+7.9 dB",
+      "+1234.5 dB",
+      "+12345.7 dB",
+      "-3.2 dB"
+    ],
+    "seriesQ" : [
+      "—",
+      "0.0",
+      "0.1",
+      "1.0",
+      "7.9",
+      "1234.5",
+      "12345.7",
+      "-3.2"
+    ],
+    "temperatureC" : [
+      "—",
+      "0.0 °C",
+      "0.1 °C",
+      "1.0 °C",
+      "7.9 °C",
+      "1234.5 °C",
+      "12345.7 °C",
+      "-3.2 °C"
+    ]
+  },
+  "metricDefs" : [
+    {
+      "help" : "Coil DC resistance normalised to 20 °C. A proxy for wire length; more is not necessarily louder.",
+      "key" : "resistance20C",
+      "label" : "DC resistance @20 °C",
+      "scale" : 0.001,
+      "short" : "R",
+      "unit" : "kΩ",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Scales with turns². The best single indicator of output and how 'thick' a pickup sounds.",
+      "key" : "inductanceH",
+      "label" : "Inductance",
+      "scale" : 1,
+      "short" : "L",
+      "unit" : "H",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Capacitance between the coil's windings. Higher values pull the resonant peak down.",
+      "key" : "capacitancePf",
+      "label" : "Self capacitance",
+      "scale" : 1,
+      "short" : "C",
+      "unit" : "pF",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Resonant frequency of the pickup alone, with no cable or controls.",
+      "key" : "selfResonantHz",
+      "label" : "Unloaded resonance",
+      "scale" : 1,
+      "short" : "f₀",
+      "unit" : "Hz",
+      "unloadedOnly" : true
+    },
+    {
+      "help" : "Height of the unloaded resonant peak.",
+      "key" : "selfResonantPeakDb",
+      "label" : "Unloaded peak",
+      "scale" : 1,
+      "short" : "f₀ dB",
+      "unit" : "dB",
+      "unloadedOnly" : true
+    },
+    {
+      "help" : "Resonant frequency under load (cable + controls, or in the guitar). The main brightness indicator.",
+      "key" : "loadedResonantHz",
+      "label" : "Loaded resonance",
+      "scale" : 1,
+      "short" : "fᵣ",
+      "unit" : "Hz",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Height of the loaded resonant peak. Higher means more 'presence' and sparkle.",
+      "key" : "loadedResonantPeakDb",
+      "label" : "Loaded peak",
+      "scale" : 1,
+      "short" : "fᵣ dB",
+      "unit" : "dB",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Sharpness of the unloaded resonance.",
+      "key" : "qUnloaded",
+      "label" : "Q (unloaded)",
+      "scale" : 1,
+      "short" : "Q₀",
+      "unit" : "",
+      "unloadedOnly" : true
+    },
+    {
+      "help" : "Sharpness of the loaded resonance. Higher sounds more focused and vocal; lower sounds smoother.",
+      "key" : "qLoaded",
+      "label" : "Q (loaded)",
+      "scale" : 1,
+      "short" : "Q",
+      "unit" : "",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Coil reactance relative to its resistance (ωL/R).",
+      "key" : "seriesQ",
+      "label" : "Series Q",
+      "scale" : 1,
+      "short" : "Qs",
+      "unit" : "",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "How much of the resonant peak is lost when the pickup is loaded.",
+      "key" : "loadedPeakLossDb",
+      "label" : "Peak loss under load",
+      "scale" : 1,
+      "short" : "Δpk",
+      "unit" : "dB",
+      "unloadedOnly" : true
+    },
+    {
+      "help" : "Coil temperature during the test.",
+      "key" : "temperatureC",
+      "label" : "Temperature",
+      "scale" : 1,
+      "short" : "T",
+      "unit" : "°C",
+      "unloadedOnly" : false
+    },
+    {
+      "help" : "Magnetic field reading recorded by the Tonefinder (loadGS).",
+      "key" : "gauss",
+      "label" : "Magnet (loadGS)",
+      "scale" : 1,
+      "short" : "G",
+      "unit" : "G",
+      "unloadedOnly" : false
+    }
+  ],
+  "queryHelp" : "Words match names, construction, tags and notes. Comparisons: L>5  R<9k  fres:2k-3k  q>=1.5  bright>60  body<40. Fields: L (H), R (Ω), C (pF), fres (loaded resonance Hz), f0 (unloaded), peak (dB), q, q0, sq, gauss, bright, clarity, comp, attack, body. Suffix k = ×1000, m = ÷1000.",
+  "reportFileSlugTitle" : [
+    "pickup-measurement-report",
+    "hello-world",
+    "report",
+    "abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-abc-"
+  ]
+}

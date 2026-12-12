@@ -1,0 +1,326 @@
+import Foundation
+import Testing
+@testable import PickupLabCore
+
+/// Golden outputs shared with the Windows app (`windows/tests/PickupLab.Core.Tests`).
+///
+/// These tests build results from the fixtures and compare them with `shared/golden/*.json`.
+/// The C# tests read the same files, so a behaviour change made only in Swift breaks the Windows build.
+/// After an intentional change, regenerate with:
+///
+///     PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests
+///
+/// and port the change to `windows/` in the same commit.
+@Suite struct GoldenTests {
+    static let fixtureNames = ["G_PAF.txt", "PAF_BRIDGE.txt", "GIBSON_BURST2_#1.txt", "SEYMOUR_-_JB.txt"]
+
+    static var goldenDir: URL {
+        URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "shared/golden")
+    }
+
+    /// Writes (PICKUPLAB_WRITE_GOLDEN=1) or checks one golden file.
+    func golden(_ name: String, _ value: Any) throws {
+        let data = try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+            + Data("\n".utf8)
+        let url = Self.goldenDir.appending(path: name)
+        if ProcessInfo.processInfo.environment["PICKUPLAB_WRITE_GOLDEN"] == "1" {
+            try FileManager.default.createDirectory(at: Self.goldenDir, withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+            return
+        }
+        let existing = try #require(try? Data(contentsOf: url), "Missing \(name): run PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests")
+        // Compare parsed JSON so formatting differences don't matter.
+        let a = try JSONSerialization.jsonObject(with: existing) as? NSObject
+        let b = try JSONSerialization.jsonObject(with: data) as? NSObject
+        #expect(a == b, "\(name) is out of date: regenerate it and update the Windows port to match")
+    }
+
+    // MARK: - JSON helpers (nil → NSNull so keys are always present)
+
+    func j(_ v: Double?) -> Any { v.map { $0.isFinite ? $0 as Any : NSNull() } ?? NSNull() }
+    func j(_ v: String?) -> Any { v ?? NSNull() }
+    func j(_ a: [Double?]) -> [Any] { a.map { j($0) } }
+    func j(_ d: ToneDna?) -> Any {
+        guard let d else { return NSNull() }
+        return Dictionary(uniqueKeysWithValues: DnaAxis.allCases.map { ($0.rawValue, d[$0] as Any) })
+    }
+    func j(_ m: Metrics) -> [String: Any] {
+        Dictionary(uniqueKeysWithValues: MetricKey.allCases.map { ($0.rawValue, j(m[$0])) })
+    }
+    func j(_ f: ResolvedField) -> [String: Any] {
+        ["id": f.id, "label": f.label, "value": f.value, "source": f.source.rawValue, "deviceRaw": j(f.deviceRaw),
+         "unmapped": f.unmapped, "isList": f.isList, "hidden": f.hidden]
+    }
+
+    // MARK: - Library built from the fixtures
+
+    struct Built { var caps: CapturesDb; var picks: PickupsDb; var library: Library }
+
+    func build() throws -> Built {
+        var caps = CapturesDb(), picks = PickupsDb()
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        for f in Self.fixtureNames {
+            try Sync.importBytes(try fixture(f), fileName: f, deviceSize: 1, caps: &caps, picks: &picks,
+                                 paths: DataPaths(root: root), rule: InGuitarRule())
+        }
+        return Built(caps: caps, picks: picks,
+                     library: Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: []))
+    }
+
+    /// Enough bench captures with device Tone DNA (≥4) for the fitted model, made deterministically from the fixtures.
+    func synthetic(_ base: [Capture]) -> [Capture] {
+        let bench = base.filter { !$0.inGuitar }
+        var out: [Capture] = base
+        for (bi, c) in bench.enumerated() {
+            for i in 0..<3 {
+                var s = c
+                s.id = "synth\(bi)\(i)\(String(c.id.prefix(8)))"
+                s.pickupId = "synth-\(bi)-\(i)"
+                let k = Double(i + 1)
+                s.metrics.inductanceH = c.metrics.inductanceH.map { $0 * (1 + 0.07 * k) }
+                s.metrics.loadedResonantHz = c.metrics.loadedResonantHz.map { $0 * (1 - 0.05 * k) }
+                s.metrics.seriesQ = c.metrics.seriesQ.map { $0 * (1 + 0.03 * k) }
+                s.data.loaded = c.data.loaded.map { $0.map { $0 + 0.4 * k } }
+                s.deviceDna = ToneDna(brightness: 40 + 7 * k + Double(bi * 5), clarity: 55 - 4 * k + Double(bi * 3),
+                                      compression: 45 + 5 * k - Double(bi * 2), attack: 50 + 3 * k, body: 60 - 6 * k + Double(bi * 4))
+                out.append(s)
+            }
+        }
+        return out
+    }
+
+    // MARK: - Tests
+
+    @Test func parser() throws {
+        var out: [String: Any] = [:]
+        for f in Self.fixtureNames {
+            let bytes = try fixture(f)
+            let p = try TonefinderParser.parse(String(decoding: bytes, as: UTF8.self), fallbackName: "fallback")
+            out[f] = [
+                "sha256": Sync.sha256(bytes),
+                "captureId": Sync.captureId(bytes),
+                "name": p.name,
+                "measuredAt": j(p.measuredAt),
+                "comments": p.comments,
+                "metrics": j(p.metrics),
+                "integrity": p.integrity,
+                "deviceDna": j(p.deviceDna),
+                "saturated": TonefinderParser.isSaturated(p.deviceDna),
+                "deviceConstruction": p.deviceConstruction,
+                "meta": p.meta,
+                "freq": p.data.freq,
+                "unloaded": j(p.data.unloaded),
+                "loaded": j(p.data.loaded),
+                "hasUnloaded": p.hasUnloaded,
+                "hasLoaded": p.hasLoaded,
+                "inGuitarDefaultRule": InGuitarRule().matches(fileName: f, integrity: p.integrity),
+                "inGuitarNoFlag": InGuitarRule(prefixes: [], honourDeviceFlag: false).matches(fileName: f, integrity: p.integrity),
+            ] as [String: Any]
+        }
+        try golden("parser.json", out)
+    }
+
+    @Test func listing() throws {
+        let files = ListingParser.parse(try fixtureText("serverFiles.html"))
+        try golden("listing.json", files.map { ["name": $0.name, "size": $0.size] as [String: Any] })
+    }
+
+    @Test func options() throws {
+        let b = try build()
+        var resolved: [String: Any] = [:]
+        for c in b.caps.captures {
+            resolved[c.fileName] = Options.resolve(Options.defaults, device: c.deviceConstruction, overrides: [:], captureName: c.name).map(j)
+        }
+        // A user override, and an override that clears back to the device value.
+        if let c = b.caps.captures.first(where: { !$0.deviceConstruction.isEmpty }) {
+            resolved["override:" + c.fileName] = Options.resolve(Options.defaults, device: c.deviceConstruction,
+                                                                 overrides: ["magnetType": "Alnico 2", "turns": "", "coreLength": "52"],
+                                                                 captureName: c.name).map(j)
+        }
+        let names = ["G_PAF.txt", "PAF_BRIDGE", "GIBSON_BURST2_#1", "gibson-burst2-#2.TXT", "TESLA_HB_BRIDGE_v2", "g-jb neck", "Strat Mid"]
+        let positions = ["P90 NECK", "TESLA_HB_BRIDGE", "STRAT_MIDDLE", "MIDI", "NECKLACE", "neck_pickup", ""]
+        let matches = ["humbucker", " HUMBUCKER   7 ", "a5", "42 AWG / od=63.5", "unknown thing", ""]
+        try golden("options.json", [
+            "defaults": try JSONSerialization.jsonObject(with: JSONEncoder().encode(Options.defaults)),
+            "freeFields": Options.freeFields.map { ["id": $0.id, "label": $0.label, "deviceKey": j($0.deviceKey)] as [String: Any] },
+            "hiddenFieldIds": Options.hiddenFieldIds.sorted(),
+            "resolved": resolved,
+            "baseKey": Dictionary(uniqueKeysWithValues: names.map { ($0, Grouping.baseKey($0)) }),
+            "inferPosition": Dictionary(uniqueKeysWithValues: positions.map { ($0, j(Options.inferPosition($0))) }),
+            "match": Dictionary(uniqueKeysWithValues: matches.flatMap { m in
+                Options.defaults.lists.map { l in ("\(l.id)|\(m)", j(Options.match(l, m)?.value)) }
+            }),
+            "slug": Dictionary(uniqueKeysWithValues: ["G_PAF", "Seymour - JB!", "  ", "Ünïcode Pickup"].map { ($0, Sync.slug($0)) }),
+            "groupSuggestions": b.library.suggestions.map { ["a": $0.a, "b": $0.b, "reason": $0.reason] },
+        ] as [String: Any])
+    }
+
+    @Test func analysis() throws {
+        let b = try build()
+        let lib = b.library
+        let caps = b.caps.captures
+
+        func model(_ m: DnaModel, _ pool: [Capture]) -> [String: Any] {
+            [
+                "kind": m.kind.rawValue, "samples": m.samples, "mean": m.mean, "std": m.std,
+                "weights": Dictionary(uniqueKeysWithValues: DnaAxis.allCases.map { ($0.rawValue, m.weights[$0]!) }),
+                "looMae": m.looMae.map { l in Dictionary(uniqueKeysWithValues: DnaAxis.allCases.map { ($0.rawValue, l[$0]!) }) } as Any? ?? NSNull(),
+                "features": Dictionary(uniqueKeysWithValues: pool.map { ($0.id, j(DnaModel.features($0))) }),
+                "effective": Dictionary(uniqueKeysWithValues: pool.map { c in
+                    let e = m.effective(c)
+                    return (c.id, ["dna": j(e.dna), "source": e.source.rawValue, "saturated": e.saturated] as [String: Any])
+                }),
+            ]
+        }
+        let synth = synthetic(caps)
+
+        let dnaById = lib.dnaById
+        var similar: [String: Any] = [:]
+        for c in caps {
+            similar[c.id] = Similarity.findSimilar(c, pool: caps, dna: dnaById).map {
+                ["id": $0.id, "score": $0.score, "curveRmsDb": j($0.curveRmsDb), "metricDist": $0.metricDist, "dnaDist": j($0.dnaDist)] as [String: Any]
+            }
+        }
+        let shapes = Dictionary(uniqueKeysWithValues: caps.map { ($0.id, j(Similarity.shape($0))) })
+
+        // Pairing: every capture as both neck and bridge, with its effective DNA.
+        let cands = caps.flatMap { c in ["Neck", "Bridge"].map {
+            Pairing.Candidate(id: "\(c.id)-\($0)", position: $0, inductanceH: c.metrics.inductanceH, dna: lib.dna[c.id]!.dna)
+        } }
+        let pairs = Pairing.suggest(cands, limit: 50).map {
+            ["neck": $0.neck, "bridge": $0.bridge, "score": $0.score, "outputRatio": $0.outputRatio, "notes": $0.notes] as [String: Any]
+        }
+
+        // Load model.
+        let loads: [String: LoadParams] = [
+            "standard": .standard,
+            "noTone": LoadParams(cablePf: 300, volumeKohm: 250, toneKohm: 250, toneCapNf: 0, ampInputKohm: 1000),
+            "noPots": LoadParams(cablePf: 1000, volumeKohm: 0, toneKohm: 0, toneCapNf: 47, ampInputKohm: 500),
+        ]
+        var volumes: [String: VolumeSetting] = ["full": .full, "knob5": VolumeSetting(knob: 5)]
+        for kind in TrebleBleed.Kind.allCases where kind != .none {
+            volumes["knob5-\(kind.rawValue)"] = VolumeSetting(knob: 5, bleed: TrebleBleed.defaults(kind))
+        }
+        var rlc: [String: Any] = [:]
+        for c in caps {
+            var per: [String: Any] = [:]
+            for (ln, l) in loads { for (vn, v) in volumes {
+                guard let r = RlcModel.simulate(c, load: l, volume: v) else { per["\(ln)|\(vn)"] = NSNull(); continue }
+                // Every 8th point keeps the file small and still pins the whole curve.
+                let some = stride(from: 0, to: r.points.count, by: 8).map { r.points[$0] }
+                per["\(ln)|\(vn)"] = ["peakHz": r.peakHz, "peakDb": r.peakDb, "hasPeak": r.hasPeak, "count": r.points.count,
+                                      "every8th": ["f": some.map(\.f), "db": some.map(\.db)]] as [String: Any]
+            } }
+            rlc[c.id] = per
+        }
+        let bleed = Dictionary(uniqueKeysWithValues: TrebleBleed.Kind.allCases.map { k in
+            (k.rawValue, TrebleBleed.presets(k).map { ["name": $0.name, "capPf": $0.bleed.capPf, "seriesKohm": $0.bleed.seriesKohm,
+                                                        "parallelKohm": $0.bleed.parallelKohm, "cornerHz": j($0.bleed.cornerHz)] as [String: Any] })
+        })
+        let knobs = stride(from: 0.0, through: 10.0, by: 0.5).map { $0 }
+
+        // Tone Map default X axis: √L of each visible pickup's primary capture, as % of the library median
+        // (ExploreViews.swift).
+        let roots = lib.views.compactMap { $0.primary.metrics.inductanceH }.filter { $0 > 0 }.map { $0.squareRoot() }.sorted()
+        let median = roots.isEmpty ? 1 : roots[roots.count / 2]
+        let toneMap = Dictionary(uniqueKeysWithValues: lib.views.map { v in
+            (v.id, j(v.primary.metrics.inductanceH.flatMap { $0 > 0 ? 100 * $0.squareRoot() / median : nil }))
+        })
+
+        let views = lib.allViews.map { v in
+            ["id": v.id, "name": v.name, "primary": v.primary.id, "bench": j(v.bench?.id), "inGuitar": j(v.inGuitar?.id),
+             "captures": v.captures.map(\.id), "dna": j(v.dna), "dnaSource": v.dnaSource.rawValue] as [String: Any]
+        }
+        let queries = ["paf", "L>5", "R<9k", "fres:2k-3k", "q>=1.5", "bright>60", "body<40", "in-guitar", "bench",
+                       "humbucker L>3", "nope=1", "fres:abc", "L=7.5", "peak>0"]
+        let query = Dictionary(uniqueKeysWithValues: queries.map { q in
+            let (pred, errors) = Query.compile(q)
+            return (q, ["matches": lib.allViews.filter(pred).map(\.id), "errors": errors] as [String: Any])
+        })
+        let points = Dictionary(uniqueKeysWithValues: caps.map { c in
+            (c.id, Dictionary(uniqueKeysWithValues: CurveKind.allCases.map { k in
+                let p = Curves.points(c.data, k)
+                return (k.rawValue, ["f": p.map(\.f), "db": p.map(\.db)])
+            }))
+        })
+
+        try golden("analysis.json", [
+            "heuristic": model(lib.model, caps),
+            "fitted": model(DnaModel.fit(synth), synth),
+            "similar": similar,
+            "shapes": shapes,
+            "similarityGrid": Similarity.grid,
+            "pairing": pairs,
+            "rlc": rlc,
+            "trebleBleedPresets": bleed,
+            "audioTaper": knobs.map { RlcModel.audioTaper($0) },
+            "toneKnobToKohm500": knobs.map { RlcModel.toneKnobToKohm($0, potKohm: 500) },
+            "logGrid": Curves.logGrid(20, 20000, 24),
+            "responseRange": [lib.responseRange.lowerBound, lib.responseRange.upperBound],
+            "toneMapOutputPercent": toneMap,
+            "views": views,
+            "query": query,
+            "points": points,
+        ] as [String: Any])
+    }
+
+    /// `shared/library-sample/`: a small data folder as the Mac app writes it, for the Windows app's format
+    /// round-trip tests. Written only with PICKUPLAB_WRITE_GOLDEN=1 (it holds import times, so it isn't compared).
+    @Test func librarySample() throws {
+        guard ProcessInfo.processInfo.environment["PICKUPLAB_WRITE_GOLDEN"] == "1" else { return }
+        let root = Self.goldenDir.deletingLastPathComponent().appending(path: "library-sample")
+        try? FileManager.default.removeItem(at: root)
+        let paths = DataPaths(root: root)
+        var caps = CapturesDb(), picks = PickupsDb()
+        for f in Self.fixtureNames {
+            try Sync.importBytes(try fixture(f), fileName: f, deviceSize: try fixture(f).count, caps: &caps, picks: &picks,
+                                 paths: paths, rule: InGuitarRule())
+        }
+        for c in caps.captures { caps.index[c.fileName] = IndexEntry(size: c.deviceSize, captureId: c.id) }
+        caps.deletedIds = ["0123456789abcdef"]
+        if let i = picks.pickups.firstIndex(where: { $0.id == "paf-bridge" }) {
+            picks.pickups[i].construction = ["magnetType": "Alnico 2", "coreLength": "52", "coreWidth": "12.7"]
+            picks.pickups[i].maker = "Example Pickups"
+            picks.pickups[i].tags = ["vintage", "bright"]
+            picks.pickups[i].notes = "Line one\nLine two — with ünïcode and a / slash"
+        }
+        if let i = picks.pickups.firstIndex(where: { $0.id == "seymour-jb" }) { picks.pickups[i].status = .archived }
+        try JSONFile.write(caps, to: paths.captures)
+        try JSONFile.write(picks, to: paths.pickups)
+        try JSONFile.write(Options.defaults, to: paths.options)
+        let log = [SyncLogEntry(at: "2026-12-01T10:00:00.000Z", ok: true, message: "4 new, 0 unchanged", listed: 4,
+                                downloaded: Self.fixtureNames, newCaptures: caps.captures.map(\.id), unchanged: 0, errors: [],
+                                offline: nil),
+                   SyncLogEntry(at: "2026-12-01T09:00:00.000Z", ok: false, message: "Device offline", listed: 0, downloaded: [],
+                                newCaptures: [], unchanged: 0, errors: ["timeout"], offline: true, deleted: ["OLD.txt"],
+                                pendingUpdates: nil, fullCheck: true)]
+        try JSONFile.write(log, to: paths.syncLog)
+        var updates = UpdatesDb()
+        updates.dismissed = ["G_PAF.txt": ["deadbeef"]]
+        updates.lastFullCheckAt = "2026-12-01T10:00:00.000Z"
+        try JSONFile.write(updates, to: paths.updates)
+    }
+
+    @Test func formatting() throws {
+        let values: [Double?] = [nil, 0, 0.123456, 1, 7.89, 1234.5, 12345.678, -3.25]
+        let metrics = Dictionary(uniqueKeysWithValues: MetricKey.allCases.map { k in (k.rawValue, values.map { Fmt.metric(k, $0) }) })
+        let defs = Metric.all.map {
+            ["key": $0.key.rawValue, "label": $0.label, "short": $0.short, "unit": $0.unit, "scale": $0.scale,
+             "unloadedOnly": $0.unloadedOnly, "help": $0.help] as [String: Any]
+        }
+        try golden("format.json", [
+            "metric": metrics,
+            "hzTick": [20.0, 50, 100, 500, 1000, 2000, 5000, 10000, 20000].map { Fmt.hzTick($0) },
+            "metricDefs": defs,
+            "queryHelp": Query.help,
+            "dnaAxes": DnaAxis.allCases.map { ["id": $0.rawValue, "label": $0.label, "help": $0.help] },
+            "reportFileSlugTitle": ["Pickup measurement report", "  --Hello, World!--  ", "", String(repeating: "abc ", count: 30)]
+                .map { t -> String in
+                    let s = String(ReportSpec(pickupIds: [], title: t).fileSlug.split(separator: "_", maxSplits: 2).last ?? "")
+                    return s
+                },
+        ] as [String: Any])
+    }
+}

@@ -1,0 +1,53 @@
+# Feature parity: macOS and Windows
+
+Pickup Lab has two native apps in this repo: the macOS app (Swift, `Sources/`) and the Windows 10/11 app
+(C#/.NET, `windows/`). They read and write the same data folder format, so a library or backup moves freely between them.
+
+**Rule:** every user-visible change lands in both apps in the same pull request. If one side can't be done there,
+mark its row **pending** below and say "(Mac only for now)" or "(Windows only for now)" in the changelog entry.
+
+Shared behaviour is pinned by `shared/golden/*.json`. The Swift tests write and check these files
+(`PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests`), and the C# tests read the same files, so a change to parsing,
+Tone DNA, similarity, pairing, the load model, search or formatting has to be ported, or CI fails.
+
+Status: ✅ done · 🟡 partial · ⏳ pending · — not started
+
+## Core (no UI)
+
+| Area | Swift | Windows | Golden / test |
+| --- | --- | --- | --- |
+| Capture parser, listing parser | ✅ | — | parser.json, listing.json |
+| Options, aliases, construction resolve, grouping | ✅ | — | options.json |
+| Data folder JSON format (db/, config/) | ✅ | — | library-sample round trip |
+| Store: atomic writes, snapshots, backups to keep | ✅ | — | |
+| Device client (read-only GETs, guarded delete) | ✅ | — | |
+| Sync: incremental, full check, pending updates | ✅ | — | |
+| Tone DNA model (fitted / heuristic, "not rated" all-100s) | ✅ | — | analysis.json |
+| Similarity, pairing, load model, treble bleed | ✅ | — | analysis.json |
+| Library views, search query, formatting | ✅ | — | analysis.json, format.json |
+| Backup archive (zip export / open / restore) | ✅ | — | cross-platform zip |
+
+## App
+
+| Feature | macOS | Windows |
+| --- | --- | --- |
+| Library (cards, sorting, search) | ✅ | — |
+| Pickup details, construction overrides, archive | ✅ | — |
+| Bulk Edit (column chooser, saved layout) | ✅ | — |
+| Compare (↑ ↓ markers) | ✅ | — |
+| Tone Map (Output default X axis) | ✅ | — |
+| Find Similar | ✅ | — |
+| Sound Target | ✅ | — |
+| Load Simulator | ✅ | — |
+| Neck / Bridge Pairing | ✅ | — |
+| Reports (PDF) | ✅ | — |
+| Sync Log | ✅ | — |
+| Hidden & Archived | ✅ | — |
+| Device Files (delete with verified backup) | ✅ | — |
+| Updates (pending changed captures) | ✅ | — |
+| Sidebar device status, editable address | ✅ | — |
+| Settings (all of AppConfig) | ✅ | — |
+| Backups and housekeeping | ✅ | — |
+| Auto sync, notifications | ✅ | — |
+| App update check | ✅ | — |
+| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | — |

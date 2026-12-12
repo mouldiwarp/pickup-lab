@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PickupLab.Core/PickupLab.Core.csproj" />
+    <Project Path="src/PickupLab.App/PickupLab.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PickupLab.Core.Tests/PickupLab.Core.Tests.csproj" />
+  </Folder>
+</Solution>

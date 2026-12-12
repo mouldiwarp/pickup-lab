@@ -16,10 +16,25 @@ gives a library, comparisons, modelling tools and PDF reports. User docs are in 
   here and then a pin bump there. Fields Pickup Designer needs but an older pinned core doesn't list (e.g.
   `coreLength` / `coreWidth`) it reads straight from `Pickup.construction`.
 
+## Windows app (`windows/`)
+
+A Windows 10/11 version (C#/.NET 10, WPF) lives in `windows/` and is kept at feature parity with this app. It is a
+native port, not shared code. `PARITY.md` tracks each feature on both platforms.
+- **Every user-visible change goes into both apps in the same PR**, or its PARITY.md row is marked pending and the
+  changelog says "(Mac only for now)".
+- `shared/golden/*.json` pins shared behaviour (parsing, Tone DNA, similarity, pairing, load model, search, formatting).
+  Swift writes them: `PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests`. Both test suites check them.
+  `shared/library-sample/` is a data folder written by this app, used for the Windows format round-trip tests.
+- The data folder format is the contract: Windows reads and writes the same JSON, so libraries and backups move between them.
+- `Package.swift` stays at the repo root because Pickup Designer pins `PickupLabCore` from here by tag.
+- `windows/src/PickupLab.Core` targets plain `net10.0`, so `dotnet test windows/PickupLab.slnx` runs on macOS as well.
+  The WPF app needs Windows to run; CI builds it, and final checks happen on a real PC.
+
 ## Commands
 
 ```bash
 swift build -c release && swift test
+dotnet test windows/PickupLab.slnx          # Windows core tests (golden files), runs on macOS too
 scripts/build-app.sh                       # dist/Pickup Lab.app + dist/PickupLab-<ver>.zip, signed and notarized
                                            # (scripts/local.env holds the signing settings; it rebuilds dist/,
                                            #  so quit the user's copy first)

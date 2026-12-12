@@ -1,0 +1,583 @@
+{
+  "lists" : [
+    {
+      "deviceKey" : "pickup_class",
+      "id" : "pickupType",
+      "items" : [
+        {
+          "aliases" : [
+            "HUMBUCKER",
+            "HB",
+            "HUMBUCKER 50 MM",
+            "HUMBUCKER 7"
+          ],
+          "label" : "Humbucker",
+          "value" : "Humbucker"
+        },
+        {
+          "aliases" : [
+            "WIDERANGE",
+            "WIDE RANGE",
+            "WIDERANGE CUSTOM"
+          ],
+          "label" : "Wide Range",
+          "value" : "Wide Range"
+        },
+        {
+          "aliases" : [
+            "MINI HUMBUCKER",
+            "MINI HB"
+          ],
+          "label" : "Mini Humbucker",
+          "value" : "Mini Humbucker"
+        },
+        {
+          "aliases" : [
+            "P90",
+            "P-90",
+            "P90 NECK",
+            "P90 BRIDGE"
+          ],
+          "label" : "P90",
+          "value" : "P90"
+        },
+        {
+          "aliases" : [
+            "P90HB",
+            "P90 HB"
+          ],
+          "label" : "P90 (Humbucker size)",
+          "value" : "P90 (Humbucker size)"
+        },
+        {
+          "aliases" : [
+            "TELE BRIDGE",
+            "SC TELE BRIDGE"
+          ],
+          "label" : "Tele Bridge",
+          "value" : "Tele Bridge"
+        },
+        {
+          "aliases" : [
+            "TELE NECK",
+            "SC TELE NECK"
+          ],
+          "label" : "Tele Neck",
+          "value" : "Tele Neck"
+        },
+        {
+          "aliases" : [
+            "SC",
+            "SINGLE COIL",
+            "STRAT"
+          ],
+          "label" : "Strat Single Coil",
+          "value" : "Strat Single Coil"
+        },
+        {
+          "aliases" : [
+            "FILTERTRON"
+          ],
+          "label" : "Filtertron",
+          "value" : "Filtertron"
+        },
+        {
+          "aliases" : [
+            "GOLD FOIL",
+            "GOLDFOIL"
+          ],
+          "label" : "Gold Foil",
+          "value" : "Gold Foil"
+        },
+        {
+          "aliases" : [
+            "JAZZMASTER",
+            "JM"
+          ],
+          "label" : "Jazzmaster",
+          "value" : "Jazzmaster"
+        },
+        {
+          "aliases" : [
+            "LIPSTICK"
+          ],
+          "label" : "Lipstick",
+          "value" : "Lipstick"
+        }
+      ],
+      "label" : "Pickup type"
+    },
+    {
+      "id" : "position",
+      "items" : [
+        {
+          "aliases" : [
+            "NECK",
+            "N"
+          ],
+          "label" : "Neck",
+          "value" : "Neck"
+        },
+        {
+          "aliases" : [
+            "MIDDLE",
+            "MID",
+            "M"
+          ],
+          "label" : "Middle",
+          "value" : "Middle"
+        },
+        {
+          "aliases" : [
+            "BRIDGE",
+            "B"
+          ],
+          "label" : "Bridge",
+          "value" : "Bridge"
+        }
+      ],
+      "label" : "Position"
+    },
+    {
+      "deviceKey" : "magnetType",
+      "id" : "magnetType",
+      "items" : [
+        {
+          "aliases" : [
+            "ALNICO 2",
+            "ALNICO2",
+            "A2"
+          ],
+          "label" : "Alnico 2",
+          "value" : "Alnico 2"
+        },
+        {
+          "aliases" : [
+            "ALNICO 3",
+            "ALNICO3",
+            "A3"
+          ],
+          "label" : "Alnico 3",
+          "value" : "Alnico 3"
+        },
+        {
+          "aliases" : [
+            "ALNICO 4",
+            "ALNICO4",
+            "A4"
+          ],
+          "label" : "Alnico 4",
+          "value" : "Alnico 4"
+        },
+        {
+          "aliases" : [
+            "ALNICO 5",
+            "ALNICO5",
+            "A5"
+          ],
+          "label" : "Alnico 5",
+          "value" : "Alnico 5"
+        },
+        {
+          "aliases" : [
+            "ALNICO 8",
+            "ALNICO8",
+            "A8"
+          ],
+          "label" : "Alnico 8",
+          "value" : "Alnico 8"
+        },
+        {
+          "aliases" : [
+            "CERAMIC",
+            "C8"
+          ],
+          "label" : "Ceramic",
+          "value" : "Ceramic"
+        },
+        {
+          "aliases" : [
+            "NEO",
+            "NEODYMIUM"
+          ],
+          "label" : "Neodymium",
+          "value" : "Neodymium"
+        },
+        {
+          "aliases" : [
+            "CUNIFE"
+          ],
+          "label" : "Cunife",
+          "value" : "Cunife"
+        }
+      ],
+      "label" : "Magnet"
+    },
+    {
+      "deviceKey" : "magnetShape",
+      "id" : "magnetShape",
+      "items" : [
+        {
+          "aliases" : [
+            "BAR"
+          ],
+          "label" : "Bar",
+          "value" : "Bar"
+        },
+        {
+          "aliases" : [
+            "ROD",
+            "SLUG"
+          ],
+          "label" : "Rod / slug",
+          "value" : "Rod / slug"
+        },
+        {
+          "aliases" : [
+            "ROUGH CAST"
+          ],
+          "label" : "Rough-cast bar",
+          "value" : "Rough-cast bar"
+        }
+      ],
+      "label" : "Magnet shape"
+    },
+    {
+      "deviceKey" : "polarity",
+      "id" : "polarity",
+      "items" : [
+        {
+          "aliases" : [
+            "NORTH",
+            "N"
+          ],
+          "label" : "North up",
+          "value" : "North up"
+        },
+        {
+          "aliases" : [
+            "SOUTH",
+            "S"
+          ],
+          "label" : "South up",
+          "value" : "South up"
+        }
+      ],
+      "label" : "Polarity"
+    },
+    {
+      "deviceKey" : "wireAWG",
+      "id" : "wireAWG",
+      "items" : [
+        {
+          "aliases" : [
+            "41",
+            "41 AWG"
+          ],
+          "label" : "41 AWG",
+          "value" : "41 AWG"
+        },
+        {
+          "aliases" : [
+            "42",
+            "42 AWG",
+            "42 AWG / od=63.5"
+          ],
+          "label" : "42 AWG",
+          "value" : "42 AWG"
+        },
+        {
+          "aliases" : [
+            "43",
+            "43 AWG",
+            "43 AWG / od=56.6"
+          ],
+          "label" : "43 AWG",
+          "value" : "43 AWG"
+        },
+        {
+          "aliases" : [
+            "44",
+            "44 AWG",
+            "44 AWG / od=50.3"
+          ],
+          "label" : "44 AWG",
+          "value" : "44 AWG"
+        }
+      ],
+      "label" : "Wire gauge"
+    },
+    {
+      "deviceKey" : "insulation",
+      "id" : "insulation",
+      "items" : [
+        {
+          "aliases" : [
+            "PLAIN ENAMEL",
+            "PE"
+          ],
+          "label" : "Plain enamel",
+          "value" : "Plain enamel"
+        },
+        {
+          "aliases" : [
+            "POLY",
+            "POLYURETHANE",
+            "POLYSOL"
+          ],
+          "label" : "Poly",
+          "value" : "Poly"
+        },
+        {
+          "aliases" : [
+            "FORMVAR",
+            "HEAVY FORMVAR",
+            "HF"
+          ],
+          "label" : "Heavy Formvar",
+          "value" : "Heavy Formvar"
+        }
+      ],
+      "label" : "Wire insulation"
+    },
+    {
+      "deviceKey" : "windingMode",
+      "id" : "windingMode",
+      "items" : [
+        {
+          "aliases" : [
+            "SCATTER"
+          ],
+          "label" : "Scatter",
+          "value" : "Scatter"
+        },
+        {
+          "aliases" : [
+            "CONSTANT MODE",
+            "CONSTANT",
+            "MACHINE"
+          ],
+          "label" : "Machine (constant traverse)",
+          "value" : "Machine (constant traverse)"
+        },
+        {
+          "aliases" : [
+            "HAND"
+          ],
+          "label" : "Hand guided",
+          "value" : "Hand guided"
+        }
+      ],
+      "label" : "Winding"
+    },
+    {
+      "deviceKey" : "materialCoil",
+      "id" : "cover",
+      "items" : [
+        {
+          "aliases" : [
+            "NONE",
+            "OPEN"
+          ],
+          "label" : "None",
+          "value" : "None"
+        },
+        {
+          "aliases" : [
+            "NICKEL",
+            "NICKEL COVER",
+            "NICKEL SILVER"
+          ],
+          "label" : "Nickel silver",
+          "value" : "Nickel silver"
+        },
+        {
+          "aliases" : [
+            "CHROME"
+          ],
+          "label" : "Chrome",
+          "value" : "Chrome"
+        },
+        {
+          "aliases" : [
+            "GOLD"
+          ],
+          "label" : "Gold",
+          "value" : "Gold"
+        },
+        {
+          "aliases" : [
+            "BRASS"
+          ],
+          "label" : "Brass",
+          "value" : "Brass"
+        },
+        {
+          "aliases" : [
+            "PLASTIC"
+          ],
+          "label" : "Plastic",
+          "value" : "Plastic"
+        }
+      ],
+      "label" : "Cover"
+    },
+    {
+      "id" : "baseplate",
+      "items" : [
+        {
+          "aliases" : [
+
+          ],
+          "label" : "None",
+          "value" : "None"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Nickel silver",
+          "value" : "Nickel silver"
+        },
+        {
+          "aliases" : [
+            "BRASS BACK PLATE"
+          ],
+          "label" : "Brass",
+          "value" : "Brass"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Steel",
+          "value" : "Steel"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Copper-plated steel",
+          "value" : "Copper-plated steel"
+        }
+      ],
+      "label" : "Baseplate"
+    },
+    {
+      "id" : "bobbin",
+      "items" : [
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Butyrate",
+          "value" : "Butyrate"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "ABS",
+          "value" : "ABS"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Forbon / flatwork",
+          "value" : "Forbon / flatwork"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "3D printed",
+          "value" : "3D printed"
+        }
+      ],
+      "label" : "Bobbin"
+    },
+    {
+      "id" : "potting",
+      "items" : [
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Unpotted",
+          "value" : "Unpotted"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Wax",
+          "value" : "Wax"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Lacquer",
+          "value" : "Lacquer"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Epoxy",
+          "value" : "Epoxy"
+        }
+      ],
+      "label" : "Potting"
+    },
+    {
+      "id" : "guitarModel",
+      "items" : [
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Single cut",
+          "value" : "Single cut"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Double cut",
+          "value" : "Double cut"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "T-style",
+          "value" : "T-style"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "S-style",
+          "value" : "S-style"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Offset",
+          "value" : "Offset"
+        },
+        {
+          "aliases" : [
+
+          ],
+          "label" : "Test rig",
+          "value" : "Test rig"
+        }
+      ],
+      "label" : "Guitar model"
+    }
+  ]
+}
