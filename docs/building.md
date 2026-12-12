@@ -107,11 +107,36 @@ Sources/PickupLab/            SwiftUI app
   Views/                      library, pickup detail, bulk edit, explore, device files, settings
   Charts/                     frequency response, radar and load charts
   Report/                     report form and PDF rendering
-Tests/PickupLabCoreTests/     swift-testing suite, with sample captures in Fixtures/
+Tests/PickupLabCoreTests/     swift-testing suite, with sample captures in Fixtures/ and GoldenTests
+shared/golden/                expected results written by Swift, checked by both test suites
+shared/library-sample/        a small data folder for the Windows format round-trip tests
+windows/                      the Windows app (see below)
 Resources/                    app icon (AppIcon.png) and entitlements
 scripts/                      build-app.sh, make-icon.swift
 docs/                         user documentation
 ```
+
+## Windows app
+
+The Windows 10/11 app is a native C#/.NET 10 port in `windows/`, kept at feature parity with the Mac app
+([PARITY.md](../PARITY.md)). It shares no code with the Swift app. Instead, both read the same data folder format, and
+the golden files in `shared/golden/` pin shared behaviour such as parsing, Tone DNA, similarity, pairing, the load model,
+search and formatting.
+
+```
+windows/src/PickupLab.Core/   net10.0 class library: the port of PickupLabCore (builds and tests on macOS too)
+windows/src/PickupLab.App/    WPF app (net10.0-windows)
+windows/tests/                xUnit tests against shared/golden and shared/library-sample
+windows/build/                build-windows.ps1: self-contained win-x64 and win-arm64 zips
+```
+
+```bash
+dotnet test windows/PickupLab.slnx                               # on macOS or Windows
+PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests         # after changing shared behaviour in Swift
+```
+
+The WPF app builds on macOS, but it only runs on Windows. CI builds and tests it on a Windows runner. A change to
+shared behaviour has to be made in both apps, or CI fails on the golden files.
 
 ## Device safety for contributors
 
@@ -119,4 +144,4 @@ The analyser has pages that reset it, upgrade its firmware and change its clock.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please run `swift test` before opening a pull request, and don't commit real customer captures, device addresses or signing details.
+Issues and pull requests are welcome. Please run `swift test` (and `dotnet test windows/PickupLab.slnx` if you changed shared behaviour or the Windows app) before opening a pull request, and don't commit real customer captures, device addresses or signing details.

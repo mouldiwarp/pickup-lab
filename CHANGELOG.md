@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Windows version (preview):** a native Windows 10/11 app is being built in the same repository. It reads and writes the same data folder and backups as the Mac app, so a library moves between the two. See [Pickup Lab for Windows](docs/windows.md) and [PARITY.md](PARITY.md) for what's done. No change to the Mac app.
+
 ## 0.1.9
 
 - **Core length and Core width:** two new construction fields (mm) for the size of the core the wire is wound on. Fill them in on the pickup page or in Bulk Edit; Pickup Designer uses them to work out the length of each turn.
