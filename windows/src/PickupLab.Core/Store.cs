@@ -223,18 +223,19 @@ public sealed partial class Store
         return out_;
     }
 
-    public void UpdatePickup(Pickup p) => UpdatePickups([p]);
+    public int UpdatePickup(Pickup p) => UpdatePickups([p]);
 
     /// Save edited pickup records. Measurements live on the captures, which are never touched here,
     /// and the capture list can't change. Construction fields are all editable: the analyser only
     /// records what was typed into it, so a value set here overrides it (the device value is kept).
-    public void UpdatePickups(IReadOnlyList<Pickup> edits)
+    /// Returns how many pickups actually changed.
+    public int UpdatePickups(IReadOnlyList<Pickup> edits)
     {
-        if (edits.Count == 0) return;
+        if (edits.Count == 0) return 0;
         lock (_gate)
         {
             var db = LoadPickups();
-            var changed = false;
+            var changed = 0;
             var now = Iso.Now();
             foreach (var e in edits)
             {
@@ -246,12 +247,13 @@ public sealed partial class Store
                 n.CreatedAt = old.CreatedAt;
                 n.UpdatedAt = old.UpdatedAt;
                 if (JsonFile.Serialize(n) == JsonFile.Serialize(old)) continue;
-                if (!changed) Snapshot(edits.Count == 1 ? $"before editing {e.Id}" : $"before bulk edit of {edits.Count} pickups");
-                changed = true;
+                if (changed == 0) Snapshot(edits.Count == 1 ? $"before editing {e.Id}" : $"before bulk edit of {edits.Count} pickups");
+                changed++;
                 n.UpdatedAt = now;
                 db.Pickups[i] = n;
             }
-            if (changed) SavePickups(db);
+            if (changed > 0) SavePickups(db);
+            return changed;
         }
     }
 

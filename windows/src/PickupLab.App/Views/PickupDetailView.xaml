@@ -72,6 +72,7 @@
                                     <Polygon Points="{Binding DnaGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
                                     <Polygon Points="{Binding DnaGridMid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
                                     <Polygon Points="{Binding DnaRadar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5"
+                                             StrokeDashArray="{Binding DnaDash}"
                                              Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Dna}" VerticalAlignment="Center">

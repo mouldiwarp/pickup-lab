@@ -1,6 +1,4 @@
 using System.IO;
-using System.Net.Http;
-using PickupLab.App.Interim; // TODO(core-merge): remove; Library/PickupView come from PickupLab.Core.
 using PickupLab.Core;
 
 namespace PickupLab.App.Services;
@@ -8,134 +6,83 @@ namespace PickupLab.App.Services;
 /// Result of reading the data folder. `Error` is set (and `Library` is whatever could be read) when something failed.
 public sealed record LoadResult(Library Library, UpdatesDb Updates, string? Error);
 
-/// Thin data layer between the view models and the data folder.
-///
-/// TODO(core-merge): this stands in for Core-B's Store (Store.cs) and Core-A's Library (Library.cs).
-/// The public methods mirror Store.swift (load / updatePickups / snapshot) so view models don't change when
-/// the real Store lands: replace the bodies with calls to `Store` and `new Library(...)`.
+/// Thin layer between the view models and Core's `Store` (the same JSON files, backups and sync as the Mac app).
 ///
 /// Rule: opening a library never writes to it. Load only reads; missing files mean "empty", a missing
-/// options.json means the built-in defaults, held in memory only. The only writes are explicit user edits,
-/// each preceded by a snapshot in backups/ (same format as the Mac app).
+/// options.json means the built-in defaults, held in memory only. The only writes are explicit user actions
+/// (edits, sync), and Store snapshots the library into backups/ before changing it.
 public sealed class LibraryService
 {
     public AppConfig Config { get; private set; }
-    public DataPaths Paths { get; private set; }
+    public DataPaths Paths => Store.Paths;
+    public Store Store { get; private set; }
 
     public LibraryService(AppConfig config)
     {
         Config = config;
-        Paths = new DataPaths(config);
+        Store = NewStore(config);
     }
+
+    static Store NewStore(AppConfig c) => new(new DataPaths(c), c.BackupsToKeep) { Trash = RecycleBin.Instance };
 
     public void UseConfig(AppConfig config)
     {
+        if (new DataPaths(config) != Store.Paths) Store = NewStore(config);
+        else Store.SetBackupsToKeep(config.BackupsToKeep);
         Config = config;
-        Paths = new DataPaths(config);
     }
 
     /// Reads captures, pickups, options, sync log and pending updates. Never throws, never writes.
     public LoadResult Load()
     {
         var errors = new List<string>();
-        T Read<T>(string path, Func<T> fallback) where T : class
+        T Read<T>(string file, Func<T> read, Func<T> fallback)
         {
-            try { return JsonFile.Read<T>(path) ?? fallback(); }
+            try { return read(); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)
             {
-                errors.Add($"{Path.GetFileName(path)}: {e.Message}");
+                errors.Add($"{file}: {e.Message}");
                 return fallback();
             }
         }
-        // TODO(core-merge): Store.LoadCaptures / LoadPickups / LoadOptions / LoadSyncLog / LoadUpdates.
-        // Note the Mac Store.loadOptions writes the defaults when options.json is missing; this deliberately doesn't.
-        var captures = Read(Paths.Captures, () => new CapturesDb());
-        var pickups = Read(Paths.Pickups, () => new PickupsDb());
-        var options = Read(Paths.Options, () => Options.Defaults);
-        var syncLog = Read(Paths.SyncLog, () => new List<SyncLogEntry>());
-        var updates = Read(Paths.Updates, () => new UpdatesDb());
+        var captures = Read("captures.json", Store.LoadCaptures, () => new CapturesDb());
+        var pickups = Read("pickups.json", Store.LoadPickups, () => new PickupsDb());
+        // Store.LoadOptions writes the defaults when options.json is missing; opening a library shouldn't.
+        var options = Read("options.json", () => JsonFile.Read<OptionsConfig>(Paths.Options) ?? Options.Defaults, () => Options.Defaults);
+        var syncLog = Read("sync-log.json", Store.LoadSyncLog, () => new List<SyncLogEntry>());
+        var updates = Read("updates.json", Store.LoadUpdates, () => new UpdatesDb());
 
         Library lib;
         try
         {
-            // TODO(core-merge): new PickupLab.Core.Library(captures, pickups, options, syncLog) with DNA estimates.
             lib = new Library(captures.Captures, pickups.Pickups, options, syncLog);
         }
         catch (Exception e)
         {
             errors.Add("Could not build the library: " + e.Message);
-            lib = Library.Empty;
+            lib = new Library([], [], Options.Defaults, []);
         }
         var error = errors.Count == 0 ? null : "Could not read the data folder: " + string.Join("; ", errors);
         return new LoadResult(lib, updates, error);
     }
 
-    /// Saves edited pickups. Keeps capture ids and creation dates, skips unchanged records,
-    /// snapshots the library first and stamps updatedAt. Port of Store.updatePickups.
-    /// Returns the number of pickups actually changed. Throws on I/O errors (callers show them).
-    /// TODO(core-merge): replace with Store.UpdatePickups(edits).
-    public int UpdatePickups(IReadOnlyList<Pickup> edits)
+    /// Saves edited pickups (snapshot first). Returns how many actually changed. Throws on I/O errors.
+    public int UpdatePickups(IReadOnlyList<Pickup> edits) => Store.UpdatePickups(edits);
+
+    /// Checks the device and downloads anything new, off the UI thread. Never modifies the device.
+    public Task<SyncLogEntry> SyncAsync(bool background, bool full, CancellationToken ct = default)
     {
-        if (edits.Count == 0) return 0;
-        var db = JsonFile.Read<PickupsDb>(Paths.Pickups)
-                 ?? throw new IOException("pickups.json is missing, so there is nothing to edit.");
-        var changed = 0;
-        var now = Iso.Now();
-        foreach (var e in edits)
+        var c = Config;
+        var opts = new SyncOptions
         {
-            var i = db.Pickups.FindIndex(p => p.Id == e.Id);
-            if (i < 0) continue;
-            var old = db.Pickups[i];
-            var n = e.Copy();
-            n.CaptureIds = [.. old.CaptureIds];
-            n.CreatedAt = old.CreatedAt;
-            n.UpdatedAt = old.UpdatedAt;
-            if (JsonFile.Serialize(n) == JsonFile.Serialize(old)) continue;
-            if (changed == 0) Snapshot(edits.Count == 1 ? $"before editing {e.Id}" : $"before bulk edit of {edits.Count} pickups");
-            changed++;
-            n.UpdatedAt = now;
-            db.Pickups[i] = n;
-        }
-        if (changed > 0) JsonFile.Write(db, Paths.Pickups);
-        return changed;
-    }
-
-    /// Copies db/ and config/ into backups/db-<stamp>/ with a REASON.txt, then prunes old snapshots.
-    /// Same layout as Store.swift's snapshot, so backups move between the Mac and Windows apps.
-    /// TODO(core-merge): replace with Store.Snapshot(reason).
-    public string? Snapshot(string reason)
-    {
-        var hasDb = Directory.Exists(Paths.Db);
-        var hasCfg = Directory.Exists(Paths.Config);
-        if (!hasDb && !hasCfg) return null;
-        var stamp = Iso.Now().Replace(':', '-').Replace('.', '-');
-        var dir = Path.Combine(Paths.Backups, $"db-{stamp}");
-        for (var n = 2; Directory.Exists(dir); n++) dir = Path.Combine(Paths.Backups, $"db-{stamp}-{n}");
-        Directory.CreateDirectory(dir);
-        if (hasDb) CopyDirectory(Paths.Db, Path.Combine(dir, "db"));
-        if (hasCfg) CopyDirectory(Paths.Config, Path.Combine(dir, "config"));
-        File.WriteAllText(Path.Combine(dir, "REASON.txt"), $"{reason}\n{Iso.Now()}\n");
-        var all = ListBackups().Reverse().ToList(); // oldest first
-        foreach (var old in all.Take(Math.Max(0, all.Count - Math.Max(1, Config.BackupsToKeep))))
-        {
-            try { Directory.Delete(Path.Combine(Paths.Backups, old), recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        }
-        return dir;
-    }
-
-    /// Snapshot folder names, newest first.
-    public IReadOnlyList<string> ListBackups()
-    {
-        if (!Directory.Exists(Paths.Backups)) return [];
-        return Directory.GetDirectories(Paths.Backups).Select(Path.GetFileName).OfType<string>()
-            .Where(n => n.StartsWith("db-", StringComparison.Ordinal)).Order(StringComparer.Ordinal).Reverse().ToList();
-    }
-
-    static void CopyDirectory(string from, string to)
-    {
-        Directory.CreateDirectory(to);
-        foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
-        foreach (var d in Directory.GetDirectories(from)) CopyDirectory(d, Path.Combine(to, Path.GetFileName(d)));
+            Quiet = background,
+            FullCheck = full,
+            AskBeforeUpdating = c.AskBeforeApplyingUpdates,
+            DelayBetweenDownloadsMs = c.DelayBetweenDownloadsMs,
+            InGuitar = c.InGuitar,
+        };
+        var store = Store;
+        return Task.Run(() => store.SyncAsync(new DeviceClient(c), opts, ct), ct);
     }
 
     /// Raw capture text for "Show raw file". Read-only.
@@ -182,21 +129,17 @@ public sealed class LibraryService
 
     public bool DeviceConfigured => CleanHost(Config.DeviceHost).Length > 0;
 
-    /// Read-only connection test: one GET of the device's file listing.
-    /// TODO(core-merge): replace with Core-B's DeviceClient.List() (raw HTTP/1.0, allow-listed paths only).
+    /// Read-only connection test: one GET of the device's file listing (DeviceClient, raw HTTP/1.0).
     public static async Task<string> TestConnectionAsync(string host, int port, double timeoutSeconds)
     {
         var h = CleanHost(host);
         if (h.Length == 0) return "No device address set. Add the Tonefinder's IP in Settings > Device.";
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 60)) };
-            var url = port == 80 ? $"http://{h}/serverFiles" : $"http://{h}:{port}/serverFiles";
-            var html = await http.GetStringAsync(url).ConfigureAwait(false);
-            var files = ListingParser.Parse(html);
-            return $"Connected. The Tonefinder lists {files.Count} capture file{(files.Count == 1 ? "" : "s")}.";
+            var client = new DeviceClient(h, port, listTimeout: Math.Clamp(timeoutSeconds, 1, 60));
+            var files = await Task.Run(() => client.ListAsync()).ConfigureAwait(false);
+            return $"Connected: {files.Count} capture file{(files.Count == 1 ? "" : "s")} on the device";
         }
-        catch (TaskCanceledException) { return "Timed out. Check the address and that the Tonefinder is on the same network."; }
-        catch (Exception e) { return "Could not connect: " + e.Message; }
+        catch (Exception e) { return "Failed: " + e.Message; }
     }
 }

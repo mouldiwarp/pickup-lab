@@ -99,6 +99,7 @@
                                         <Grid DockPanel.Dock="Right" Width="70" Height="70" Margin="6,0,0,0">
                                             <Polygon Points="{Binding RadarGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
                                             <Polygon Points="{Binding Radar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1"
+                                                     StrokeDashArray="{Binding RadarDash}" ToolTip="{Binding RadarHelp}"
                                                      Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
                                             <TextBlock Text="{Binding DnaBadge}" Style="{StaticResource Caption}" FontSize="9" TextAlignment="Center"
                                                        VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"

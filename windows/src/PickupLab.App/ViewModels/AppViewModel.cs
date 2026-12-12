@@ -6,7 +6,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PickupLab.App.Interim; // TODO(core-merge): remove; Library comes from PickupLab.Core.
 using PickupLab.App.Services;
 using PickupLab.Core;
 
@@ -50,6 +49,8 @@ public sealed partial class AppViewModel : ObservableObject
     [ObservableProperty] private SidebarItem? _selectedSidebarItem;
     [ObservableProperty] private string? _toast;
     [ObservableProperty] private bool _syncing;
+    /// True while a full check (every file downloaded and checksummed) runs.
+    [ObservableProperty] private bool _fullChecking;
     [ObservableProperty] private string? _lastSyncMessage;
     [ObservableProperty] private ImageSource? _backgroundImage;
 
@@ -85,7 +86,7 @@ public sealed partial class AppViewModel : ObservableObject
     public void Start()
     {
         Reload();
-        // PICKUPLAB_OPEN_BACKUP=<file>: TODO(core-merge): open the backup viewer (BackupArchive, Core-B) once it exists.
+        // PICKUPLAB_OPEN_BACKUP=<file>: TODO(backups): open the backup viewer (Core BackupArchive.OpenBackup).
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_BACKUP") is { Length: > 0 } backup)
             ShowToast($"Opening backups ({Path.GetFileName(backup)}) is not in the Windows version yet.");
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_PICKUP") is { Length: > 0 } open && Library.View(open) is not null)
@@ -103,8 +104,9 @@ public sealed partial class AppViewModel : ObservableObject
             Section = AppSection.Compare;
         }
         ShowPage();
-        // TODO(core-merge): syncOnLaunch (if Config.SyncOnLaunch && DeviceConfigured) and the auto-sync /
-        // full-check timers (Config.AutoSyncMinutes, Config.FullCheckHours) start here once Store.Sync exists.
+        if (Config.SyncOnLaunch && DeviceConfigured) _ = RunSync();
+        ScheduleAutoSync();
+        ScheduleFullCheck();
     }
 
     public void Reload()
@@ -296,26 +298,114 @@ public sealed partial class AppViewModel : ObservableObject
     partial void OnLastSyncMessageChanged(string? value) => OnPropertyChanged(nameof(LastSyncText));
 
     [RelayCommand]
-    async Task Sync()
+    Task Sync() => RunSync();
+
+    /// Checks the device and downloads anything new. Background checks only log when something happens.
+    /// A full check downloads every file and compares checksums, to catch changes that kept the same size.
+    /// Port of AppModel.sync.
+    public async Task RunSync(bool background = false, bool full = false)
     {
         if (Syncing) return;
         if (!DeviceConfigured) { LastSyncMessage = "Set the device address in Settings > Device"; return; }
-        // TODO(core-merge): run Store.Sync(DeviceClient(Config)) (Core-B) on a background thread, then Reload(),
-        // set LastSyncMessage from the SyncLogEntry, toast new captures and route changed files to Updates.
         Syncing = true;
+        FullChecking = full;
         try
         {
-            await Task.Yield();
-            LastSyncMessage = "Syncing is not in the Windows version yet. Use Settings > Device > Test connection to check the address.";
+            SyncLogEntry r;
+            try { r = await Service.SyncAsync(background, full); }
+            catch (Exception e)
+            {
+                LastSyncMessage = "Sync failed: " + e.Message;
+                return;
+            }
+            LastSyncMessage = r.Message;
+            Reload();
+            if (r.NewCaptures.Count > 0 && !background)
+                ShowToast($"{r.NewCaptures.Count} new capture{(r.NewCaptures.Count == 1 ? "" : "s")}");
+            if (r.PendingUpdates is { Count: > 0 } names)
+            {
+                var files = names.Select(n => n.Replace(".txt", "")).ToList();
+                var list = files.Count <= 2 ? string.Join(" and ", files) : $"{files.Count} files";
+                ShowToast($"Data change detected on {list}. Review it on the Updates page when you're ready.");
+            }
         }
-        finally { Syncing = false; }
+        finally
+        {
+            Syncing = false;
+            FullChecking = false;
+        }
+    }
+
+    CancellationTokenSource? _autoSync, _fullCheck;
+    DateTime? _fullCheckRetryAt;
+
+    /// Polls the device every Config.AutoSyncMinutes (0 = off). Port of AppModel.scheduleAutoSync.
+    void ScheduleAutoSync()
+    {
+        _autoSync?.Cancel();
+        var minutes = Config.AutoSyncMinutes;
+        if (minutes <= 0) return;
+        var cts = _autoSync = new CancellationTokenSource();
+        _ = Loop();
+        async Task Loop()
+        {
+            try
+            {
+                while (!cts.IsCancellationRequested)
+                {
+                    await Task.Delay(TimeSpan.FromMinutes(minutes), cts.Token);
+                    if (DeviceConfigured) await RunSync(background: true);
+                }
+            }
+            catch (OperationCanceledException) { }
+        }
+    }
+
+    /// Full checks run hours apart (Settings > Device), wait for any sync in progress, and never run within
+    /// 2 minutes of launch. An unreachable device is retried an hour later. Port of AppModel.scheduleFullCheck.
+    void ScheduleFullCheck()
+    {
+        _fullCheck?.Cancel();
+        var hours = Config.FullCheckHours;
+        if (hours <= 0) return;
+        var cts = _fullCheck = new CancellationTokenSource();
+        _ = Loop();
+        async Task Loop()
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromMinutes(2), cts.Token);
+                while (!cts.IsCancellationRequested)
+                {
+                    var last = Iso.Date(Updates.LastFullCheckAt)?.ToLocalTime();
+                    var due = last?.AddHours(hours) ?? DateTime.Now;
+                    if (_fullCheckRetryAt is { } retry && retry > due) due = retry;
+                    var wait = due - DateTime.Now;
+                    if (wait > TimeSpan.Zero)
+                    {
+                        // Sleep in chunks so a sleeping PC or a manual full check is picked up.
+                        await Task.Delay(wait < TimeSpan.FromMinutes(15) ? wait : TimeSpan.FromMinutes(15), cts.Token);
+                        continue;
+                    }
+                    if (Syncing || !DeviceConfigured)
+                    {
+                        await Task.Delay(TimeSpan.FromMinutes(1), cts.Token);
+                        continue;
+                    }
+                    await RunSync(background: true, full: true);
+                    var ran = Iso.Date(Updates.LastFullCheckAt) is { } t && DateTime.UtcNow - t.ToUniversalTime() < TimeSpan.FromMinutes(5);
+                    _fullCheckRetryAt = ran ? null : DateTime.Now.AddHours(1);
+                }
+            }
+            catch (OperationCanceledException) { }
+        }
     }
 
     /// Saves a new device address (from the sidebar editor or Settings) and refreshes the status panel.
     public bool SetDeviceAddress(string host, int port)
     {
         var cfg = Config.Copy();
-        cfg.DeviceHost = LibraryService.CleanHost(host);
+        cfg.DeviceHost = DeviceClient.CleanHost(host);
         cfg.DevicePort = port;
         return ApplyConfig(cfg);
     }
@@ -333,6 +423,8 @@ public sealed partial class AppViewModel : ObservableObject
         Config = cfg;
         Service.UseConfig(cfg);
         LoadBackground();
+        ScheduleAutoSync();
+        ScheduleFullCheck();
         if (foldersChanged) Reload();
         OnPropertyChanged(nameof(DeviceConfigured));
         OnPropertyChanged(nameof(DeviceAddressText));

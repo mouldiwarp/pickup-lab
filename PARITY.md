@@ -31,8 +31,8 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 
 | Feature | macOS | Windows |
 | --- | --- | --- |
-| Library (cards, sorting, search) | ✅ | — |
-| Pickup details, construction overrides, archive | ✅ | — |
+| Library (cards, sorting, search) | ✅ | 🟡 needs a check on a real PC |
+| Pickup details, construction overrides, archive | ✅ | 🟡 needs a check on a real PC |
 | Bulk Edit (column chooser, saved layout) | ✅ | — |
 | Compare (↑ ↓ markers) | ✅ | — |
 | Tone Map (Output default X axis) | ✅ | — |
@@ -45,9 +45,9 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Hidden & Archived | ✅ | — |
 | Device Files (delete with verified backup) | ✅ | — |
 | Updates (pending changed captures) | ✅ | — |
-| Sidebar device status, editable address | ✅ | — |
-| Settings (all of AppConfig) | ✅ | — |
+| Sidebar device status, editable address | ✅ | 🟡 needs a check on a real PC |
+| Settings (all of AppConfig) | ✅ | 🟡 needs a check on a real PC |
 | Backups and housekeeping | ✅ | — |
-| Auto sync, notifications | ✅ | — |
+| Auto sync, notifications | ✅ | 🟡 sync, auto sync, full check; in-app toasts, no Windows notifications yet |
 | App update check | ✅ | — |
-| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | — |
+| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | 🟡 all but `_OPEN_BACKUP` |

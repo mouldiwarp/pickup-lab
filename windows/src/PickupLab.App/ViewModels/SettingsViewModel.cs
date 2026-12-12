@@ -54,7 +54,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string CapturesHelp => "Captures whose file name starts with one of these prefixes (case-insensitive) are treated as measured inside a guitar: always loaded, no unloaded sweep, highlighted in amber. Apply first, then re-apply to update existing captures.";
     public string LoadHelp => "Used by the Load Simulator and the report's \"In a typical guitar\" page.";
 
-    public string LastFullCheckText => _app.Updates.LastFullCheckAt is { } t ? Interim.Fmt.Date(t) : "Never"; // TODO(core-merge): Fmt from Core
+    public string LastFullCheckText => _app.Updates.LastFullCheckAt is { } t ? Fmt.Date(t) : "Never";
 
     void Changed() => OnPropertyChanged(nameof(Draft));
 
@@ -112,14 +112,27 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    void FullCheckNow() =>
-        // TODO(core-merge): Store full check (Core-B Sync). Not available yet.
-        Status = "The full check is not in the Windows version yet.";
+    async Task FullCheckNow()
+    {
+        if (_app.Syncing || !_app.DeviceConfigured) return;
+        Status = "Running a full check…";
+        await _app.RunSync(full: true);
+        Status = _app.LastSyncMessage;
+        OnPropertyChanged(nameof(LastFullCheckText));
+    }
 
+    /// Uses the saved rule, like the Mac app: apply first, then re-apply.
     [RelayCommand]
-    void ReapplyInGuitarRule() =>
-        // TODO(core-merge): Store.ReapplyInGuitarRule (Core-B). Not available yet.
-        Status = "Re-applying the rule to existing captures is not in the Windows version yet.";
+    void ReapplyInGuitarRule()
+    {
+        try
+        {
+            var n = _app.Service.Store.ReapplyInGuitar(_app.Config.InGuitar);
+            Status = $"{n} capture{(n == 1 ? "" : "s")} changed";
+            _app.Reload();
+        }
+        catch (Exception e) { Status = e.Message; }
+    }
 
     // MARK: Reports
 

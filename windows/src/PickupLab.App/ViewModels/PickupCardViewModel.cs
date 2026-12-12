@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PickupLab.App.Interim; // TODO(core-merge): remove; PickupView/Fmt come from PickupLab.Core.
 using PickupLab.App.Services;
 using PickupLab.Core;
 
@@ -69,8 +68,13 @@ public sealed partial class PickupCardViewModel : ObservableObject
         BodeLoaded = MiniGeometry.Bode(v.Bench is { HasLoaded: true } ? v.Bench : v.InGuitar, CurveKind.Loaded, range);
         BodeUnloaded = MiniGeometry.Bode(v.Bench is { HasUnloaded: true } ? v.Bench : null, CurveKind.Unloaded, range);
         BodeInGuitar = v.Bench is not null && v.InGuitar is not null ? MiniGeometry.Bode(v.InGuitar, CurveKind.Loaded, range) : new PointCollection();
-        // TODO(core-merge): with DnaModel every pickup has DNA (device or estimate); until then only device ratings show.
-        HasDna = v.DnaSource == DnaSource.Device;
+        // Every pickup has DNA: the Tonefinder's rating, or Pickup Lab's estimate (dashed).
+        HasDna = true;
+        if (v.DnaSource == DnaSource.Estimated)
+        {
+            RadarDash = new DoubleCollection { 3, 2 };
+            RadarHelp = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response.";
+        }
         Radar = MiniGeometry.Radar(v.Dna);
     }
 
@@ -93,6 +97,9 @@ public sealed partial class PickupCardViewModel : ObservableObject
     public PointCollection BodeUnloaded { get; }
     public PointCollection BodeInGuitar { get; }
     public PointCollection Radar { get; }
+    /// Dashed outline and tooltip when the DNA is Pickup Lab's estimate.
+    public DoubleCollection? RadarDash { get; }
+    public string? RadarHelp { get; }
     public PointCollection RadarGrid { get; } = MiniGeometry.Radar(null);
 
     public bool InCompare => _app.InCompare(Id);

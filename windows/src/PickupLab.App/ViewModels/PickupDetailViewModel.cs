@@ -3,7 +3,6 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PickupLab.App.Controls;
-using PickupLab.App.Interim; // TODO(core-merge): remove; PickupView, Fmt, Metric, Options.Resolve come from PickupLab.Core.
 using PickupLab.App.Themes;
 using PickupLab.Core;
 
@@ -30,8 +29,8 @@ public sealed partial class ConstructionFieldViewModel : ObservableObject
         // What applies when there is no override: the analyser's value, an inferred one, or nothing.
         Placeholder = baseField.Source switch
         {
-            FieldSource.Device => $"Device: {baseField.Value}",
-            FieldSource.Inferred => $"Inferred: {baseField.Value}",
+            ResolvedField.SourceKind.Device => $"Device: {baseField.Value}",
+            ResolvedField.SourceKind.Inferred => $"Inferred: {baseField.Value}",
             _ => baseField.DeviceRaw is { } raw ? $"Device: {raw}" : "Not set",
         };
         BaseSource = baseField.Source;
@@ -53,7 +52,7 @@ public sealed partial class ConstructionFieldViewModel : ObservableObject
     public bool IsList { get; }
     public string? DeviceRaw { get; }
     public string Placeholder { get; }
-    FieldSource BaseSource { get; }
+    ResolvedField.SourceKind BaseSource { get; }
     bool Unmapped { get; }
     public ObservableCollection<ChoiceItem> Choices { get; } = [];
 
@@ -66,7 +65,7 @@ public sealed partial class ConstructionFieldViewModel : ObservableObject
     public bool HasOverride => (Override ?? "").Trim().Length > 0;
     public bool ShowPlaceholder => !IsList && !HasOverride;
     /// Show the source icon when the value is the user's own over an analyser value, or straight from the analyser.
-    public bool ShowSource => HasOverride ? DeviceRaw is not null : BaseSource == FieldSource.Device;
+    public bool ShowSource => HasOverride ? DeviceRaw is not null : BaseSource == ResolvedField.SourceKind.Device;
     public string SourceGlyph => HasOverride ? "" : ""; // Contact (you) / Component (analyser)
     public string SourceHelp => HasOverride
         ? $"Your value. The analyser recorded \"{DeviceRaw ?? ""}\"; clear this to go back to it."
@@ -128,15 +127,18 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     public string Subtitle { get; private set; } = "";
     public bool HasInGuitar => _view.HasInGuitar;
     public bool CanShowUnloaded => _view.Bench?.HasUnloaded == true;
-    public double YMin => App.Library.ResponseRange.Lo;
-    public double YMax => App.Library.ResponseRange.Hi;
+    public double YMin => App.Library.ResponseRange.Lower;
+    public double YMax => App.Library.ResponseRange.Upper;
     public PointCollection DnaRadar { get; private set; } = new();
     public PointCollection DnaGrid { get; } = MiniGeometry.Radar(null, 160);
     public PointCollection DnaGridMid { get; } = MiniGeometry.Radar(null, 160, 0.5);
-    // TODO(core-merge): DnaModel estimates fill this in when the analyser didn't rate the capture.
-    public bool HasDna => _view.DnaSource == DnaSource.Device;
-    public string DnaNote => HasDna ? "Rated by the Tonefinder."
-        : "The Tonefinder did not rate this capture. Pickup Lab's estimate is not in the Windows version yet.";
+    /// Every pickup has Tone DNA: the Tonefinder's rating, or Pickup Lab's estimate (drawn dashed, as on the Mac).
+    public bool HasDna => true;
+    public bool DnaEstimated => _view.DnaSource == DnaSource.Estimated;
+    public System.Windows.Media.DoubleCollection? DnaDash => DnaEstimated ? new() { 3, 2 } : null;
+    public string DnaNote => DnaEstimated
+        ? "Estimated by Pickup Lab from the frequency response. The Tonefinder did not rate this capture."
+        : "Rated by the Tonefinder.";
 
     public bool InCompare => App.InCompare(PickupId);
     public bool InReport => App.InReport(PickupId);
@@ -173,10 +175,9 @@ public sealed partial class PickupDetailViewModel : PageViewModel
             _view.Field("wireAWG"), p.Maker, p.Model }.Where(s => s.Length > 0));
 
         // The editor shows what the analyser (or inference) says without overrides, so the user can see what clearing gives.
-        // TODO(core-merge): use Options.Resolve from Core-A.
         var device = new Dictionary<string, string>(_view.InGuitar?.DeviceConstruction ?? []);
         foreach (var (k, v) in _view.Bench?.DeviceConstruction ?? []) device[k] = v;
-        var baseFields = InterimOptions.Resolve(App.Library.Options, device, new Dictionary<string, string>(), _view.Primary.Name);
+        var baseFields = Options.Resolve(App.Library.Options, device, new Dictionary<string, string>(), _view.Primary.Name);
         Fields.Clear();
         foreach (var f in baseFields.Where(f => !f.Hidden))
         {

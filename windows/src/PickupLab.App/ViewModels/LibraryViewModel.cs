@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PickupLab.App.Interim; // TODO(core-merge): remove; Query/Library come from PickupLab.Core.
 using PickupLab.App.Services;
 
 namespace PickupLab.App.ViewModels;
@@ -37,7 +36,7 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     public IReadOnlyList<PickupSortKey> SortKeys => PickupSortKey.All;
     public ObservableCollection<FacetViewModel> Facets { get; } = [];
-    public string QueryHelp => Interim.Query.Help;
+    public string QueryHelp => PickupLab.Core.Query.Help;
     public string SearchPlaceholder => "Search, e.g. humbucker L>5 R<9k fres:2k-3k bright>=50 alnico";
 
     public bool IsEmpty => App.Library.Views.Count == 0;
@@ -135,7 +134,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     void Refresh()
     {
         if (!_ready) return;
-        var (pred, errors) = Interim.Query.Compile(Query);
+        var (pred, errors) = PickupLab.Core.Query.Compile(Query);
         QueryErrors = errors.Count == 0 ? null : string.Join(" · ", errors);
         var facets = Facets.Where(f => !string.IsNullOrEmpty(f.Selected)).ToList();
         var filtered = App.Library.Views.Where(v =>

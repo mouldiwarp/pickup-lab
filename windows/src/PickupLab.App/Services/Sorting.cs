@@ -1,5 +1,4 @@
 using System.Globalization;
-using PickupLab.App.Interim; // TODO(core-merge): remove; PickupView, Metric come from PickupLab.Core.
 using PickupLab.Core;
 
 namespace PickupLab.App.Services;

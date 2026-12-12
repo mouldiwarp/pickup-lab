@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using PickupLab.App.Interim; // TODO(core-merge): remove; PickupView comes from PickupLab.Core.
 using PickupLab.App.Themes;
 using PickupLab.Core;
 using ScottPlot;
