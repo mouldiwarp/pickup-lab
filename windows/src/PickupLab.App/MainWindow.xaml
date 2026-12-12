@@ -1,8 +1,153 @@
 <Window x:Class="PickupLab.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Pickup Lab" Width="1200" Height="780" MinWidth="900" MinHeight="600">
+        xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+        xmlns:views="clr-namespace:PickupLab.App.Views"
+        Title="Pickup Lab" Width="1280" Height="820" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ObsidianBrush}">
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+    </Window.InputBindings>
     <Grid>
-        <TextBlock x:Name="Status" Margin="24" FontSize="16" TextWrapping="Wrap" />
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Background photo (Settings > Reports > Window background) behind everything -->
+        <Image Grid.ColumnSpan="2" Source="{Binding BackgroundImage}" Stretch="UniformToFill" Opacity="{Binding BackgroundOpacity}"
+               IsHitTestVisible="False" Visibility="{Binding BackgroundImage, Converter={StaticResource NullToVisibility}}" />
+        <!-- Soft gold glow, as on the Mac -->
+        <Rectangle Grid.ColumnSpan="2" IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <RadialGradientBrush Center="0.85,0" GradientOrigin="0.85,0" RadiusX="0.6" RadiusY="0.7">
+                    <GradientStop Color="#22C5A059" Offset="0" />
+                    <GradientStop Color="#00C5A059" Offset="1" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- App name -->
+                <StackPanel DockPanel.Dock="Top" Margin="16,16,16,10">
+                    <TextBlock Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                    <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
+                </StackPanel>
+
+                <!-- Status panel and settings -->
+                <Border DockPanel.Dock="Bottom" Margin="10" Padding="10" Background="{StaticResource PanelBrush}" CornerRadius="6">
+                    <StackPanel>
+                        <DockPanel>
+                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                                     Fill="{Binding StatusState, Converter={StaticResource StatusBrush}}" />
+                            <Button DockPanel.Dock="Right" Command="{Binding EditDeviceAddressCommand}" ToolTip="Change the Tonefinder's address"
+                                    Padding="4,1" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource IconText}" FontSize="11" />
+                            </Button>
+                            <TextBlock Text="{Binding DeviceAddressText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceAddressText}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding LastSyncText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                   Visibility="{Binding LastSyncText, Converter={StaticResource NullToVisibility}}" />
+                        <Button Command="{Binding ShowUpdatesCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
+                                Background="Transparent" BorderThickness="0"
+                                Visibility="{Binding PendingUpdatesText, Converter={StaticResource NullToVisibility}}">
+                            <TextBlock Text="{Binding PendingUpdatesText}" Foreground="{StaticResource WarnBrush}" FontSize="11" />
+                        </Button>
+                        <Button Command="{Binding SyncCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE895;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                                <TextBlock Text="Sync now" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Set up device…" Command="{Binding EditDeviceAddressCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Command="{Binding OpenSettingsCommand}" ToolTip="Settings (Ctrl+,)"
+                                    Padding="4,1" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
+                            </Button>
+                            <TextBlock Text="{Binding CaptureCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Sections -->
+                <ListBox ItemsSource="{Binding SidebarItems}" SelectedItem="{Binding SelectedSidebarItem}"
+                         Background="Transparent" BorderThickness="0" Margin="6,0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Padding" Value="8,5" />
+                            <Style.Triggers>
+                                <!-- Group headers can't be selected -->
+                                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                    <Setter Property="Margin" Value="0,10,0,0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:SidebarItem}">
+                            <Grid>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" FontWeight="SemiBold"
+                                           Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}}" />
+                                <DockPanel Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" Width="22" Foreground="{StaticResource GoldBrush}" />
+                                    <Border DockPanel.Dock="Right" Background="{StaticResource GoldTintBrush}" CornerRadius="7" Padding="6,0"
+                                            Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}">
+                                        <TextBlock Text="{Binding Badge}" FontSize="11" Foreground="{StaticResource GoldBrush}" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <DockPanel Grid.Column="1">
+            <!-- The data folder couldn't be read: say so, don't crash -->
+            <Border DockPanel.Dock="Top" Background="#33E0736A" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="0,0,0,1" Padding="16,8"
+                    Visibility="{Binding LoadError, Converter={StaticResource NullToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Settings…" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Data folder problem" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+                        <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ContentControl Content="{Binding CurrentPage}" Focusable="False">
+                <ContentControl.Resources>
+                    <!-- One DataTemplate per page view model (see PageViewModel for how to add a section). -->
+                    <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+                        <views:LibraryView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
+                        <views:PickupDetailView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
+                        <views:PlaceholderView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+        </DockPanel>
+
+        <!-- Toast -->
+        <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Padding="14,8"
+                CornerRadius="16" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                IsHitTestVisible="False" Visibility="{Binding Toast, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding Toast}" Foreground="{StaticResource OffWhiteBrush}" />
+        </Border>
     </Grid>
 </Window>

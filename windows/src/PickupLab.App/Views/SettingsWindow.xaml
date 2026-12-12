@@ -1,0 +1,309 @@
+<Window x:Class="PickupLab.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="720" Height="640" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <!-- A label column and a control column, like the Mac's grouped Form. -->
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4,12,4" />
+        </Style>
+        <Style x:Key="Group" TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Footer: status, Revert, Apply -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Apply" Command="{Binding ApplyCommand}" IsDefault="True" MinWidth="80" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Revert" Command="{Binding RevertCommand}" MinWidth="80" />
+                <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <TabControl Margin="12,12,12,0">
+            <!-- Storage -->
+            <TabItem Header="Storage">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <GroupBox Header="Data folder" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Default" Command="{Binding ResetFolderCommand}" CommandParameter="data" Margin="6,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="Show" Command="{Binding ShowFolderCommand}" CommandParameter="data" Margin="6,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding ChooseFolderCommand}" CommandParameter="data" Margin="6,0,0,0" />
+                                    <TextBox Text="{Binding Draft.DataRoot, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding DataFolderHelp}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Locations (optional overrides)" Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Raw captures" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Column="1" Text="{Binding Draft.RawFolder, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Paths.Raw}" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button Content="Choose…" Command="{Binding ChooseFolderCommand}" CommandParameter="raw" Margin="6,0,0,0" />
+                                    <Button Content="Show" Command="{Binding ShowFolderCommand}" CommandParameter="raw" Margin="6,0,0,0" />
+                                    <Button Content="Default" Command="{Binding ResetFolderCommand}" CommandParameter="raw" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="1" Text="Reports (PDF)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Draft.ReportsFolder, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Paths.Reports}" />
+                                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
+                                    <Button Content="Choose…" Command="{Binding ChooseFolderCommand}" CommandParameter="reports" Margin="6,0,0,0" />
+                                    <Button Content="Show" Command="{Binding ShowFolderCommand}" CommandParameter="reports" Margin="6,0,0,0" />
+                                    <Button Content="Default" Command="{Binding ResetFolderCommand}" CommandParameter="reports" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="2" Text="Backups folder" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Draft.BackupsFolder, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Paths.Backups}" />
+                                <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal">
+                                    <Button Content="Choose…" Command="{Binding ChooseFolderCommand}" CommandParameter="backups" Margin="6,0,0,0" />
+                                    <Button Content="Show" Command="{Binding ShowFolderCommand}" CommandParameter="backups" Margin="6,0,0,0" />
+                                    <Button Content="Default" Command="{Binding ResetFolderCommand}" CommandParameter="backups" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="3" Text="Backups to keep (1–500)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Width="80" HorizontalAlignment="Left" Text="{Binding Draft.BackupsToKeep}" />
+                                <TextBlock Grid.Row="4" Grid.ColumnSpan="3" Text="{Binding LocationsHelp}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            </Grid>
+                        </GroupBox>
+                        <TextBlock Style="{StaticResource Caption}">
+                            <Run Text="Settings file: " /><Run Text="{Binding SettingsFilePath, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Device -->
+            <TabItem Header="Device">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <GroupBox Header="Tonefinder" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Address" Style="{StaticResource Caption}" />
+                                        <TextBox Text="{Binding Draft.DeviceHost, UpdateSourceTrigger=PropertyChanged}" ToolTip="e.g. 192.168.1.50 or tonefinder.local" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                        <TextBlock Text="Port" Style="{StaticResource Caption}" />
+                                        <TextBox Text="{Binding Draft.DevicePort}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Test connection" Command="{Binding TestConnectionCommand}" VerticalAlignment="Bottom" Margin="8,0,0,3" />
+                                </Grid>
+                                <TextBlock Text="{Binding TestResult}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Visibility="{Binding TestResult, Converter={StaticResource NullToVisibility}}" />
+                                <TextBlock Text="{Binding DeviceHelp}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Connection" Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="File list timeout (1–60 s)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Column="1" Text="{Binding Draft.ListTimeoutSeconds}" />
+                                <TextBlock Grid.Row="1" Text="Download timeout (2–120 s)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Draft.DownloadTimeoutSeconds}" />
+                                <TextBlock Grid.Row="2" Text="Retries (0–5)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Draft.Retries}" />
+                                <TextBlock Grid.Row="3" Text="Pause between downloads (0–5000 ms)" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Draft.DelayBetweenDownloadsMs}" />
+                            </Grid>
+                        </GroupBox>
+                        <GroupBox Header="Automatic sync" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Check for new files" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Width="180" HorizontalAlignment="Left" ItemsSource="{Binding AutoSyncChoices}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Draft.AutoSyncMinutes}" />
+                                </DockPanel>
+                                <CheckBox Content="Sync when the app opens" IsChecked="{Binding Draft.SyncOnLaunch}" />
+                                <CheckBox Content="Notify when new captures arrive" IsChecked="{Binding Draft.NotifyOnNewCaptures}" />
+                                <TextBlock Text="{Binding SyncHelp}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Full check" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Full check" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Width="180" HorizontalAlignment="Left" ItemsSource="{Binding FullCheckChoices}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Draft.FullCheckHours}" />
+                                </DockPanel>
+                                <CheckBox Content="Ask before applying changed files" IsChecked="{Binding Draft.AskBeforeApplyingUpdates}" />
+                                <DockPanel Margin="0,4,0,0">
+                                    <Button DockPanel.Dock="Right" Content="Run full check now" Command="{Binding FullCheckNowCommand}" />
+                                    <TextBlock Style="{StaticResource Secondary}" VerticalAlignment="Center">
+                                        <Run Text="Last full check: " /><Run Text="{Binding LastFullCheckText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DockPanel>
+                                <TextBlock Text="{Binding FullCheckHelp}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Captures -->
+            <TabItem Header="Captures">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <GroupBox Header="In-guitar captures" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <TextBlock Text="Name prefixes (comma separated)" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding PrefixesText, UpdateSourceTrigger=PropertyChanged}" ToolTip="G_, G-" />
+                                <CheckBox Content="Also use the device's GUITAR TEST flag" IsChecked="{Binding Draft.InGuitar.HonourDeviceFlag}" />
+                                <Button Content="Re-apply to existing captures" Command="{Binding ReapplyInGuitarRuleCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding CapturesHelp}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Reports -->
+            <TabItem Header="Reports">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <GroupBox Header="Branding" Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Company name" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Column="1" Text="{Binding Draft.CompanyName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Shown on the cover and footer" />
+                                <TextBlock Grid.Row="1" Text="Logo" Style="{StaticResource RowLabel}" />
+                                <DockPanel Grid.Row="1" Grid.Column="1">
+                                    <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding ChooseLogoCommand}" Margin="6,0,0,0" />
+                                    <TextBox Text="{Binding Draft.LogoPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="PNG, JPEG or PDF" />
+                                </DockPanel>
+                                <TextBlock Grid.Row="2" Text="Footer text" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Draft.ReportFooter, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Row="3" Text="Sign-off line" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Draft.ReportSignOff, UpdateSourceTrigger=PropertyChanged}" ToolTip="e.g. Measured and voiced by …" />
+                            </Grid>
+                        </GroupBox>
+                        <GroupBox Header="Window background" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <CheckBox x:Name="ShowBackground" Content="Show background" IsChecked="{Binding Draft.ShowBackground}" />
+                                <DockPanel IsEnabled="{Binding IsChecked, ElementName=ShowBackground}">
+                                    <TextBlock Text="Photo" Style="{StaticResource RowLabel}" />
+                                    <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding ChooseBackgroundCommand}" Margin="6,0,0,0" />
+                                    <TextBox Text="{Binding Draft.BackgroundImagePath, UpdateSourceTrigger=PropertyChanged}" ToolTip="Optional PNG or JPEG" />
+                                </DockPanel>
+                                <DockPanel IsEnabled="{Binding IsChecked, ElementName=ShowBackground}">
+                                    <TextBlock Style="{StaticResource RowLabel}">
+                                        <Run Text="Photo strength " /><Run Text="{Binding Value, ElementName=Strength, Converter={StaticResource Percent}, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <Slider x:Name="Strength" Minimum="0" Maximum="0.8" VerticalAlignment="Center"
+                                            Value="{Binding Draft.BackgroundOpacity}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Output" Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="Paper" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Width="140" HorizontalAlignment="Left" ItemsSource="{Binding PaperChoices}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Draft.Paper}" />
+                                </DockPanel>
+                                <CheckBox Content="Open the PDF after export" IsChecked="{Binding Draft.OpenPdfAfterExport}" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Load model -->
+            <TabItem Header="Load model">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <GroupBox Header="Standard guitar load" Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Cable capacitance" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Column="1" Text="{Binding Draft.Load.CablePf}" />
+                                <TextBlock Grid.Column="2" Text="pF (0–3000)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <TextBlock Grid.Row="1" Text="Volume pot" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Draft.Load.VolumeKohm}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="kΩ (0 = none)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <TextBlock Grid.Row="2" Text="Tone pot" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Draft.Load.ToneKohm}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="kΩ (0–1000)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <TextBlock Grid.Row="3" Text="Tone capacitor" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Draft.Load.ToneCapNf}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" Text="nF (0 = none)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <TextBlock Grid.Row="4" Text="Amp input impedance" Style="{StaticResource RowLabel}" />
+                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Draft.Load.AmpInputKohm}" />
+                                <TextBlock Grid.Row="4" Grid.Column="2" Text="kΩ (100–10000)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <Button Grid.Row="5" Grid.ColumnSpan="3" Content="Restore standard values" Command="{Binding RestoreStandardLoadCommand}"
+                                        HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            </Grid>
+                        </GroupBox>
+                        <TextBlock Text="{Binding LoadHelp}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Not built yet on Windows -->
+            <TabItem Header="Dropdowns">
+                <TextBlock Margin="16" Style="{StaticResource Secondary}" TextWrapping="Wrap"
+                           Text="Coming soon. Editing the dropdown lists is not in the Windows version yet. Lists edited on a Mac are read from the data folder's config/ as usual." />
+            </TabItem>
+            <TabItem Header="Maintenance">
+                <TextBlock Margin="16" Style="{StaticResource Secondary}" TextWrapping="Wrap"
+                           Text="Coming soon. Rebuild, export, import and restoring snapshots are not in the Windows version yet." />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

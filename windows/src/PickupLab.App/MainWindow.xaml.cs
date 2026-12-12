@@ -1,14 +1,20 @@
+using System.ComponentModel;
 using System.Windows;
-using PickupLab.Core;
+using PickupLab.App.ViewModels;
 
 namespace PickupLab.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow() => InitializeComponent();
+
+    /// Closing with unsaved pickup edits asks first, as leaving the page does.
+    protected override void OnClosing(CancelEventArgs e)
     {
-        InitializeComponent();
-        var cfg = AppConfigStore.Load();
-        Status.Text = $"Pickup Lab for Windows\nData folder: {new DataPaths(cfg).Root}\nDevice: {cfg.DeviceBaseDescription}";
+        if (DataContext is AppViewModel { CurrentPage: PickupDetailViewModel { IsDirty: true } d } &&
+            MessageBox.Show(this, $"Discard your unsaved changes to {d.Name}?", "Unsaved changes",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            e.Cancel = true;
+        base.OnClosing(e);
     }
 }
