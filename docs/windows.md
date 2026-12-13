@@ -52,8 +52,8 @@ the network **Private**: Settings → Network & internet → your connection →
 
 ## PDF reports
 
-Reports are made with [QuestPDF](https://www.questpdf.com/) under its Community licence, which is free for individuals,
-open-source projects and businesses with under $1M annual revenue. Charts in Windows reports are high-resolution
+Reports are drawn with [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT licence), the same drawing for the PDF and
+the on-screen preview, so what you see is what prints. Charts in Windows reports are high-resolution
 pictures rather than vector drawings, so they look the same on screen and when printed but don't scale endlessly.
 
 ## Not on Windows yet

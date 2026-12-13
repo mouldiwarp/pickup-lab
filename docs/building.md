@@ -126,7 +126,7 @@ search and formatting.
 ```
 windows/src/PickupLab.Core/   net10.0 class library: the port of PickupLabCore (builds and tests on macOS too)
 windows/src/PickupLab.App/    WPF app (net10.0-windows)
-windows/src/PickupLab.Reports/ PDF reports (QuestPDF), net10.0 so its tests run on macOS
+windows/src/PickupLab.Reports/ PDF reports (SkiaSharp), net10.0 so its tests run on macOS
 windows/tests/                xUnit tests against shared/golden and shared/library-sample
 windows/build/                build-windows.ps1: self-contained win-x64 and win-arm64 zips
 ```

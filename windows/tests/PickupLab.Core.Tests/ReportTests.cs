@@ -70,6 +70,25 @@ public class ReportTests
     }
 
     [Fact]
+    public void LongNotesRunOnToAnotherPage()
+    {
+        using var root = new TempRoot();
+        var (store, lib) = SampleLibrary(root);
+        var spec = ReportSpec.Create([lib.Views[0].Id]);
+        spec.Sections = new ReportSections { Cover = false, PerPickup = true, Comparison = false, LoadModel = false, Glossary = false };
+        var config = new AppConfig();
+        Assert.Single(ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36));
+
+        lib.Views[0].Pickup.Notes = string.Join(" ", Enumerable.Repeat("Wound a little hotter than the neck to balance the output.", 60));
+        Assert.Equal(2, ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36).Count);
+
+        // Notes longer than a page aren't cut off: they carry on over the following pages.
+        lib.Views[0].Pickup.Notes = string.Join("\n", Enumerable.Repeat("Wound a little hotter than the neck to balance the output.", 200));
+        Assert.True(ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36).Count >= 4);
+        AssertPdf(ReportExporter.Export(store, spec, lib, config));
+    }
+
+    [Fact]
     public void UniqueFileNameCountsUp()
     {
         using var root = new TempRoot();

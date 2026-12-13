@@ -4,6 +4,16 @@ What's planned after 0.3.0, roughly in order. Each item ships in both apps in th
 in-app help, PARITY.md and the changelog updated (see CLAUDE.md), and is tested on a Mac and a Windows PC before
 release.
 
+## Status (branch `roadmap-0.4`, not released)
+
+| Item | State |
+| --- | --- |
+| 1. Find Similar ring highlight | Built in both apps. Mac checked; Windows builds, to check on a PC. |
+| 2. Sound Target live radar | Built in both apps. Mac checked; Windows builds, to check on a PC. |
+| 3. Documentation screenshots | Script ready (`tools/demo/screenshots.sh`); the images still need retaking on a Mac with Screen Recording allowed. |
+| 4. Save to Tonefinder | Not started: waiting on the Tonefinder team. |
+| 5. Windows signing | Step 1 done (QuestPDF replaced with SkiaSharp). Steps 2 and 3 need the SignPath application. |
+
 ## 1. Find Similar: ring highlight (0.4)
 
 Idea from the Tonefinder team's Windows version. Their 0.2.9 build was checked
@@ -65,6 +75,11 @@ sliders move.
 The images in `docs/images/` date from before 0.3.0, so the charts don't show 20 kHz or peak labels. Retake them from a
 sample library (never the owner's), after items 1 and 2 so `similar.png` and `soundtarget.png` are only taken once.
 
+`tools/demo/screenshots.sh` does this: it makes twelve made-up pickups, serves them from a stand-in analyser on
+127.0.0.1, syncs them into a scratch library with its own copy of the app, and captures each section's window at
+1440×900. Run it on a Mac with Screen Recording allowed for the terminal, then check the images and commit them.
+`import-backup.png` and `updates.png` need hand-made state and aren't covered.
+
 ## 4. Save to Tonefinder (waiting on the Tonefinder team)
 
 Writing files back to the analyser. On hold until the team confirms how the device handles uploads:
@@ -85,7 +100,10 @@ Until then Pickup Lab only reads from the device, apart from deleting files that
 
 The free SignPath Foundation route, as the final Windows step.
 
-1. Replace QuestPDF in `windows/src/PickupLab.Reports` with PDFsharp/MigraDoc. QuestPDF isn't OSI-licensed, which would
-   block the SignPath application. The report must look the same as before.
+1. ~~Replace QuestPDF in `windows/src/PickupLab.Reports`.~~ Done. QuestPDF isn't OSI-licensed, which would have blocked
+   the SignPath application. The plan said PDFsharp/MigraDoc, but the report is now drawn with SkiaSharp (MIT) instead:
+   the app already ships it for charts, it writes PDFs, and the same drawing makes the preview images, which PDFsharp
+   can't. `Layout.cs` is a small layout kit (text, rows, tables, pictures, page breaks). Same pages, sizes and wording;
+   checked against the QuestPDF output page by page. To check on a PC: Segoe UI and Georgia in the PDF, and the preview.
 2. Apply to SignPath Foundation, then add signing to `.github/workflows/release.yml`.
 3. Remove the SmartScreen "Run anyway" step from `docs/windows.md`.

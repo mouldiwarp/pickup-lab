@@ -1,26 +1,27 @@
 using System.Globalization;
 using PickupLab.Core;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
+using SkiaSharp;
 using static PickupLab.Reports.ReportStyle;
 
 namespace PickupLab.Reports;
 
-/// The printed report: port of ReportDocument.swift (same pages, layout and wording), drawn with QuestPDF on white
+/// The printed report: port of ReportDocument.swift (same pages, layout and wording), drawn with SkiaSharp on white
 /// paper with brand accents. Pages: cover, one per pickup, comparison (2+ pickups), the modelled guitar load, glossary.
-public sealed class ReportDocument : IDocument
+/// The same drawing writes the PDF and the preview images.
+public sealed class ReportDocument
 {
     public ReportSpec Spec { get; }
     public IReadOnlyList<PickupView> Views { get; }
     public AppConfig Config { get; }
-    /// Logo bytes (PNG, JPEG, WebP, …) or SVG text; null shows the company name instead.
+    /// Logo bytes (PNG, JPEG or WebP); null, or a format that can't be drawn, shows the company name instead.
     public byte[]? Logo { get; }
     /// Shared dB scale for measured responses (the library's), so pages match the app.
     public (double Lower, double Upper)? ResponseRange { get; }
 
     readonly float _pageWidth, _pageHeight;
-    float ContentWidth => _pageWidth - 80;
+    float ContentWidth => _pageWidth - 2 * SideMargin;
+
+    const float SideMargin = 40, HeaderHeight = 3, ContentTop = 28, ContentBottom = 8;
 
     public ReportDocument(ReportSpec spec, IReadOnlyList<PickupView> views, AppConfig config, byte[]? logo = null,
                           (double Lower, double Upper)? responseRange = null)
@@ -34,208 +35,248 @@ public sealed class ReportDocument : IDocument
         (_pageWidth, _pageHeight) = ((float)w, (float)h);
     }
 
-    public DocumentMetadata GetMetadata() => new()
-    {
-        Title = Spec.Title,
-        Author = Config.CompanyName.Length > 0 ? Config.CompanyName : "Pickup Lab",
-        Creator = "Pickup Lab",
-        Producer = "Pickup Lab",
-    };
+    // MARK: pages
 
-    public DocumentSettings GetSettings() => new() { CompressDocument = true };
+    /// One section's page: blocks from the top, with space between them, and optionally one block kept at the foot
+    /// (the sign-off). A section that doesn't fit runs on to further pages.
+    sealed record Section(List<Block> Items, float Spacing, Block? Foot = null);
 
-    /// Page bodies in order. Footer numbering counts these (an overflowing page adds to the total, as it should).
-    List<Action<IContainer>> Pages()
+    /// One printed page: blocks with their tops, and the page's foot block.
+    sealed record Page(List<(Block Block, float Y)> Placed, (Block Block, float Y)? Foot);
+
+    List<Func<Section>> Sections()
     {
-        var pages = new List<Action<IContainer>>();
+        var pages = new List<Func<Section>>();
         if (Spec.Sections.Cover) pages.Add(Cover);
         if (Spec.Sections.PerPickup)
-            for (var i = 0; i < Views.Count; i++) { var idx = i; pages.Add(c => PickupPage(c, Views[idx], idx)); }
+            for (var i = 0; i < Views.Count; i++) { var idx = i; pages.Add(() => PickupPage(Views[idx], idx)); }
         if (Spec.Sections.Comparison && Views.Count > 1) pages.Add(Comparison);
         if (Spec.Sections.LoadModel) pages.Add(LoadPage);
         if (Spec.Sections.Glossary) pages.Add(Glossary);
         return pages;
     }
 
-    /// True when the spec's sections produce no page at all (QuestPDF can't write an empty document).
-    public bool IsEmpty => Pages().Count == 0;
+    /// True when the spec's sections produce no page at all.
+    public bool IsEmpty => Sections().Count == 0;
 
-    public void Compose(IDocumentContainer container)
+    float FooterHeight => 0.5f + 16 + new Text("0", Small).Height(100) + 16;
+    float BodyTop => HeaderHeight + ContentTop;
+    float BodyBottom => _pageHeight - FooterHeight - ContentBottom;
+
+    /// Lays the sections out on pages. Text that doesn't fit runs on to the next page; any other block that doesn't
+    /// fit moves there whole (and one taller than a whole page is cut off at its foot).
+    List<Page> Paginate()
     {
-        foreach (var body in Pages())
+        var pages = new List<Page>();
+        var width = ContentWidth;
+        foreach (var make in Sections())
         {
-            container.Page(page =>
+            var section = make();
+            var placed = new List<(Block, float)>();
+            var y = BodyTop;
+            var queue = new Queue<Block>(section.Items);
+            while (queue.TryDequeue(out var block))
             {
-                page.Size(_pageWidth, _pageHeight, Unit.Point);
-                page.Margin(0);
-                page.PageColor(Colors.White);
-                page.DefaultTextStyle(t => t.FontFamily(Sans).FontSize(10).FontColor(Ink));
-                page.Header().Height(3).Background(Gold);
-                page.Content().PaddingHorizontal(40).PaddingTop(28).PaddingBottom(8).Element(body);
-                page.Footer().PaddingHorizontal(40).Column(col =>
+                var h = block.Height(width);
+                if (y + h > BodyBottom)
                 {
-                    col.Item().LineHorizontal(0.5f).LineColor(Rule);
-                    col.Item().PaddingVertical(16).Row(row =>
+                    // Text runs on to the next page; anything else moves there whole.
+                    if (block.Split(width, BodyBottom - y) is { } parts)
                     {
-                        row.RelativeItem().Text(FooterText).FontSize(8).FontColor(Muted).ClampLines(1);
-                        row.AutoItem().Text(t =>
+                        placed.Add((parts.First, y));
+                        pages.Add(new Page(placed, null));
+                        (placed, y) = ([], BodyTop);
+                        queue = new Queue<Block>([parts.Next, .. queue]);
+                        continue;
+                    }
+                    if (placed.Count > 0)
+                    {
+                        pages.Add(new Page(placed, null));
+                        (placed, y) = ([], BodyTop);
+                        if (y + h > BodyBottom && block.Split(width, BodyBottom - y) is not null)
                         {
-                            t.DefaultTextStyle(s => s.FontSize(8).FontColor(Muted).EnableFontFeature("tnum"));
-                            t.CurrentPageNumber();
-                            t.Span(" / ");
-                            t.TotalPages();
-                        });
-                    });
-                });
-            });
+                            queue = new Queue<Block>([block, .. queue]);
+                            continue;
+                        }
+                    }
+                }
+                placed.Add((block, y));
+                y += h + section.Spacing;
+            }
+            (Block, float)? foot = null;
+            if (section.Foot is { } f)
+            {
+                var h = f.Height(width);
+                if (placed.Count > 0 && y - section.Spacing + h > BodyBottom)
+                {
+                    pages.Add(new Page(placed, null));
+                    placed = [];
+                }
+                foot = (f, BodyBottom - h);
+            }
+            pages.Add(new Page(placed, foot));
         }
+        return pages;
     }
+
+    void DrawPage(SKCanvas canvas, Page page, int number, int total)
+    {
+        canvas.Clear(SKColors.White);
+        using (var gold = new SKPaint { Color = SKColor.Parse(Gold) })
+            canvas.DrawRect(0, 0, _pageWidth, HeaderHeight, gold);
+
+        canvas.Save();
+        canvas.ClipRect(SKRect.Create(0, BodyTop, _pageWidth, BodyBottom - BodyTop));
+        foreach (var (block, y) in page.Placed) block.Draw(canvas, SideMargin, y, ContentWidth);
+        if (page.Foot is { } foot) foot.Block.Draw(canvas, SideMargin, foot.Y, ContentWidth);
+        canvas.Restore();
+
+        var footer = new Column(0,
+            new Box(0.5f, Rule),
+            new Frame(new Row(8, VAlign.Top,
+                (new Sizing.Relative(), new Text(FooterText, Small, maxLines: 1)),
+                (new Sizing.Auto(), new Text($"{number} / {total}", Small)))) { Top = 16, Bottom = 16 });
+        footer.Draw(canvas, SideMargin, _pageHeight - FooterHeight, ContentWidth);
+    }
+
+    static TextStyle Small => Sans(8, Muted);
 
     public string FooterText =>
         string.Join("  ·  ", new[] { Config.CompanyName, Config.ReportFooter, Spec.Serial.Length == 0 ? "" : $"Serial {Spec.Serial}" }
             .Where(s => s.Length > 0));
 
+    // MARK: output
+
+    /// Writes the PDF.
+    public void GeneratePdf(string path)
+    {
+        var pages = Paginate();
+        using var stream = File.Create(path);
+        var metadata = new SKDocumentPdfMetadata
+        {
+            Title = Spec.Title,
+            Author = Config.CompanyName.Length > 0 ? Config.CompanyName : "Pickup Lab",
+            Creator = "Pickup Lab",
+            Producer = "Pickup Lab",
+            Creation = DateTime.Now,
+            Modified = DateTime.Now,
+            RasterDpi = 300,
+            EncodingQuality = 101,
+        };
+        using var doc = SKDocument.CreatePdf(stream, metadata);
+        for (var i = 0; i < pages.Count; i++)
+        {
+            var canvas = doc.BeginPage(_pageWidth, _pageHeight);
+            DrawPage(canvas, pages[i], i + 1, pages.Count);
+            doc.EndPage();
+        }
+        doc.Close();
+    }
+
+    /// The pages as PNG images at the given resolution, for the on-screen preview.
+    public IReadOnlyList<byte[]> GenerateImages(int dpi)
+    {
+        var pages = Paginate();
+        var scale = dpi / 72f;
+        var images = new List<byte[]>();
+        for (var i = 0; i < pages.Count; i++)
+        {
+            using var bitmap = new SKBitmap((int)Math.Ceiling(_pageWidth * scale), (int)Math.Ceiling(_pageHeight * scale));
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Scale(scale);
+            DrawPage(canvas, pages[i], i + 1, pages.Count);
+            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+            images.Add(data.ToArray());
+        }
+        return images;
+    }
+
     // MARK: cover
 
-    void Cover(IContainer container) => container.Column(col =>
+    Section Cover()
     {
-        col.Item().Height(330).Background(CoverBackground).AlignCenter().AlignMiddle().Padding(30).Column(inner =>
+        Block brand;
+        if (Logo is { Length: > 0 } bytes && Picture.TryDecode(bytes, 300, 150) is { } logo) brand = new Center(logo);
+        else if (Config.CompanyName.Length > 0)
+            brand = new Text(Config.CompanyName.ToUpperInvariant(), Serif(30, Gold).Light with { LetterSpacing = 6f / 30 }, HAlign.Center);
+        else brand = new Gap(0);
+        var banner = new Frame(new Column(14,
+            brand,
+            new Center(new Box(1.5f, Gold, 60)),
+            new Text(Spec.Title, Serif(20, OffWhite), HAlign.Center)))
         {
-            inner.Spacing(14);
-            if (LogoElement() is { } logo) inner.Item().AlignCenter().MaxWidth(300).MaxHeight(150).Element(logo);
-            else if (Config.CompanyName.Length > 0)
-                inner.Item().AlignCenter().Text(Config.CompanyName.ToUpperInvariant())
-                    .FontFamily(Serif).FontSize(30).Light().LetterSpacing(6f / 30).FontColor(Gold);
-            inner.Item().AlignCenter().Width(60).Height(1.5f).Background(Gold);
-            inner.Item().AlignCenter().Text(Spec.Title).FontFamily(Serif).FontSize(20).FontColor(OffWhite);
-        });
-        col.Item().PaddingTop(28).Column(body =>
-        {
-            body.Spacing(18);
-            var rows = new (string, string)[]
-            {
-                ("Prepared for", Spec.Customer), ("Build", Spec.Build), ("Guitar", Spec.Guitar), ("Serial", Spec.Serial),
-                ("Date", Fmt.Day(Spec.CreatedAt)), ("Pickups", string.Join(", ", Views.Select(v => v.Name))),
-            }.Where(r => r.Item2.Length > 0).ToList();
-            body.Item().Table(t =>
-            {
-                t.ColumnsDefinition(c => { c.ConstantColumn(110); c.RelativeColumn(); });
-                foreach (var (k, v) in rows)
-                {
-                    t.Cell().PaddingBottom(9).PaddingRight(26).AlignBottom()
-                        .Text(k.ToUpperInvariant()).FontSize(8.5f).SemiBold().LetterSpacing(1f / 8.5f).FontColor(Muted);
-                    t.Cell().PaddingBottom(9).Text(v).FontSize(12).FontColor(Ink);
-                }
-            });
-            if (Spec.Voicing.Length > 0)
-                body.Item().Column(v =>
-                {
-                    v.Spacing(6);
-                    v.Item().Element(c => SectionTitle(c, "Voicing"));
-                    v.Item().Text(Spec.Voicing).FontSize(11).FontColor(Ink).LineHeight(1.3f);
-                });
-        });
-        SignOff(col);
-    });
+            Background = CoverBackground, FixedHeight = 330, Fill = true, VAlign = VAlign.Middle,
+        }.Pad(30);
 
-    /// The logo as an element, or null when there is none or it can't be decoded.
-    Action<IContainer>? LogoElement()
-    {
-        if (Logo is not { Length: > 0 } bytes) return null;
-        try
+        var rows = new (string, string)[]
         {
-            var head = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512)).TrimStart('﻿', ' ', '\r', '\n', '\t');
-            if (head.StartsWith("<svg", StringComparison.OrdinalIgnoreCase) || (head.StartsWith("<?xml", StringComparison.Ordinal) && head.Contains("<svg", StringComparison.Ordinal)))
+            ("Prepared for", Spec.Customer), ("Build", Spec.Build), ("Guitar", Spec.Guitar), ("Serial", Spec.Serial),
+            ("Date", Fmt.Day(Spec.CreatedAt)), ("Pickups", string.Join(", ", Views.Select(v => v.Name))),
+        }.Where(r => r.Item2.Length > 0).ToList();
+        var table = new Table([new Sizing.Fixed(110), new Sizing.Relative()],
+            rows.Select(r => new Block[]
             {
-                var svg = SvgImage.FromText(System.Text.Encoding.UTF8.GetString(bytes));
-                return c => c.Svg(svg).FitArea();
-            }
-            var image = Image.FromBinaryData(bytes);
-            return c => c.Image(image).FitArea();
-        }
-        catch
-        {
-            return null;
-        }
+                new Frame(new Text(r.Item1.ToUpperInvariant(), Sans(8.5f, Muted).SemiBold with { LetterSpacing = 1f / 8.5f }))
+                    { Bottom = 9, Right = 26, VAlign = VAlign.Bottom },
+                new Frame(new Text(r.Item2, Sans(12))) { Bottom = 9 },
+            }).ToList());
+        Block? voicing = Spec.Voicing.Length > 0
+            ? new Column(6, SectionTitle("Voicing"), new Text(Spec.Voicing, Sans(11) with { LineHeight = 1.3f }))
+            : null;
+        var body = new Frame(new Column(18, table, voicing)) { Top = 28 };
+        return new Section([banner, body], 0, SignOff());
     }
 
-    void SignOff(ColumnDescriptor col)
-    {
-        // The last item takes the space left, so the sign-off sits at the foot of the page (Spacer() in SwiftUI).
-        if (Config.ReportSignOff.Length == 0) return;
-        col.Item().ExtendVertical().AlignBottom()
-            .Text(Config.ReportSignOff).FontFamily(Serif).FontSize(11).Italic().FontColor(Muted);
-    }
+    Block? SignOff() => Config.ReportSignOff.Length == 0
+        ? null
+        : new Text(Config.ReportSignOff, Serif(11, Muted) with { Italic = true });
 
     // MARK: per pickup
 
-    void PickupPage(IContainer container, PickupView v, int i)
+    Section PickupPage(PickupView v, int i)
     {
         var c = v.Bench ?? v.Primary;
         var color = PickupColor(i);
-        container.Column(col =>
-        {
-            col.Spacing(14);
-            col.Item().Row(row =>
-            {
-                row.Spacing(8);
-                row.AutoItem().AlignMiddle().Width(10).Height(10).CornerRadius(5).Background(color);
-                row.AutoItem().AlignMiddle().Text(v.Name).FontFamily(Serif).FontSize(22).SemiBold().FontColor(Ink);
-                if (v.HasInGuitar && !v.HasBench) row.AutoItem().AlignMiddle().Element(InGuitarBadge);
-                row.RelativeItem().AlignRight().AlignMiddle().Text(Fmt.Day(c.SortDate)).FontSize(10).FontColor(Muted);
-            });
-            var sub = new[] { v.Field("pickupType"), v.Field("position"), v.Pickup.Maker, v.Pickup.Model }.Where(s => s.Length > 0).ToList();
-            if (sub.Count > 0) col.Item().PaddingTop(-6).Text(string.Join(" · ", sub)).FontSize(11).FontColor(Muted);
+        var items = new List<Block>();
 
-            col.Item().Row(row =>
-            {
-                row.Spacing(18);
-                row.RelativeItem().Column(k =>
-                {
-                    k.Spacing(6);
-                    k.Item().Element(x => SectionTitle(x, "Construction"));
-                    var rows = v.VisibleFields.Where(f => f.Value.Length > 0).Select(f => (f.Label, f.Value)).ToList();
-                    if (v.Pickup.Serial.Length > 0) rows.Add(("Serial", v.Pickup.Serial));
-                    k.Item().Element(x => SpecTable(x, rows));
-                });
-                row.ConstantItem(190).Column(k =>
-                {
-                    var estimated = v.DnaSource == DnaSource.Estimated;
-                    k.Spacing(6);
-                    k.Item().Element(x => SectionTitle(x, "Tone DNA" + (estimated ? " (estimated)" : "")));
-                    k.Item().Width(190).Height(190).Image(ReportCharts.Radar([new RadarEntry(v.Dna, color, estimated)], 190)).FitArea();
-                    k.Item().Text(estimated
-                            ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
-                            : "Rated by the Tonefinder analyser.")
-                        .FontSize(7.5f).FontColor(Muted);
-                });
-            });
-            col.Item().Column(k =>
-            {
-                k.Spacing(6);
-                k.Item().Element(x => SectionTitle(x, "Key figures"));
-                k.Item().Element(x => KeyFigures(x, v));
-            });
-            col.Item().Column(k =>
-            {
-                k.Spacing(6);
-                k.Item().Element(x => SectionTitle(x, "Frequency response"));
-                k.Item().Height(190).Image(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, 190, showLegend: true, yDomain: ResponseRange)).FitArea();
-            });
-            var measurements = MeasurementRows(v);
-            col.Item().Column(k =>
-            {
-                k.Spacing(6);
-                k.Item().Element(x => SectionTitle(x, "Other measurements"));
-                k.Item().Element(x => SpecTable(x, measurements, columns: 2));
-            });
-            if (v.Pickup.Notes.Length > 0) col.Item().Text(v.Pickup.Notes).FontSize(10).FontColor(Ink);
-        });
+        var title = new List<(Sizing, Block)>
+        {
+            (new Sizing.Auto(), new Box(10, color, 10, cornerRadius: 5)),
+            (new Sizing.Auto(), new Text(v.Name, Serif(22).SemiBold)),
+        };
+        if (v.HasInGuitar && !v.HasBench) title.Add((new Sizing.Auto(), InGuitarBadge()));
+        title.Add((new Sizing.Relative(), new Text(Fmt.Day(c.SortDate), Sans(10, Muted), HAlign.Right)));
+        items.Add(new Row(8, VAlign.Middle, title.ToArray()));
+
+        var sub = new[] { v.Field("pickupType"), v.Field("position"), v.Pickup.Maker, v.Pickup.Model }.Where(s => s.Length > 0).ToList();
+        if (sub.Count > 0) items.Add(new Frame(new Text(string.Join(" · ", sub), Sans(11, Muted))) { Top = -6 });
+
+        var rows = v.VisibleFields.Where(f => f.Value.Length > 0).Select(f => (f.Label, f.Value)).ToList();
+        if (v.Pickup.Serial.Length > 0) rows.Add(("Serial", v.Pickup.Serial));
+        var estimated = v.DnaSource == DnaSource.Estimated;
+        items.Add(new Row(18,
+            (new Sizing.Relative(), new Column(6, SectionTitle("Construction"), SpecTable(rows))),
+            (new Sizing.Fixed(190), new Column(6,
+                SectionTitle("Tone DNA" + (estimated ? " (estimated)" : "")),
+                Picture.Png(ReportCharts.Radar([new RadarEntry(v.Dna, color, estimated)], 190), 190, 190),
+                new Text(estimated
+                        ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
+                        : "Rated by the Tonefinder analyser.",
+                    Sans(7.5f, Muted))))));
+
+        items.Add(new Column(6, SectionTitle("Key figures"), KeyFigures(v)));
+        items.Add(new Column(6, SectionTitle("Frequency response"),
+            Picture.Png(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, 190, showLegend: true, yDomain: ResponseRange), 190)));
+        items.Add(new Column(6, SectionTitle("Other measurements"), SpecTable(MeasurementRows(v), columns: 2)));
+        if (v.Pickup.Notes.Length > 0) items.Add(new Text(v.Pickup.Notes, Sans(10)));
+        return new Section(items, 14);
     }
 
-    static void InGuitarBadge(IContainer c) =>
-        c.Background(Color.FromHex(ReportStyle.InGuitar).WithAlpha(0.2f)).CornerRadius(3).PaddingHorizontal(5).PaddingVertical(2)
-            .Text("IN GUITAR · LOADED").FontSize(9).Bold().FontColor(ReportStyle.InGuitar);
+    static Block InGuitarBadge() =>
+        new Frame(new Text("IN GUITAR · LOADED", Sans(9, ReportStyle.InGuitar).Bold))
+        {
+            Background = ReportStyle.InGuitar, BackgroundOpacity = 0.2f, CornerRadius = 3,
+        }.Pad(5, 2);
 
     /// BodeSeries.forView with the in-guitar curve in the darker print amber.
     public static List<ReportSeries> PrintSeries(PickupView v, string color)
@@ -280,7 +321,7 @@ public sealed class ReportDocument : IDocument
 
     /// Resonance, peak boost and Q for the unloaded and loaded bench response (and in-guitar, if captured),
     /// with DC resistance and inductance underneath.
-    static void KeyFigures(IContainer container, PickupView view)
+    static Block KeyFigures(PickupView view)
     {
         var cols = new List<(string Title, double? Hz, double? Db, double? Q)>();
         if (view.Bench is { } b)
@@ -291,60 +332,50 @@ public sealed class ReportDocument : IDocument
         if (view.InGuitar is { } g) cols.Add(("In guitar", g.Metrics.LoadedResonantHz, g.Metrics.LoadedResonantPeakDb, g.Metrics.QLoaded));
         var m = (view.Bench ?? view.Primary).Metrics;
 
-        container.Column(col =>
+        Block? table = null;
+        if (cols.Count > 0)
         {
-            col.Spacing(8);
-            if (cols.Count > 0)
+            var sizing = new List<Sizing> { new Sizing.Fixed(100) };
+            sizing.AddRange(cols.Select(_ => new Sizing.Fixed(100)));
+            sizing.Add(new Sizing.Relative());
+            var rows = new List<Block[]>();
+            var head = new List<Block> { Empty() };
+            head.AddRange(cols.Select(c => new Frame(new Text(c.Title.ToUpperInvariant(), Sans(8, Muted).Bold with { LetterSpacing = 1f / 8 })) { Bottom = 4 }));
+            head.Add(Empty());
+            rows.Add(head.ToArray());
+            void Line(string label, IEnumerable<string> values)
             {
-                col.Item().Table(t =>
-                {
-                    t.ColumnsDefinition(c =>
-                    {
-                        c.ConstantColumn(100);
-                        foreach (var _ in cols) c.ConstantColumn(100);
-                        c.RelativeColumn();
-                    });
-                    t.Cell().Text("");
-                    foreach (var c in cols)
-                        t.Cell().PaddingBottom(4).Text(c.Title.ToUpperInvariant()).FontSize(8).Bold().LetterSpacing(1f / 8).FontColor(Muted);
-                    t.Cell().Text("");
-                    void Line(string label, IEnumerable<string> values)
-                    {
-                        t.Cell().Element(RuleCell).Text(label).FontSize(9).FontColor(Muted);
-                        foreach (var s in values) t.Cell().Element(RuleCell).Text(s).FontSize(10).Medium().FontColor(Ink).EnableFontFeature("tnum");
-                        t.Cell().Element(RuleCell);
-                    }
-                    Line("Resonant peak", cols.Select(c => KeyFmt(MetricKey.LoadedResonantHz, c.Hz)));
-                    Line("Peak boost", cols.Select(c => KeyFmt(MetricKey.LoadedResonantPeakDb, c.Db)));
-                    Line("Q", cols.Select(c => KeyFmt(MetricKey.QLoaded, c.Q)));
-                });
+                var row = new List<Block> { RuleCell(new Text(label, Sans(9, Muted))) };
+                row.AddRange(values.Select(s => RuleCell(new Text(s, Sans(10).Medium))));
+                row.Add(RuleCell(Empty()));
+                rows.Add(row.ToArray());
             }
-            col.Item().Row(row =>
-            {
-                row.Spacing(22);
-                row.AutoItem().Element(x => Figure(x, "DC resistance", KeyFmt(MetricKey.Resistance, m.Resistance)));
-                if (m.Resistance20C is not null) row.AutoItem().Element(x => Figure(x, "DC at 20 °C", KeyFmt(MetricKey.Resistance20C, m.Resistance20C)));
-                row.AutoItem().Element(x => Figure(x, "Inductance", KeyFmt(MetricKey.InductanceH, m.InductanceH)));
-            });
-        });
+            Line("Resonant peak", cols.Select(c => KeyFmt(MetricKey.LoadedResonantHz, c.Hz)));
+            Line("Peak boost", cols.Select(c => KeyFmt(MetricKey.LoadedResonantPeakDb, c.Db)));
+            Line("Q", cols.Select(c => KeyFmt(MetricKey.QLoaded, c.Q)));
+            table = new Table(sizing.ToArray(), rows);
+        }
+        var figures = new List<(Sizing, Block)>
+        {
+            (new Sizing.Auto(), Figure("DC resistance", KeyFmt(MetricKey.Resistance, m.Resistance))),
+        };
+        if (m.Resistance20C is not null) figures.Add((new Sizing.Auto(), Figure("DC at 20 °C", KeyFmt(MetricKey.Resistance20C, m.Resistance20C))));
+        figures.Add((new Sizing.Auto(), Figure("Inductance", KeyFmt(MetricKey.InductanceH, m.InductanceH))));
+        return new Column(8, table, new Row(22, figures.ToArray()));
     }
 
-    static IContainer RuleCell(IContainer c) => c.BorderTop(0.5f).BorderColor(Rule).PaddingVertical(3);
+    static Block Empty() => new Text("", Sans(10));
 
-    static void Figure(IContainer c, string label, string value) => c.Column(col =>
-    {
-        col.Spacing(1);
-        col.Item().Text(label.ToUpperInvariant()).FontSize(7.5f).SemiBold().LetterSpacing(1f / 7.5f).FontColor(Muted);
-        col.Item().Text(value).FontSize(11).SemiBold().FontColor(Ink).EnableFontFeature("tnum");
-    });
+    static Frame RuleCell(Block b) => new(b) { RuleTop = (0.5f, Rule), Top = 3, Bottom = 3, Fill = true };
+
+    static Block Figure(string label, string value) => new Column(1,
+        new Text(label.ToUpperInvariant(), Sans(7.5f, Muted).SemiBold with { LetterSpacing = 1f / 7.5f }),
+        new Text(value, Sans(11).SemiBold));
 
     // MARK: comparison
 
-    void Comparison(IContainer container) => container.Column(col =>
+    Section Comparison()
     {
-        col.Spacing(16);
-        col.Item().Element(c => PageTitle(c, "Comparison"));
-        col.Item().Element(Legend);
         var series = new List<ReportSeries>();
         for (var i = 0; i < Views.Count; i++)
         {
@@ -354,85 +385,59 @@ public sealed class ReportDocument : IDocument
             series.Add(new ReportSeries(v.Name, PickupColor(i),
                 Curves.Points(c.Data, CurveKind.Loaded).Select(p => new Curves.Point(p.F, p.Db - refDb)).ToList(), Dashed: c.InGuitar));
         }
-        col.Item().Column(k =>
-        {
-            k.Spacing(6);
-            k.Item().Element(x => SectionTitle(x, "Loaded response, normalised at 1 kHz"));
-            k.Item().Height(250).Image(ReportCharts.Bode(series, ContentWidth, 250, yLabel: "dB re 1 kHz", showLegend: false)).FitArea();
-        });
-        col.Item().Row(row =>
-        {
-            row.Spacing(20);
-            row.ConstantItem(210).Column(k =>
-            {
-                k.Spacing(6);
-                k.Item().Element(x => SectionTitle(x, "Tone DNA"));
-                var entries = Views.Select((v, i) => new RadarEntry(v.Dna, PickupColor(i), v.DnaSource == DnaSource.Estimated)).ToList();
-                k.Item().Width(210).Height(210).Image(ReportCharts.Radar(entries, 210)).FitArea();
-                if (Views.Any(v => v.DnaSource == DnaSource.Estimated))
-                    k.Item().Text("Dashed: estimated by Pickup Lab from the measured response; not rated by the Tonefinder.")
-                        .FontSize(7.5f).FontColor(Muted);
-            });
-            row.RelativeItem().Column(k =>
-            {
-                k.Spacing(6);
-                k.Item().Element(x => SectionTitle(x, "Key figures"));
-                k.Item().Element(CompareTable);
-            });
-        });
-    });
+        var entries = Views.Select((v, i) => new RadarEntry(v.Dna, PickupColor(i), v.DnaSource == DnaSource.Estimated)).ToList();
+        Block? estimatedNote = Views.Any(v => v.DnaSource == DnaSource.Estimated)
+            ? new Text("Dashed: estimated by Pickup Lab from the measured response; not rated by the Tonefinder.", Sans(7.5f, Muted))
+            : null;
+        return new Section(
+        [
+            PageTitle("Comparison"),
+            Legend(),
+            new Column(6, SectionTitle("Loaded response, normalised at 1 kHz"),
+                Picture.Png(ReportCharts.Bode(series, ContentWidth, 250, yLabel: "dB re 1 kHz", showLegend: false), 250)),
+            new Row(20,
+                (new Sizing.Fixed(210), new Column(6, SectionTitle("Tone DNA"), Picture.Png(ReportCharts.Radar(entries, 210), 210, 210), estimatedNote)),
+                (new Sizing.Relative(), new Column(6, SectionTitle("Key figures"), CompareTable()))),
+        ], 16);
+    }
 
-    void Legend(IContainer container) => container.Row(row =>
-    {
-        row.Spacing(16);
-        for (var i = 0; i < Views.Count; i++)
-        {
-            var (name, color) = (Views[i].Name, PickupColor(i));
-            row.AutoItem().Row(r =>
-            {
-                r.Spacing(5);
-                r.AutoItem().AlignMiddle().Width(8).Height(8).CornerRadius(4).Background(color);
-                r.AutoItem().AlignMiddle().Text(name).FontSize(10.5f).Medium().FontColor(Ink);
-            });
-        }
-    });
+    Block Legend() => new Row(16, Views.Select((v, i) => ((Sizing)new Sizing.Auto(), (Block)new Row(5, VAlign.Middle,
+        (new Sizing.Auto(), new Box(8, PickupColor(i), 8, cornerRadius: 4)),
+        (new Sizing.Auto(), new Text(v.Name, Sans(10.5f).Medium))))).ToArray());
 
-    void CompareTable(IContainer container)
+    Block CompareTable()
     {
         MetricKey[] keys = [MetricKey.Resistance20C, MetricKey.InductanceH, MetricKey.CapacitancePf, MetricKey.SelfResonantHz,
                             MetricKey.LoadedResonantHz, MetricKey.LoadedResonantPeakDb, MetricKey.QLoaded];
-        container.Table(t =>
+        static Block Cell(Block b) => new Frame(b) { Bottom = 5, Right = 12 };
+        var sizing = new List<Sizing> { new Sizing.Relative(2.2f) };
+        sizing.AddRange(Views.Select(_ => new Sizing.Relative()));
+        var rows = new List<Block[]>();
+        var head = new List<Block> { Empty() };
+        head.AddRange(Views.Select((v, i) => Cell(new Text(v.Name, Sans(8.5f, PickupColor(i)).SemiBold, maxLines: 1))));
+        rows.Add(head.ToArray());
+        void Line(string label, IEnumerable<string> values)
         {
-            t.ColumnsDefinition(c =>
-            {
-                c.RelativeColumn(2.2f);
-                foreach (var _ in Views) c.RelativeColumn();
-            });
-            t.Cell().Text("");
-            for (var i = 0; i < Views.Count; i++)
-                t.Cell().PaddingBottom(5).PaddingRight(12).Text(Views[i].Name).FontSize(8.5f).SemiBold().FontColor(PickupColor(i)).ClampLines(1);
-            void Line(string label, IEnumerable<string> values)
-            {
-                t.Cell().PaddingBottom(5).PaddingRight(12).Text(label).FontSize(9).FontColor(Muted);
-                foreach (var s in values) t.Cell().PaddingBottom(5).PaddingRight(12).Text(s).FontSize(9.5f).FontColor(Ink).EnableFontFeature("tnum");
-            }
-            foreach (var k in keys)
-            {
-                var d = Metric.Def(k);
-                Line(d.Label, Views.Select(v => d.Format(v.Primary.Metrics[k])));
-            }
-            foreach (var a in DnaAxes.All)
-                Line(a.Label(), Views.Select(v => ((int)v.Dna[a]).ToString(CultureInfo.InvariantCulture)));
-        });
+            var row = new List<Block> { Cell(new Text(label, Sans(9, Muted))) };
+            row.AddRange(values.Select(s => Cell(new Text(s, Sans(9.5f)))));
+            rows.Add(row.ToArray());
+        }
+        foreach (var k in keys)
+        {
+            var d = Metric.Def(k);
+            Line(d.Label, Views.Select(v => d.Format(v.Primary.Metrics[k])));
+        }
+        foreach (var a in DnaAxes.All)
+            Line(a.Label(), Views.Select(v => ((int)v.Dna[a]).ToString(CultureInfo.InvariantCulture)));
+        return new Table(sizing.ToArray(), rows);
     }
 
     // MARK: load model
 
-    void LoadPage(IContainer container)
+    Section LoadPage()
     {
         var l = Config.Load;
         var toneDown = l with { ToneKohm = RlcModel.ToneKnobToKohm(5, l.ToneKohm) };
-        var inv = CultureInfo.InvariantCulture;
         var text = $"Modelled from each pickup's measured resistance, inductance and capacitance with {(int)l.CablePf} pF of cable, "
                  + $"{(int)l.VolumeKohm} kΩ volume and {(int)l.ToneKohm} kΩ tone pots, a {LoadParams.Microfarads(l.ToneCapNf)} µF tone capacitor "
                  + $"and a {(int)l.AmpInputKohm} kΩ amp input. Solid lines: tone on 10. Dashed: tone on 5.";
@@ -450,43 +455,33 @@ public sealed class ReportDocument : IDocument
             peaks.Add((v.Name, PickupColor(i), Peak(a), Peak(b)));
         }
 
-        container.Column(col =>
+        static Block Cell(Block b) => new Frame(b) { Bottom = 5, Right = 20 };
+        var rows = new List<Block[]>
         {
-            col.Spacing(14);
-            col.Item().Element(c => PageTitle(c, "In a typical guitar"));
-            col.Item().Text(text).FontSize(10).FontColor(Muted);
-            col.Item().Element(Legend);
-            col.Item().Height(300).Image(ReportCharts.Bode(sims, ContentWidth, 300, yLabel: "dB (modelled)", showLegend: false)).FitArea();
-            col.Item().Table(t =>
-            {
-                t.ColumnsDefinition(c => { c.RelativeColumn(1.4f); c.RelativeColumn(); c.RelativeColumn(); });
-                foreach (var h in new[] { "Pickup", "Peak, tone 10", "Peak, tone 5" })
-                    t.Cell().PaddingBottom(5).PaddingRight(20).Text(h).FontSize(9).SemiBold().FontColor(Muted);
-                foreach (var p in peaks)
-                {
-                    t.Cell().PaddingBottom(5).PaddingRight(20).Text(p.Name).FontSize(10).FontColor(p.Color);
-                    t.Cell().PaddingBottom(5).PaddingRight(20).Text(p.Ten).FontSize(10).FontColor(Ink).EnableFontFeature("tnum");
-                    t.Cell().PaddingBottom(5).PaddingRight(20).Text(p.Five).FontSize(10).FontColor(Ink).EnableFontFeature("tnum");
-                }
-            });
-        });
+            new[] { "Pickup", "Peak, tone 10", "Peak, tone 5" }.Select(h => Cell(new Text(h, Sans(9, Muted).SemiBold))).ToArray(),
+        };
+        rows.AddRange(peaks.Select(p => new[]
+        {
+            Cell(new Text(p.Name, Sans(10, p.Color))), Cell(new Text(p.Ten, Sans(10))), Cell(new Text(p.Five, Sans(10))),
+        }));
+        return new Section(
+        [
+            PageTitle("In a typical guitar"),
+            new Text(text, Sans(10, Muted)),
+            Legend(),
+            Picture.Png(ReportCharts.Bode(sims, ContentWidth, 300, yLabel: "dB (modelled)", showLegend: false), 300),
+            new Table([new Sizing.Relative(1.4f), new Sizing.Relative(), new Sizing.Relative()], rows),
+        ], 14);
     }
 
     // MARK: glossary
 
-    void Glossary(IContainer container) => container.Column(col =>
+    Section Glossary()
     {
-        col.Spacing(10);
-        col.Item().Element(c => PageTitle(c, "Reading this report"));
-        foreach (var (term, desc) in Terms)
-            col.Item().Column(k =>
-            {
-                k.Spacing(2);
-                k.Item().Text(term).FontSize(10.5f).SemiBold().FontColor(Ink);
-                k.Item().Text(desc).FontSize(9.5f).FontColor(Muted);
-            });
-        SignOff(col);
-    });
+        var items = new List<Block> { PageTitle("Reading this report") };
+        items.AddRange(Terms.Select(t => new Column(2, new Text(t.Item1, Sans(10.5f).SemiBold), new Text(t.Item2, Sans(9.5f, Muted)))));
+        return new Section(items, 10, SignOff());
+    }
 
     public static readonly (string, string)[] Terms =
     [
@@ -502,36 +497,28 @@ public sealed class ReportDocument : IDocument
 
     // MARK: shared pieces
 
-    static void PageTitle(IContainer c, string text) => c.Column(col =>
-    {
-        col.Spacing(6);
-        col.Item().Text(text).FontFamily(Serif).FontSize(22).SemiBold().FontColor(Ink);
-        col.Item().Width(40).Height(1.5f).Background(Gold);
-    });
+    static TextStyle Sans(float size, string color = Ink) => new(ReportStyle.Sans, size, Color: color);
+    static TextStyle Serif(float size, string color = Ink) => new(ReportStyle.Serif, size, Color: color);
 
-    static void SectionTitle(IContainer c, string text) =>
-        c.Text(text.ToUpperInvariant()).FontSize(8.5f).Bold().LetterSpacing(1.2f / 8.5f).FontColor(Accent);
+    static Block PageTitle(string text) => new Column(6, new Text(text, Serif(22).SemiBold), new Box(1.5f, Gold, 40));
 
-    static void SpecTable(IContainer container, IReadOnlyList<(string Label, string Value)> rows, int columns = 1)
+    static Block SectionTitle(string text) =>
+        new Text(text.ToUpperInvariant(), Sans(8.5f, Accent).Bold with { LetterSpacing = 1.2f / 8.5f });
+
+    static Block SpecTable(IReadOnlyList<(string Label, string Value)> rows, int columns = 1)
     {
         var per = (int)Math.Ceiling(rows.Count / (double)columns);
-        container.Row(row =>
+        var tables = new List<(Sizing, Block)>();
+        for (var col = 0; col < columns; col++)
         {
-            row.Spacing(24);
-            for (var col = 0; col < columns; col++)
-            {
-                var part = rows.Skip(col * per).Take(per).ToList();
-                row.RelativeItem().Table(t =>
+            var part = rows.Skip(col * per).Take(per).ToList();
+            tables.Add((new Sizing.Relative(), new Table([new Sizing.Relative(1.2f), new Sizing.Relative()],
+                part.Select(r => new Block[]
                 {
-                    t.ColumnsDefinition(c => { c.RelativeColumn(1.2f); c.RelativeColumn(); });
-                    foreach (var (label, value) in part)
-                    {
-                        t.Cell().BorderBottom(0.5f).BorderColor(Rule).PaddingVertical(2).PaddingRight(12).Text(label).FontSize(9).FontColor(Muted);
-                        t.Cell().BorderBottom(0.5f).BorderColor(Rule).PaddingVertical(2)
-                            .Text(value).FontSize(9.5f).Medium().FontColor(Ink).EnableFontFeature("tnum");
-                    }
-                });
-            }
-        });
+                    new Frame(new Text(r.Label, Sans(9, Muted))) { RuleBottom = (0.5f, Rule), Top = 2, Bottom = 2, Right = 12, Fill = true },
+                    new Frame(new Text(r.Value, Sans(9.5f).Medium)) { RuleBottom = (0.5f, Rule), Top = 2, Bottom = 2, Fill = true },
+                }).ToList())));
+        }
+        return new Row(24, tables.ToArray());
     }
 }

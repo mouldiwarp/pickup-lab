@@ -1,24 +1,10 @@
 using PickupLab.Core;
-using QuestPDF.Fluent;
-using QuestPDF.Infrastructure;
 
 namespace PickupLab.Reports;
 
 /// Builds and writes report PDFs (ReportViews.swift's export steps), and renders page previews.
 public static class ReportExporter
 {
-    static int _configured;
-
-    /// QuestPDF Community licence (free for individuals, open source and companies under $1M revenue).
-    /// Missing fonts or glyphs fall back instead of failing the export.
-    public static void Configure()
-    {
-        if (Interlocked.Exchange(ref _configured, 1) == 1) return;
-        QuestPDF.Settings.License = LicenseType.Community;
-        QuestPDF.Settings.ThrowOnMissingFontFamilies = false;
-        QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
-    }
-
     /// The logo bytes from Settings → Reports, or null when there is none or it can't be read.
     public static byte[]? LoadLogo(AppConfig config)
     {
@@ -51,7 +37,6 @@ public static class ReportExporter
     /// Returns the full path of the PDF. `spec.CreatedAt` is set to now first.
     public static string Export(Store store, ReportSpec spec, Library library, AppConfig config, byte[]? logo = null)
     {
-        Configure();
         spec.CreatedAt = Iso.Now();
         var doc = Build(spec, library, config, logo);
         if (doc.IsEmpty) throw new InvalidOperationException("Choose at least one section to include.");
@@ -68,8 +53,7 @@ public static class ReportExporter
     /// Page images (PNG) for an on-screen preview. Empty when no page would be printed.
     public static IReadOnlyList<byte[]> Preview(ReportDocument doc, int dpi = 72)
     {
-        Configure();
         if (doc.IsEmpty) return [];
-        return doc.GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = dpi }).ToList();
+        return doc.GenerateImages(dpi);
     }
 }
