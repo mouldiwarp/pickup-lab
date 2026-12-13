@@ -20,7 +20,7 @@ replaced with placeholders.
 | WG-04 | Minor | No obvious way to unarchive | Archived pickups offer **Unarchive (back to library)**. The Hidden & Archived button is now **Back to library** (both apps). |
 | PK-04 | Minor | A drop-down override couldn't be cleared | Changed fields have a ↩ clear button (both apps). Picking the first "Device: …" entry still works. |
 | LI-02 | Minor | Search still found a renamed pickup by its old name | By design: search includes capture file names, which keep the name the pickup was captured under. The user guide now says so. |
-| IN-04 | Cosmetic | Tone Map labels ran together | Labels that would overlap are left out; hover a point to see its name. Recheck at 125–175% scaling. |
+| IN-04 | Cosmetic | Tone Map labels ran together | Labels that would overlap are left out; hover a point to see its name (both apps). Recheck at 125–175% scaling. |
 | CO-01 | Cosmetic | Compare ↑ ↓ markers hard to see | Larger, bolder and brighter (both apps). They still don't use colour, because gold and teal are the pickups' own colours. |
 
 Comments on tests that passed:

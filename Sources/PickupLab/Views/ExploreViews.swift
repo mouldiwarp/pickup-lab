@@ -217,9 +217,6 @@ struct ToneMapView: View {
                     .foregroundStyle(by: .value("Group", p.group))
                     .symbol(p.inGuitar ? .triangle : .circle)
                     .symbolSize(hovered == p.id ? 160 : 80)
-                    .annotation(position: .top, spacing: 3) {
-                        Text(p.name).font(.system(size: 9)).foregroundStyle(.secondary)
-                    }
             }
             .chartXAxisLabel(xKey.map { Metric.def($0).label + unit($0) } ?? dnaAxisX?.label ?? "Output (% of library median, from inductance)")
             .chartYAxisLabel(Metric.def(yKey).label + unit(yKey))
@@ -227,6 +224,15 @@ struct ToneMapView: View {
             .chartYScale(type: [.loadedResonantHz, .selfResonantHz, .inductanceResonanceHz].contains(yKey) ? .log : .linear)
             .chartOverlay { proxy in
                 GeometryReader { geo in
+                    // Names above the points, leaving out any that would overlap one already placed; the hovered
+                    // point goes first so its name always shows (UAT IN-04).
+                    if let frame = proxy.plotFrame {
+                        let o = geo[frame].origin
+                        ForEach(labelPlacements(pts, proxy, origin: o), id: \.id) { l in
+                            Text(l.name).font(.system(size: 9)).foregroundStyle(l.id == hovered ? .primary : .secondary)
+                                .fixedSize().position(l.center).allowsHitTesting(false)
+                        }
+                    }
                     Rectangle().fill(.clear).contentShape(Rectangle())
                         .onContinuousHover { phase in
                             guard case .active(let loc) = phase, let frame = proxy.plotFrame else { hovered = nil; return }
@@ -242,6 +248,22 @@ struct ToneMapView: View {
                 .padding([.horizontal, .bottom], 14)
         }
         .navigationTitle("Tone Map")
+    }
+
+    struct LabelPlacement { var id: String; var name: String; var center: CGPoint }
+
+    func labelPlacements(_ pts: [Pt], _ proxy: ChartProxy, origin o: CGPoint) -> [LabelPlacement] {
+        var placed: [CGRect] = [], out: [LabelPlacement] = []
+        for p in pts.sorted(by: { a, _ in a.id == hovered }) {
+            guard let pos = proxy.position(for: (x: p.x, y: p.y)) else { continue }
+            let w = CGFloat(p.name.count) * 5.2 + 4, h: CGFloat = 12
+            let center = CGPoint(x: pos.x + o.x, y: pos.y + o.y - 13)
+            let r = CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h)
+            if p.id != hovered && placed.contains(where: { $0.intersects(r) }) { continue }
+            placed.append(r)
+            out.append(LabelPlacement(id: p.id, name: p.name, center: center))
+        }
+        return out
     }
 
     func dist(_ proxy: ChartProxy, _ p: Pt, _ loc: CGPoint, _ o: CGPoint) -> CGFloat {
