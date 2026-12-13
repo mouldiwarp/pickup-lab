@@ -58,4 +58,7 @@ pictures rather than vector drawings, so they look the same on screen and when p
 ## Not on Windows yet
 
 - Notifications for new captures and data changes appear inside the app, not as Windows notifications.
+- Merging two captures that are "possibly the same pickup", and splitting a capture off into its own pickup.
+- The archive / hide menu on the pickup page. Hide and archive work from **Hidden & Archived**.
+- Editing the dropdown lists in **Settings → Dropdowns**. Lists edited on a Mac are used as normal.
 - [PARITY.md](../PARITY.md) shows the status of every other feature.
