@@ -7,7 +7,7 @@
         <TextBlock DockPanel.Dock="Top" Text="Sound Target" Style="{StaticResource PageTitle}" Margin="20,16,20,10" />
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="330" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -16,6 +16,14 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="18,4,18,18">
                     <TextBlock Text="Describe the sound you want" Style="{StaticResource SectionHeader}" Margin="0,0,0,10" />
+                    <controls:DnaRadar x:Name="Radar" Height="260" Entries="{Binding TargetRadar}" HandleDna="{Binding HandleDna}"
+                                       AutomationProperties.Name="Target Tone DNA"
+                                       ToolTip="{x:Static app:Tips.SoundTargetRadar}" Margin="0,0,0,6" />
+                    <DockPanel Margin="0,0,0,12" Visibility="{Binding HasOverlay, Converter={StaticResource BoolToVisibility}}">
+                        <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Fill="#4FB3BF" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right" Text="dashed: your target" Style="{StaticResource Caption}" />
+                        <TextBlock Text="{Binding OverlayName}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
                     <ItemsControl ItemsSource="{Binding Axes}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -30,20 +38,46 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <Button Content="Reset" Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,0,0,10"
+                            ToolTip="{x:Static app:Tips.SoundTargetReset}" />
                     <Separator Margin="0,4,0,10" />
                     <TextBlock Text="Start from" Style="{StaticResource Secondary}" Margin="0,0,0,4" />
                     <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
                               SelectedValue="{Binding StartFromId}" ToolTip="{x:Static app:Tips.SoundTargetStartFrom}" />
-                    <controls:DnaRadar Height="200" Entries="{Binding TargetRadar}" Margin="0,12,0,0" />
                 </StackPanel>
             </ScrollViewer>
 
             <Border Grid.Column="1" Width="1" Background="{StaticResource CardBorderBrush}" />
 
             <!-- Closest pickups -->
-            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl ItemsSource="{Binding Rows}" Margin="16,0,20,20">
-                    <ItemsControl.ItemTemplate>
+                <ListBox Grid.Column="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Margin="16,0,20,20"
+                         Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="ToolTip" Value="{x:Static app:Tips.SoundTargetRow}" />
+                            <EventSetter Event="MouseEnter" Handler="Row_MouseEnter" />
+                            <EventSetter Event="MouseLeave" Handler="Row_MouseLeave" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,0">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#26C5A059" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
                                 <DockPanel>
@@ -51,7 +85,8 @@
                                                FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource SteelBrush}" />
                                     <controls:DnaRadar DockPanel.Dock="Left" Width="52" Height="52" ShowLabels="False"
                                                        Entries="{Binding Radar}" Margin="0,0,12,0" />
-                                    <Button DockPanel.Dock="Right" Content="Open" Command="{Binding Open}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="Open" Command="{Binding Open}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                            ToolTip="{x:Static app:Tips.SoundTargetOpen}" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Distance}" FontFamily="{StaticResource MonoFont}"
                                                Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center"
                                                ToolTip="{x:Static app:Tips.SoundTargetDistance}" />
@@ -75,9 +110,8 @@
                                 </DockPanel>
                             </Border>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                    </ListBox.ItemTemplate>
+                </ListBox>
         </Grid>
     </DockPanel>
 </UserControl>

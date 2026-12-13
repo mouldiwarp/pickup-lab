@@ -28,20 +28,49 @@
                            Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding HasTarget, Converter={StaticResource BoolToVisibility}}">
-                <ItemsControl ItemsSource="{Binding Rows}" Margin="20,0,20,20">
-                    <ItemsControl.ItemTemplate>
+            <Grid Visibility="{Binding HasTarget, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="380" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="420" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Matches: arrow keys move the selection -->
+                <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Margin="20,0,12,20"
+                         Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="ToolTip" Value="{x:Static app:Tips.SimilarRow}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,0">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#26C5A059" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Left" Text="{Binding Rank}" Width="26" FontSize="16" VerticalAlignment="Center"
                                                FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource SteelBrush}" />
-                                    <controls:ScoreRing DockPanel.Dock="Left" Score="{Binding Score}" Margin="0,0,14,0" VerticalAlignment="Center" />
-                                    <Button DockPanel.Dock="Right" Content="Compare" Command="{Binding Compare}" VerticalAlignment="Center"
-                                            Margin="14,0,0,0" ToolTip="{x:Static app:Tips.SimilarCompare}" />
+                                    <controls:ScoreRing DockPanel.Dock="Left" Score="{Binding Score}" Margin="0,0,14,0" VerticalAlignment="Center"
+                                                        Highlighted="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                                     <controls:ResponseChart DockPanel.Dock="Right" Width="200" Height="54" Compact="True" FMin="50"
-                                                            ShowLegend="False" Series="{Binding Mini}" />
+                                                            ShowLegend="False" Series="{Binding Mini}" IsHitTestVisible="False" />
                                     <StackPanel VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
@@ -51,15 +80,58 @@
                                                 <TextBlock Text="IN GUITAR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource InGuitarBrush}" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                        <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
                                                    ToolTip="{x:Static app:Tips.SimilarDetails}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border Grid.Column="1" Width="1" Background="{StaticResource CardBorderBrush}" />
+
+                <!-- The selected match -->
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,4,20,20" DataContext="{Binding SelectedRow}">
+                        <DockPanel Margin="0,0,0,12">
+                            <controls:ScoreRing DockPanel.Dock="Left" Width="60" Height="60" Score="{Binding Score}" Highlighted="True"
+                                                Margin="0,0,12,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Foreground="{StaticResource OffWhiteBrush}" />
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Curve shape" Style="{StaticResource Secondary}" Margin="0,0,12,3" ToolTip="{x:Static app:Tips.SimilarPartCurve}" />
+                            <TextBlock Grid.Column="1" Text="{Binding PartCurve}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}"
+                                       ToolTip="{x:Static app:Tips.SimilarPartCurve}" />
+                            <TextBlock Grid.Row="1" Text="Measurements" Style="{StaticResource Secondary}" Margin="0,0,12,3" ToolTip="{x:Static app:Tips.SimilarPartMetrics}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PartMetrics}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}"
+                                       ToolTip="{x:Static app:Tips.SimilarPartMetrics}" />
+                            <TextBlock Grid.Row="2" Text="Tone DNA" Style="{StaticResource Secondary}" Margin="0,0,12,3" ToolTip="{x:Static app:Tips.SimilarPartDna}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PartDna}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}"
+                                       ToolTip="{x:Static app:Tips.SimilarPartDna}" />
+                        </Grid>
+                        <TextBlock Text="Frequency response" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                        <controls:ResponseChart Height="230" Series="{Binding Full}" ToolTip="{x:Static app:Tips.SimilarDetailChart}" Margin="0,0,0,12" />
+                        <TextBlock Text="Tone DNA" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                        <controls:DnaRadar Height="220" Entries="{Binding Radar}" ToolTip="{x:Static app:Tips.SimilarDetailRadar}" Margin="0,0,0,12" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Open" Command="{Binding Open}" Margin="0,0,8,0" ToolTip="{x:Static app:Tips.SimilarOpen}" />
+                            <Button Content="Compare" Command="{Binding Compare}" ToolTip="{x:Static app:Tips.SimilarCompare}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </Grid>
     </DockPanel>
 </UserControl>

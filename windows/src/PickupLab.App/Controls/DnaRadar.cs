@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Input;
 using System.Windows.Media;
 using PickupLab.App.Themes;
 using PickupLab.Core;
@@ -20,8 +22,90 @@ public sealed class DnaRadar : FrameworkElement
         nameof(ShowLabels), typeof(bool), typeof(DnaRadar),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// Profile with a handle on each axis that can be dragged (Sound Target's target). Null = not draggable.
+    public static readonly DependencyProperty HandleDnaProperty = DependencyProperty.Register(
+        nameof(HandleDna), typeof(ToneDna), typeof(DnaRadar),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public IReadOnlyList<RadarEntry>? Entries { get => (IReadOnlyList<RadarEntry>?)GetValue(EntriesProperty); set => SetValue(EntriesProperty, value); }
     public bool ShowLabels { get => (bool)GetValue(ShowLabelsProperty); set => SetValue(ShowLabelsProperty, value); }
+    public ToneDna? HandleDna { get => (ToneDna?)GetValue(HandleDnaProperty); set => SetValue(HandleDnaProperty, value); }
+
+    /// A handle was dragged: the axis and its new value (0–100, whole numbers).
+    public event Action<DnaAxis, double>? AxisDragged;
+
+    const double Reach = 18;
+    int? _dragging;
+    int? _hover;
+
+    /// The radius of the outer ring for a radar drawn at this size (DnaRadar.radius on the Mac).
+    public static double Radius(double w, double h, bool showLabels) => Math.Max(4, Math.Min(w, h) / 2 - (showLabels ? 34.0 : 4.0));
+
+    double[] HandleValues() => HandleDna is { } d ? DnaAxes.All.Select(a => d[a]).ToArray() : [];
+    (double Dx, double Dy) FromCentre(MouseEventArgs e)
+    {
+        var p = e.GetPosition(this);
+        return (p.X - ActualWidth / 2, p.Y - ActualHeight / 2);
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        if (HandleDna is null) return;
+        var (dx, dy) = FromCentre(e);
+        _dragging = RadarMath.NearestHandle(dx, dy, HandleValues(), Radius(ActualWidth, ActualHeight, ShowLabels), Reach);
+        if (_dragging is null) return;
+        CaptureMouse();
+        e.Handled = true;
+        DragTo(e);
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (HandleDna is null) return;
+        if (_dragging is not null && IsMouseCaptured) { DragTo(e); return; }
+        var (dx, dy) = FromCentre(e);
+        var hover = RadarMath.NearestHandle(dx, dy, HandleValues(), Radius(ActualWidth, ActualHeight, ShowLabels), Reach);
+        if (hover != _hover)
+        {
+            _hover = hover;
+            Cursor = hover is null ? null : Cursors.Hand;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (_dragging is null) return;
+        _dragging = null;
+        ReleaseMouseCapture();
+        InvalidateVisual();
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hover is null) return;
+        _hover = null;
+        Cursor = null;
+        InvalidateVisual();
+    }
+
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        _dragging = null;
+    }
+
+    void DragTo(MouseEventArgs e)
+    {
+        if (_dragging is not { } i) return;
+        var (dx, dy) = FromCentre(e);
+        var v = RadarMath.Value(dx, dy, i, DnaAxes.All.Length, Radius(ActualWidth, ActualHeight, ShowLabels));
+        AxisDragged?.Invoke(DnaAxes.All[i], v);
+    }
 
     static readonly Pen Ring = MakePen("#73808080", 0.7);
     static readonly Pen RingFaint = MakePen("#33808080", 0.7);
@@ -38,8 +122,9 @@ public sealed class DnaRadar : FrameworkElement
     {
         var axes = DnaAxes.All;
         double w = ActualWidth, h = ActualHeight;
-        var inset = ShowLabels ? 34.0 : 4.0;
-        var r = Math.Max(4, Math.Min(w, h) / 2 - inset);
+        var r = Radius(w, h, ShowLabels);
+        // Something to hit, so dragging works anywhere on the radar.
+        if (HandleDna is not null) dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
         var c = new Point(w / 2, h / 2);
         Point Pt(int i, double v)
         {
@@ -73,6 +158,19 @@ public sealed class DnaRadar : FrameworkElement
             dc.DrawGeometry(fill, pen, Polygon(i => Math.Clamp(e.Dna[axes[i]], 0, 100)));
         }
 
+        if (HandleDna is { } target)
+        {
+            var gold = ThemeColors.Brush(ThemeColors.Gold);
+            var edge = MakePen("#80000000", 1);
+            var values = HandleValues();
+            for (var i = 0; i < values.Length; i++)
+            {
+                var (hx, hy) = RadarMath.Handle(values[i], i, values.Length, r);
+                var size = i == _dragging || i == _hover ? 6.5 : 4.5;
+                dc.DrawEllipse(gold, edge, new Point(c.X + hx, c.Y + hy), size, size);
+            }
+        }
+
         if (ShowLabels)
         {
             var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -88,29 +186,39 @@ public sealed class DnaRadar : FrameworkElement
     }
 }
 
-/// Similarity score as a gold ring (ScoreRing in ExploreViews.swift).
+/// Similarity score as a gold ring (ScoreRing in ExploreViews.swift). Weaker matches have a fainter arc;
+/// the selected match gets a bright outline.
 public sealed class ScoreRing : FrameworkElement
 {
     public static readonly DependencyProperty ScoreProperty = DependencyProperty.Register(
-        nameof(Score), typeof(int), typeof(ScoreRing), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Score), typeof(int), typeof(ScoreRing),
+        new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender,
+            (d, e) => AutomationProperties.SetName(d, ScoreRingStyle.Spoken((int)e.NewValue))));
+    public static readonly DependencyProperty HighlightedProperty = DependencyProperty.Register(
+        nameof(Highlighted), typeof(bool), typeof(ScoreRing), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public int Score { get => (int)GetValue(ScoreProperty); set => SetValue(ScoreProperty, value); }
+    public bool Highlighted { get => (bool)GetValue(HighlightedProperty); set => SetValue(HighlightedProperty, value); }
 
     public ScoreRing()
     {
-        Width = 38;
-        Height = 38;
+        Width = 44;
+        Height = 44;
         ToolTip = Tips.SimilarScore;
+        AutomationProperties.SetName(this, ScoreRingStyle.Spoken(0));
     }
 
     protected override void OnRender(DrawingContext dc)
     {
         var size = Math.Min(ActualWidth, ActualHeight);
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        var r = size / 2 - 2;
+        var r = size / 2 - 6;
+        var goldColor = (Color)ColorConverter.ConvertFromString(ThemeColors.Gold);
+        if (Highlighted) dc.DrawEllipse(null, new Pen(new SolidColorBrush(goldColor), 1.5), c, size / 2 - 0.75, size / 2 - 0.75);
         dc.DrawEllipse(null, new Pen(ThemeColors.Brush("#33808080"), 4), c, r, r);
         var frac = Math.Clamp(Score / 100.0, 0, 1);
-        var gold = new Pen(ThemeColors.Brush(ThemeColors.Gold), 4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        var arc = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * ScoreRingStyle.Opacity(Score)), goldColor.R, goldColor.G, goldColor.B));
+        var gold = new Pen(arc, 4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         if (frac >= 0.999) dc.DrawEllipse(null, gold, c, r, r);
         else if (frac > 0)
         {
@@ -124,8 +232,8 @@ public sealed class ScoreRing : FrameworkElement
             g.Freeze();
             dc.DrawGeometry(null, gold, g);
         }
-        var text = new FormattedText(Score.ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 11,
+        var text = new FormattedText(Score.ToString(CultureInfo.InvariantCulture) + "%", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), Math.Max(9, size * 0.24),
             ThemeColors.Brush(ThemeColors.OffWhite), VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(text, new Point(c.X - text.Width / 2, c.Y - text.Height / 2));
     }

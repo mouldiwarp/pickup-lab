@@ -259,16 +259,29 @@
 <p>Plot output, any measurement or a Tone DNA axis against any measurement, for example output against loaded resonance. <strong>Output</strong> is the default X axis. It's estimated from inductance (output voltage follows the turns, and inductance follows turns squared, so √L tracks output) and shown as a percentage of your library's median pickup. It doesn't include magnet strength, so a ceramic pickup is louder than its output figure suggests, and covers or steel cores shift it a little. Points are coloured by a field of your choice. Triangles are in-guitar captures. Click a point to open the pickup.</p>
 <h3 id="find-similar">Find Similar</h3>
 <p><img src="images/similar.png" alt="Find Similar" /></p>
-<p>Pick a pickup and see the others ranked by similarity (0–100). The score combines:</p>
+<p>Pick a pickup and see the others ranked by similarity, as a percentage (100% = identical). The score combines:</p>
 <ul>
 <li>the difference in curve <strong>shape</strong> from 100 Hz to 10 kHz (RMS dB, with level offsets removed)</li>
 <li>the distance between key measurements</li>
 <li>the Tone DNA distance, when both have it</li>
 </ul>
-<p>Each result shows the curve difference in dB RMS and the measurement distance.</p>
+<p>Each result shows its score as a ring, which is fainter for weaker matches, and the curve difference in dB RMS and the measurement distance. Click a result, or move through the list with the arrow keys, to see it in the pane on the right. The selected result's ring gets a bright outline. The pane shows:</p>
+<ul>
+<li>the three parts of the score</li>
+<li>both frequency responses, the reference dashed and the match in gold</li>
+<li>both Tone DNA profiles on one radar (a dashed match profile means its DNA is estimated)</li>
+</ul>
+<p><strong>Open</strong> goes to the match's pickup page. <strong>Compare</strong> opens the two pickups in Compare.</p>
 <h3 id="sound-target">Sound Target</h3>
 <p><img src="images/soundtarget.png" alt="Sound Target" /></p>
-<p>Describe the sound you want with five sliders (brightness, clarity, compression, attack, body), or start from an existing pickup, and get the library ranked by how close each pickup is.</p>
+<p>Describe the sound you want and get the library ranked by how close each pickup is. There are three ways to set the target:</p>
+<ul>
+<li>drag a handle on the radar in or out along its axis</li>
+<li>use the five sliders (brightness, clarity, compression, attack, body)</li>
+<li><strong>Start from</strong> an existing pickup</li>
+</ul>
+<p>The radar, sliders and list all update as you go. <strong>Reset</strong> puts every axis back to 50.</p>
+<p>Click a result, or hover over it, to draw its Tone DNA (teal) over your target (dashed gold) on the radar.</p>
 <h3 id="load-simulator">Load Simulator</h3>
 <p><img src="images/loadsim.png" alt="Load Simulator" /></p>
 <p>Models each pickup in a guitar circuit using its measured R, L and C, so pickups captured under different loads can be compared fairly. Change the cable, pots, tone cap, amp input, knob positions and treble bleed. See <a href="load-simulator.html">Load Simulator</a> for the full model.</p>

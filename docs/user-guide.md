@@ -206,19 +206,33 @@ Plot output, any measurement or a Tone DNA axis against any measurement, for exa
 
 ![Find Similar](images/similar.png)
 
-Pick a pickup and see the others ranked by similarity (0–100). The score combines:
+Pick a pickup and see the others ranked by similarity, as a percentage (100% = identical). The score combines:
 
 - the difference in curve **shape** from 100 Hz to 10 kHz (RMS dB, with level offsets removed)
 - the distance between key measurements
 - the Tone DNA distance, when both have it
 
-Each result shows the curve difference in dB RMS and the measurement distance.
+Each result shows its score as a ring, which is fainter for weaker matches, and the curve difference in dB RMS and the measurement distance. Click a result, or move through the list with the arrow keys, to see it in the pane on the right. The selected result's ring gets a bright outline. The pane shows:
+
+- the three parts of the score
+- both frequency responses, the reference dashed and the match in gold
+- both Tone DNA profiles on one radar (a dashed match profile means its DNA is estimated)
+
+**Open** goes to the match's pickup page. **Compare** opens the two pickups in Compare.
 
 ### Sound Target
 
 ![Sound Target](images/soundtarget.png)
 
-Describe the sound you want with five sliders (brightness, clarity, compression, attack, body), or start from an existing pickup, and get the library ranked by how close each pickup is.
+Describe the sound you want and get the library ranked by how close each pickup is. There are three ways to set the target:
+
+- drag a handle on the radar in or out along its axis
+- use the five sliders (brightness, clarity, compression, attack, body)
+- **Start from** an existing pickup
+
+The radar, sliders and list all update as you go. **Reset** puts every axis back to 50.
+
+Click a result, or hover over it, to draw its Tone DNA (teal) over your target (dashed gold) on the radar.
 
 ### Load Simulator
 

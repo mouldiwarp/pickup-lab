@@ -39,8 +39,8 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Bulk Edit (column chooser, saved layout) | ✅ | ✅ |
 | Compare (↑ ↓ markers) | ✅ | ✅ |
 | Tone Map (Output default X axis) | ✅ | ✅ |
-| Find Similar | ✅ | ✅ |
-| Sound Target | ✅ | ✅ |
+| Find Similar (detail pane, highlighted ring) | ✅ | ✅ built, to check on a PC |
+| Sound Target (draggable radar, overlay, Reset) | ✅ | ✅ built, to check on a PC |
 | Load Simulator | ✅ | ✅ |
 | Neck / Bridge Pairing | ✅ | ✅ |
 | Reports (PDF) | ✅ | ✅ |

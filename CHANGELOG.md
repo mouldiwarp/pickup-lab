@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Find Similar** has a detail pane. Click a result, or use the arrow keys, to see the parts of its score, both frequency responses and both Tone DNA profiles, with **Open** and **Compare**. The selected result's ring is outlined. Rings show a percentage and are fainter for weaker matches. Screen readers read them as "n percent match".
+- **Sound Target:** the radar is now at the top and larger, and you can drag its handles to shape the target. The sliders and the list follow along. The selected or hovered result is drawn over the target. A **Reset** button puts every axis back to 50.
+
 ## 0.3.0
 
 Thanks to the Tonefinder team, whose Windows version suggested most of these.
