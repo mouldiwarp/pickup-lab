@@ -136,6 +136,24 @@
                     <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
                         <views:PickupDetailView />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:CompareViewModel}">
+                        <views:CompareView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ToneMapViewModel}">
+                        <views:ToneMapView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SimilarViewModel}">
+                        <views:SimilarView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SoundTargetViewModel}">
+                        <views:SoundTargetView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:LoadSimViewModel}">
+                        <views:LoadSimView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PairingViewModel}">
+                        <views:PairingView />
+                    </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
                         <views:PlaceholderView />
                     </DataTemplate>

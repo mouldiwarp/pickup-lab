@@ -34,12 +34,12 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Library (cards, sorting, search) | ✅ | 🟡 needs a check on a real PC |
 | Pickup details, construction overrides, archive | ✅ | 🟡 needs a check on a real PC |
 | Bulk Edit (column chooser, saved layout) | ✅ | — |
-| Compare (↑ ↓ markers) | ✅ | — |
-| Tone Map (Output default X axis) | ✅ | — |
-| Find Similar | ✅ | — |
-| Sound Target | ✅ | — |
-| Load Simulator | ✅ | — |
-| Neck / Bridge Pairing | ✅ | — |
+| Compare (↑ ↓ markers) | ✅ | 🟡 needs a check on a real PC |
+| Tone Map (Output default X axis) | ✅ | 🟡 needs a check on a real PC |
+| Find Similar | ✅ | 🟡 needs a check on a real PC |
+| Sound Target | ✅ | 🟡 needs a check on a real PC |
+| Load Simulator | ✅ | 🟡 needs a check on a real PC |
+| Neck / Bridge Pairing | ✅ | 🟡 needs a check on a real PC |
 | Reports (PDF) | ✅ | — |
 | Sync Log | ✅ | — |
 | Hidden & Archived | ✅ | — |
