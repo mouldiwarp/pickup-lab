@@ -37,10 +37,13 @@ public partial class HiddenArchivedView : UserControl
         vm.SelectionChanged();
     }
 
-    // Double-click opens the pickup (Mac: the table's primary action).
+    // Double-click opens the pickup (Mac: the table's primary action). Handled on the grid, not with a row
+    // style: a DataGridRow style based on the default one lost the Fluent theme and showed white rows (UAT HA-01).
     void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is DataGridRow { Item: HiddenRowViewModel row }) row.OpenCommand.Execute(null);
+        for (var d = e.OriginalSource as System.Windows.DependencyObject; d is not null and not DataGrid;
+             d = d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : System.Windows.LogicalTreeHelper.GetParent(d))
+            if (d is DataGridRow { Item: HiddenRowViewModel row }) { row.OpenCommand.Execute(null); return; }
     }
 
     void OnSorting(object sender, DataGridSortingEventArgs e) => GridSorting.Apply<HiddenRowViewModel>(Grid, e, Value);

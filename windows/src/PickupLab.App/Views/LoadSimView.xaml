@@ -45,7 +45,7 @@
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimToneCap}">
                                 <TextBlock Text="Tone cap" Style="{StaticResource RowLabel}" />
-                                <controls:NumberField Value="{Binding ToneCapNf}" Minimum="0" Maximum="100" Step="1" Unit="nF" ZeroNote="none" />
+                                <controls:ToneCapField ValueNf="{Binding ToneCapNf}" />
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimAmpInput}">
                                 <TextBlock Text="Amp input" Style="{StaticResource RowLabel}" />

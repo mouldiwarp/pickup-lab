@@ -142,8 +142,8 @@
                                                                     <StackPanel Orientation="Horizontal" Width="120" Margin="0,0,8,0">
                                                                         <TextBlock Text="{Binding Text}" FontFamily="{StaticResource MonoFont}" FontSize="11"
                                                                                    Foreground="{StaticResource OffWhiteBrush}" />
-                                                                        <TextBlock Text="{Binding Arrow}" ToolTip="{Binding ArrowHelp}" FontSize="11"
-                                                                                   FontWeight="SemiBold" Foreground="{StaticResource SteelBrush}" Margin="3,0,0,0"
+                                                                        <TextBlock Text="{Binding Arrow}" ToolTip="{Binding ArrowHelp}" FontSize="13"
+                                                                                   FontWeight="Black" Foreground="{StaticResource OffWhiteBrush}" Margin="4,-1,0,0"
                                                                                    Visibility="{Binding HasArrow, Converter={StaticResource BoolToVisibility}}" />
                                                                     </StackPanel>
                                                                 </DataTemplate>

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-## "Device not reachable: macOS is blocking local network access"
+## "Device not reachable: macOS is blocking local network access" (Mac)
 
 macOS needs your permission before an app can talk to devices on your network.
 
@@ -12,14 +12,15 @@ Then press **Sync now**.
 
 ## The analyser can't be found
 
-- Check the analyser is switched on and connected to the same Wi-Fi network as your Mac.
+- Check the analyser is switched on and connected to the same Wi-Fi network as your computer.
+- On Windows, check that Windows calls the network **Private**: Settings → Network & internet → your connection → Network profile type.
 - Check the address matches the IP address shown on the analyser's screen. Routers sometimes hand out a new address; reserving one for the analyser in your router stops that. To change it, click the address in the status panel at the bottom of the sidebar (or use **Settings → Device**), then **Save and Sync**.
 - Press **Test connection**. A working connection shows "Connected: N capture files on the device".
 - If the analyser is slow to answer, raise **List timeout** and **Download timeout**.
 
 Automatic checks that find the analyser switched off are shown in the sidebar but not logged, so leaving it off doesn't fill the Sync Log.
 
-## macOS keeps asking for Documents or Local Network access
+## macOS keeps asking for Documents or Local Network access (Mac)
 
 macOS remembers these permissions per app signature. Builds that are only signed for your own Mac ("ad-hoc") get a new signature every time, so macOS asks again after each rebuild. Downloaded releases are signed with a Developer ID and don't have this problem. If you build it yourself, sign with a stable identity (see [Building](building.md#signing-and-notarisation)).
 
@@ -54,4 +55,4 @@ Every change takes a backup first. Go to **Settings → Maintenance → Restore�
 
 ## Reporting a problem
 
-Open an issue at <https://github.com/mouldiwarp/pickup-lab-mac/issues>. Include the macOS version, the Pickup Lab version (**Pickup Lab → About**) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.
+Open an issue at <https://github.com/mouldiwarp/pickup-lab-mac/issues>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (**Pickup Lab → About** on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.

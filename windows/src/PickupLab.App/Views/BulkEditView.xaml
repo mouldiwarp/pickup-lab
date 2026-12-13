@@ -112,9 +112,21 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellEditingTemplate>
                 </DataGridTemplateColumn>
-                <DataGridComboBoxColumn Header="Status" SortMemberPath="status" Width="100"
-                                        ItemsSource="{x:Static vm:BulkEditViewModel.StatusItems}"
-                                        SelectedItemBinding="{Binding Status, UpdateSourceTrigger=PropertyChanged}" />
+                <!-- A template column, not DataGridComboBoxColumn: that one's built-in style drops the Fluent theme,
+                     so its drop-down list showed blank (UAT BE-01). -->
+                <DataGridTemplateColumn Header="Status" SortMemberPath="status" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{x:Static vm:BulkEditViewModel.StatusItems}"
+                                      SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="DC R 20 °C" SortMemberPath="m.resistance20C" Width="90" IsReadOnly="True"
                                         CellTemplate="{StaticResource MeasuredResistance}" />
                 <DataGridTemplateColumn Header="Inductance" SortMemberPath="m.inductanceH" Width="85" IsReadOnly="True"

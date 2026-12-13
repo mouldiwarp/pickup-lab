@@ -242,7 +242,7 @@ struct ReportDocument {
                                   toneCapNf: l.toneCapNf, ampInputKohm: l.ampInputKohm)
         return VStack(alignment: .leading, spacing: 14) {
             PageTitle("In a typical guitar")
-            Text("Modelled from each pickup's measured resistance, inductance and capacitance with \(Int(l.cablePf)) pF of cable, \(Int(l.volumeKohm)) kΩ volume and \(Int(l.toneKohm)) kΩ tone pots, a \(String(format: "%g", l.toneCapNf)) nF tone capacitor and a \(Int(l.ampInputKohm)) kΩ amp input. Solid lines: tone on 10. Dashed: tone on 5.")
+            Text("Modelled from each pickup's measured resistance, inductance and capacitance with \(Int(l.cablePf)) pF of cable, \(Int(l.volumeKohm)) kΩ volume and \(Int(l.toneKohm)) kΩ tone pots, a \(LoadParams.microfarads(l.toneCapNf)) µF tone capacitor and a \(Int(l.ampInputKohm)) kΩ amp input. Solid lines: tone on 10. Dashed: tone on 5.")
                 .font(.system(size: 10)).foregroundStyle(Self.muted).fixedSize(horizontal: false, vertical: true)
             legend
             let sims = views.enumerated().flatMap { i, v -> [BodeSeries] in

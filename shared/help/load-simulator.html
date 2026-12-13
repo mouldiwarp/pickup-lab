@@ -59,7 +59,7 @@
 </code></pre>
 <p>So most of the resistance change happens in the bottom part of the knob's travel, as on a real audio-taper pot. Volume 5 leaves about 24% of the pot between the wiper and ground.</p>
 <h3 id="tone-near-0">Tone near 0</h3>
-<p>Close to tone 0 the tone cap sits almost directly across the pickup and resonates with its inductance. You will see a <strong>new, lower and broader bump</strong> in the low mids (about 450–500 Hz for a typical 4.5 H humbucker with a 22 nF cap). This is real: it's the well-known &quot;woman tone&quot; effect, and real guitars do it too. The app shows a short note when the Tone knob is below 2.</p>
+<p>Close to tone 0 the tone cap sits almost directly across the pickup and resonates with its inductance. You will see a <strong>new, lower and broader bump</strong> in the low mids (about 450–500 Hz for a typical 4.5 H humbucker with a 0.022 µF cap). This is real: it's the well-known &quot;woman tone&quot; effect, and real guitars do it too. The app shows a short note when the Tone knob is below 2.</p>
 <h2 id="guitar-circuit-values">Guitar circuit values</h2>
 <table>
 <thead>
@@ -87,8 +87,8 @@
 </tr>
 <tr>
 <td>Tone cap</td>
-<td>22 nF</td>
-<td>47 nF is common in single-coil guitars. 0 = no tone circuit.</td>
+<td>0.022 µF</td>
+<td>In microfarads (µF), as builders usually write it: 0.022 µF is 22 nF. 0.047 µF is common in single-coil guitars. <strong>Common</strong> lists the usual values from 0.01 to 0.22 µF; you can type anything up to 0.47 µF. 0 = no tone circuit.</td>
 </tr>
 <tr>
 <td>Amp input</td>
@@ -97,7 +97,7 @@
 </tr>
 </tbody>
 </table>
-<p>Click into any value to type a number and press Return, or use the up/down buttons. Values outside the allowed range are pulled back to the nearest limit. <strong>Reset to defaults from Settings</strong> restores the values from <strong>Settings → Load model</strong>.</p>
+<p>Click into any value to type a number and press Return, or use the up/down buttons (the tone cap has the <strong>Common</strong> menu instead). Values outside the allowed range are pulled back to the nearest limit. <strong>Reset to defaults from Settings</strong> restores the values from <strong>Settings → Load model</strong>.</p>
 <h2 id="treble-bleed">Treble bleed</h2>
 <p>A treble bleed is a small network soldered between the volume pot's <strong>input lug and wiper</strong>. As you turn the volume down, the top section of the pot gets larger and starts to cut treble together with the cable capacitance. The bleed gives the treble a path around the pot.</p>
 <p>It does nothing with the volume on 10, so turn the volume down to see it. It also needs a volume pot in the circuit.</p>

@@ -24,7 +24,7 @@
         <TextBlock DockPanel.Dock="Top" Text="Hidden &amp; Archived" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Unhide" Command="{Binding UnhideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
+                <Button Content="Back to library" Command="{Binding UnhideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
                         ToolTip="{x:Static app:Tips.HiddenUnhide}" ToolTipService.ShowOnDisabled="True" />
                 <Button Content="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
                         ToolTip="{x:Static app:Tips.HiddenHide}" ToolTipService.ShowOnDisabled="True" />
@@ -69,16 +69,11 @@
             <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
                       HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Extended"
                       GridLinesVisibility="None" EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                      SelectionChanged="OnSelectionChanged" Sorting="OnSorting"
+                      SelectionChanged="OnSelectionChanged" Sorting="OnSorting" MouseDoubleClick="OnRowDoubleClick"
                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                <DataGrid.RowStyle>
-                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
-                        <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick" />
-                    </Style>
-                </DataGrid.RowStyle>
                 <DataGrid.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Header="Unhide" Command="{Binding UnhideSelectedCommand}" />
+                        <MenuItem Header="Back to library" Command="{Binding UnhideSelectedCommand}" />
                         <MenuItem Header="Hide" Command="{Binding HideSelectedCommand}" />
                         <MenuItem Header="Archive" Command="{Binding ArchiveSelectedCommand}" />
                         <Separator />
@@ -125,7 +120,7 @@
                                     <Button Content="Open" Command="{Binding OpenCommand}" Padding="8,1" Margin="0,0,6,0" />
                                     <Menu Background="Transparent" VerticalAlignment="Center">
                                         <MenuItem Header="Set ▾" Padding="8,1" ToolTip="{x:Static app:Tips.HiddenSet}">
-                                            <MenuItem Header="Unhide (back to library)" Command="{Binding UnhideCommand}" />
+                                            <MenuItem Header="{Binding UnhideLabel}" Command="{Binding UnhideCommand}" />
                                             <MenuItem Header="Hide" Command="{Binding HideCommand}"
                                                       IsEnabled="{Binding IsHidden, Converter={StaticResource InverseBool}}" />
                                             <MenuItem Header="Archive" Command="{Binding ArchiveCommand}"

@@ -116,7 +116,7 @@ enum Tips {
     /// `library.inGuitarBadge`
     static let libraryInGuitarBadge = "Captured with the pickup installed in a guitar: always loaded, no unloaded sweep."
     /// `library.merge`
-    static let libraryMerge = "Group both captures under one pickup. Can be undone with Split on the pickup page."
+    static let libraryMerge = "Group both captures under one pickup. Undo it (unmerge) with Split off on the pickup page."
     /// `library.possiblySame`
     static let libraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once."
     /// `library.reportToggle`
@@ -158,7 +158,9 @@ enum Tips {
     /// `loadSim.showWithoutBleed`
     static let loadSimShowWithoutBleed = "Also draw each pickup without the bleed, dashed, for comparison."
     /// `loadSim.toneCap`
-    static let loadSimToneCap = "Tone capacitor in nanofarads (nF). 47 nF is common in single-coil guitars. 0 means no tone circuit."
+    static let loadSimToneCap = "Tone capacitor in microfarads (µF), up to 0.47 µF. 0.022 µF is usual with humbuckers and 0.047 µF with single coils (22 and 47 nF). 0 means no tone circuit."
+    /// `loadSim.toneCapCommon`
+    static let loadSimToneCapCommon = "Pick a common tone capacitor value."
     /// `loadSim.toneKnob`
     static let loadSimToneKnob = "Tone knob, 0–10, with an audio (log) taper. Needs a tone cap."
     /// `loadSim.tonePot`
@@ -179,6 +181,8 @@ enum Tips {
     static let pickupArchiveMenu = "Archive or hide this pickup."
     /// `pickup.back`
     static let pickupBack = "Back to the Library."
+    /// `pickup.clearOverride`
+    static let pickupClearOverride = "Clear your value and go back to the analyser's value, or to Not set if it didn't record one."
     /// `pickup.deviceValue`
     static let pickupDeviceValue = "From the analyser. Pick or type a value to override it."
     /// `pickup.findSimilar`
@@ -192,9 +196,9 @@ enum Tips {
     /// `pickup.showUnloaded`
     static let pickupShowUnloaded = "Also draw the unloaded curve: the pickup alone, with no cable or controls. In-guitar captures don't have one."
     /// `pickup.split`
-    static let pickupSplit = "Move this capture into its own pickup."
+    static let pickupSplit = "Unmerge: move this capture back out into its own pickup."
     /// `pickup.statusMenu`
-    static let pickupStatusMenu = "Unhide, hide or archive this pickup."
+    static let pickupStatusMenu = "Bring this pickup back to the library, or change whether it's hidden or archived."
     /// `pickup.tags`
     static let pickupTags = "Comma-separated tags. Library search finds them."
     /// `reports.add`
@@ -298,7 +302,7 @@ enum Tips {
     /// `settings.testConnection`
     static let settingsTestConnection = "Ask the Tonefinder for its file list, without downloading anything."
     /// `settings.toneCapacitor`
-    static let settingsToneCapacitor = "Value of the tone capacitor. 0 means none."
+    static let settingsToneCapacitor = "Value of the tone capacitor in microfarads (µF), up to 0.47 µF. 0 means none."
     /// `settings.tonePot`
     static let settingsTonePot = "Value of the tone pot."
     /// `settings.useDefault`

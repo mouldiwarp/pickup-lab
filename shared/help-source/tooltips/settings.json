@@ -24,7 +24,7 @@
   "settings.cableCapacitance": "Capacitance of the guitar cable. More capacitance pulls the resonant peak down.",
   "settings.volumePot": "Value of the volume pot. 0 means none.",
   "settings.tonePot": "Value of the tone pot.",
-  "settings.toneCapacitor": "Value of the tone capacitor. 0 means none.",
+  "settings.toneCapacitor": "Value of the tone capacitor in microfarads (µF), up to 0.47 µF. 0 means none.",
   "settings.ampInput": "Input impedance of the amplifier. 1000 kΩ (1 MΩ) is typical.",
   "settings.restoreLoad": "Put back the standard values: 470 pF, 500 kΩ, 500 kΩ, 22 nF and 1000 kΩ.",
   "settings.addDeviceValue": "Add this device value to the list, with the analyser's spelling as an alias.",

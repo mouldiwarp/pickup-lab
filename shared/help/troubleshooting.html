@@ -30,7 +30,7 @@
   <section id="results" hidden aria-live="polite"></section>
   <article id="content">
 <h1 id="troubleshooting">Troubleshooting</h1>
-<h2 id="device-not-reachable-macos-is-blocking-local-network-access">&quot;Device not reachable: macOS is blocking local network access&quot;</h2>
+<h2 id="device-not-reachable-macos-is-blocking-local-network-access-mac">&quot;Device not reachable: macOS is blocking local network access&quot; (Mac)</h2>
 <p>macOS needs your permission before an app can talk to devices on your network.</p>
 <ol>
 <li>Press <strong>Allow network access…</strong> in the sidebar status panel, or go to <strong>Settings → Device → Check / ask macOS</strong>.</li>
@@ -40,13 +40,14 @@
 <p>Then press <strong>Sync now</strong>.</p>
 <h2 id="the-analyser-cant-be-found">The analyser can't be found</h2>
 <ul>
-<li>Check the analyser is switched on and connected to the same Wi-Fi network as your Mac.</li>
+<li>Check the analyser is switched on and connected to the same Wi-Fi network as your computer.</li>
+<li>On Windows, check that Windows calls the network <strong>Private</strong>: Settings → Network &amp; internet → your connection → Network profile type.</li>
 <li>Check the address matches the IP address shown on the analyser's screen. Routers sometimes hand out a new address; reserving one for the analyser in your router stops that. To change it, click the address in the status panel at the bottom of the sidebar (or use <strong>Settings → Device</strong>), then <strong>Save and Sync</strong>.</li>
 <li>Press <strong>Test connection</strong>. A working connection shows &quot;Connected: N capture files on the device&quot;.</li>
 <li>If the analyser is slow to answer, raise <strong>List timeout</strong> and <strong>Download timeout</strong>.</li>
 </ul>
 <p>Automatic checks that find the analyser switched off are shown in the sidebar but not logged, so leaving it off doesn't fill the Sync Log.</p>
-<h2 id="macos-keeps-asking-for-documents-or-local-network-access">macOS keeps asking for Documents or Local Network access</h2>
+<h2 id="macos-keeps-asking-for-documents-or-local-network-access-mac">macOS keeps asking for Documents or Local Network access (Mac)</h2>
 <p>macOS remembers these permissions per app signature. Builds that are only signed for your own Mac (&quot;ad-hoc&quot;) get a new signature every time, so macOS asks again after each rebuild. Downloaded releases are signed with a Developer ID and don't have this problem. If you build it yourself, sign with a stable identity (see <a href="https://github.com/mouldiwarp/pickup-lab-mac/blob/main/docs/building.md#signing-and-notarisation">Building</a>).</p>
 <h2 id="pickup-lab-cant-be-opened-because-apple-cannot-check-it-for-malicious-software">&quot;Pickup Lab can't be opened because Apple cannot check it for malicious software&quot;</h2>
 <p>Download the app from the <a href="https://github.com/mouldiwarp/pickup-lab-mac/releases">Releases page</a>, which is signed and notarised. Builds made on another Mac without notarisation are blocked by Gatekeeper. You can still open one by Control-clicking it and choosing <strong>Open</strong>, if you trust where it came from.</p>
@@ -69,7 +70,7 @@
 <h2 id="something-went-wrong-after-a-change">Something went wrong after a change</h2>
 <p>Every change takes a backup first. Go to <strong>Settings → Maintenance → Restore…</strong> and choose the backup from just before the change.</p>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
-<p>Open an issue at <a href="https://github.com/mouldiwarp/pickup-lab-mac/issues">https://github.com/mouldiwarp/pickup-lab-mac/issues</a>. Include the macOS version, the Pickup Lab version (<strong>Pickup Lab → About</strong>) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.</p>
+<p>Open an issue at <a href="https://github.com/mouldiwarp/pickup-lab-mac/issues">https://github.com/mouldiwarp/pickup-lab-mac/issues</a>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (<strong>Pickup Lab → About</strong> on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.</p>
   </article>
 </main>
 </body>

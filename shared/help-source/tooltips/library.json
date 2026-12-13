@@ -13,5 +13,5 @@
   "library.compareToggle": "Add this pickup to Compare, or take it out again.",
   "library.reportToggle": "Add this pickup to the report, or take it out again.",
   "library.possiblySame": "Pairs of pickups whose captures look like the same pickup measured more than once.",
-  "library.merge": "Group both captures under one pickup. Can be undone with Split on the pickup page."
+  "library.merge": "Group both captures under one pickup. Undo it (unmerge) with Split off on the pickup page."
 }

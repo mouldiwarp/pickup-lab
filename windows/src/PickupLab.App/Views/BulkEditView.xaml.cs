@@ -152,13 +152,19 @@ public partial class BulkEditView : UserControl
     void SaveLayout()
     {
         if (_vm is null || _applying) return;
-        _vm.App.Ui.BulkEditColumns = Grid.Columns.Select(c => new BulkEditColumnState
+        var current = Grid.Columns.Select(c => new BulkEditColumnState
         {
             Id = Id(c),
             Visible = c.Visibility == Visibility.Visible,
             Width = c.Width.IsAbsolute ? c.Width.Value : c.ActualWidth > 0 ? c.ActualWidth : null,
             Order = c.DisplayIndex,
         }).ToList();
+        // Keep saved columns that aren't in the grid right now (construction columns are added once the
+        // dropdown lists have loaded). Dropping them here lost their place, so the order was only
+        // sometimes kept (UAT BE-02).
+        var ids = current.Select(c => c.Id).ToHashSet();
+        current.AddRange((_vm.App.Ui.BulkEditColumns ?? []).Where(s => !ids.Contains(s.Id)));
+        _vm.App.Ui.BulkEditColumns = current;
         _vm.App.Ui.Save();
     }
 
@@ -317,7 +323,8 @@ public partial class BulkEditView : UserControl
         if ((el as ComboBox ?? FindChild<ComboBox>(el)) is { } combo)
         {
             combo.Focus();
-            combo.IsDropDownOpen = true;
+            // Open once the list has its items, or it can drop down empty.
+            combo.Dispatcher.InvokeAsync(() => combo.IsDropDownOpen = true, DispatcherPriority.Loaded);
         }
         else if ((el as TextBox ?? FindChild<TextBox>(el)) is { } box)
         {

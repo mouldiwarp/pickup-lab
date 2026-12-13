@@ -1,8 +1,8 @@
 # Settings reference
 
-Open **Settings** with ⌘, (or **Pickup Lab → Settings…**). Changes apply when you press **Apply**; **Revert** throws them away.
+Open **Settings** with ⌘, (or **Pickup Lab → Settings…**). On Windows, press Ctrl+, or the gear at the bottom of the sidebar. Changes apply when you press **Apply**; **Revert** throws them away.
 
-App settings are stored in `~/Library/Application Support/PickupLab/config.json`. Everything else lives in the data folder (see [Data and files](data-and-files.md)).
+App settings are stored in `~/Library/Application Support/PickupLab/config.json` (`%APPDATA%\PickupLab\config.json` on Windows). Everything else lives in the data folder (see [Data and files](data-and-files.md)).
 
 ## Storage
 
@@ -14,7 +14,7 @@ App settings are stored in `~/Library/Application Support/PickupLab/config.json`
 | Backups folder | inside the data folder | Optional. |
 | Backups to keep | 20 | Older snapshots are deleted automatically. |
 
-**Show data folder**, **Show raw captures**, **Show reports** and **Show backups folder** open them in Finder.
+**Show data folder**, **Show raw captures**, **Show reports** and **Show backups folder** open them in Finder (File Explorer on Windows).
 
 ## Device
 
@@ -29,10 +29,10 @@ App settings are stored in `~/Library/Application Support/PickupLab/config.json`
 | Pause between downloads | 0 ms | Increase if the analyser struggles with back-to-back downloads |
 | Check for new files | Every 10 min | **Off** disables automatic checks. Checks only run while the app is open. |
 | Sync when the app opens | On | |
-| Notify when new captures arrive | On | A macOS notification listing the new captures, and one when a changed file is waiting |
+| Notify when new captures arrive | On | A notification listing the new captures, and one when a changed file is waiting. On Windows it appears inside the app. |
 | Full check | Every day | Downloads every file and compares checksums, to catch edits that kept the same size. 6, 12, 24 or 48 hours, weekly, or **Off**. **Full check now** runs one straight away. |
 | Ask before applying changed files | On | Holds changed copies of captures you already have on the Updates page until you accept them. Off adds them straight away as new versions. |
-| macOS permission | | Shows whether Local Network access is allowed. **Check / ask macOS** asks for it; **Open System Settings** opens the right page if it was denied. |
+| macOS permission | | Mac only. Shows whether Local Network access is allowed. **Check / ask macOS** asks for it; **Open System Settings** opens the right page if it was denied. |
 
 ## Captures
 
@@ -61,7 +61,7 @@ App settings are stored in `~/Library/Application Support/PickupLab/config.json`
 | Photo | (none) | Optional PNG or JPEG shown behind the main area. Without one, a plain dark background is used. |
 | Photo strength | 30% | |
 
-Branding and background images are read from your own Mac when the app runs. They are never built into the app.
+Branding and background images are read from your own computer when the app runs. They are never built into the app.
 
 ## Load model
 
@@ -72,7 +72,7 @@ The standard guitar circuit used by the Load Simulator's **Reset to defaults fro
 | Cable capacitance | 470 pF |
 | Volume pot | 500 kΩ |
 | Tone pot | 500 kΩ |
-| Tone capacitor | 22 nF |
+| Tone capacitor | 0.022 µF (22 nF), up to 0.47 µF |
 | Amp input impedance | 1000 kΩ |
 
 **Restore standard values** puts these back. See [Load Simulator](load-simulator.md).

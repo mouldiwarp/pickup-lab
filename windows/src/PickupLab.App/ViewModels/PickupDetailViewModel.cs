@@ -141,8 +141,8 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         ? "Estimated by Pickup Lab from the frequency response. The Tonefinder did not rate this capture."
         : "Rated by the Tonefinder.";
 
-    /// The archive / hide button: "Archive…" for a pickup in the library, "Hidden…" or "Archived…" otherwise.
-    public string StatusButtonLabel => _view.Pickup.IsVisible ? "Archive…" : $"{_view.Pickup.EffectiveStatus}…";
+    /// The archive / hide button: "Hide or archive…" for a pickup in the library, "Hidden…" or "Archived…" otherwise.
+    public string StatusButtonLabel => _view.Pickup.IsVisible ? "Hide or archive…" : $"{_view.Pickup.EffectiveStatus}…";
     public string StatusButtonHelp => _view.Pickup.IsVisible ? Tips.PickupArchiveMenu : Tips.PickupStatusMenu;
 
     public bool InCompare => App.InCompare(PickupId);
@@ -294,7 +294,8 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         const string message = "Archive retires a pickup for good, for example one you've re-tested under a new name. Hide puts it aside for now. "
             + "Either way it leaves the library, Compare, the explore tools and reports, its captures and raw files are kept, "
             + "and a later sync won't bring it back. You can undo it from Hidden & Archived.";
-        const string archive = "Archive", hide = "Hide from library", unhide = "Unhide (back to library)";
+        const string archive = "Archive", hide = "Hide from library";
+        var unhide = s == PickupStatus.Archived ? "Unarchive (back to library)" : "Unhide (back to library)";
         var choices = new List<string>();
         if (s != PickupStatus.Archived) choices.Add(archive);
         if (s != PickupStatus.Hidden) choices.Add(hide);
@@ -304,7 +305,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         {
             archive => PickupStatus.Archived,
             hide => PickupStatus.Hidden,
-            unhide => PickupStatus.Active,
+            _ when chosen == unhide => PickupStatus.Active,
             _ => null,
         };
         if (status is { } st) await App.SetStatus(st, [PickupId]);

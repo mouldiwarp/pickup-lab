@@ -42,7 +42,7 @@ So most of the resistance change happens in the bottom part of the knob's travel
 
 ### Tone near 0
 
-Close to tone 0 the tone cap sits almost directly across the pickup and resonates with its inductance. You will see a **new, lower and broader bump** in the low mids (about 450–500 Hz for a typical 4.5 H humbucker with a 22 nF cap). This is real: it's the well-known "woman tone" effect, and real guitars do it too. The app shows a short note when the Tone knob is below 2.
+Close to tone 0 the tone cap sits almost directly across the pickup and resonates with its inductance. You will see a **new, lower and broader bump** in the low mids (about 450–500 Hz for a typical 4.5 H humbucker with a 0.022 µF cap). This is real: it's the well-known "woman tone" effect, and real guitars do it too. The app shows a short note when the Tone knob is below 2.
 
 ## Guitar circuit values
 
@@ -51,10 +51,10 @@ Close to tone 0 the tone cap sits almost directly across the pickup and resonate
 | Cable | 470 pF | About 3–5 m of typical guitar cable. Low-capacitance cable is 200–300 pF. |
 | Volume pot | 500 kΩ | 250 kΩ is typical for single coils. 0 = no pot. |
 | Tone pot | 500 kΩ | |
-| Tone cap | 22 nF | 47 nF is common in single-coil guitars. 0 = no tone circuit. |
+| Tone cap | 0.022 µF | In microfarads (µF), as builders usually write it: 0.022 µF is 22 nF. 0.047 µF is common in single-coil guitars. **Common** lists the usual values from 0.01 to 0.22 µF; you can type anything up to 0.47 µF. 0 = no tone circuit. |
 | Amp input | 1000 kΩ | 1 MΩ is standard for valve amps. |
 
-Click into any value to type a number and press Return, or use the up/down buttons. Values outside the allowed range are pulled back to the nearest limit. **Reset to defaults from Settings** restores the values from **Settings → Load model**.
+Click into any value to type a number and press Return, or use the up/down buttons (the tone cap has the **Common** menu instead). Values outside the allowed range are pulled back to the nearest limit. **Reset to defaults from Settings** restores the values from **Settings → Load model**.
 
 ## Treble bleed
 

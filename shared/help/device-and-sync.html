@@ -60,7 +60,7 @@
 <ol>
 <li>saves the new copy to the data folder's <code>incoming/</code> folder</li>
 <li>lists it on the <strong>Updates</strong> page (with a count in the sidebar and an &quot;update waiting&quot; button in the status panel), showing each changed value as <em>in your library → on the device</em>, and whether the measured curve changed</li>
-<li>asks <strong>&quot;Data change detected on NAME. Accept update?&quot;</strong> with <strong>Accept update</strong>, <strong>Review…</strong> and <strong>Later</strong>, plus a macOS notification if notifications are on</li>
+<li>asks <strong>&quot;Data change detected on NAME. Accept update?&quot;</strong> with <strong>Accept update</strong>, <strong>Review…</strong> and <strong>Later</strong>, plus a notification (inside the app on Windows) if notifications are on</li>
 </ol>
 <p>If you have unsaved changes in Bulk Edit, the prompt waits until you've saved or discarded them, so it never interrupts an edit.</p>
 <ul>
@@ -124,7 +124,7 @@
 <li>A file is only deleted if its local raw backup matches what was downloaded, <strong>byte for byte</strong> (SHA-256). Files without a verified backup are skipped and listed as such.</li>
 <li>After deleting, the app reads the file list again to confirm the files have gone.</li>
 <li>Every deletion is recorded in the Sync Log.</li>
-<li>Nothing is removed from your Mac: the raw backup, the capture and your notes all stay.</li>
+<li>Nothing is removed from your computer: the raw backup, the capture and your notes all stay.</li>
 </ul>
 <p>The other buttons on the page, <strong>Hide records</strong> and <strong>Archive records</strong>, only change your library. They don't touch the analyser.</p>
   </article>

@@ -1,0 +1,151 @@
+ID,Area,Priority,Who,Test,Steps,Expected result,Result,Severity,Notes
+IN-01,Install and start,P1,Tester,First start,"1. Unzip PickupLab-Windows-x64.zip into a new folder.
+2. Double-click PickupLab.exe.
+3. If Windows says ""Windows protected your PC"", click More info, then Run anyway.","The app opens within a few seconds. The sidebar shows the groups Pickups, Explore and Device. No error message.",Pass,,
+IN-02,Install and start,P1,Tester,Empty library on first start,1. Look at the Library page straight after IN-01.,"The page says ""No captures yet"". There is no red ""Data folder problem"" message.",Pass,,
+IN-03,Install and start,P2,Tester,Window sizes,"1. Maximise the window, then restore it.
+2. Drag it as small as it will go.
+3. Visit three or four pages at each size.",Nothing overlaps or is cut off so badly it can't be used. Scroll bars appear where needed.,Pass,,
+IN-04,Install and start,P2,Tester,Display scaling,"1. In Windows Settings → System → Display, set Scale to 150%, then 200% if available.
+2. Look at the Library, a pickup page, Compare and Settings.",Text is sharp and readable. Buttons and labels are not clipped.,Fail,Cosmetic,"Testing on a laptop - 125%, 150% & 175% tone map, all the data labels merge into one both with minimised and full screen.  Also does it at 100% but not as noticeable"
+DA-01,Library data,P1,Tester,Import the Mac backup,"1. Press Ctrl+, to open Settings, go to Maintenance.
+2. Click Import backup… and choose the backup zip from the owner.
+3. Review the Import backup window, then click Import.","The window lists the new pickups. After Import, they appear in the Library. The count matches what the owner says the backup holds.",Pass,,
+DA-02,Library data,P1,Tester,Import capture files,"1. Press Ctrl+Shift+I.
+2. Choose two or three capture .txt files supplied by the owner.","The captures appear in the Library (as new pickups, or added to existing ones if they are already there). No error.",Pass,,
+DA-03,Library data,P1,Tester,Export a backup,"1. Press Ctrl+Shift+B.
+2. Save the zip to the suggested folder.
+3. Open Settings → Maintenance.",The zip is saved. It is listed under Backup files in Settings → Maintenance.,Pass,,
+DA-04,Library data,P1,Tester,Changes survive a restart,"1. Change a pickup's notes and save (see PK-01).
+2. Close the app and start it again.",The change is still there. Nothing else in the library has changed.,Pass,,
+DA-05,Library data,P1,Tester,Restore a backup,"1. Note one detail of a pickup, then change it and save.
+2. Settings → Maintenance → Backup files: choose the backup from DA-03 and click Restore….
+3. Confirm.",The app asks before restoring. Afterwards the pickup shows the detail from before the change.,Pass,,
+DA-06,Library data,P2,Tester,Rebuild library from raw files,"1. Settings → Maintenance → Rebuild library from raw files….
+2. Read the message and confirm.","The app explains that groupings, construction details and notes are kept, and takes a backup first. Afterwards the Library looks the same as before.",Pass,,
+DA-07,Library data,P2,Tester,Switch data folder,"1. Settings → Storage → Data folder → Choose…, pick a new empty folder, apply.
+2. Check the Library.
+3. Switch back to the original folder.","With the new folder the Library is empty. After switching back, the original library is all there.",Pass,,
+DA-08,Library data,P1,Owner (Mac),Windows backup opens on the Mac,"1. Copy the backup zip from DA-03 to the Mac.
+2. In Pickup Lab on the Mac, pointed at a scratch library, open the backup.",The Mac app opens it without errors and shows the same pickups and edits made on Windows.,Pass,,
+LI-01,Library,P1,Tester,Cards and sorting,"1. Open Library.
+2. Use Sort to try each order.",Every pickup has a card. Each sort order visibly reorders the cards in a sensible way.,Pass,,
+LI-02,Library,P1,Tester,Search,"1. Type a maker or model name into the search box.
+2. Try a word that matches nothing.
+3. Click Clear.","The cards narrow to matches as you type. No matches shows an empty result, not an error. Clear brings all cards back.",Fail,Minor,"The pickup I changed the name of is still showing.  It was called <pickup name>, i changed it to testing.  Wen I searched for <part of the old name> it showed up, it's probably using the file name rather than a field.  When I searched for testing it also showed up"
+LI-03,Library,P1,Tester,Open a pickup,1. Click a card.,"The pickup's page opens, showing its frequency response, Tone DNA and details.",Pass,,
+PK-01,Pickup page,P1,Tester,Edit and save details,"1. On a pickup page, change Name, Maker, Model, Notes and Tags.
+2. Click Save changes.
+3. Go to Library and back.",The changes are kept and show on the Library card.,Pass,,
+PK-02,Pickup page,P1,Tester,Unsaved changes warning,"1. Change a field without saving.
+2. Click another page in the sidebar.","The app asks ""Discard your unsaved changes to …?"". Cancel keeps you on the page with the edit; confirming discards it.",Pass,,
+PK-03,Pickup page,P2,Tester,Revert,"1. Change a field.
+2. Click Revert.",The field goes back to its saved value.,Pass,,
+PK-04,Pickup page,P1,Tester,Construction override and clearing it,"1. Under Construction and details, change a value that came from the analyser. Save.
+2. Clear the same field. Save.","After step 1 your value shows. After step 2 the analyser's original value comes back. Measured values (inductance, resistance, peak) can't be edited.",Fail,Minor,I can't clear the field as it is a drop down and something has to be picked
+PK-05,Pickup page,P2,Tester,Chart controls,"1. Tick and untick Show unloaded.
+2. Click Show raw file.",The chart adds and removes the unloaded curve. The raw capture file opens and is readable text.,Pass,,
+PK-06,Pickup page,P2,Tester,Find Similar button,1. Click Find Similar on a pickup page.,Find Similar opens with this pickup already chosen.,Pass,,
+BE-01,Bulk Edit,P1,Tester,Edit in the grid,"1. Open Bulk Edit.
+2. Change Maker on two rows.
+3. Click Save changes. Then change another and click Discard.","Saved changes show in the Library. Discard throws away the unsaved one. Measured columns can't be edited (""Measured values are locked"").",Fail,Major,Maker works but when I try change the status it doesn't give any option to select from in the drop down.
+BE-02,Bulk Edit,P2,Tester,Columns layout is kept,"1. Use Columns to hide two columns and show another.
+2. Resize and reorder a column.
+3. Restart the app and open Bulk Edit.","The column choice, widths and order are as you left them.",Fail,Minor,"choice, widths all work but order sometimes are as I left them but not always"
+BE-03,Bulk Edit,P3,Tester,Hidden and archived rows,1. Tick Include hidden & archived.,Hidden and archived pickups appear in the grid; untick to remove them.,Pass,,
+CO-01,Compare,P1,Tester,Compare pickups,"1. Open Compare, click Add pickup and add three pickups.","All three curves show in different colours. In the measurements table, the highest value in each row is marked ↑ and the lowest ↓.",Fail,Cosmetic,Works but the arrows are really hard to see on the laptop screen
+CO-02,Compare,P2,Tester,Compare options,"1. Switch between Unloaded and Loaded / in guitar.
+2. Tick Normalise at 1 kHz.
+3. Turn on Difference vs first.
+4. Click Clear.","Each option visibly changes the chart. Clear empties the page and says ""Nothing to compare"".",Pass,,
+EX-01,Explore,P2,Tester,Tone Map,"1. Open Tone Map.
+2. Change Colour by.
+3. Hover over and click a few points.",Every pickup is a point; the X axis starts on Output. Colours change with Colour by. A point shows which pickup it is.,Pass,,
+EX-02,Explore,P2,Tester,Find Similar,"1. Open Find Similar and pick a pickup.
+2. Tick and untick Include in-guitar captures.
+3. Click Compare on a result.",A ranked list of the closest pickups appears. The tick changes the list. Compare opens with both pickups.,Pass,,
+EX-03,Explore,P2,Tester,Sound Target,"1. Open Sound Target, describe a sound, or use Start from.
+2. Click Open on a result.",Matching pickups are listed; Open goes to that pickup.,Pass,,
+EX-04,Explore,P2,Tester,Load Simulator,"1. Open Load Simulator, Add pickup.
+2. Change Volume pot, Tone cap, Cable and Amp input.
+3. Turn on Treble bleed.
+4. Click Reset to defaults from Settings.","The chart and Modelled peak change with each setting. Hovering over a setting explains it, with units. Reset puts the values back.",Pass,,"TOne Cap only goes up to 100, would benefit from a drop down of commonly used values. "
+EX-05,Explore,P3,Tester,Neck / Bridge Pairing,"1. Open Neck / Bridge Pairing.
+2. Click Compare on a pair if any are listed.","Pairs are listed, or the page says ""No neck/bridge pairs yet"". Compare opens the pair.",Pass,,
+RE-01,Reports,P1,Tester,Build and export a PDF,"1. Open Reports, add three pickups.
+2. Fill in Title, Customer and Guitar.
+3. Click Export PDF and save.","The PDF opens. All pages are readable, charts are sharp when zoomed to 200%, and no text is cut off. It prints correctly on A4 or Letter (whichever is set in Settings → Reports).",Pass,,
+RE-02,Reports,P2,Tester,Report options and history,"1. Untick some Include options (e.g. Glossary, Cover page) and export again.
+2. Check Previous reports, click Open, then Show reports folder.",Unticked parts are left out of the PDF. Previous reports lists both exports and opens them. The folder opens in File Explorer.,Pass,,
+RE-03,Reports,P2,Tester,Branding,"1. Settings → Reports: set a Company name, a logo picture and Footer text. Apply.
+2. Export a report.","The company name, logo and footer appear in the PDF.",Pass,,
+HA-01,Hidden & Archived,P1,Tester,Hide and unhide,"1. Open Hidden & Archived.
+2. Hide a pickup (Set ▾ or Hide).
+3. Check the Library. Then Unhide it.",A hidden pickup disappears from the Library and comes back after Unhide.,Fail,Minor,"When you go back into hidden and archive where it lists the pickups it's all white and you can't read it until you click on it. Then the background goes orange and the text appears in black and is readable.
+On the library page the archive and hidden button shows as 'archive....', so it is unclear that it is for both archive and hide"
+HA-02,Hidden & Archived,P2,Tester,Archive and delete,"1. Archive a pickup and check the Library.
+2. Choose a pickup you imported for testing and use Delete from library….","Archived pickups leave the Library. Delete asks for confirmation first; the raw file goes to the Recycle Bin, not deleted outright.",,,
+DV-01,Device,P1,Owner (Tonefinder),Set the device address,"1. With the Tonefinder on the same network, click Set up device… in the sidebar status panel.
+2. Enter its address, click Test, then Save and Sync.",Test reports the device as reachable. Sync runs and the status panel shows the device as connected.,Pass,,
+DV-02,Device,P1,Owner (Tonefinder),Sync new captures,"1. Take a new capture on the Tonefinder.
+2. Click Sync now.
+3. Open Sync Log.",The new capture appears in the Library. Sync Log shows the run with Listed / Downloaded / Errors counts.,Pass,,
+DV-03,Device,P1,Owner (Tonefinder),Device not reachable,"1. Set a wrong address (or switch the Tonefinder off).
+2. Click Sync now.
+3. Put the right address back from the sidebar status panel.","A clear ""not reachable"" message, no crash or freeze. After fixing the address, sync works again.",Pass,,
+DV-04,Device,P2,Owner (Tonefinder),Device Files (look only),"1. Open Device Files, click Refresh.
+Do NOT use Delete from device in this test.","Every file on the device is listed, with its local backup shown as Verified once synced.",Pass,,
+DV-05,Device,P2,Owner (Tonefinder),Updates,1. Open Updates and click Full check now.,"It checks every file, then shows ""No updates waiting"" or lists changed captures with Accept / Ignore.",Pass,,
+DV-06,Device,P3,Owner (Tonefinder),Automatic sync,"1. Settings → Device: turn on Automatic sync and Notify when new captures arrive.
+2. Take a new capture and wait.","The capture arrives without pressing Sync now, and a message appears inside the app.",Pass,,Helpful to have date and time of last sync in the panel
+SE-01,Settings,P1,Tester,Open Settings and change values,"1. Open Settings with Ctrl+, and again with the gear in the sidebar.
+2. Visit every tab.
+3. Change one value, click Apply; change another and click Revert.
+4. Restart the app.",Both ways open Settings. Every tab shows. Applied values are kept after restart; reverted ones are not.,Pass,,
+SE-02,Settings,P3,Tester,Load model defaults,"1. Settings → Load model: change a value, then click Restore standard values.",The standard values come back.,Pass,,
+HE-01,Help,P1,Tester,Help menu,1. Click the ? button at the bottom of the sidebar (next to the gear).,"A menu opens with: Pickup Lab Help, Help for This Page (F1), Search Help…, Release Notes, Troubleshooting, Online Documentation, Report a Problem…",Pass,,
+HE-02,Help,P1,Tester,Help window,"1. Choose Pickup Lab Help.
+2. Follow links between pages.
+3. Use Back and Forward (also Alt+Left / Alt+Right).
+4. Click Open in Browser.","The Help window opens on the contents. Links work, Back and Forward work, and Open in Browser shows the same page in the default browser.",Pass,,
+HE-03,Help,P1,Tester,F1 and page ? buttons,"1. On at least five pages, press F1.
+2. On the same pages, click the ? at the top right.",Each opens the help section about the page you are on.,Pass,,
+HE-04,Help,P2,Tester,Search Help,"1. Choose Search Help….
+2. Type ""treble bleed"", then a word that matches nothing.","The cursor is in the search box. Results appear as you type and open the right page. No match shows a ""no results"" message.",Pass,,
+HE-05,Help,P2,Tester,Settings ? button,"1. In Settings, select each tab and click the ? at the bottom left.",Each opens help about the selected tab.,Pass,,
+HE-06,Help,P2,Tester,Help works offline,"1. Turn off Wi-Fi / unplug the network.
+2. Open Help and browse a few pages.",Help works the same offline. Only Online Documentation and Report a Problem need the internet.,Pass,,
+HE-07,Help,P2,Tester,Outside links and menu items,"1. Click a link to a website inside a help page.
+2. Choose Release Notes, Troubleshooting, Online Documentation and Report a Problem… from the menu.","Website links open in the default browser, not inside the Help window. Each menu item opens the right page.",Pass,,"Reporting a problem says ""Open an issue at https://github.com/mouldiwarp/pickup-lab-mac/issues. Include the macOS version, the Pickup Lab version (Pickup Lab → About) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.""  needs amending to accomodate Windows too.   When searching helpfiles for the word mac it seems to bring up a number of instances where it just talks about mac and doesn't include windows"
+HE-08,Help,P3,Tester,Help window remembers its place,"1. Move and resize the Help window, close it and reopen it.
+2. Restart the app and open Help.",It reopens at the same size and position.,Pass,,
+HE-09,Help,P2,Tester,Tooltips,"1. On every page and Settings tab, hover over buttons, boxes and column headings whose purpose isn't obvious.","A short, helpful explanation appears. None is blank, wrong for the control, or reads as placeholder text.",Pass,,
+WG-01,Library,P1,Tester,"""Possibly the same pickup"" and Merge","1. Open Library. If a gold ""Possibly the same pickup"" panel shows above the cards, note one pair.
+2. Click Merge on that pair.
+3. Open the first pickup of the pair.","The second pickup's card disappears and the panel no longer lists the pair. The first pickup's Captures and versions lists the captures of both. If no panel shows, mark Not run and say so in Notes (it depends on the library).",Pass,,
+WG-02,Library,P2,Tester,Import files button,"1. On the Library page, click Import files at the top.
+2. Choose one or two capture .txt files.","A file picker opens. Afterwards a message says ""Imported N, already known M"", and the captures are in the Library.",Pass,,
+WG-03,Pickup page,P1,Tester,Split off a capture,"1. Open a pickup with two or more captures (for example the one from WG-01).
+2. Under Captures and versions, click Split off on one capture.
+3. Open a pickup with only one capture.","A message says ""Split into new pickup …"". The capture is now its own pickup in the Library and the original keeps the rest. A pickup with one capture has no Split off button.",Pass,,Unmerge might be better than split off
+WG-04,Pickup page,P1,Tester,Archive… button,"1. On a pickup page, click Archive… in the toolbar. Read the message, then press Esc.
+2. Click Archive… again and choose Hide from library.
+3. In Hidden & Archived, open that pickup. Click Hidden… and choose Unhide (back to library).
+4. Repeat with Archive, then unarchive it from Hidden & Archived.","The message explains the difference between archive and hide; Esc and Cancel change nothing. Hide and Archive take the pickup out of the Library and go back to the Library. While it is out, the button reads Hidden… or Archived…. Unhide brings it back.",Fail,Minor,Needs an unarchive button (unhide works but as it wasn't hidden it's unclear)
+WG-05,Pickup page,P2,Tester,Unsaved edits before Split off or Archive,"1. On a pickup page, change a field without saving.
+2. Click Split off (or Archive…).
+3. Click Cancel. Then try again and confirm.","The app asks ""Discard your unsaved changes to …?"". Cancel keeps the edit and does nothing else; confirming carries on and the edit is dropped.",Pass,,
+WG-06,Settings,P1,Tester,Dropdowns editor,"1. Settings → Dropdowns, choose a list on the left.
+2. Add a value, change a label, add an alias, tick Archived on another value.
+3. Click Save lists.
+4. Open a pickup page and that field's drop-down.
+5. Make another change in Settings → Dropdowns and click Discard.",Lists show on the left with their value counts. After Save lists the new value and new label are offered on the pickup page and the archived value isn't (unless that pickup already uses it). Discard throws away the unsaved change. Apply and Revert are hidden on this tab.,Pass,,
+WG-07,Settings,P2,Tester,Dropdowns: reorder and device values,"1. In Settings → Dropdowns, drag a value by the grip at the start of its row.
+2. Select a label box and press Alt+Up, then Alt+Down.
+3. If orange ""+ VALUE"" buttons show under ""Device values not in this list"", click one.
+4. Save lists and restart the app.","Values move with the grip and with Alt+Up / Alt+Down. A ""+"" button adds that value with the device's spelling as an alias. The order and additions are still there after restart.",Pass,,
+WG-08,Library data,P1,Owner (Mac),Dropdown edits open on the Mac,"1. After WG-06, export a backup (Ctrl+Shift+B) and copy it to the Mac.
+2. Open it in Pickup Lab on the Mac, pointed at a scratch library, and look at Settings → Dropdowns.","The Mac shows the same values, labels, aliases, archived values and order. No errors.",Pass,,
+GE-01,General,P2,Tester,Keyboard use,"1. Use Tab, Enter and Esc in Settings and in confirmation messages.
+2. Try Ctrl+, Ctrl+Shift+B, Ctrl+Shift+I and F1 from different pages.",Focus moves in a sensible order. Esc cancels dialogs. Each shortcut works from every page.,Pass,,
+GE-02,General,P1,Tester,Stability,Throughout testing.,"No crash, freeze or unexplained error. If any happens, record what you were doing just before, as a Fail in the nearest test, and add it to Notes.",Pass,,

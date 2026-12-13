@@ -16,7 +16,7 @@ namespace PickupLab.App.Controls;
 /// One point on the Tone Map. Triangle = in-guitar capture.
 public sealed record ScatterPoint(string Id, string Name, double X, double Y, string Group, bool InGuitar);
 
-/// Scatter plot of pickups, coloured by group, each point labelled with its name (the Tone Map's chart).
+/// Scatter plot of pickups, coloured by group, points labelled with their names where they fit (the Tone Map's chart).
 /// Hovering a point enlarges it; clicking it raises PointClicked. Rendered with ScottPlot core to a bitmap,
 /// like ResponseChart; hit testing uses the last render's data area.
 public sealed class ScatterChart : ContentControl
@@ -50,7 +50,7 @@ public sealed class ScatterChart : ContentControl
     {
         Content = _image;
         Background = System.Windows.Media.Brushes.Transparent; // so the mouse is tracked over empty areas too
-        SizeChanged += (_, _) => Render();
+        SizeChanged += (_, _) => Draw(); // which labels fit depends on the size
         MouseMove += (_, e) => Hover(e.GetPosition(this));
         MouseLeave += (_, _) => SetHovered(null);
         MouseLeftButtonUp += (_, _) => { if (_hovered is { } id) PointClicked?.Invoke(this, id); };
@@ -88,11 +88,6 @@ public sealed class ScatterChart : ContentControl
                 var m = plot.Add.Marker(Tx(p.X), Ty(p.Y), p.InGuitar ? MarkerShape.FilledTriangleUp : MarkerShape.FilledCircle, size, color);
                 if (first) m.LegendText = groups[gi];
                 first = false;
-                var label = plot.Add.Text(p.Name, Tx(p.X), Ty(p.Y));
-                label.LabelFontSize = 9;
-                label.LabelFontColor = steel;
-                label.LabelAlignment = Alignment.LowerCenter;
-                label.LabelOffsetY = -(size / 2 + 3);
             }
         }
 
@@ -104,6 +99,7 @@ public sealed class ScatterChart : ContentControl
             double dx = x1 > x0 ? (x1 - x0) * 0.08 : Math.Max(Math.Abs(x0) * 0.1, 0.1);
             double dy = y1 > y0 ? (y1 - y0) * 0.1 : Math.Max(Math.Abs(y0) * 0.1, 0.1);
             plot.Axes.SetLimits(x0 - dx, x1 + dx, y0 - dy, y1 + dy * 1.6);
+            AddLabels(plot, pts, new AxisLimits(x0 - dx, x1 + dx, y0 - dy, y1 + dy * 1.6), steel);
         }
         plot.Axes.Bottom.TickGenerator = XLog ? LogTicks() : new ScottPlot.TickGenerators.NumericAutomatic();
         plot.Axes.Left.TickGenerator = YLog ? LogTicks() : new ScottPlot.TickGenerators.NumericAutomatic();
@@ -121,6 +117,39 @@ public sealed class ScatterChart : ContentControl
         }
         else plot.HideLegend();
         Render();
+    }
+
+    /// Names above the points, leaving out any that would overlap one already placed, so close points don't
+    /// turn into an unreadable smear (UAT IN-04). The hovered point's name always shows, and it goes first.
+    void AddLabels(Plot plot, List<ScatterPoint> pts, AxisLimits lim, Color colour)
+    {
+        if (ActualWidth < 4 || ActualHeight < 4) return;
+        // Data area in WPF units: from the last render's margins if there is one, else a fair guess.
+        double left = 60, top = 10, right = 15, bottom = 50;
+        if (_plot.RenderManager.LastRender is { } last && last.FigureRect.Width > 0)
+        {
+            var figW = last.FigureRect.Width / _plot.ScaleFactor;
+            var figH = last.FigureRect.Height / _plot.ScaleFactor;
+            left = last.DataRect.Left; top = last.DataRect.Top;
+            right = figW - last.DataRect.Right; bottom = figH - last.DataRect.Bottom;
+        }
+        double w = Math.Max(ActualWidth - left - right, 1), h = Math.Max(ActualHeight - top - bottom, 1);
+        var placed = new List<Rect>();
+        foreach (var p in pts.OrderBy(p => p.Id == _hovered ? 0 : 1))
+        {
+            var size = p.Id == _hovered ? 14 : 9;
+            var px = left + (Tx(p.X) - lim.Left) / (lim.Right - lim.Left) * w;
+            var py = top + h - (Ty(p.Y) - lim.Bottom) / (lim.Top - lim.Bottom) * h;
+            var tw = p.Name.Length * 5.6 + 4; // 9 pt text, a little generous
+            var box = new Rect(px - tw / 2, py - size / 2.0 - 3 - 13, tw, 13);
+            if (p.Id != _hovered && placed.Any(r => r.IntersectsWith(box))) continue;
+            placed.Add(box);
+            var label = plot.Add.Text(p.Name, Tx(p.X), Ty(p.Y));
+            label.LabelFontSize = 9;
+            label.LabelFontColor = colour;
+            label.LabelAlignment = Alignment.LowerCenter;
+            label.LabelOffsetY = -(size / 2 + 3);
+        }
     }
 
     /// Ticks for a log10 axis: 1, 2, 5 steps labelled in real units (Hz values read as 2k, 5k...).

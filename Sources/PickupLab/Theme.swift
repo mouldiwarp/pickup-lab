@@ -186,6 +186,44 @@ extension NumberField {
     }
 }
 
+/// Tone capacitor in µF, as guitar builders talk about it, with a menu of common values. The value is kept in
+/// nF (`LoadParams.toneCapNf`); only the display is µF. 0 = no tone circuit.
+struct ToneCapField: View {
+    @Binding var nf: Double
+    var width: CGFloat = 72
+
+    private var microfarads: Binding<Double> {
+        Binding(get: { nf / 1000 }, set: { nf = min(max($0 * 1000, 0), LoadParams.maxToneCapNf) })
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            TextField("", value: microfarads, format: .number.precision(.fractionLength(0...4)).grouping(.never))
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .frame(width: width)
+            Text("µF").foregroundStyle(.secondary).fixedSize()
+            Menu {
+                ForEach(LoadParams.commonToneCapsNf, id: \.self) { v in
+                    Button("\(LoadParams.microfarads(v)) µF  (\(Int(v)) nF)") { nf = v }
+                }
+                Divider()
+                Button("None (no tone circuit)") { nf = 0 }
+            } label: {
+                Text("Common")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(Tips.loadSimToneCapCommon)
+            if nf == 0 {
+                Text("none").font(.caption).foregroundStyle(.secondary).fixedSize()
+            }
+        }
+    }
+}
+
 /// Window backdrop: a faint photo, two slowly drifting amber glows and a dark vignette.
 struct AtmosphereBackground: View {
     var image: NSImage?

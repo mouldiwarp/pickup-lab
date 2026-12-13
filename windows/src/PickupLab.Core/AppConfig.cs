@@ -36,6 +36,15 @@ public sealed record LoadParams
     }
 
     public static LoadParams Standard => new(470, 500, 500, 22, 1000);
+
+    /// Tone capacitors builders reach for, in nF (shown in µF: 0.01 … 0.22 µF).
+    public static readonly IReadOnlyList<double> CommonToneCapsNf = [10, 15, 22, 33, 47, 50, 68, 100, 220];
+    /// Largest tone cap the editors accept, in nF (0.47 µF).
+    public const double MaxToneCapNf = 470;
+
+    /// A tone cap value in µF as builders write it, e.g. 22 nF → "0.022".
+    public static string Microfarads(double nf) =>
+        (nf / 1000).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
 }
 
 /// Rules for deciding whether a capture was taken in a guitar (always loaded). Configurable in Settings.

@@ -37,7 +37,7 @@ struct HiddenArchivedView: View {
                     .pickerStyle(.segmented).labelsHidden().frame(width: 260)
                 Spacer()
                 let ids = Array(selection.filter { id in rows.contains { $0.id == id } })
-                Button("Unhide") { act(.active, ids) }.disabled(ids.isEmpty).help(Tips.hiddenUnhide)
+                Button("Back to library") { act(.active, ids) }.disabled(ids.isEmpty).help(Tips.hiddenUnhide)
                 Button("Hide") { act(.hidden, ids) }.disabled(ids.isEmpty).help(Tips.hiddenHide)
                 Button("Archive") { act(.archived, ids) }.disabled(ids.isEmpty).help(Tips.hiddenArchive)
                 Button(role: .destructive) {
@@ -68,7 +68,7 @@ struct HiddenArchivedView: View {
                         HStack {
                             Button("Open") { model.section = .library; model.selectedPickup = v.id }
                             Menu("Set") {
-                                Button("Unhide (back to library)") { act(.active, [v.id]) }
+                                Button(v.pickup.effectiveStatus == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { act(.active, [v.id]) }
                                 Button("Hide") { act(.hidden, [v.id]) }.disabled(v.pickup.effectiveStatus == .hidden)
                                 Button("Archive") { act(.archived, [v.id]) }.disabled(v.pickup.effectiveStatus == .archived)
                                 Divider()
@@ -82,7 +82,7 @@ struct HiddenArchivedView: View {
                     .width(130)
                 }
                 .contextMenu(forSelectionType: String.self) { ids in
-                    Button("Unhide") { act(.active, Array(ids)) }
+                    Button("Back to library") { act(.active, Array(ids)) }
                     Button("Hide") { act(.hidden, Array(ids)) }
                     Button("Archive") { act(.archived, Array(ids)) }
                     Divider()
@@ -167,7 +167,7 @@ struct PickupStatusMenu: View {
     var view: PickupView
     var body: some View {
         let s = view.pickup.effectiveStatus
-        if s != .active { Button("Unhide (back to library)") { Task { await model.setStatus(.active, [view.id]) } } }
+        if s != .active { Button(s == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { Task { await model.setStatus(.active, [view.id]) } } }
         if s != .hidden { Button("Hide from library") { Task { await model.setStatus(.hidden, [view.id]) } } }
         if s != .archived { Button("Archive") { Task { await model.setStatus(.archived, [view.id]) } } }
     }

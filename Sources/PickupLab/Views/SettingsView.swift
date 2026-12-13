@@ -287,7 +287,7 @@ struct LoadSettings: View {
                     .help(Tips.settingsVolumePot)
                 LabeledContent("Tone pot") { NumberField(value: $c.load.toneKohm, range: 0...1000, step: 50, unit: "kΩ") }
                     .help(Tips.settingsTonePot)
-                LabeledContent("Tone capacitor") { NumberField(value: $c.load.toneCapNf, range: 0...100, step: 1, unit: "nF", zeroNote: "none") }
+                LabeledContent("Tone capacitor") { ToneCapField(nf: $c.load.toneCapNf) }
                     .help(Tips.settingsToneCapacitor)
                 LabeledContent("Amp input impedance") { NumberField(value: $c.load.ampInputKohm, range: 100...10000, step: 100, unit: "kΩ") }
                     .help(Tips.settingsAmpInput)

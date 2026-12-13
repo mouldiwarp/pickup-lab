@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- A Mac running **macOS 15 (Sequoia) or later**, Apple Silicon or Intel
-- A Tonefinder analyser on the same local network as the Mac
+- A Mac running **macOS 15 (Sequoia) or later**, Apple Silicon or Intel, or a PC running **Windows 10 or 11** (see [Windows](windows.md))
+- A Tonefinder analyser on the same local network as the computer
 
 ## Install
 
@@ -11,22 +11,22 @@
 2. Double-click it to unzip, then drag **Pickup Lab.app** to your Applications folder.
 3. Open it. Release builds are signed with a Developer ID and notarised by Apple, so macOS opens them without a security warning.
 
-To build it yourself instead, see [Building and contributing](building.md).
+On Windows, follow [Install on Windows](windows.md#install) instead. To build it yourself, see [Building and contributing](building.md).
 
 ## First run
 
-1. Open **Settings** (⌘,) → **Device**.
+1. Open **Settings** (⌘, on a Mac, Ctrl+, or the gear in the sidebar on Windows) → **Device**.
 2. Enter the analyser's IP address. The Tonefinder shows it on its screen when it joins your Wi-Fi. Leave the port at 80 unless you know otherwise.
 3. Press **Test connection**. You should see the number of files on the device.
 4. Close Settings and press **Sync now** at the bottom of the sidebar.
 
 The first sync downloads every capture on the analyser. After that, only new or changed files are fetched.
 
-By default your data goes to `~/Documents/Pickup Lab`. You can change this in **Settings → Storage** before or after the first sync.
+By default your data goes to `~/Documents/Pickup Lab` (`Documents\Pickup Lab` on Windows). You can change this in **Settings → Storage** before or after the first sync.
 
 ## macOS permissions
 
-macOS asks for two permissions the first time they are needed. Allow both.
+This section is for the Mac only; Windows doesn't ask for these. macOS asks for two permissions the first time they are needed. Allow both.
 
 | Prompt | Why |
 | --- | --- |

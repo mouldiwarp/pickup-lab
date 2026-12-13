@@ -251,6 +251,11 @@
                                 <DataTemplate DataType="{x:Type vm:ConstructionFieldViewModel}">
                                     <StackPanel Margin="0,0,8,0">
                                         <DockPanel Margin="0,6,0,2">
+                                            <Button DockPanel.Dock="Right" Command="{Binding ClearCommand}" Padding="2,0" Margin="4,0,0,0"
+                                                    Background="Transparent" BorderThickness="0" ToolTip="{x:Static app:Tips.PickupClearOverride}"
+                                                    Visibility="{Binding HasOverride, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="&#xE7A7;" Style="{StaticResource IconText}" FontSize="11" />
+                                            </Button>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding SourceGlyph}" Style="{StaticResource IconText}" FontSize="11"
                                                        Foreground="{StaticResource SteelBrush}" ToolTip="{Binding SourceHelp}"
                                                        Visibility="{Binding ShowSource, Converter={StaticResource BoolToVisibility}}" />

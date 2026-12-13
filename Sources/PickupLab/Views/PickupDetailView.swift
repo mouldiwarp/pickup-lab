@@ -67,7 +67,7 @@ struct PickupDetailView: View {
             let s = view.pickup.effectiveStatus
             if s != .archived { Button("Archive") { setStatus(.archived) } }
             if s != .hidden { Button("Hide from library") { setStatus(.hidden) } }
-            if s != .active { Button("Unhide (back to library)") { setStatus(.active) } }
+            if s != .active { Button(s == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { setStatus(.active) } }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Archive retires a pickup for good, for example one you've re-tested under a new name. Hide puts it aside for now. "
@@ -97,7 +97,7 @@ struct PickupDetailView: View {
             }
             Spacer()
             if view.pickup.isVisible {
-                Button { askingStatus = true } label: { Label("Archive…", systemImage: "archivebox") }
+                Button { askingStatus = true } label: { Label("Hide or archive…", systemImage: "archivebox") }
                     .help(Tips.pickupArchiveMenu)
             } else {
                 Button { askingStatus = true } label: { Label(view.pickup.effectiveStatus.label + "…", systemImage: "eye.slash") }
@@ -237,6 +237,13 @@ struct ConstructionEditor: View {
                 if f.unmapped {
                     Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
                         .help("Device value \"\(f.deviceRaw ?? "")\" is not in the \(f.label) list. Add it as an alias in Settings > Dropdowns.")
+                }
+                if !binding.wrappedValue.isEmpty {
+                    Button { binding.wrappedValue = "" } label: {
+                        Image(systemName: "arrow.uturn.backward.circle").font(.caption)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(Tips.pickupClearOverride)
                 }
             }
             if f.isList, let list = model.library.options.lists.first(where: { $0.id == f.id }) {

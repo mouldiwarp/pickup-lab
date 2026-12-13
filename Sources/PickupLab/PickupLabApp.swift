@@ -202,7 +202,9 @@ struct SyncStatusPanel: View {
                 .popover(isPresented: $editingAddress, arrowEdge: .trailing) { DeviceAddressEditor() }
                 Spacer()
             }
-            if let s = model.lastSyncMessage ?? model.library.lastSync.map({ "\($0.message) · \(Fmt.date($0.at))" }) {
+            // Always with the date and time of the last sync, also after a sync in this session (UAT DV-06).
+            if let msg = model.lastSyncMessage ?? model.library.lastSync?.message,
+               case let s = model.library.lastSync.map({ "\(msg) · \(Fmt.date($0.at))" }) ?? msg {
                 Text(s).font(.caption2).foregroundStyle(.secondary).lineLimit(4).fixedSize(horizontal: false, vertical: true).help(s)
             }
             if model.localNetworkBlocked {

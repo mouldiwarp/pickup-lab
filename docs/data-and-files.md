@@ -1,6 +1,6 @@
 # Data and files
 
-Everything Pickup Lab knows is kept as plain files in one **data folder** (default `~/Documents/Pickup Lab`, set in **Settings → Storage**). You can back it up, sync it or move it like any other folder.
+Everything Pickup Lab knows is kept as plain files in one **data folder** (default `~/Documents/Pickup Lab`, or `Documents\Pickup Lab` on Windows, set in **Settings → Storage**). You can back it up, sync it or move it like any other folder.
 
 ## Folder layout
 
@@ -99,4 +99,4 @@ raw/YYYY-MM-DD/    every raw capture file
 
 ## App settings
 
-App settings (device address, folders, report branding and so on) are stored separately, in `~/Library/Application Support/PickupLab/config.json`. Set the environment variable `PICKUPLAB_CONFIG` to use a different file (see [Settings](settings.md#using-a-different-settings-file)).
+App settings (device address, folders, report branding and so on) are stored separately, in `~/Library/Application Support/PickupLab/config.json` (`%APPDATA%\PickupLab\config.json` on Windows). Set the environment variable `PICKUPLAB_CONFIG` to use a different file (see [Settings](settings.md#using-a-different-settings-file)).

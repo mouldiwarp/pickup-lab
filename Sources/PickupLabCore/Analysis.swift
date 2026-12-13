@@ -282,6 +282,20 @@ public struct LoadParams: Codable, Sendable, Hashable {
     }
 
     public static let standard = LoadParams(cablePf: 470, volumeKohm: 500, toneKohm: 500, toneCapNf: 22, ampInputKohm: 1000)
+
+    /// Tone capacitors builders reach for, in nF (shown in µF: 0.01 … 0.22 µF).
+    public static let commonToneCapsNf: [Double] = [10, 15, 22, 33, 47, 50, 68, 100, 220]
+    /// Largest tone cap the editors accept, in nF (0.47 µF).
+    public static let maxToneCapNf: Double = 470
+
+    /// A tone cap value in µF as builders write it, e.g. 22 nF → "0.022".
+    public static func microfarads(_ nf: Double) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.minimumIntegerDigits = 1
+        f.maximumFractionDigits = 4
+        return f.string(from: NSNumber(value: nf / 1000)) ?? "\(nf / 1000)"
+    }
 }
 
 /// A treble bleed network fitted across the volume pot's input lug (3) and wiper (2).

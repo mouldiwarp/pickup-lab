@@ -191,7 +191,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         c.InGuitar.Prefixes = PrefixesText.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct().ToList();
         c.BackgroundOpacity = Math.Clamp(c.BackgroundOpacity, 0, 0.8);
         c.Load = new LoadParams(Math.Clamp(c.Load.CablePf, 0, 3000), Math.Clamp(c.Load.VolumeKohm, 0, 1000), Math.Clamp(c.Load.ToneKohm, 0, 1000),
-            Math.Clamp(c.Load.ToneCapNf, 0, 100), Math.Clamp(c.Load.AmpInputKohm, 100, 10000));
+            Math.Clamp(c.Load.ToneCapNf, 0, LoadParams.MaxToneCapNf), Math.Clamp(c.Load.AmpInputKohm, 100, 10000));
         if (!_app.ApplyConfig(c)) return;
         Draft = c.Copy();
         PrefixesText = string.Join(", ", Draft.InGuitar.Prefixes);

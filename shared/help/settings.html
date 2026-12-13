@@ -30,8 +30,8 @@
   <section id="results" hidden aria-live="polite"></section>
   <article id="content">
 <h1 id="settings-reference">Settings reference</h1>
-<p>Open <strong>Settings</strong> with ⌘, (or <strong>Pickup Lab → Settings…</strong>). Changes apply when you press <strong>Apply</strong>; <strong>Revert</strong> throws them away.</p>
-<p>App settings are stored in <code>~/Library/Application Support/PickupLab/config.json</code>. Everything else lives in the data folder (see <a href="data-and-files.html">Data and files</a>).</p>
+<p>Open <strong>Settings</strong> with ⌘, (or <strong>Pickup Lab → Settings…</strong>). On Windows, press Ctrl+, or the gear at the bottom of the sidebar. Changes apply when you press <strong>Apply</strong>; <strong>Revert</strong> throws them away.</p>
+<p>App settings are stored in <code>~/Library/Application Support/PickupLab/config.json</code> (<code>%APPDATA%\PickupLab\config.json</code> on Windows). Everything else lives in the data folder (see <a href="data-and-files.html">Data and files</a>).</p>
 <h2 id="storage">Storage</h2>
 <table>
 <thead>
@@ -69,7 +69,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Show data folder</strong>, <strong>Show raw captures</strong>, <strong>Show reports</strong> and <strong>Show backups folder</strong> open them in Finder.</p>
+<p><strong>Show data folder</strong>, <strong>Show raw captures</strong>, <strong>Show reports</strong> and <strong>Show backups folder</strong> open them in Finder (File Explorer on Windows).</p>
 <h2 id="device">Device</h2>
 <table>
 <thead>
@@ -128,7 +128,7 @@
 <tr>
 <td>Notify when new captures arrive</td>
 <td>On</td>
-<td>A macOS notification listing the new captures, and one when a changed file is waiting</td>
+<td>A notification listing the new captures, and one when a changed file is waiting. On Windows it appears inside the app.</td>
 </tr>
 <tr>
 <td>Full check</td>
@@ -143,7 +143,7 @@
 <tr>
 <td>macOS permission</td>
 <td></td>
-<td>Shows whether Local Network access is allowed. <strong>Check / ask macOS</strong> asks for it; <strong>Open System Settings</strong> opens the right page if it was denied.</td>
+<td>Mac only. Shows whether Local Network access is allowed. <strong>Check / ask macOS</strong> asks for it; <strong>Open System Settings</strong> opens the right page if it was denied.</td>
 </tr>
 </tbody>
 </table>
@@ -243,7 +243,7 @@
 </tr>
 </tbody>
 </table>
-<p>Branding and background images are read from your own Mac when the app runs. They are never built into the app.</p>
+<p>Branding and background images are read from your own computer when the app runs. They are never built into the app.</p>
 <h2 id="load-model">Load model</h2>
 <p>The standard guitar circuit used by the Load Simulator's <strong>Reset to defaults from Settings</strong> button and the report's &quot;In a typical guitar&quot; page.</p>
 <table>
@@ -268,7 +268,7 @@
 </tr>
 <tr>
 <td>Tone capacitor</td>
-<td>22 nF</td>
+<td>0.022 µF (22 nF), up to 0.47 µF</td>
 </tr>
 <tr>
 <td>Amp input impedance</td>

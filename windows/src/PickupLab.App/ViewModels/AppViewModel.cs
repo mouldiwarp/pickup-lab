@@ -321,7 +321,9 @@ public sealed partial class AppViewModel : ObservableObject
     public bool DeviceConfigured => LibraryService.CleanHost(Config.DeviceHost).Length > 0;
     public string DeviceAddressText => DeviceConfigured ? Config.DeviceBaseDescription.Replace("http://", "") : "No device set";
 
-    public string? LastSyncText => LastSyncMessage ?? (Library.LastSync is { } s ? $"{s.Message} · {Fmt.Date(s.At)}" : null);
+    /// Always with the date and time of the last sync, also after a sync in this session (UAT DV-06).
+    public string? LastSyncText => (LastSyncMessage ?? Library.LastSync?.Message) is not { } msg ? null
+        : Library.LastSync is { } s ? $"{msg} · {Fmt.Date(s.At)}" : msg;
 
     /// unconfigured / syncing / never / ok / offline / error: the sidebar dot colour.
     public string StatusState => !DeviceConfigured ? "unconfigured" : Syncing ? "syncing"

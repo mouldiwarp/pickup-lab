@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:PickupLab.App.Views"
         xmlns:app="clr-namespace:PickupLab.App"
+        xmlns:controls="clr-namespace:PickupLab.App.Controls"
         Title="Settings" Width="720" Height="640" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Window.Resources>
@@ -319,8 +320,8 @@
                                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Draft.Load.ToneKohm}" ToolTip="{x:Static app:Tips.SettingsTonePot}" />
                                 <TextBlock Grid.Row="2" Grid.Column="2" Text="kΩ (0–1000)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
                                 <TextBlock Grid.Row="3" Text="Tone capacitor" Style="{StaticResource RowLabel}" />
-                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Draft.Load.ToneCapNf}" ToolTip="{x:Static app:Tips.SettingsToneCapacitor}" />
-                                <TextBlock Grid.Row="3" Grid.Column="2" Text="nF (0 = none)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />
+                                <controls:ToneCapField Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" ValueNf="{Binding Draft.Load.ToneCapNf}"
+                                                       ToolTip="{x:Static app:Tips.SettingsToneCapacitor}" />
                                 <TextBlock Grid.Row="4" Text="Amp input impedance" Style="{StaticResource RowLabel}" />
                                 <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Draft.Load.AmpInputKohm}" ToolTip="{x:Static app:Tips.SettingsAmpInput}" />
                                 <TextBlock Grid.Row="4" Grid.Column="2" Text="kΩ (100–10000)" Style="{StaticResource RowLabel}" Margin="8,4,0,4" />

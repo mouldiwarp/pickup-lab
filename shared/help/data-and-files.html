@@ -30,7 +30,7 @@
   <section id="results" hidden aria-live="polite"></section>
   <article id="content">
 <h1 id="data-and-files">Data and files</h1>
-<p>Everything Pickup Lab knows is kept as plain files in one <strong>data folder</strong> (default <code>~/Documents/Pickup Lab</code>, set in <strong>Settings → Storage</strong>). You can back it up, sync it or move it like any other folder.</p>
+<p>Everything Pickup Lab knows is kept as plain files in one <strong>data folder</strong> (default <code>~/Documents/Pickup Lab</code>, or <code>Documents\Pickup Lab</code> on Windows, set in <strong>Settings → Storage</strong>). You can back it up, sync it or move it like any other folder.</p>
 <h2 id="folder-layout">Folder layout</h2>
 <pre><code>Pickup Lab/
 ├── raw/YYYY-MM-DD/NAME__&lt;sha8&gt;.txt   untouched copies of every downloaded capture
@@ -152,7 +152,7 @@ raw/YYYY-MM-DD/    every raw capture file
 <h2 id="rebuilding">Rebuilding</h2>
 <p><strong>Settings → Maintenance → Rebuild library from raw files…</strong> re-reads every raw file and rebuilds <code>captures.json</code>. Use it after updating the app if the parser has improved. Your pickups, construction details, notes and status are kept, and deleted pickups stay deleted.</p>
 <h2 id="app-settings">App settings</h2>
-<p>App settings (device address, folders, report branding and so on) are stored separately, in <code>~/Library/Application Support/PickupLab/config.json</code>. Set the environment variable <code>PICKUPLAB_CONFIG</code> to use a different file (see <a href="settings.html#using-a-different-settings-file">Settings</a>).</p>
+<p>App settings (device address, folders, report branding and so on) are stored separately, in <code>~/Library/Application Support/PickupLab/config.json</code> (<code>%APPDATA%\PickupLab\config.json</code> on Windows). Set the environment variable <code>PICKUPLAB_CONFIG</code> to use a different file (see <a href="settings.html#using-a-different-settings-file">Settings</a>).</p>
   </article>
 </main>
 </body>

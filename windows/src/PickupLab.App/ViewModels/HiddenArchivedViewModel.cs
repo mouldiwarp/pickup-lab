@@ -18,6 +18,7 @@ public sealed partial class HiddenRowViewModel(PickupView view, HiddenArchivedVi
     public string StatusRaw => StatusText.ToLowerInvariant();
     public bool IsHidden => Status == PickupStatus.Hidden;
     public bool IsArchived => Status == PickupStatus.Archived;
+    public string UnhideLabel => IsArchived ? "Unarchive (back to library)" : "Unhide (back to library)";
     public string Type { get; } = string.Join(" · ", new[] { view.Field("pickupType"), view.Field("position") }.Where(s => s.Length > 0));
     public string Captures { get; } = string.Join(", ", view.Captures.Select(c => c.FileName));
     public string CapturesTip => string.Join("\n", View.Captures.Select(c => c.FileName));

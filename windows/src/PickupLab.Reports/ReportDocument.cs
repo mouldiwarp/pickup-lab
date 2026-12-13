@@ -434,7 +434,7 @@ public sealed class ReportDocument : IDocument
         var toneDown = l with { ToneKohm = RlcModel.ToneKnobToKohm(5, l.ToneKohm) };
         var inv = CultureInfo.InvariantCulture;
         var text = $"Modelled from each pickup's measured resistance, inductance and capacitance with {(int)l.CablePf} pF of cable, "
-                 + $"{(int)l.VolumeKohm} kΩ volume and {(int)l.ToneKohm} kΩ tone pots, a {l.ToneCapNf.ToString("G6", inv)} nF tone capacitor "
+                 + $"{(int)l.VolumeKohm} kΩ volume and {(int)l.ToneKohm} kΩ tone pots, a {LoadParams.Microfarads(l.ToneCapNf)} µF tone capacitor "
                  + $"and a {(int)l.AmpInputKohm} kΩ amp input. Solid lines: tone on 10. Dashed: tone on 5.";
         var sims = new List<ReportSeries>();
         var peaks = new List<(string Name, string Color, string Ten, string Five)>();

@@ -32,7 +32,7 @@ When a file that's already in your library has changed on the analyser, Pickup L
 
 1. saves the new copy to the data folder's `incoming/` folder
 2. lists it on the **Updates** page (with a count in the sidebar and an "update waiting" button in the status panel), showing each changed value as *in your library → on the device*, and whether the measured curve changed
-3. asks **"Data change detected on NAME. Accept update?"** with **Accept update**, **Review…** and **Later**, plus a macOS notification if notifications are on
+3. asks **"Data change detected on NAME. Accept update?"** with **Accept update**, **Review…** and **Later**, plus a notification (inside the app on Windows) if notifications are on
 
 If you have unsaved changes in Bulk Edit, the prompt waits until you've saved or discarded them, so it never interrupts an edit.
 
@@ -85,6 +85,6 @@ Safety checks:
 - A file is only deleted if its local raw backup matches what was downloaded, **byte for byte** (SHA-256). Files without a verified backup are skipped and listed as such.
 - After deleting, the app reads the file list again to confirm the files have gone.
 - Every deletion is recorded in the Sync Log.
-- Nothing is removed from your Mac: the raw backup, the capture and your notes all stay.
+- Nothing is removed from your computer: the raw backup, the capture and your notes all stay.
 
 The other buttons on the page, **Hide records** and **Archive records**, only change your library. They don't touch the analyser.

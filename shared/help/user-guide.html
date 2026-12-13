@@ -65,7 +65,7 @@
 <h3 id="filters">Filters</h3>
 <p>The bar under the search box filters by <strong>All / Bench / In guitar</strong>, pickup type, position, magnet and wire gauge. The count on the right shows how many pickups match.</p>
 <h3 id="search-and-queries">Search and queries</h3>
-<p>Type plain words to match names, construction details, tags, notes and capture comments. Add comparisons to filter on measurements. All terms must match.</p>
+<p>Type plain words to match names, construction details, tags, notes, capture comments and capture file names. File names keep the name the pickup was captured under, so a pickup you have renamed is still found by its old name. Add comparisons to filter on measurements. All terms must match.</p>
 <pre><code>humbucker L&gt;5 R&lt;9k fres:2k-3k bright&gt;=50 alnico
 </code></pre>
 <table>
@@ -137,7 +137,7 @@
 <li><strong>Details:</strong> name, status, maker, model, serial, guitar and notes</li>
 <li><strong>Construction:</strong> type, position, magnet type and shape, wire gauge, insulation, turns, winding mode, coil material, cover, baseplate, potting and more. Choices come from the dropdown lists in <strong>Settings → Dropdowns</strong>.</li>
 <li><strong>Capture history:</strong> every capture linked to this pickup, including re-measurements</li>
-<li>An <strong>Archive…</strong> button that asks whether to archive or hide the pickup (or bring it back, if it's already hidden or archived), and a menu to add it to Compare or a report</li>
+<li>A <strong>Hide or archive…</strong> button that asks whether to archive or hide the pickup. If it's already hidden or archived, the button shows its status and offers <strong>Unhide</strong> or <strong>Unarchive (back to library)</strong>, and a menu to add it to Compare or a report</li>
 </ul>
 <p>Polarity, guitar model and tags aren't shown. Pickup Lab still stores them, including what the analyser recorded, so nothing is lost and they still travel in backups.</p>
 <h3 id="what-you-can-and-cant-edit">What you can and can't edit</h3>
@@ -148,8 +148,8 @@
 <p>A table of every pickup's editable details, for tidying up many pickups at once.</p>
 <ul>
 <li><strong>Edit in place:</strong> click a cell to change it.</li>
-<li><strong>Set on N selected:</strong> select rows (⇧-click or ⌘-click), choose a field and a value, then press <strong>Apply</strong>. Choosing an empty value clears your override, so the analyser's value is used again.</li>
-<li><strong>Unsaved rows</strong> have a gold dot. Nothing is written until you press <strong>Save changes</strong> (⌘S). <strong>Discard</strong> throws away unsaved edits.</li>
+<li><strong>Set on N selected:</strong> select rows (⇧-click or ⌘-click; Shift-click or Ctrl-click on Windows), choose a field and a value, then press <strong>Apply</strong>. Choosing an empty value clears your override, so the analyser's value is used again.</li>
+<li><strong>Unsaved rows</strong> have a gold dot. Nothing is written until you press <strong>Save changes</strong> (⌘S, Ctrl+S on Windows). <strong>Discard</strong> throws away unsaved edits.</li>
 <li><strong>Sort</strong> by any column, as in a spreadsheet: click a column title to sort by it, and click it again to reverse. Numbers sort by value, text in natural order (&quot;Coil 2&quot; before &quot;Coil 10&quot;), and blank cells always go to the bottom. Rows re-sort when you save, not while you type.</li>
 <li><strong>Filter</strong> the table with the search box. The <strong>Include hidden &amp; archived</strong> switch adds those pickups.</li>
 <li><strong>Choose columns:</strong> the table button in the toolbar lists every column with a tick. Untick one to hide it, or use <strong>Show All Columns</strong> to bring them all back. The button shows how many are hidden. You can also right-click a column heading. Name always stays. Your choice, column order and widths are remembered.</li>
@@ -205,8 +205,8 @@
 <td>Same as hide, but listed separately, for pickups you've sold or retired</td>
 </tr>
 <tr>
-<td><strong>Unhide / unarchive</strong></td>
-<td><strong>Hidden &amp; Archived</strong> page</td>
+<td><strong>Back to library</strong> (unhide / unarchive)</td>
+<td><strong>Hidden &amp; Archived</strong> page, or the pickup page's status button</td>
 <td>Brings the pickup back</td>
 </tr>
 <tr>
@@ -226,14 +226,14 @@
 </ul>
 <p>Importing a raw file by hand (<strong>Settings → Maintenance → Import</strong>) restores a deleted capture. Nothing on the analyser is touched.</p>
 <h2 id="backup-files">Backup files</h2>
-<p><strong>File → Export Backup…</strong> (⇧⌘B), or <strong>Settings → Maintenance → Export backup…</strong>, saves your whole library as one file named with the date and time, for example <code>PickupLab-Backup-2026-12-02_1530.zip</code>. It goes in the backups folder unless you choose somewhere else. It holds:</p>
+<p><strong>File → Export Backup…</strong> (⇧⌘B; Ctrl+Shift+B on Windows), or <strong>Settings → Maintenance → Export backup…</strong>, saves your whole library as one file named with the date and time, for example <code>PickupLab-Backup-2026-12-02_1530.zip</code>. It goes in the backups folder unless you choose somewhere else. It holds:</p>
 <ul>
 <li>the library database (captures, pickups, sync log, pending updates)</li>
 <li>your dropdown lists, logo and background</li>
 <li>the records of reports you've made</li>
 <li>every raw capture file</li>
 </ul>
-<p>Use it to keep a copy off this Mac, or to move your library to another Mac.</p>
+<p>Use it to keep a copy off this computer, or to move your library to another Mac or PC.</p>
 <p><strong>File → Import Backup…</strong> compares a backup with your library and shows what would change before anything happens:</p>
 <p><img src="images/import-backup.png" alt="Import backup review" /></p>
 <ul>

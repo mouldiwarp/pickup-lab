@@ -120,7 +120,7 @@ public static class Tips
     /// <summary><c>library.inGuitarBadge</c></summary>
     public const string LibraryInGuitarBadge = "Captured with the pickup installed in a guitar: always loaded, no unloaded sweep.";
     /// <summary><c>library.merge</c></summary>
-    public const string LibraryMerge = "Group both captures under one pickup. Can be undone with Split on the pickup page.";
+    public const string LibraryMerge = "Group both captures under one pickup. Undo it (unmerge) with Split off on the pickup page.";
     /// <summary><c>library.possiblySame</c></summary>
     public const string LibraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once.";
     /// <summary><c>library.reportToggle</c></summary>
@@ -162,7 +162,9 @@ public static class Tips
     /// <summary><c>loadSim.showWithoutBleed</c></summary>
     public const string LoadSimShowWithoutBleed = "Also draw each pickup without the bleed, dashed, for comparison.";
     /// <summary><c>loadSim.toneCap</c></summary>
-    public const string LoadSimToneCap = "Tone capacitor in nanofarads (nF). 47 nF is common in single-coil guitars. 0 means no tone circuit.";
+    public const string LoadSimToneCap = "Tone capacitor in microfarads (µF), up to 0.47 µF. 0.022 µF is usual with humbuckers and 0.047 µF with single coils (22 and 47 nF). 0 means no tone circuit.";
+    /// <summary><c>loadSim.toneCapCommon</c></summary>
+    public const string LoadSimToneCapCommon = "Pick a common tone capacitor value.";
     /// <summary><c>loadSim.toneKnob</c></summary>
     public const string LoadSimToneKnob = "Tone knob, 0–10, with an audio (log) taper. Needs a tone cap.";
     /// <summary><c>loadSim.tonePot</c></summary>
@@ -183,6 +185,8 @@ public static class Tips
     public const string PickupArchiveMenu = "Archive or hide this pickup.";
     /// <summary><c>pickup.back</c></summary>
     public const string PickupBack = "Back to the Library.";
+    /// <summary><c>pickup.clearOverride</c></summary>
+    public const string PickupClearOverride = "Clear your value and go back to the analyser's value, or to Not set if it didn't record one.";
     /// <summary><c>pickup.deviceValue</c></summary>
     public const string PickupDeviceValue = "From the analyser. Pick or type a value to override it.";
     /// <summary><c>pickup.findSimilar</c></summary>
@@ -196,9 +200,9 @@ public static class Tips
     /// <summary><c>pickup.showUnloaded</c></summary>
     public const string PickupShowUnloaded = "Also draw the unloaded curve: the pickup alone, with no cable or controls. In-guitar captures don't have one.";
     /// <summary><c>pickup.split</c></summary>
-    public const string PickupSplit = "Move this capture into its own pickup.";
+    public const string PickupSplit = "Unmerge: move this capture back out into its own pickup.";
     /// <summary><c>pickup.statusMenu</c></summary>
-    public const string PickupStatusMenu = "Unhide, hide or archive this pickup.";
+    public const string PickupStatusMenu = "Bring this pickup back to the library, or change whether it's hidden or archived.";
     /// <summary><c>pickup.tags</c></summary>
     public const string PickupTags = "Comma-separated tags. Library search finds them.";
     /// <summary><c>reports.add</c></summary>
@@ -302,7 +306,7 @@ public static class Tips
     /// <summary><c>settings.testConnection</c></summary>
     public const string SettingsTestConnection = "Ask the Tonefinder for its file list, without downloading anything.";
     /// <summary><c>settings.toneCapacitor</c></summary>
-    public const string SettingsToneCapacitor = "Value of the tone capacitor. 0 means none.";
+    public const string SettingsToneCapacitor = "Value of the tone capacitor in microfarads (µF), up to 0.47 µF. 0 means none.";
     /// <summary><c>settings.tonePot</c></summary>
     public const string SettingsTonePot = "Value of the tone pot.";
     /// <summary><c>settings.useDefault</c></summary>

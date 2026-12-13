@@ -140,7 +140,7 @@ struct MetricTable: View {
                                 Text(text).font(.caption.monospacedDigit())
                                 if hi || lo {
                                     Image(systemName: hi ? "arrow.up" : "arrow.down")
-                                        .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                                        .font(.caption.weight(.heavy)).foregroundStyle(.primary)
                                         .help(hi ? Tips.compareHighest : Tips.compareLowest)
                                 }
                             }
@@ -416,7 +416,7 @@ struct LoadSimView: View {
                         .help(Tips.loadSimVolumePot)
                     LabeledContent("Tone pot") { NumberField(value: bind(\.toneKohm, base), range: 0...1000, step: 50, unit: "kΩ") }
                         .help(Tips.loadSimTonePot)
-                    LabeledContent("Tone cap") { NumberField(value: bind(\.toneCapNf, base), range: 0...100, step: 1, unit: "nF", zeroNote: "none") }
+                    LabeledContent("Tone cap") { ToneCapField(nf: bind(\.toneCapNf, base)) }
                         .help(Tips.loadSimToneCap)
                     LabeledContent("Amp input") { NumberField(value: bind(\.ampInputKohm, base), range: 100...10000, step: 100, unit: "kΩ") }
                         .help(Tips.loadSimAmpInput)
