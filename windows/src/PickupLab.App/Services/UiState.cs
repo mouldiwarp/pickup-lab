@@ -17,6 +17,8 @@ public sealed class UiState
     [JsonPropertyName("toneMapColour")] public string ToneMapColour { get; set; } = "pickupType";
     /// Bulk Edit columns: order, visibility and width (the Mac's @AppStorage("bulkEditColumns")). Null = the standard layout.
     [JsonPropertyName("bulkEditColumns")] public List<BulkEditColumnState>? BulkEditColumns { get; set; }
+    /// Where the Help window was last left (the Mac autosaves its frame). Null = centred, standard size.
+    [JsonPropertyName("helpWindow")] public WindowBounds? HelpWindow { get; set; }
 
     static string FilePath => Path.Combine(Path.GetDirectoryName(AppConfigStore.Path) ?? ".", "ui-state.json");
 
@@ -42,4 +44,14 @@ public sealed class BulkEditColumnState
     [JsonPropertyName("width")] public double? Width { get; set; }
     /// Position from the left (DataGrid DisplayIndex).
     [JsonPropertyName("order")] public int Order { get; set; }
+}
+
+/// A window's position and size in device-independent pixels.
+public sealed class WindowBounds
+{
+    [JsonPropertyName("left")] public double Left { get; set; }
+    [JsonPropertyName("top")] public double Top { get; set; }
+    [JsonPropertyName("width")] public double Width { get; set; }
+    [JsonPropertyName("height")] public double Height { get; set; }
+    [JsonPropertyName("maximized")] public bool Maximized { get; set; }
 }

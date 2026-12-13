@@ -4,6 +4,8 @@ namespace PickupLab.App.Services;
 public interface IDialogService
 {
     void ShowSettings();
+    /// Opens a help topic ("user-guide.html#tone-map") in the Help window; focusSearch puts the cursor in its search box.
+    void ShowHelp(string topic, bool focusSearch = false);
     void EditDeviceAddress();
     void ShowError(string title, string message);
     bool Confirm(string title, string message);

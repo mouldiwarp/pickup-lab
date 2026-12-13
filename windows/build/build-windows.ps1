@@ -63,7 +63,8 @@ foreach ($rid in $Runtimes) {
         -o $dir
     if ($LASTEXITCODE -ne 0) { throw "Publish failed for $rid." }
 
-    # Only the app itself (plus any leftover native files the single-file bundle couldn't take) goes in the zip.
+    # The app itself, its Help folder (the bundled help pages) and any leftover native files the single-file
+    # bundle couldn't take go in the zip.
     Get-ChildItem $dir -Filter '*.pdb' | Remove-Item -Force
     Compress-Archive -Path (Join-Path $dir '*') -DestinationPath $zip
     $size = '{0:N1} MB' -f ((Get-Item $zip).Length / 1MB)

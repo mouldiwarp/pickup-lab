@@ -77,6 +77,16 @@ public static class Tips
     public const string DeviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device.";
     /// <summary><c>deviceFiles.verified</c></summary>
     public const string DeviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device.";
+    /// <summary><c>help.back</c></summary>
+    public const string HelpBack = "Go back to the previous help page";
+    /// <summary><c>help.forward</c></summary>
+    public const string HelpForward = "Go forward to the next help page";
+    /// <summary><c>help.home</c></summary>
+    public const string HelpHome = "Show the help contents";
+    /// <summary><c>help.menuButton</c></summary>
+    public const string HelpMenuButton = "Help: contents, help for this page, search, release notes";
+    /// <summary><c>help.openInBrowser</c></summary>
+    public const string HelpOpenInBrowser = "Open this help page in your web browser";
     /// <summary><c>help.pageButton</c></summary>
     public const string HelpPageButton = "Open the help for this page";
     /// <summary><c>help.settingsButton</c></summary>

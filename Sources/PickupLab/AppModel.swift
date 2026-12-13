@@ -482,6 +482,13 @@ final class AppModel {
         else { toast = "A report covers up to \(Self.maxReport) pickups" }
     }
 
+    /// The help page for what's on screen: the pickup page, or the sidebar section's topic.
+    var helpTopic: String? {
+        let s = section ?? .library
+        if s == .library, let id = selectedPickup, library.view(id) != nil { return HelpTopics.pickup }
+        return HelpTopics.byKey[s.rawValue]
+    }
+
     func open(_ pickupId: String) {
         section = .library
         selectedPickup = pickupId

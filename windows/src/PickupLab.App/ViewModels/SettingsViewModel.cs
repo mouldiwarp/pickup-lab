@@ -28,6 +28,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _prefixesText = string.Join(", ", _draft.InGuitar.Prefixes);
     }
 
+    /// The ? in the footer: help for the tab that's showing (a HelpTopics.ByKey key, e.g. "settingsDevice").
+    public void OpenHelp(string key) => _app.Dialogs.ShowHelp(HelpTopics.ByKey.GetValueOrDefault(key, HelpTopics.Settings));
+
     /// The Maintenance tab has its own view model.
     public MaintenanceViewModel Maintenance => _maintenance ??= new MaintenanceViewModel(_app);
     MaintenanceViewModel? _maintenance;

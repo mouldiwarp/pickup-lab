@@ -229,6 +229,28 @@ public sealed partial class AppViewModel : ObservableObject
     [RelayCommand]
     void EditDeviceAddress() => _dialogs.EditDeviceAddress();
 
+    // MARK: Help (the Mac's Help menu and ? buttons)
+
+    /// The help page for what's on screen: the pickup page, or the sidebar section's topic (Mac: AppModel.helpTopic).
+    public string? HelpTopic => CurrentPage is PickupDetailViewModel
+        ? HelpTopics.Pickup
+        : HelpTopics.ByKey.GetValueOrDefault(Section.RawValue());
+
+    partial void OnCurrentPageChanged(PageViewModel? value) => OnPropertyChanged(nameof(HelpTopic));
+
+    [RelayCommand]
+    void OpenHelp(string? topic) => _dialogs.ShowHelp(string.IsNullOrEmpty(topic) ? HelpTopics.Contents : topic);
+
+    /// F1 and Help > Help for This Page; the contents when the page has no topic.
+    [RelayCommand]
+    void HelpForPage() => _dialogs.ShowHelp(HelpTopic ?? HelpTopics.Contents);
+
+    [RelayCommand]
+    void SearchHelp() => _dialogs.ShowHelp(HelpTopics.Contents, focusSearch: true);
+
+    [RelayCommand]
+    static void OpenWebPage(string? url) { if (!string.IsNullOrEmpty(url)) Shell.Open(url); }
+
     [RelayCommand]
     void ShowUpdates() => Section = AppSection.Updates;
 

@@ -4,6 +4,7 @@
 
 - **More tooltips:** hover over controls in the sidebar status panel, Library, pickup page, Bulk Edit, Compare and every Settings tab for a short explanation. The Mac and Windows apps use the same wording.
 - **Windows version (preview):** a native Windows 10/11 app is being built in the same repository. It reads and writes the same data folder and backups as the Mac app, so a library moves between the two. See [Pickup Lab for Windows](docs/windows.md) and [PARITY.md](PARITY.md) for what's done. No change to the Mac app.
+- **Help inside the app:** the user guide, troubleshooting and release notes now open in a Help window, with search, Back and Forward, and **Open in Browser**. They work offline. On a Mac, use the **Help** menu (**Pickup Lab Help** is ⌘?; there's also **Help for This Page**, **Search Help…**, **Release Notes**, **Troubleshooting**, **Online Documentation** and **Report a Problem…**). On Windows, the **?** button at the bottom of the sidebar has the same menu, and **F1** opens the help for the page you're on. Every page has a **?** button that opens its own help, and so does each Settings tab. On Windows the Help window needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 normally have; without it, help opens on GitHub in your browser.
 
 ## 0.1.9
 

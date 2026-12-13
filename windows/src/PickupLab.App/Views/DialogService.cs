@@ -30,6 +30,13 @@ public sealed class DialogService(Window owner) : IDialogService
         _settings.Show();
     }
 
+    public void ShowHelp(string topic, bool focusSearch = false)
+    {
+        if (App is null) return;
+        var app = App;
+        HelpWindow.Open(topic, focusSearch, app.Ui, app.ShowToast);
+    }
+
     public void EditDeviceAddress()
     {
         if (App is null) return;

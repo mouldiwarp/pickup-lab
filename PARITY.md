@@ -53,4 +53,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Backups and housekeeping | ✅ | 🟡 needs a check on a real PC |
 | Auto sync, notifications | ✅ | 🟡 sync, auto sync, full check; in-app toasts, no Windows notifications yet |
 | App update check | ✅ | — |
+| Help window (bundled docs, search) | ✅ | 🟡 needs a check on a real PC |
+| Help menu | ✅ | 🟡 needs a check on a real PC |
+| ? help buttons on each page | ✅ | 🟡 needs a check on a real PC |
 | Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | 🟡 needs a check on a real PC |

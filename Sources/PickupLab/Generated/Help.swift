@@ -73,6 +73,16 @@ enum Tips {
     static let deviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device."
     /// `deviceFiles.verified`
     static let deviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device."
+    /// `help.back`
+    static let helpBack = "Go back to the previous help page"
+    /// `help.forward`
+    static let helpForward = "Go forward to the next help page"
+    /// `help.home`
+    static let helpHome = "Show the help contents"
+    /// `help.menuButton`
+    static let helpMenuButton = "Help: contents, help for this page, search, release notes"
+    /// `help.openInBrowser`
+    static let helpOpenInBrowser = "Open this help page in your web browser"
     /// `help.pageButton`
     static let helpPageButton = "Open the help for this page"
     /// `help.settingsButton`

@@ -26,6 +26,7 @@ Everything else in these docs applies to both apps. This page lists only where W
 | Settings | ⌘, | Ctrl+, or the gear button in the sidebar |
 | Shortcuts | ⌘ | Ctrl (for example Ctrl+Shift+B exports a backup, Ctrl+Shift+I imports capture files) |
 | Backups and maintenance | Settings → Maintenance, File menu | Settings → Maintenance |
+| Help | Help menu / ⌘? on Mac | ? button / F1 on Windows (the ? at the bottom of the sidebar has the Help menu) |
 
 `PICKUPLAB_CONFIG` works the same way on Windows. To try the app on a scratch library without touching your real one:
 
