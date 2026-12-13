@@ -194,7 +194,10 @@ public struct DnaModel: Sendable {
                 for k in c...n { M[r][k] -= f * M[c][k] }
             }
         }
-        return (0..<n).map { M[$0][n] / (M[$0][$0] == 0 ? 1e-12 : M[$0][$0]) }
+        return (0..<n).map { i -> Double in
+            let d: Double = M[i][i] == 0 ? 1e-12 : M[i][i]
+            return M[i][n] / d
+        }
     }
 }
 
