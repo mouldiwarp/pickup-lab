@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - **The repository is now `mouldiwarp/pickup-lab`**, because it builds the Mac and Windows apps. Old links, including the download link, redirect to it.
 - **Tone capacitor in µF:** the Load Simulator and Settings now show and take the tone capacitor in µF, as guitar builders talk about it (0.022 µF rather than 22 nF), with a **Common** list of the usual values from 0.01 to 0.22 µF. The limit is raised from 100 nF to 0.47 µF. Saved settings keep working.
