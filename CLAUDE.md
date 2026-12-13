@@ -25,6 +25,10 @@ native port, not shared code. `PARITY.md` tracks each feature on both platforms.
 - `shared/golden/*.json` pins shared behaviour (parsing, Tone DNA, similarity, pairing, load model, search, formatting).
   Swift writes them: `PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests`. Both test suites check them.
   `shared/library-sample/` is a data folder written by this app, used for the Windows format round-trip tests.
+- **Help and tooltips:** the in-app help is generated from `docs/` and tooltip text from
+  `shared/help-source/tooltips/*.json` by `dotnet run --project tools/HelpGen` (CI runs it with `--check`). After a
+  docs or tooltip change, run it and commit the output. New controls whose purpose isn't obvious get a tooltip from
+  `Tips` in both apps, never a literal string.
 - The data folder format is the contract: Windows reads and writes the same JSON, so libraries and backups move between them.
 - `Package.swift` stays at the repo root because Pickup Designer pins `PickupLabCore` from here by tag.
 - `windows/src/PickupLab.Core` targets plain `net10.0`, so `dotnet test windows/PickupLab.slnx` runs on macOS as well.

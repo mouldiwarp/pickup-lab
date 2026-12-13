@@ -144,6 +144,30 @@ the job. To build the zips on a PC: `./windows/build/build-windows.ps1 -Version 
 The WPF app builds on macOS, but it only runs on Windows. CI builds and tests it on a Windows runner. A change to
 shared behaviour has to be made in both apps, or CI fails on the golden files.
 
+## Help and tooltips
+
+The in-app help is built from these docs. `tools/HelpGen` turns `docs/*.md` and `CHANGELOG.md` into a small help
+site in `shared/help/`, with contents, search and light and dark styling. Both apps show those pages: the Mac app
+bundles them in `Contents/Resources/Help`, and the Windows app ships them in a `Help` folder next to `PickupLab.exe`.
+The pages, their order and the topics the apps open (the ? button on each page) are listed in
+`shared/help-source/topics.json`.
+
+Tooltip text is shared word for word between the apps. Each area of the app has a file in
+`shared/help-source/tooltips/` (for example `"library.searchField": "…"`). HelpGen turns them into a `Tips` constant
+for each app: `Sources/PickupLab/Generated/Help.swift` (`.help(Tips.librarySearchField)`) and
+`windows/src/PickupLab.App/Generated/Help.cs` (`ToolTip="{x:Static app:Tips.LibrarySearchField}"`). A tooltip that is
+used but not defined is a build error on both platforms.
+
+After editing a doc or a tooltip, run:
+
+```bash
+dotnet run --project tools/HelpGen          # regenerate shared/help and the Tips files
+dotnet run --project tools/HelpGen -- --check   # what CI runs: fails if anything is out of date
+```
+
+Don't edit the generated files by hand. HelpGen also fails if a help link or topic points at a heading that
+doesn't exist, so renaming a heading in the docs may mean updating `topics.json`.
+
 ## Device safety for contributors
 
 The analyser has pages that reset it, upgrade its firmware and change its clock. `DeviceClient` only allows `GET /serverFiles`, `GET /<name>.txt` and `POST /delete`, and refuses anything else. Please keep it that way: a test checks the allow-list.
