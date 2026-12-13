@@ -198,7 +198,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         {
             var id = c.Id;
             History.Add(new HistoryRow(c.FileName, c.Version > 1 ? $"v{c.Version}" : "", Fmt.Date(c.SortDate), c.Id, c.InGuitar,
-                _view.Captures.Count > 1, new AsyncRelayCommand(() => App.Split(id))));
+                _view.Captures.Count > 1, new AsyncRelayCommand(async () => { if (ConfirmDiscardEdits()) await App.Split(id); })));
         }
 
         Dna.Clear();
@@ -279,11 +279,16 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         App.Section = AppSection.Similar;
     }
 
+    /// Split and status changes reload the page, so unsaved edits would be lost: ask first, as leaving the page does.
+    bool ConfirmDiscardEdits() =>
+        !IsDirty || App.Dialogs.Confirm("Unsaved changes", $"Discard your unsaved changes to {_view.Name}?");
+
     /// Archive, hide or unhide this pickup, after saying what that means (Mac: the pickup page's confirmationDialog).
     /// Uses the same path as the Hidden & Archived page (AppViewModel.SetStatus).
     [RelayCommand]
     async Task ChangeStatus()
     {
+        if (!ConfirmDiscardEdits()) return;
         var s = _view.Pickup.EffectiveStatus;
         var title = _view.Pickup.IsVisible ? $"Archive or hide {_view.Name}?" : $"{_view.Name} is {s.ToString().ToLowerInvariant()}";
         const string message = "Archive retires a pickup for good, for example one you've re-tested under a new name. Hide puts it aside for now. "
