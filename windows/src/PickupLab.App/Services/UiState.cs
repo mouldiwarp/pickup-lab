@@ -15,6 +15,8 @@ public sealed class UiState
     [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
     [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";
     [JsonPropertyName("toneMapColour")] public string ToneMapColour { get; set; } = "pickupType";
+    /// Bulk Edit columns: order, visibility and width (the Mac's @AppStorage("bulkEditColumns")). Null = the standard layout.
+    [JsonPropertyName("bulkEditColumns")] public List<BulkEditColumnState>? BulkEditColumns { get; set; }
 
     static string FilePath => Path.Combine(Path.GetDirectoryName(AppConfigStore.Path) ?? ".", "ui-state.json");
 
@@ -29,4 +31,15 @@ public sealed class UiState
         try { JsonFile.Write(this, FilePath); }
         catch (Exception) { /* preferences are best-effort */ }
     }
+}
+
+/// One Bulk Edit column as the user left it. `Id` is the column's sort key ("name", "maker", "f.turns", ...).
+public sealed class BulkEditColumnState
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("visible")] public bool Visible { get; set; } = true;
+    /// Width in device-independent pixels; null = the standard width.
+    [JsonPropertyName("width")] public double? Width { get; set; }
+    /// Position from the left (DataGrid DisplayIndex).
+    [JsonPropertyName("order")] public int Order { get; set; }
 }
