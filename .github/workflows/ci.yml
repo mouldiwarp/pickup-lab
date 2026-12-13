@@ -10,7 +10,7 @@ jobs:
     name: macOS (Swift)
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: swift --version
       - name: Build
         run: swift build -c release
@@ -21,15 +21,15 @@ jobs:
     name: Windows (.NET)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Test core against the shared golden files
         run: dotnet test windows/PickupLab.slnx -c Release
       - name: Publish app (x64)
         run: dotnet publish windows/src/PickupLab.App/PickupLab.App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/win-x64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: PickupLab-Windows-x64
           path: publish/win-x64
