@@ -1,6 +1,7 @@
 # Pickup Lab
 
-A native macOS app for guitar pickup makers who measure their pickups with a **Tonefinder** analyser.
+A native macOS app, with a Windows 10/11 version, for guitar pickup makers who measure their pickups with a
+**Tonefinder** analyser.
 It pulls new capture files off the analyser over your local network, keeps untouched backups of every raw file,
 and gives you a searchable library, side-by-side comparisons, some creative exploration tools and a
 branded PDF report you can ship with a build.
@@ -15,6 +16,7 @@ Full documentation is in [docs/](docs/README.md):
 - [User guide](docs/user-guide.md): library, pickup details, Bulk Edit, Compare, reports, explore tools
 - [Load Simulator](docs/load-simulator.md): the guitar circuit model and treble bleed networks
 - [Device and sync](docs/device-and-sync.md): what the app sends to the analyser, and deleting files
+- [Windows](docs/windows.md): installing on Windows 10/11 and where it differs
 - [Settings](docs/settings.md) · [Data and files](docs/data-and-files.md) · [Troubleshooting](docs/troubleshooting.md)
 - [Building from source](docs/building.md) · [Changelog](CHANGELOG.md)
 
@@ -23,6 +25,8 @@ Full documentation is in [docs/](docs/README.md):
 ## Download
 
 Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
+
+On Windows 10 or 11, download `PickupLab-Windows-x64.zip` (or `PickupLab-Windows-arm64.zip` on an Arm PC) from the same release; see [Windows](docs/windows.md). Both apps read and write the same data folder, so a library or backup moves between a Mac and a PC.
 
 ## Features
 

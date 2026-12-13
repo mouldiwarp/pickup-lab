@@ -1,14 +1,14 @@
 # CLAUDE.md
 
-Pickup Lab is a native macOS app (SwiftPM, Swift 6.2, macOS 15+, no Xcode project) for people who measure guitar
-pickups with a **Tonefinder** analyser: it syncs captures off the device over HTTP, keeps untouched backups, and
+Pickup Lab is a native macOS app (SwiftPM, Swift 6.2, macOS 15+, no Xcode project), with a Windows 10/11 version in
+`windows/`, for people who measure guitar pickups with a **Tonefinder** analyser: it syncs captures off the device over HTTP, keeps untouched backups, and
 gives a library, comparisons, modelling tools and PDF reports. User docs are in `docs/` (start at `docs/README.md`);
 `docs/building.md` covers building, signing and releasing.
 
 ## Who uses it (why changes are careful)
 
-- **It's public and shared.** The Tonefinder's makers link to it from their website, and they have made their own
-  Windows 10/11 clone of it. Keep behaviour stable, keep the docs and changelog current with every user-visible
+- **It's public and shared.** The Tonefinder's makers link to it from their website. This repo is the only home of
+  both the Mac and Windows apps. Keep behaviour stable, keep the docs and changelog current with every user-visible
   change, and don't add anything specific to the owner's own library or network.
 - **Pickup Designer** (a private companion app) is a separate companion app that reads this app's
   library through `PickupLabCore`, pinned to an exact release tag. It was made separate on purpose so experimental
