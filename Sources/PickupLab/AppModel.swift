@@ -146,10 +146,33 @@ final class AppModel {
         }
         // For testing: PICKUPLAB_SECTION=<Section raw value> opens that section.
         if let raw = ProcessInfo.processInfo.environment["PICKUPLAB_SECTION"], let sec = Section(rawValue: raw) { section = sec }
+        // For testing: PICKUPLAB_SIMILAR=<pickup id> opens Find Similar with that pickup as the reference.
+        if let id = ProcessInfo.processInfo.environment["PICKUPLAB_SIMILAR"], library.view(id) != nil {
+            SimilarView.pending = id; section = .similar
+        }
         // For testing: PICKUPLAB_COMPARE=<id>,<id> opens Compare with those pickups.
         if let ids = ProcessInfo.processInfo.environment["PICKUPLAB_COMPARE"], !ids.isEmpty {
             compareIds = ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }
             section = .compare
+        }
+        // For documentation screenshots: PICKUPLAB_SNAPSHOT=/path/shot.png sizes the window to 1440×900,
+        // draws it into that PNG a few seconds after launch and quits. It needs no screen-recording access.
+        if let out = ProcessInfo.processInfo.environment["PICKUPLAB_SNAPSHOT"], !out.isEmpty {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                if let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }) {
+                    w.setFrame(NSRect(origin: w.frame.origin, size: NSSize(width: 1440, height: 900)), display: true)
+                }
+                try? await Task.sleep(for: .seconds(Double(ProcessInfo.processInfo.environment["PICKUPLAB_SNAPSHOT_DELAY"] ?? "") ?? 3))
+                if let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
+                   let view = w.contentView?.superview ?? w.contentView,
+                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                    view.cacheDisplay(in: view.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(filePath: out))
+                }
+                NSApp.terminate(nil)
+            }
+            return
         }
         if config.syncOnLaunch && deviceConfigured { await sync() }
         scheduleAutoSync()

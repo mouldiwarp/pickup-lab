@@ -343,11 +343,15 @@ struct DnaRadar: View {
     var showLabels = true
     var labelColor: Color = .secondary
 
+    /// The radius of the outer ring for a radar drawn at `size`.
+    static func radius(_ size: CGSize, showLabels: Bool) -> CGFloat {
+        max(4, min(size.width, size.height) / 2 - (showLabels ? 34 : 4))
+    }
+
     var body: some View {
         Canvas { ctx, size in
             let axes = DnaAxis.allCases
-            let inset: CGFloat = showLabels ? 34 : 4
-            let r = max(4, min(size.width, size.height) / 2 - inset)
+            let r = Self.radius(size, showLabels: showLabels)
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             func pt(_ i: Int, _ v: Double) -> CGPoint {
                 let a = -Double.pi / 2 + Double(i) * 2 * .pi / Double(axes.count)

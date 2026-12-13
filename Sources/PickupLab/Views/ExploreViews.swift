@@ -285,6 +285,8 @@ struct SimilarView: View {
     @Environment(AppModel.self) private var model
     @State private var target: String?
     @State private var includeInGuitar = true
+    /// The match shown in the detail pane. nil = the best match.
+    @State private var chosen: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -300,27 +302,19 @@ struct SimilarView: View {
             if let t = target.flatMap({ model.library.view($0) }) {
                 let pool = model.library.views.filter { $0.id != t.id }.map(\.primary).filter { includeInGuitar || !$0.inGuitar }
                 let hits = Similarity.findSimilar(t.primary, pool: pool, dna: model.library.dnaById, limit: 12)
-                List(Array(hits.enumerated()), id: \.element.id) { i, h in
-                    if let v = model.library.viewForCapture(h.id) {
-                        HStack(spacing: 14) {
-                            Text("\(i + 1)").font(.title3.monospacedDigit()).foregroundStyle(.secondary).frame(width: 26)
-                            ScoreRing(score: h.score)
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack { Text(v.name).font(.headline); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
-                                Text("Curve shape within \(String(format: "%.1f", h.curveRmsDb)) dB RMS · metrics distance \(String(format: "%.2f", h.metricDist))"
-                                     + (h.dnaDist.map { " · DNA distance \(Int($0))" } ?? ""))
-                                    .font(.caption).foregroundStyle(.secondary)
-                                    .help(Tips.similarDetails)
+                let selected = hits.first(where: { $0.id == chosen }) ?? hits.first
+                HStack(spacing: 0) {
+                    List(selection: Binding(get: { selected?.id }, set: { chosen = $0 })) {
+                        ForEach(Array(hits.enumerated()), id: \.element.id) { i, h in
+                            if let v = model.library.viewForCapture(h.id) {
+                                row(i, h, v, reference: t, isSelected: h.id == selected?.id).tag(h.id)
                             }
-                            Spacer()
-                            BodePlot(series: [
-                                BodeSeries(id: "t", label: t.name, color: .secondary, dashed: true, points: Curves.points(t.primary.data, t.primary.primaryKind, maxPoints: 120)),
-                                BodeSeries(id: "h", label: v.name, color: Theme.gold, points: Curves.points(v.primary.data, v.primary.primaryKind, maxPoints: 120)),
-                            ], fMin: 50, showLegend: false, compact: true).chartYAxis(.hidden).frame(width: 200, height: 54)
-                            Button("Compare") { model.compareIds = [t.id, v.id]; model.section = .compare }
-                                .help(Tips.similarCompare)
                         }
-                        .padding(.vertical, 4)
+                    }
+                    .frame(minWidth: 380)
+                    Divider()
+                    if let h = selected, let v = model.library.viewForCapture(h.id) {
+                        SimilarDetail(reference: t, match: v, hit: h).frame(width: 420)
                     }
                 }
             } else {
@@ -329,20 +323,111 @@ struct SimilarView: View {
         }
         .navigationTitle("Find Similar")
         .onAppear { if let p = Self.pending { target = p; Self.pending = nil } }
+        .onChange(of: target) { chosen = nil }
+        .onChange(of: includeInGuitar) { chosen = nil }
+    }
+
+    func row(_ i: Int, _ h: SimilarHit, _ v: PickupView, reference t: PickupView, isSelected: Bool) -> some View {
+        HStack(spacing: 14) {
+            Text("\(i + 1)").font(.title3.monospacedDigit()).foregroundStyle(.secondary).frame(width: 26)
+            ScoreRing(score: h.score, highlighted: isSelected)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack { Text(v.name).font(.headline); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
+                Text("Curve shape within \(String(format: "%.1f", h.curveRmsDb)) dB RMS · metrics distance \(String(format: "%.2f", h.metricDist))"
+                     + (h.dnaDist.map { " · DNA distance \(Int($0))" } ?? ""))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .help(Tips.similarDetails)
+            }
+            Spacer()
+            BodePlot(series: [
+                BodeSeries(id: "t", label: t.name, color: .secondary, dashed: true, points: Curves.points(t.primary.data, t.primary.primaryKind, maxPoints: 120)),
+                BodeSeries(id: "h", label: v.name, color: Theme.gold, points: Curves.points(v.primary.data, v.primary.primaryKind, maxPoints: 120)),
+            ], fMin: 50, showLegend: false, compact: true).chartYAxis(.hidden).frame(width: 200, height: 54)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .help(Tips.similarRow)
+    }
+}
+
+/// The selected Find Similar match: both curves, both Tone DNA profiles and the parts of the score.
+struct SimilarDetail: View {
+    @Environment(AppModel.self) private var model
+    var reference: PickupView
+    var match: PickupView
+    var hit: SimilarHit
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    ScoreRing(score: hit.score, highlighted: true, size: 54)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(match.name).font(.title3.weight(.semibold)).lineLimit(2)
+                        Text("\(hit.score)% match with \(reference.name)").font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
+                    part("Curve shape", String(format: "%.1f dB RMS", hit.curveRmsDb), Tips.similarPartCurve)
+                    part("Measurements", String(format: "distance %.2f", hit.metricDist), Tips.similarPartMetrics)
+                    part("Tone DNA", hit.dnaDist.map { "distance \(Int($0))" } ?? "not available", Tips.similarPartDna)
+                }
+                GroupBox("Frequency response") {
+                    BodePlot(series: [
+                        BodeSeries(id: "t", label: reference.name, color: .secondary, dashed: true,
+                                   points: Curves.points(reference.primary.data, reference.primary.primaryKind)),
+                        BodeSeries(id: "h", label: match.name, color: Theme.gold, points: Curves.points(match.primary.data, match.primary.primaryKind)),
+                    ])
+                    .frame(height: 230)
+                    .help(Tips.similarDetailChart)
+                }
+                GroupBox("Tone DNA") {
+                    DnaRadar(entries: [.init(id: "t", dna: reference.dna, color: .secondary, dashed: true),
+                                       .init(id: "h", dna: match.dna, color: Theme.gold, dashed: match.dnaSource == .estimated)])
+                        .frame(height: 210)
+                        .frame(maxWidth: .infinity)
+                        .help(Tips.similarDetailRadar)
+                }
+                HStack {
+                    Button("Open") { model.open(match.id) }.help(Tips.similarOpen)
+                    Button("Compare") { model.compareIds = [reference.id, match.id]; model.section = .compare }
+                        .help(Tips.similarCompare)
+                }
+            }
+            .padding(16)
+        }
+    }
+
+    func part(_ label: String, _ value: String, _ help: String) -> some View {
+        GridRow {
+            Text(label).font(.callout).foregroundStyle(.secondary)
+            Text(value).font(.callout.monospacedDigit())
+        }
+        .help(help)
     }
 }
 
 struct ScoreRing: View {
     var score: Int
+    /// The selected match: a bright outline and slightly larger.
+    var highlighted = false
+    var size: CGFloat = 38
     var help = Tips.similarScore
     var body: some View {
         ZStack {
             Circle().stroke(.secondary.opacity(0.2), lineWidth: 4)
-            Circle().trim(from: 0, to: CGFloat(score) / 100).stroke(Theme.gold, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(score)").font(.caption.monospacedDigit().weight(.semibold))
+            Circle().trim(from: 0, to: CGFloat(score) / 100)
+                .stroke(Theme.gold.opacity(ScoreRingStyle.opacity(score)), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if highlighted { Circle().stroke(Theme.gold, lineWidth: 1.5).padding(-5) }
+            Text("\(score)%").font(.system(size: size * 0.26, weight: .semibold).monospacedDigit()).minimumScaleFactor(0.6).padding(5)
         }
-        .frame(width: 38, height: 38)
+        .frame(width: size, height: size)
+        .scaleEffect(highlighted && size < 50 ? 1.1 : 1)
+        .animation(.easeOut(duration: 0.15), value: highlighted)
         .help(help)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ScoreRingStyle.spoken(score))
     }
 }
 
@@ -350,50 +435,140 @@ struct ScoreRing: View {
 
 struct SoundTargetView: View {
     @Environment(AppModel.self) private var model
-    @State private var target = ToneDna(brightness: 50, clarity: 50, compression: 50, attack: 50, body: 50)
+    @State private var target = SoundTargetView.neutral
     @State private var matchFrom: String?
+    @State private var selected: String?
+    @State private var hovered: String?
+
+    static let neutral = ToneDna(brightness: 50, clarity: 50, compression: 50, attack: 50, body: 50)
 
     var body: some View {
         let ranked = Similarity.rankByDna(target, dna: Dictionary(uniqueKeysWithValues: model.library.views.map { ($0.id, $0.dna) }))
+        let shownId = hovered ?? selected
+        let shown = shownId.flatMap { model.library.view($0) }
         HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Describe the sound you want").font(.headline)
-                ForEach(DnaAxis.allCases) { a in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack { Text(a.label).help(a.help); Spacer(); Text("\(Int(target[a]))").monospacedDigit().foregroundStyle(.secondary) }
-                        Slider(value: Binding(get: { target[a] }, set: { target[a] = $0 }), in: 0...100)
-                    }
-                }
-                Divider()
-                PickupPicker(title: "Start from", selection: $matchFrom)
-                    .help(Tips.soundTargetStartFrom)
-                    .onChange(of: matchFrom) { _, id in if let v = id.flatMap({ model.library.view($0) }) { target = v.dna } }
-                DnaRadar(entries: [.init(id: "t", dna: target, color: Theme.gold)]).frame(height: 200)
-            }
-            .padding(18)
-            .frame(width: 320)
-            Divider()
-            List(Array(ranked.prefix(15).enumerated()), id: \.element.id) { i, r in
-                if let v = model.library.view(r.id) {
-                    HStack(spacing: 12) {
-                        Text("\(i + 1)").foregroundStyle(.secondary).monospacedDigit().frame(width: 22)
-                        DnaRadar(entries: [.init(id: "t", dna: target, color: .secondary, dashed: true),
-                                           .init(id: v.id, dna: v.dna, color: Theme.gold)], showLabels: false).frame(width: 52, height: 52)
-                        VStack(alignment: .leading) {
-                            HStack { Text(v.name).font(.headline); DnaSourceBadge(source: v.dnaSource); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
-                            Text(DnaAxis.allCases.map { "\($0.label.prefix(3)) \(Int(v.dna[$0]))" }.joined(separator: "  "))
-                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                                .help(Tips.soundTargetRowDna)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Describe the sound you want").font(.headline)
+                    TargetRadar(target: $target, match: shown)
+                        .frame(height: 250)
+                    if let shown {
+                        HStack(spacing: 6) {
+                            Circle().fill(Theme.series(1)).frame(width: 8, height: 8)
+                            Text(shown.name).font(.caption).lineLimit(1)
+                            Spacer()
+                            Text("dashed: your target").font(.caption).foregroundStyle(.secondary)
                         }
+                    }
+                    ForEach(DnaAxis.allCases) { a in
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack { Text(a.label).help(a.help); Spacer(); Text("\(Int(target[a]))").monospacedDigit().foregroundStyle(.secondary) }
+                            Slider(value: Binding(get: { target[a] }, set: { target[a] = $0.rounded() }), in: 0...100)
+                        }
+                    }
+                    HStack {
+                        Button("Reset") { target = Self.neutral; matchFrom = nil }.help(Tips.soundTargetReset)
                         Spacer()
-                        Text("Δ \(Int(r.distance))").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
-                            .help(Tips.soundTargetDistance)
-                        Button("Open") { model.open(v.id) }.controlSize(.small)
+                    }
+                    Divider()
+                    PickupPicker(title: "Start from", selection: $matchFrom)
+                        .help(Tips.soundTargetStartFrom)
+                        .onChange(of: matchFrom) { _, id in if let v = id.flatMap({ model.library.view($0) }) { target = v.dna } }
+                }
+                .padding(18)
+            }
+            .frame(width: 330)
+            Divider()
+            List(selection: $selected) {
+                ForEach(Array(ranked.prefix(15).enumerated()), id: \.element.id) { i, r in
+                    if let v = model.library.view(r.id) {
+                        HStack(spacing: 12) {
+                            Text("\(i + 1)").foregroundStyle(.secondary).monospacedDigit().frame(width: 22)
+                            DnaRadar(entries: [.init(id: "t", dna: target, color: .secondary, dashed: true),
+                                               .init(id: v.id, dna: v.dna, color: Theme.gold)], showLabels: false).frame(width: 52, height: 52)
+                            VStack(alignment: .leading) {
+                                HStack { Text(v.name).font(.headline); DnaSourceBadge(source: v.dnaSource); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
+                                Text(DnaAxis.allCases.map { "\($0.label.prefix(3)) \(Int(v.dna[$0]))" }.joined(separator: "  "))
+                                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                    .help(Tips.soundTargetRowDna)
+                            }
+                            Spacer()
+                            Text("Δ \(Int(r.distance))").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                                .help(Tips.soundTargetDistance)
+                            Button("Open") { model.open(v.id) }.controlSize(.small).help(Tips.soundTargetOpen)
+                        }
+                        .contentShape(Rectangle())
+                        .onHover { inside in if inside { hovered = v.id } else if hovered == v.id { hovered = nil } }
+                        .help(Tips.soundTargetRow)
+                        .tag(v.id)
                     }
                 }
             }
         }
         .navigationTitle("Sound Target")
+    }
+}
+
+/// The Sound Target radar: the target (gold) with a handle on each axis to drag, and the selected match drawn over it.
+struct TargetRadar: View {
+    @Binding var target: ToneDna
+    var match: PickupView?
+    @State private var dragging: Int?
+    @State private var hoverHandle: Int?
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let radius = DnaRadar.radius(size, showLabels: true)
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let values = DnaAxis.allCases.map { target[$0] }
+            ZStack {
+                DnaRadar(entries: entries)
+                Canvas { ctx, _ in
+                    for (i, v) in values.enumerated() {
+                        let h = RadarMath.handle(value: v, axis: i, count: values.count, radius: radius)
+                        let active = i == dragging || i == hoverHandle
+                        let r: CGFloat = active ? 6.5 : 4.5
+                        let rect = CGRect(x: centre.x + h.x - r, y: centre.y + h.y - r, width: 2 * r, height: 2 * r)
+                        ctx.fill(Path(ellipseIn: rect), with: .color(Theme.gold))
+                        ctx.stroke(Path(ellipseIn: rect), with: .color(.black.opacity(0.5)), lineWidth: 1)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { g in
+                        let start = (dx: g.startLocation.x - centre.x, dy: g.startLocation.y - centre.y)
+                        if dragging == nil {
+                            dragging = RadarMath.nearestHandle(dx: start.dx, dy: start.dy, values: values, radius: radius, reach: 18)
+                        }
+                        guard let i = dragging else { return }
+                        let a = DnaAxis.allCases[i]
+                        target[a] = RadarMath.value(dx: g.location.x - centre.x, dy: g.location.y - centre.y,
+                                                    axis: i, count: values.count, radius: radius)
+                    }
+                    .onEnded { _ in dragging = nil }
+            )
+            .onContinuousHover { phase in
+                if case .active(let p) = phase {
+                    hoverHandle = RadarMath.nearestHandle(dx: p.x - centre.x, dy: p.y - centre.y, values: values, radius: radius, reach: 18)
+                } else { hoverHandle = nil }
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .help(Tips.soundTargetRadar)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Target Tone DNA")
+        .accessibilityValue(DnaAxis.allCases.map { "\($0.label) \(Int(target[$0]))" }.joined(separator: ", "))
+    }
+
+    var entries: [DnaRadar.Entry] {
+        var e: [DnaRadar.Entry] = []
+        if let match { e.append(.init(id: "m", dna: match.dna, color: Theme.series(1), dashed: false)) }
+        e.append(.init(id: "t", dna: target, color: Theme.gold, dashed: match != nil))
+        return e
     }
 }
 
