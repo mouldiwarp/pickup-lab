@@ -63,7 +63,7 @@ struct FolderField: View {
                     if p.runModal() == .OK, let u = p.url { path = (u.path as NSString).abbreviatingWithTildeInPath }
                 }
                 if !path.isEmpty && path != placeholder {
-                    Button { path = "" } label: { Image(systemName: "arrow.uturn.backward") }.help("Use default").buttonStyle(.borderless)
+                    Button { path = "" } label: { Image(systemName: "arrow.uturn.backward") }.help(Tips.settingsUseDefault).buttonStyle(.borderless)
                 }
             }
         }
@@ -76,6 +76,7 @@ struct StorageSettings: View {
         ConfigForm(footer: "Settings file: \((AppConfigStore.url.path as NSString).abbreviatingWithTildeInPath)") { $c in
             SwiftUI.Section {
                 FolderField(title: "Data folder", path: $c.dataRoot, placeholder: AppConfig.defaultDataRoot)
+                    .help(Tips.settingsDataFolder)
             } header: { Text("Library") } footer: {
                 Text("Holds db/ (captures, pickups, sync log) and config/ (dropdown lists). Changing it switches library; it does not move existing files.")
             }
@@ -84,6 +85,7 @@ struct StorageSettings: View {
                 FolderField(title: "Reports (PDF)", path: $c.reportsFolder, placeholder: "Data folder/reports")
                 FolderField(title: "Backups", path: $c.backupsFolder, placeholder: "Data folder/backups")
                 LabeledContent("Backups to keep") { NumberField(int: $c.backupsToKeep, range: 1...500, unit: "") }
+                    .help(Tips.settingsBackupsToKeep)
             } header: { Text("Locations (optional overrides)") } footer: {
                 Text("Raw captures are the untouched files from the device, filed by date, and are never overwritten. A snapshot of db/ and config/ is taken before every change.")
             }
@@ -104,7 +106,9 @@ struct DeviceSettings: View {
         ConfigForm(footer: nil) { $c in
             SwiftUI.Section {
                 TextField("Address", text: $c.deviceHost, prompt: Text("e.g. 192.168.1.50 or tonefinder.local"))
+                    .help(Tips.settingsDeviceAddress)
                 TextField("Port", value: $c.devicePort, format: .number.grouping(.never))
+                    .help(Tips.settingsDevicePort)
                 HStack {
                     Button("Test connection") {
                         let saved = model.config
@@ -112,6 +116,7 @@ struct DeviceSettings: View {
                         Task { await model.testConnection(); model.config = saved }
                     }
                     .disabled(DeviceClient.cleanHost(c.deviceHost).isEmpty)
+                    .help(Tips.settingsTestConnection)
                     if let t = model.connectionTest {
                         Text(t).font(.caption).foregroundStyle(t.hasPrefix("Connected") ? Theme.ok : t.hasPrefix("Failed") ? .orange : .secondary)
                     }
@@ -130,7 +135,9 @@ struct DeviceSettings: View {
                         }
                         Button("Check / ask macOS") { Task { await model.requestLocalNetwork() } }
                             .disabled(model.checkingLocalNetwork)
+                            .help(Tips.sidebarNetworkAccessMac)
                         Button("Open System Settings") { LocalNetworkAccess.openSystemSettings() }
+                            .help(Tips.sidebarNetworkSettingsMac)
                     }
                 }
             } header: { Text("macOS permission") } footer: {
@@ -138,15 +145,20 @@ struct DeviceSettings: View {
             }
             SwiftUI.Section("Timing") {
                 LabeledContent("List timeout") { NumberField(value: $c.listTimeoutSeconds, range: 1...60, step: 1, unit: "s") }
+                    .help(Tips.settingsListTimeout)
                 LabeledContent("Download timeout") { NumberField(value: $c.downloadTimeoutSeconds, range: 2...120, step: 1, unit: "s") }
+                    .help(Tips.settingsDownloadTimeout)
                 LabeledContent("Retries per file") { NumberField(int: $c.retries, range: 0...5, unit: "") }
+                    .help(Tips.settingsRetries)
                 LabeledContent("Pause between downloads") { NumberField(int: $c.delayBetweenDownloadsMs, range: 0...5000, step: 100, unit: "ms") }
+                    .help(Tips.settingsPauseBetweenDownloads)
             }
             SwiftUI.Section("Sync") {
                 Picker("Check for new files", selection: $c.autoSyncMinutes) {
                     Text("Off").tag(0)
                     ForEach([1, 2, 5, 10, 15, 30, 60], id: \.self) { Text("Every \($0) min").tag($0) }
                 }
+                .help(Tips.settingsAutoSync)
                 Text("While Pickup Lab is open it checks the analyser's file list and downloads only files it hasn't got. Checks that find nothing new aren't written to the Sync Log.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Sync when the app opens", isOn: $c.syncOnLaunch)
@@ -159,13 +171,16 @@ struct DeviceSettings: View {
                         Text(h == 168 ? "Every week" : h == 24 ? "Every day" : h == 48 ? "Every 2 days" : "Every \(h) hours").tag(h)
                     }
                 }
+                .help(Tips.settingsFullCheck)
                 Toggle("Ask before applying changed files", isOn: $c.askBeforeApplyingUpdates)
+                    .help(Tips.settingsAskBeforeApplying)
                 LabeledContent("Last full check") {
                     HStack {
                         Text(model.lastFullCheck.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never")
                             .foregroundStyle(.secondary)
                         Button("Full check now") { Task { await model.sync(full: true) } }
                             .disabled(model.syncing || !model.deviceConfigured)
+                            .help(Tips.settingsFullCheckNow)
                     }
                 }
             } header: { Text("Changed files") } footer: {
@@ -184,8 +199,11 @@ struct CaptureRuleSettings: View {
                     get: { c.inGuitar.prefixes.joined(separator: ", ") },
                     set: { $c.inGuitar.prefixes.wrappedValue = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }),
                     prompt: Text("G_, G-"))
+                    .help(Tips.settingsNamePrefixes)
                 Toggle("Also use the device's GUITAR TEST flag", isOn: $c.inGuitar.honourDeviceFlag)
+                    .help(Tips.settingsGuitarTestFlag)
                 Button("Re-apply rule to existing captures") { Task { await model.reapplyInGuitar() } }
+                    .help(Tips.settingsReapplyRule)
             } header: { Text("In-guitar captures") } footer: {
                 Text("Captures whose file name starts with one of these prefixes (case-insensitive) are treated as measured inside a guitar: always loaded, no unloaded sweep, highlighted in amber. Apply first, then re-apply to update existing captures.")
             }
@@ -198,9 +216,11 @@ struct ReportSettings: View {
         ConfigForm(footer: nil) { $c in
             SwiftUI.Section("Branding") {
                 TextField("Company name", text: $c.companyName, prompt: Text("Shown on the cover and footer"))
+                    .help(Tips.settingsCompanyName)
                 LabeledContent("Logo") {
                     HStack {
                         TextField("", text: $c.logoPath, prompt: Text("PNG, JPEG or PDF")).textFieldStyle(.roundedBorder)
+                            .help(Tips.settingsLogo)
                         Button("Choose…") {
                             let p = NSOpenPanel()
                             p.allowedContentTypes = [.png, .jpeg, .pdf, .tiff]
@@ -214,12 +234,14 @@ struct ReportSettings: View {
                 }
                 TextField("Footer text", text: $c.reportFooter)
                 TextField("Sign-off line", text: $c.reportSignOff, prompt: Text("e.g. Measured and voiced by …"))
+                    .help(Tips.settingsSignOff)
             }
             SwiftUI.Section("Window background") {
                 Toggle("Show background", isOn: $c.showBackground)
                 LabeledContent("Photo") {
                     HStack {
                         TextField("", text: $c.backgroundImagePath, prompt: Text("Optional PNG or JPEG")).textFieldStyle(.roundedBorder)
+                            .help(Tips.settingsBackgroundPhoto)
                         Button("Choose…") {
                             let p = NSOpenPanel()
                             p.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
@@ -230,6 +252,7 @@ struct ReportSettings: View {
                 .disabled(!c.showBackground)
                 LabeledContent("Photo strength \(Int(c.backgroundOpacity * 100))%") {
                     Slider(value: $c.backgroundOpacity, in: 0...0.8)
+                        .help(Tips.settingsPhotoStrength)
                 }
                 .disabled(!c.showBackground || c.backgroundImagePath.isEmpty)
             }
@@ -246,11 +269,17 @@ struct LoadSettings: View {
         ConfigForm(footer: "Used by the Load Simulator and the report's \"In a typical guitar\" page.") { $c in
             SwiftUI.Section("Standard guitar load") {
                 LabeledContent("Cable capacitance") { NumberField(value: $c.load.cablePf, range: 0...3000, step: 50, unit: "pF") }
+                    .help(Tips.settingsCableCapacitance)
                 LabeledContent("Volume pot") { NumberField(value: $c.load.volumeKohm, range: 0...1000, step: 50, unit: "kΩ", zeroNote: "none") }
+                    .help(Tips.settingsVolumePot)
                 LabeledContent("Tone pot") { NumberField(value: $c.load.toneKohm, range: 0...1000, step: 50, unit: "kΩ") }
+                    .help(Tips.settingsTonePot)
                 LabeledContent("Tone capacitor") { NumberField(value: $c.load.toneCapNf, range: 0...100, step: 1, unit: "nF", zeroNote: "none") }
+                    .help(Tips.settingsToneCapacitor)
                 LabeledContent("Amp input impedance") { NumberField(value: $c.load.ampInputKohm, range: 100...10000, step: 100, unit: "kΩ") }
+                    .help(Tips.settingsAmpInput)
                 Button("Restore standard values") { $c.load.wrappedValue = .standard }
+                    .help(Tips.settingsRestoreLoad)
             }
         }
     }
@@ -266,14 +295,18 @@ struct MaintenanceSettings: View {
         Form {
             SwiftUI.Section {
                 Button("Import capture files…") { ImportPanel.run(model) }
+                    .help(Tips.settingsImportCaptures)
                 Button("Rebuild library from raw files…") { confirmReimport = true }
+                    .help(Tips.settingsRebuildLibrary)
             } header: { Text("Data") } footer: {
                 Text("Rebuilding re-parses every raw file (useful after an app update). Pickup groupings, construction details and notes are kept. A backup is taken first.")
             }
             SwiftUI.Section {
                 HStack {
                     Button("Export backup…") { model.exportBackup() }
+                        .help(Tips.settingsExportBackup)
                     Button("Import backup…") { model.chooseBackupToImport() }
+                        .help(Tips.settingsImportBackup)
                     if model.backupBusy { ProgressView().controlSize(.small) }
                 }
                 .disabled(model.backupBusy)
@@ -290,6 +323,7 @@ struct MaintenanceSettings: View {
                         }
                         Spacer()
                         Button("Restore…") { confirmRestore = name }.controlSize(.small)
+                            .help(Tips.settingsRestoreSnapshot)
                     }
                 }
                 Button("Show backups folder") { model.reveal(model.paths.backups) }
@@ -349,6 +383,7 @@ struct OptionsEditor: View {
                             Text("Device values not in this list:").font(.caption).foregroundStyle(.orange)
                             ForEach(unmapped, id: \.self) { u in
                                 Button("+ \(u)") { edit { $0.lists[i].items.append(OptionItem(value: u.capitalized, aliases: [u])) } }.controlSize(.small)
+                                    .help(Tips.settingsAddDeviceValueMac)
                             }
                         }
                     }
@@ -361,9 +396,10 @@ struct OptionsEditor: View {
                                     get: { item.aliases.joined(separator: ", ") },
                                     set: { v in edit { $0.lists[i].items[j].aliases = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } } }),
                                     prompt: Text("aliases, comma separated"))
+                                    .help(Tips.settingsOptionAliasesMac)
                                 Toggle("Archived", isOn: Binding(get: { item.archived == true }, set: { v in edit { $0.lists[i].items[j].archived = v ? true : nil } }))
                                     .toggleStyle(.checkbox)
-                                    .help("Archived values stay valid on existing pickups but are hidden from dropdowns")
+                                    .help(Tips.settingsOptionArchivedMac)
                             }
                             .opacity(item.archived == true ? 0.5 : 1)
                         }

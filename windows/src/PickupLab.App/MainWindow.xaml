@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
         xmlns:views="clr-namespace:PickupLab.App.Views"
+        xmlns:app="clr-namespace:PickupLab.App"
         Title="Pickup Lab" Width="1280" Height="820" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ObsidianBrush}">
@@ -44,8 +45,8 @@
                     <StackPanel>
                         <DockPanel>
                             <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
-                                     Fill="{Binding StatusState, Converter={StaticResource StatusBrush}}" />
-                            <Button DockPanel.Dock="Right" Command="{Binding EditDeviceAddressCommand}" ToolTip="Change the Tonefinder's address"
+                                     Fill="{Binding StatusState, Converter={StaticResource StatusBrush}}" ToolTip="{x:Static app:Tips.SidebarStatusLight}" />
+                            <Button DockPanel.Dock="Right" Command="{Binding EditDeviceAddressCommand}" ToolTip="{x:Static app:Tips.SidebarEditAddress}"
                                     Padding="4,1" Background="Transparent" BorderThickness="0">
                                 <TextBlock Text="&#xE70F;" Style="{StaticResource IconText}" FontSize="11" />
                             </Button>
@@ -55,11 +56,12 @@
                         <TextBlock Text="{Binding LastSyncText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
                                    Visibility="{Binding LastSyncText, Converter={StaticResource NullToVisibility}}" />
                         <Button Command="{Binding ShowUpdatesCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
-                                Background="Transparent" BorderThickness="0"
+                                Background="Transparent" BorderThickness="0" ToolTip="{x:Static app:Tips.SidebarUpdatesWaiting}"
                                 Visibility="{Binding PendingUpdatesText, Converter={StaticResource NullToVisibility}}">
                             <TextBlock Text="{Binding PendingUpdatesText}" Foreground="{StaticResource WarnBrush}" FontSize="11" />
                         </Button>
                         <Button Command="{Binding SyncCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                ToolTip="{x:Static app:Tips.SidebarSyncNow}" ToolTipService.ShowOnDisabled="True"
                                 Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE895;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
@@ -67,15 +69,17 @@
                             </StackPanel>
                         </Button>
                         <Button Content="Set up device…" Command="{Binding EditDeviceAddressCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                ToolTip="{x:Static app:Tips.SidebarSetUpDevice}"
                                 Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                         <DockPanel Margin="0,8,0,0">
-                            <Button DockPanel.Dock="Right" Command="{Binding OpenSettingsCommand}" ToolTip="Settings (Ctrl+,)"
+                            <Button DockPanel.Dock="Right" Command="{Binding OpenSettingsCommand}" ToolTip="{x:Static app:Tips.SidebarSettingsWindows}"
                                     Padding="4,1" Background="Transparent" BorderThickness="0">
                                 <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
                             </Button>
                             <TextBlock Text="{Binding CaptureCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0"
+                                   ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
                     </StackPanel>
                 </Border>
 

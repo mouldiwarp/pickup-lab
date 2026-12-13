@@ -3,10 +3,196 @@
 
 /// Tooltip text, shared word for word with the Windows app (Help.cs).
 enum Tips {
+    /// `bulkEdit.apply`
+    static let bulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes."
+    /// `bulkEdit.applyField`
+    static let bulkEditApplyField = "The field to set on every selected pickup."
+    /// `bulkEdit.applyValue`
+    static let bulkEditApplyValue = "The value to set. For construction fields, leave it empty to go back to the analyser's value."
+    /// `bulkEdit.columns`
+    static let bulkEditColumns = "Choose which columns to show. You can also right-click a column heading."
+    /// `bulkEdit.discard`
+    static let bulkEditDiscard = "Throw away every unsaved change in the table."
+    /// `bulkEdit.filter`
+    static let bulkEditFilter = "Filter pickups by name, maker, model, serial or guitar."
+    /// `bulkEdit.includeHidden`
+    static let bulkEditIncludeHidden = "Also list pickups you have hidden or archived."
+    /// `bulkEdit.measuredCell`
+    static let bulkEditMeasuredCell = "Measured by the analyser (read-only)."
+    /// `bulkEdit.measuredLocked`
+    static let bulkEditMeasuredLocked = "Measured values come from the analyser and can't be edited."
+    /// `bulkEdit.save`
+    static let bulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them."
+    /// `bulkEdit.unsaved`
+    static let bulkEditUnsaved = "Unsaved changes."
+    /// `compare.addPickup`
+    static let compareAddPickup = "Add another pickup from the library to the comparison."
+    /// `compare.clear`
+    static let compareClear = "Take every pickup out of Compare."
+    /// `compare.curve`
+    static let compareCurve = "Loaded: with a cable and guitar controls, or in the guitar. Unloaded: the pickup alone."
+    /// `compare.difference`
+    static let compareDifference = "Plot each pickup's difference from the first one. Needs at least two pickups."
+    /// `compare.highest`
+    static let compareHighest = "Highest of the pickups compared."
+    /// `compare.lowest`
+    static let compareLowest = "Lowest of the pickups compared."
+    /// `compare.normalise`
+    static let compareNormalise = "Line the curves up at 0 dB at 1 kHz, to compare their shape rather than their level."
+    /// `compare.openChip`
+    static let compareOpenChip = "Double-click to open this pickup."
+    /// `compare.remove`
+    static let compareRemove = "Remove from Compare."
     /// `help.pageButton`
     static let helpPageButton = "Open the help for this page"
     /// `help.settingsButton`
     static let helpSettingsButton = "Open the help for these settings"
+    /// `library.captureFilter`
+    static let libraryCaptureFilter = "Show every pickup, only pickups with a bench capture, or only pickups captured in a guitar."
+    /// `library.cardStats`
+    static let libraryCardStats = "R: DC resistance at 20 °C. L: inductance. f: loaded resonance, measured in the guitar for in-guitar captures."
+    /// `library.clearSearch`
+    static let libraryClearSearch = "Clear the search."
+    /// `library.compareToggle`
+    static let libraryCompareToggle = "Add this pickup to Compare, or take it out again."
+    /// `library.dnaDevice`
+    static let libraryDnaDevice = "Tone DNA as rated by the Tonefinder."
+    /// `library.dnaEstimated`
+    static let libraryDnaEstimated = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response."
+    /// `library.importFiles`
+    static let libraryImportFiles = "Add capture files from disk, for example ones copied off the Tonefinder another way."
+    /// `library.inGuitarBadge`
+    static let libraryInGuitarBadge = "Captured with the pickup installed in a guitar: always loaded, no unloaded sweep."
+    /// `library.merge`
+    static let libraryMerge = "Group both captures under one pickup. Can be undone with Split on the pickup page."
+    /// `library.possiblySame`
+    static let libraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once."
+    /// `library.reportToggle`
+    static let libraryReportToggle = "Add this pickup to the report, or take it out again."
+    /// `library.searchSyntax`
+    static let librarySearchSyntax = "Show the search syntax: measurement comparisons such as L>5 and the fields you can use."
+    /// `library.sort`
+    static let librarySort = "Sort the pickups."
+    /// `library.sortAscending`
+    static let librarySortAscending = "Ascending (A–Z, lowest first). Click for descending."
+    /// `library.sortDescending`
+    static let librarySortDescending = "Descending (Z–A, highest or newest first). Click for ascending."
+    /// `pickup.archiveMenu`
+    static let pickupArchiveMenu = "Archive or hide this pickup."
+    /// `pickup.back`
+    static let pickupBack = "Back to the Library."
+    /// `pickup.deviceValue`
+    static let pickupDeviceValue = "From the analyser. Pick or type a value to override it."
+    /// `pickup.findSimilar`
+    static let pickupFindSimilar = "Find the pickups in your library that are most like this one."
+    /// `pickup.revert`
+    static let pickupRevert = "Throw away the changes you haven't saved."
+    /// `pickup.save`
+    static let pickupSave = "Save your changes. The analyser's own values are kept, so clearing a field goes back to them."
+    /// `pickup.showRawFile`
+    static let pickupShowRawFile = "Show the untouched capture file, as it came off the Tonefinder."
+    /// `pickup.showUnloaded`
+    static let pickupShowUnloaded = "Also draw the unloaded curve: the pickup alone, with no cable or controls. In-guitar captures don't have one."
+    /// `pickup.split`
+    static let pickupSplit = "Move this capture into its own pickup."
+    /// `pickup.statusMenu`
+    static let pickupStatusMenu = "Unhide, hide or archive this pickup."
+    /// `pickup.tags`
+    static let pickupTags = "Comma-separated tags. Library search finds them."
+    /// `settings.addDeviceValueMac`
+    static let settingsAddDeviceValueMac = "Add this device value to the list, with the analyser's spelling as an alias."
+    /// `settings.ampInput`
+    static let settingsAmpInput = "Input impedance of the amplifier. 1000 kΩ (1 MΩ) is typical."
+    /// `settings.askBeforeApplying`
+    static let settingsAskBeforeApplying = "Hold changed copies of captures you already have on the Updates page until you accept them. Off adds them straight away as new versions."
+    /// `settings.autoSync`
+    static let settingsAutoSync = "How often to look for new captures while Pickup Lab is open. Off stops automatic checks."
+    /// `settings.backgroundPhoto`
+    static let settingsBackgroundPhoto = "Optional PNG or JPEG shown behind the main area. Without one, a plain dark background is used."
+    /// `settings.backupsToKeep`
+    static let settingsBackupsToKeep = "How many automatic snapshots to keep. Older ones are deleted."
+    /// `settings.cableCapacitance`
+    static let settingsCableCapacitance = "Capacitance of the guitar cable. More capacitance pulls the resonant peak down."
+    /// `settings.companyName`
+    static let settingsCompanyName = "Shown on the report cover and in the footer."
+    /// `settings.dataFolder`
+    static let settingsDataFolder = "Holds the library database, raw captures, reports and backups. Changing it switches to the library in that folder; nothing is moved."
+    /// `settings.deviceAddress`
+    static let settingsDeviceAddress = "The Tonefinder's IP address or host name, e.g. 192.168.1.50 or tonefinder.local. Your router's list of devices shows it."
+    /// `settings.devicePort`
+    static let settingsDevicePort = "The Tonefinder's web port. Usually 80."
+    /// `settings.downloadTimeout`
+    static let settingsDownloadTimeout = "How long to wait for each capture file."
+    /// `settings.exportBackup`
+    static let settingsExportBackup = "Save one .zip with the library, dropdown lists, report records, logo, background and every raw capture file."
+    /// `settings.fullCheck`
+    static let settingsFullCheck = "How often to download every file and compare checksums, to catch edits that kept the same size."
+    /// `settings.fullCheckNow`
+    static let settingsFullCheckNow = "Run a full check now. It only reads from the analyser."
+    /// `settings.guitarTestFlag`
+    static let settingsGuitarTestFlag = "Also treat captures the analyser marks as guitar tests as in-guitar captures."
+    /// `settings.importBackup`
+    static let settingsImportBackup = "Compare a backup .zip with the library and choose, pickup by pickup, which copy to keep before anything changes."
+    /// `settings.importCaptures`
+    static let settingsImportCaptures = "Add .txt capture files from disk, for example a raw backup of a deleted pickup."
+    /// `settings.listTimeout`
+    static let settingsListTimeout = "How long to wait for the analyser's file list. A device that's switched off is reported quietly."
+    /// `settings.logo`
+    static let settingsLogo = "PNG, JPEG or PDF, shown on the report cover."
+    /// `settings.namePrefixes`
+    static let settingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored."
+    /// `settings.optionAliasesMac`
+    static let settingsOptionAliasesMac = "Other spellings the analyser uses for this value, comma separated."
+    /// `settings.optionArchivedMac`
+    static let settingsOptionArchivedMac = "Archived values stay valid on existing pickups but are hidden from dropdowns."
+    /// `settings.pauseBetweenDownloads`
+    static let settingsPauseBetweenDownloads = "Wait this long between files. Increase it if the analyser struggles with back-to-back downloads."
+    /// `settings.photoStrength`
+    static let settingsPhotoStrength = "How strongly the background photo shows through."
+    /// `settings.reapplyRule`
+    static let settingsReapplyRule = "Update existing captures after you change the rule. Apply your changes first."
+    /// `settings.rebuildLibrary`
+    static let settingsRebuildLibrary = "Re-read every raw file and rebuild the captures database. Pickups, construction details and notes are kept, and a backup is taken first."
+    /// `settings.restoreLoad`
+    static let settingsRestoreLoad = "Put back the standard values: 470 pF, 500 kΩ, 500 kΩ, 22 nF and 1000 kΩ."
+    /// `settings.restoreSnapshot`
+    static let settingsRestoreSnapshot = "Replace the library database and dropdown lists with this snapshot. The current state is backed up first; raw files are untouched."
+    /// `settings.retries`
+    static let settingsRetries = "How many more times to try a file that fails to download."
+    /// `settings.signOff`
+    static let settingsSignOff = "Optional closing line for reports, e.g. \"Measured and voiced by …\"."
+    /// `settings.testConnection`
+    static let settingsTestConnection = "Ask the Tonefinder for its file list, without downloading anything."
+    /// `settings.toneCapacitor`
+    static let settingsToneCapacitor = "Value of the tone capacitor. 0 means none."
+    /// `settings.tonePot`
+    static let settingsTonePot = "Value of the tone pot."
+    /// `settings.useDefault`
+    static let settingsUseDefault = "Use the default folder."
+    /// `settings.volumePot`
+    static let settingsVolumePot = "Value of the volume pot. 0 means none."
+    /// `sidebar.appVersion`
+    static let sidebarAppVersion = "Pickup Lab version and build number."
+    /// `sidebar.editAddress`
+    static let sidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart."
+    /// `sidebar.networkAccessMac`
+    static let sidebarNetworkAccessMac = "Asks macOS for Local Network permission. If you've blocked it before, opens System Settings so you can switch it on."
+    /// `sidebar.networkSettingsMac`
+    static let sidebarNetworkSettingsMac = "Open System Settings > Privacy & Security > Local Network."
+    /// `sidebar.saveAndSync`
+    static let sidebarSaveAndSync = "Save the address and sync straight away."
+    /// `sidebar.setUpDevice`
+    static let sidebarSetUpDevice = "Enter the Tonefinder's address so Pickup Lab can sync with it."
+    /// `sidebar.settingsWindows`
+    static let sidebarSettingsWindows = "Settings (Ctrl+,)."
+    /// `sidebar.statusLight`
+    static let sidebarStatusLight = "Green: the last sync worked. Orange: the Tonefinder didn't answer. Red: the last sync failed. Gold: syncing now. Grey: no device set, or not synced yet."
+    /// `sidebar.syncNow`
+    static let sidebarSyncNow = "Download any new captures from the Tonefinder now. Syncing only reads from the analyser."
+    /// `sidebar.testAddress`
+    static let sidebarTestAddress = "Check that the Tonefinder answers at this address. Nothing is downloaded."
+    /// `sidebar.updatesWaiting`
+    static let sidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them."
 }
 
 /// Help pages (relative to the help folder) that the app can open.

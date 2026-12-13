@@ -160,11 +160,11 @@ struct PickupSortMenu: View {
                     .labelStyle(.titleAndIcon)
             }
             .fixedSize()
-            .help("Sort the pickups")
+            .help(Tips.librarySort)
             Button { ascending.toggle() } label: {
                 Image(systemName: ascending ? "arrow.up" : "arrow.down")
             }
-            .help(ascending ? "Ascending (A–Z, lowest first). Click for descending." : "Descending (Z–A, highest or newest first). Click for ascending.")
+            .help(ascending ? Tips.librarySortAscending : Tips.librarySortDescending)
         }
     }
 }

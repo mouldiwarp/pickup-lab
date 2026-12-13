@@ -7,10 +7,196 @@ namespace PickupLab.App;
 /// In XAML: ToolTip="{x:Static app:Tips.LibrarySearch}".</summary>
 public static class Tips
 {
+    /// <summary><c>bulkEdit.apply</c></summary>
+    public const string BulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes.";
+    /// <summary><c>bulkEdit.applyField</c></summary>
+    public const string BulkEditApplyField = "The field to set on every selected pickup.";
+    /// <summary><c>bulkEdit.applyValue</c></summary>
+    public const string BulkEditApplyValue = "The value to set. For construction fields, leave it empty to go back to the analyser's value.";
+    /// <summary><c>bulkEdit.columns</c></summary>
+    public const string BulkEditColumns = "Choose which columns to show. You can also right-click a column heading.";
+    /// <summary><c>bulkEdit.discard</c></summary>
+    public const string BulkEditDiscard = "Throw away every unsaved change in the table.";
+    /// <summary><c>bulkEdit.filter</c></summary>
+    public const string BulkEditFilter = "Filter pickups by name, maker, model, serial or guitar.";
+    /// <summary><c>bulkEdit.includeHidden</c></summary>
+    public const string BulkEditIncludeHidden = "Also list pickups you have hidden or archived.";
+    /// <summary><c>bulkEdit.measuredCell</c></summary>
+    public const string BulkEditMeasuredCell = "Measured by the analyser (read-only).";
+    /// <summary><c>bulkEdit.measuredLocked</c></summary>
+    public const string BulkEditMeasuredLocked = "Measured values come from the analyser and can't be edited.";
+    /// <summary><c>bulkEdit.save</c></summary>
+    public const string BulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them.";
+    /// <summary><c>bulkEdit.unsaved</c></summary>
+    public const string BulkEditUnsaved = "Unsaved changes.";
+    /// <summary><c>compare.addPickup</c></summary>
+    public const string CompareAddPickup = "Add another pickup from the library to the comparison.";
+    /// <summary><c>compare.clear</c></summary>
+    public const string CompareClear = "Take every pickup out of Compare.";
+    /// <summary><c>compare.curve</c></summary>
+    public const string CompareCurve = "Loaded: with a cable and guitar controls, or in the guitar. Unloaded: the pickup alone.";
+    /// <summary><c>compare.difference</c></summary>
+    public const string CompareDifference = "Plot each pickup's difference from the first one. Needs at least two pickups.";
+    /// <summary><c>compare.highest</c></summary>
+    public const string CompareHighest = "Highest of the pickups compared.";
+    /// <summary><c>compare.lowest</c></summary>
+    public const string CompareLowest = "Lowest of the pickups compared.";
+    /// <summary><c>compare.normalise</c></summary>
+    public const string CompareNormalise = "Line the curves up at 0 dB at 1 kHz, to compare their shape rather than their level.";
+    /// <summary><c>compare.openChip</c></summary>
+    public const string CompareOpenChip = "Double-click to open this pickup.";
+    /// <summary><c>compare.remove</c></summary>
+    public const string CompareRemove = "Remove from Compare.";
     /// <summary><c>help.pageButton</c></summary>
     public const string HelpPageButton = "Open the help for this page";
     /// <summary><c>help.settingsButton</c></summary>
     public const string HelpSettingsButton = "Open the help for these settings";
+    /// <summary><c>library.captureFilter</c></summary>
+    public const string LibraryCaptureFilter = "Show every pickup, only pickups with a bench capture, or only pickups captured in a guitar.";
+    /// <summary><c>library.cardStats</c></summary>
+    public const string LibraryCardStats = "R: DC resistance at 20 °C. L: inductance. f: loaded resonance, measured in the guitar for in-guitar captures.";
+    /// <summary><c>library.clearSearch</c></summary>
+    public const string LibraryClearSearch = "Clear the search.";
+    /// <summary><c>library.compareToggle</c></summary>
+    public const string LibraryCompareToggle = "Add this pickup to Compare, or take it out again.";
+    /// <summary><c>library.dnaDevice</c></summary>
+    public const string LibraryDnaDevice = "Tone DNA as rated by the Tonefinder.";
+    /// <summary><c>library.dnaEstimated</c></summary>
+    public const string LibraryDnaEstimated = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response.";
+    /// <summary><c>library.importFiles</c></summary>
+    public const string LibraryImportFiles = "Add capture files from disk, for example ones copied off the Tonefinder another way.";
+    /// <summary><c>library.inGuitarBadge</c></summary>
+    public const string LibraryInGuitarBadge = "Captured with the pickup installed in a guitar: always loaded, no unloaded sweep.";
+    /// <summary><c>library.merge</c></summary>
+    public const string LibraryMerge = "Group both captures under one pickup. Can be undone with Split on the pickup page.";
+    /// <summary><c>library.possiblySame</c></summary>
+    public const string LibraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once.";
+    /// <summary><c>library.reportToggle</c></summary>
+    public const string LibraryReportToggle = "Add this pickup to the report, or take it out again.";
+    /// <summary><c>library.searchSyntax</c></summary>
+    public const string LibrarySearchSyntax = "Show the search syntax: measurement comparisons such as L>5 and the fields you can use.";
+    /// <summary><c>library.sort</c></summary>
+    public const string LibrarySort = "Sort the pickups.";
+    /// <summary><c>library.sortAscending</c></summary>
+    public const string LibrarySortAscending = "Ascending (A–Z, lowest first). Click for descending.";
+    /// <summary><c>library.sortDescending</c></summary>
+    public const string LibrarySortDescending = "Descending (Z–A, highest or newest first). Click for ascending.";
+    /// <summary><c>pickup.archiveMenu</c></summary>
+    public const string PickupArchiveMenu = "Archive or hide this pickup.";
+    /// <summary><c>pickup.back</c></summary>
+    public const string PickupBack = "Back to the Library.";
+    /// <summary><c>pickup.deviceValue</c></summary>
+    public const string PickupDeviceValue = "From the analyser. Pick or type a value to override it.";
+    /// <summary><c>pickup.findSimilar</c></summary>
+    public const string PickupFindSimilar = "Find the pickups in your library that are most like this one.";
+    /// <summary><c>pickup.revert</c></summary>
+    public const string PickupRevert = "Throw away the changes you haven't saved.";
+    /// <summary><c>pickup.save</c></summary>
+    public const string PickupSave = "Save your changes. The analyser's own values are kept, so clearing a field goes back to them.";
+    /// <summary><c>pickup.showRawFile</c></summary>
+    public const string PickupShowRawFile = "Show the untouched capture file, as it came off the Tonefinder.";
+    /// <summary><c>pickup.showUnloaded</c></summary>
+    public const string PickupShowUnloaded = "Also draw the unloaded curve: the pickup alone, with no cable or controls. In-guitar captures don't have one.";
+    /// <summary><c>pickup.split</c></summary>
+    public const string PickupSplit = "Move this capture into its own pickup.";
+    /// <summary><c>pickup.statusMenu</c></summary>
+    public const string PickupStatusMenu = "Unhide, hide or archive this pickup.";
+    /// <summary><c>pickup.tags</c></summary>
+    public const string PickupTags = "Comma-separated tags. Library search finds them.";
+    /// <summary><c>settings.addDeviceValueMac</c></summary>
+    public const string SettingsAddDeviceValueMac = "Add this device value to the list, with the analyser's spelling as an alias.";
+    /// <summary><c>settings.ampInput</c></summary>
+    public const string SettingsAmpInput = "Input impedance of the amplifier. 1000 kΩ (1 MΩ) is typical.";
+    /// <summary><c>settings.askBeforeApplying</c></summary>
+    public const string SettingsAskBeforeApplying = "Hold changed copies of captures you already have on the Updates page until you accept them. Off adds them straight away as new versions.";
+    /// <summary><c>settings.autoSync</c></summary>
+    public const string SettingsAutoSync = "How often to look for new captures while Pickup Lab is open. Off stops automatic checks.";
+    /// <summary><c>settings.backgroundPhoto</c></summary>
+    public const string SettingsBackgroundPhoto = "Optional PNG or JPEG shown behind the main area. Without one, a plain dark background is used.";
+    /// <summary><c>settings.backupsToKeep</c></summary>
+    public const string SettingsBackupsToKeep = "How many automatic snapshots to keep. Older ones are deleted.";
+    /// <summary><c>settings.cableCapacitance</c></summary>
+    public const string SettingsCableCapacitance = "Capacitance of the guitar cable. More capacitance pulls the resonant peak down.";
+    /// <summary><c>settings.companyName</c></summary>
+    public const string SettingsCompanyName = "Shown on the report cover and in the footer.";
+    /// <summary><c>settings.dataFolder</c></summary>
+    public const string SettingsDataFolder = "Holds the library database, raw captures, reports and backups. Changing it switches to the library in that folder; nothing is moved.";
+    /// <summary><c>settings.deviceAddress</c></summary>
+    public const string SettingsDeviceAddress = "The Tonefinder's IP address or host name, e.g. 192.168.1.50 or tonefinder.local. Your router's list of devices shows it.";
+    /// <summary><c>settings.devicePort</c></summary>
+    public const string SettingsDevicePort = "The Tonefinder's web port. Usually 80.";
+    /// <summary><c>settings.downloadTimeout</c></summary>
+    public const string SettingsDownloadTimeout = "How long to wait for each capture file.";
+    /// <summary><c>settings.exportBackup</c></summary>
+    public const string SettingsExportBackup = "Save one .zip with the library, dropdown lists, report records, logo, background and every raw capture file.";
+    /// <summary><c>settings.fullCheck</c></summary>
+    public const string SettingsFullCheck = "How often to download every file and compare checksums, to catch edits that kept the same size.";
+    /// <summary><c>settings.fullCheckNow</c></summary>
+    public const string SettingsFullCheckNow = "Run a full check now. It only reads from the analyser.";
+    /// <summary><c>settings.guitarTestFlag</c></summary>
+    public const string SettingsGuitarTestFlag = "Also treat captures the analyser marks as guitar tests as in-guitar captures.";
+    /// <summary><c>settings.importBackup</c></summary>
+    public const string SettingsImportBackup = "Compare a backup .zip with the library and choose, pickup by pickup, which copy to keep before anything changes.";
+    /// <summary><c>settings.importCaptures</c></summary>
+    public const string SettingsImportCaptures = "Add .txt capture files from disk, for example a raw backup of a deleted pickup.";
+    /// <summary><c>settings.listTimeout</c></summary>
+    public const string SettingsListTimeout = "How long to wait for the analyser's file list. A device that's switched off is reported quietly.";
+    /// <summary><c>settings.logo</c></summary>
+    public const string SettingsLogo = "PNG, JPEG or PDF, shown on the report cover.";
+    /// <summary><c>settings.namePrefixes</c></summary>
+    public const string SettingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored.";
+    /// <summary><c>settings.optionAliasesMac</c></summary>
+    public const string SettingsOptionAliasesMac = "Other spellings the analyser uses for this value, comma separated.";
+    /// <summary><c>settings.optionArchivedMac</c></summary>
+    public const string SettingsOptionArchivedMac = "Archived values stay valid on existing pickups but are hidden from dropdowns.";
+    /// <summary><c>settings.pauseBetweenDownloads</c></summary>
+    public const string SettingsPauseBetweenDownloads = "Wait this long between files. Increase it if the analyser struggles with back-to-back downloads.";
+    /// <summary><c>settings.photoStrength</c></summary>
+    public const string SettingsPhotoStrength = "How strongly the background photo shows through.";
+    /// <summary><c>settings.reapplyRule</c></summary>
+    public const string SettingsReapplyRule = "Update existing captures after you change the rule. Apply your changes first.";
+    /// <summary><c>settings.rebuildLibrary</c></summary>
+    public const string SettingsRebuildLibrary = "Re-read every raw file and rebuild the captures database. Pickups, construction details and notes are kept, and a backup is taken first.";
+    /// <summary><c>settings.restoreLoad</c></summary>
+    public const string SettingsRestoreLoad = "Put back the standard values: 470 pF, 500 kΩ, 500 kΩ, 22 nF and 1000 kΩ.";
+    /// <summary><c>settings.restoreSnapshot</c></summary>
+    public const string SettingsRestoreSnapshot = "Replace the library database and dropdown lists with this snapshot. The current state is backed up first; raw files are untouched.";
+    /// <summary><c>settings.retries</c></summary>
+    public const string SettingsRetries = "How many more times to try a file that fails to download.";
+    /// <summary><c>settings.signOff</c></summary>
+    public const string SettingsSignOff = "Optional closing line for reports, e.g. \"Measured and voiced by …\".";
+    /// <summary><c>settings.testConnection</c></summary>
+    public const string SettingsTestConnection = "Ask the Tonefinder for its file list, without downloading anything.";
+    /// <summary><c>settings.toneCapacitor</c></summary>
+    public const string SettingsToneCapacitor = "Value of the tone capacitor. 0 means none.";
+    /// <summary><c>settings.tonePot</c></summary>
+    public const string SettingsTonePot = "Value of the tone pot.";
+    /// <summary><c>settings.useDefault</c></summary>
+    public const string SettingsUseDefault = "Use the default folder.";
+    /// <summary><c>settings.volumePot</c></summary>
+    public const string SettingsVolumePot = "Value of the volume pot. 0 means none.";
+    /// <summary><c>sidebar.appVersion</c></summary>
+    public const string SidebarAppVersion = "Pickup Lab version and build number.";
+    /// <summary><c>sidebar.editAddress</c></summary>
+    public const string SidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart.";
+    /// <summary><c>sidebar.networkAccessMac</c></summary>
+    public const string SidebarNetworkAccessMac = "Asks macOS for Local Network permission. If you've blocked it before, opens System Settings so you can switch it on.";
+    /// <summary><c>sidebar.networkSettingsMac</c></summary>
+    public const string SidebarNetworkSettingsMac = "Open System Settings > Privacy & Security > Local Network.";
+    /// <summary><c>sidebar.saveAndSync</c></summary>
+    public const string SidebarSaveAndSync = "Save the address and sync straight away.";
+    /// <summary><c>sidebar.setUpDevice</c></summary>
+    public const string SidebarSetUpDevice = "Enter the Tonefinder's address so Pickup Lab can sync with it.";
+    /// <summary><c>sidebar.settingsWindows</c></summary>
+    public const string SidebarSettingsWindows = "Settings (Ctrl+,).";
+    /// <summary><c>sidebar.statusLight</c></summary>
+    public const string SidebarStatusLight = "Green: the last sync worked. Orange: the Tonefinder didn't answer. Red: the last sync failed. Gold: syncing now. Grey: no device set, or not synced yet.";
+    /// <summary><c>sidebar.syncNow</c></summary>
+    public const string SidebarSyncNow = "Download any new captures from the Tonefinder now. Syncing only reads from the analyser.";
+    /// <summary><c>sidebar.testAddress</c></summary>
+    public const string SidebarTestAddress = "Check that the Tonefinder answers at this address. Nothing is downloaded.";
+    /// <summary><c>sidebar.updatesWaiting</c></summary>
+    public const string SidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them.";
 }
 
 /// <summary>Help pages (relative to the help folder) that the app can open.</summary>

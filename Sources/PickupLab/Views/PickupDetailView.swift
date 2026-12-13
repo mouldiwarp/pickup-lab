@@ -18,7 +18,10 @@ struct PickupDetailView: View {
                             BodePlot(series: BodeSeries.forView(view, color: Theme.gold, includeUnloaded: showUnloaded),
                                      yDomain: model.library.responseRange)
                                 .frame(height: 300)
-                            Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true)
+                            // On a wrapper so the tooltip still shows while the toggle is disabled.
+                            HStack { Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true) }
+                                .contentShape(Rectangle())
+                                .help(Tips.pickupShowUnloaded)
                         }
                     }
                     GroupBox {
@@ -45,15 +48,19 @@ struct PickupDetailView: View {
                 Button { model.toggleCompare(view.id) } label: {
                     Label(model.compareIds.contains(view.id) ? "In Compare" : "Add to Compare", systemImage: "chart.xyaxis.line")
                 }
+                .help(Tips.libraryCompareToggle)
                 Button { model.toggleReport(view.id) } label: {
                     Label(model.reportIds.contains(view.id) ? "In Report" : "Add to Report", systemImage: "doc.richtext")
                 }
+                .help(Tips.libraryReportToggle)
                 Button { model.section = .similar; SimilarView.pending = view.id } label: {
                     Label("Find similar", systemImage: "point.3.connected.trianglepath.dotted")
                 }
+                .help(Tips.pickupFindSimilar)
                 Button { askingStatus = true } label: {
                     Label(view.pickup.isVisible ? "Hide or archive" : view.pickup.effectiveStatus.label, systemImage: "eye.slash")
                 }
+                .help(view.pickup.isVisible ? Tips.pickupArchiveMenu : Tips.pickupStatusMenu)
             }
         }
         .confirmationDialog(statusTitle, isPresented: $askingStatus, titleVisibility: .visible) {
@@ -91,10 +98,10 @@ struct PickupDetailView: View {
             Spacer()
             if view.pickup.isVisible {
                 Button { askingStatus = true } label: { Label("Archive…", systemImage: "archivebox") }
-                    .help("Archive or hide this pickup")
+                    .help(Tips.pickupArchiveMenu)
             } else {
                 Button { askingStatus = true } label: { Label(view.pickup.effectiveStatus.label + "…", systemImage: "eye.slash") }
-                    .help("Unhide, hide or archive this pickup")
+                    .help(Tips.pickupStatusMenu)
             }
         }
     }
@@ -115,6 +122,7 @@ struct PickupDetailView: View {
                     Text("\(c.fileName) · \(Fmt.date(c.sortDate))").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button("Show raw file") { model.reveal(model.paths.rawFile(c.rawPath)) }.controlSize(.small)
+                        .help(Tips.pickupShowRawFile)
                 }
             }
         }
@@ -134,7 +142,7 @@ struct PickupDetailView: View {
                         if view.captures.count > 1 {
                             Button("Split off") { Task { await model.split(c.id) } }
                                 .controlSize(.small)
-                                .help("Move this capture into its own pickup")
+                                .help(Tips.pickupSplit)
                         }
                     }
                 }
@@ -198,13 +206,14 @@ struct ConstructionEditor: View {
                 }
                 HStack {
                     Spacer()
-                    Button("Revert") { p = view.pickup }.disabled(!dirty)
+                    Button("Revert") { p = view.pickup }.disabled(!dirty).help(Tips.pickupRevert)
                     Button("Save changes") {
                         Task { await model.save(p) }
                     }
                     .keyboardShortcut("s", modifiers: .command)
                     .buttonStyle(.borderedProminent)
                     .disabled(!dirty)
+                    .help(Tips.pickupSave)
                 }
             }
         } label: {
@@ -223,7 +232,7 @@ struct ConstructionEditor: View {
                 Text(f.label).font(.caption).foregroundStyle(.secondary)
                 if !(f.deviceRaw ?? "").isEmpty {
                     Image(systemName: "waveform.badge.magnifyingglass").font(.caption2).foregroundStyle(.secondary)
-                        .help(f.source == .user ? "Your value. The analyser recorded \"\(f.deviceRaw ?? "")\"; clear this to go back to it." : "From the analyser. Pick or type a value to override it.")
+                        .help(f.source == .user ? "Your value. The analyser recorded \"\(f.deviceRaw ?? "")\"; clear this to go back to it." : Tips.pickupDeviceValue)
                 }
                 if f.unmapped {
                     Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
