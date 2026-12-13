@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
         xmlns:views="clr-namespace:PickupLab.App.Views"
+        xmlns:app="clr-namespace:PickupLab.App"
+        xmlns:services="clr-namespace:PickupLab.App.Services"
         Title="Pickup Lab" Width="1280" Height="820" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ObsidianBrush}">
@@ -10,6 +12,8 @@
         <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding ExportBackupCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding ImportCaptureFilesCommand}" />
+        <!-- F1: help for the page showing (the Mac's Help > Help for This Page) -->
+        <KeyBinding Key="F1" Command="{Binding HelpForPageCommand}" />
     </Window.InputBindings>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -73,6 +77,24 @@
                                     Padding="4,1" Background="Transparent" BorderThickness="0">
                                 <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
                             </Button>
+                            <!-- Help menu: the same items, in the same order, as the Mac's Help menu -->
+                            <Button DockPanel.Dock="Right" Click="HelpMenu_Click" ToolTip="{x:Static app:Tips.HelpMenuButton}"
+                                    AutomationProperties.Name="Help" Padding="4,1" Margin="0,0,2,0" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE897;" Style="{StaticResource IconText}" />
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Pickup Lab Help" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.Contents}" />
+                                        <MenuItem Header="Help for This Page" Command="{Binding HelpForPageCommand}" InputGestureText="F1" />
+                                        <Separator />
+                                        <MenuItem Header="Search Help…" Command="{Binding SearchHelpCommand}" />
+                                        <MenuItem Header="Release Notes" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.ReleaseNotes}" />
+                                        <MenuItem Header="Troubleshooting" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.Troubleshooting}" />
+                                        <Separator />
+                                        <MenuItem Header="Online Documentation" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.OnlineDocs}" />
+                                        <MenuItem Header="Report a Problem…" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.ReportProblem}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
                             <TextBlock Text="{Binding CaptureCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
                         </DockPanel>
                         <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0" />
@@ -118,6 +140,14 @@
 
         <!-- Content -->
         <DockPanel Grid.Column="1">
+            <!-- One ? for every page: the section's help, or the pickup page's (the Mac's toolbar ? button) -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,4,12,0">
+                <Button DockPanel.Dock="Right" Command="{Binding HelpForPageCommand}" ToolTip="{x:Static app:Tips.HelpPageButton}"
+                        AutomationProperties.Name="Help for this page" Padding="4,2" Background="Transparent" BorderThickness="0">
+                    <TextBlock Text="&#xE9CE;" Style="{StaticResource IconText}" FontSize="15" />
+                </Button>
+                <Border />
+            </DockPanel>
             <!-- The data folder couldn't be read: say so, don't crash -->
             <Border DockPanel.Dock="Top" Background="#33E0736A" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="0,0,0,1" Padding="16,8"
                     Visibility="{Binding LoadError, Converter={StaticResource NullToVisibility}}">

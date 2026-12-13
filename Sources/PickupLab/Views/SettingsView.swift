@@ -5,15 +5,28 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
+    /// The selected tab's help topic key (HelpTopics.byKey).
+    @State private var tab = "settingsStorage"
+
     var body: some View {
-        TabView {
-            StorageSettings().tabItem { Label("Storage", systemImage: "externaldrive") }
-            DeviceSettings().tabItem { Label("Device", systemImage: "antenna.radiowaves.left.and.right") }
-            CaptureRuleSettings().tabItem { Label("Captures", systemImage: "guitars") }
-            ReportSettings().tabItem { Label("Reports", systemImage: "doc.richtext") }
-            LoadSettings().tabItem { Label("Load model", systemImage: "cable.connector") }
-            OptionsEditor().tabItem { Label("Dropdowns", systemImage: "list.bullet.rectangle") }
-            MaintenanceSettings().tabItem { Label("Maintenance", systemImage: "wrench.and.screwdriver") }
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                StorageSettings().tabItem { Label("Storage", systemImage: "externaldrive") }.tag("settingsStorage")
+                DeviceSettings().tabItem { Label("Device", systemImage: "antenna.radiowaves.left.and.right") }.tag("settingsDevice")
+                CaptureRuleSettings().tabItem { Label("Captures", systemImage: "guitars") }.tag("settingsCaptures")
+                ReportSettings().tabItem { Label("Reports", systemImage: "doc.richtext") }.tag("settingsReports")
+                LoadSettings().tabItem { Label("Load model", systemImage: "cable.connector") }.tag("settingsLoadModel")
+                OptionsEditor().tabItem { Label("Dropdowns", systemImage: "list.bullet.rectangle") }.tag("settingsDropdowns")
+                MaintenanceSettings().tabItem { Label("Maintenance", systemImage: "wrench.and.screwdriver") }.tag("settingsMaintenance")
+            }
+            // Help for the tab that's showing.
+            HStack {
+                HelpLink { HelpWindow.shared.open(HelpTopics.byKey[tab] ?? HelpTopics.settings) }
+                    .controlSize(.small)
+                    .help(Tips.helpSettingsButton)
+                Spacer()
+            }
+            .padding(.top, 6)
         }
         .frame(width: 720, height: 560)
         .scenePadding()

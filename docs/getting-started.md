@@ -44,4 +44,15 @@ If you deny Local Network access, macOS will not ask again. Press **Allow networ
 - **Device:** Device Files, Sync Log
 - **Status panel** (bottom of the sidebar): device address (click it to change the address or port, test it and sync), result of the last check, when the next check is due, the **Sync now** button and the number of captures in your library.
 
+## Help
+
+The help pages, these documents, are built into the app, so they work without an internet connection.
+
+- **Help menu → Pickup Lab Help** (⌘?) opens the contents. On Windows, press the **?** button at the bottom of the sidebar, next to the gear.
+- **Help for This Page** opens the help for the page you're on. Every page also has a **?** button: in the toolbar on a Mac, at the top right on Windows. On Windows, **F1** does the same.
+- **Search Help…** puts the cursor in the help's search box. **Release Notes** and **Troubleshooting** open those pages.
+- In Settings, the **?** at the bottom opens the help for the tab that's showing.
+- **Open in Browser** shows the page you're reading in your web browser. Links to websites open in your browser too.
+- **Online Documentation** and **Report a Problem…** open this project's pages on GitHub.
+
 Next: the [User guide](user-guide.md).

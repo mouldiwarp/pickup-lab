@@ -35,6 +35,19 @@ struct PickupLabApp: App {
                         .keyboardShortcut(KeyEquivalent(Character("\(min(i + 1, 9))")), modifiers: .command)
                 }
             }
+            CommandGroup(replacing: .help) {
+                Button("Pickup Lab Help") { HelpWindow.shared.open(HelpTopics.contents) }
+                    .keyboardShortcut("?", modifiers: .command)
+                Button("Help for This Page") { if let t = model.helpTopic { HelpWindow.shared.open(t) } }
+                    .disabled(model.helpTopic == nil)
+                Divider()
+                Button("Search Help…") { HelpWindow.shared.openSearch() }
+                Button("Release Notes") { HelpWindow.shared.open(HelpTopics.releaseNotes) }
+                Button("Troubleshooting") { HelpWindow.shared.open(HelpTopics.troubleshooting) }
+                Divider()
+                Button("Online Documentation") { NSWorkspace.shared.open(HelpLinks.onlineDocs) }
+                Button("Report a Problem…") { NSWorkspace.shared.open(HelpLinks.reportProblem) }
+            }
         }
 
         Settings {
@@ -115,6 +128,10 @@ struct RootView: View {
             }
             // Let the atmosphere show through lists, forms and tables.
             .scrollContentBackground(model.config.showBackground ? .hidden : .automatic)
+            }
+            // One ? for every page: the section's help, or the pickup page's.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { HelpButton(topic: model.helpTopic) }
             }
         }
         .tint(Theme.gold)

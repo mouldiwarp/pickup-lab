@@ -7,6 +7,16 @@ namespace PickupLab.App;
 /// In XAML: ToolTip="{x:Static app:Tips.LibrarySearch}".</summary>
 public static class Tips
 {
+    /// <summary><c>help.back</c></summary>
+    public const string HelpBack = "Go back to the previous help page";
+    /// <summary><c>help.forward</c></summary>
+    public const string HelpForward = "Go forward to the next help page";
+    /// <summary><c>help.home</c></summary>
+    public const string HelpHome = "Show the help contents";
+    /// <summary><c>help.menuButton</c></summary>
+    public const string HelpMenuButton = "Help: contents, help for this page, search, release notes";
+    /// <summary><c>help.openInBrowser</c></summary>
+    public const string HelpOpenInBrowser = "Open this help page in your web browser";
     /// <summary><c>help.pageButton</c></summary>
     public const string HelpPageButton = "Open the help for this page";
     /// <summary><c>help.settingsButton</c></summary>
