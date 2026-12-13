@@ -22,29 +22,32 @@ struct ReportsView: View {
                             if v.hasInGuitar { InGuitarBadge(compact: true) }
                             Spacer()
                             Button { model.toggleReport(v.id) } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
+                                .help(Tips.reportsRemove)
                         }
                     }
                     if views.count < AppModel.maxReport {
                         PickupPicker(title: "Add", selection: $adding)
                             .onChange(of: adding) { _, id in if let id { model.toggleReport(id); adding = nil } }
+                            .help(Tips.reportsAdd)
                     }
                 }
                 SwiftUI.Section("Details") {
-                    TextField("Title", text: $spec.title)
-                    TextField("Customer", text: $spec.customer)
-                    TextField("Build", text: $spec.build)
-                    TextField("Guitar", text: $spec.guitar)
-                    TextField("Serial", text: $spec.serial)
+                    TextField("Title", text: $spec.title).help(Tips.reportsTitle)
+                    TextField("Customer", text: $spec.customer).help(Tips.reportsCustomer)
+                    TextField("Build", text: $spec.build).help(Tips.reportsBuild)
+                    TextField("Guitar", text: $spec.guitar).help(Tips.reportsGuitar)
+                    TextField("Serial", text: $spec.serial).help(Tips.reportsSerial)
                     LabeledContent("Voicing notes") {
                         TextEditor(text: $spec.voicing).frame(minHeight: 70)
                     }
+                    .help(Tips.reportsVoicing)
                 }
                 SwiftUI.Section("Include") {
-                    Toggle("Cover page", isOn: $spec.sections.cover)
-                    Toggle("Page per pickup", isOn: $spec.sections.perPickup)
-                    Toggle("Comparison", isOn: $spec.sections.comparison).disabled(views.count < 2)
-                    Toggle("In a typical guitar (modelled)", isOn: $spec.sections.loadModel)
-                    Toggle("Glossary", isOn: $spec.sections.glossary)
+                    Toggle("Cover page", isOn: $spec.sections.cover).help(Tips.reportsCover)
+                    Toggle("Page per pickup", isOn: $spec.sections.perPickup).help(Tips.reportsPerPickup)
+                    Toggle("Comparison", isOn: $spec.sections.comparison).disabled(views.count < 2).help(Tips.reportsComparison)
+                    Toggle("In a typical guitar (modelled)", isOn: $spec.sections.loadModel).help(Tips.reportsLoadModel)
+                    Toggle("Glossary", isOn: $spec.sections.glossary).help(Tips.reportsGlossary)
                 }
                 SwiftUI.Section {
                     Button {
@@ -54,7 +57,9 @@ struct ReportsView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(views.isEmpty || exporting)
+                    .help(Tips.reportsExportPdf)
                     Button("Show reports folder") { model.reveal(model.paths.reports) }
+                        .help(Tips.reportsShowFolder)
                 }
                 if !history.isEmpty {
                     SwiftUI.Section("Previous reports") {
@@ -67,8 +72,10 @@ struct ReportsView: View {
                                 Spacer()
                                 Button("Load") { spec = h; spec.id = ReportSpec(pickupIds: []).id; spec.createdAt = ISO.now(); model.reportIds = h.pickupIds.filter { model.library.view($0) != nil } }
                                     .controlSize(.small)
+                                    .help(Tips.reportsLoad)
                                 if let pdf = h.pdf {
                                     Button("Open") { NSWorkspace.shared.open(model.paths.reports.appending(path: pdf)) }.controlSize(.small)
+                                        .help(Tips.reportsOpen)
                                 }
                             }
                         }

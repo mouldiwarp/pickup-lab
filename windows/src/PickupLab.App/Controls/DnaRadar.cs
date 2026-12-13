@@ -100,7 +100,7 @@ public sealed class ScoreRing : FrameworkElement
     {
         Width = 38;
         Height = 38;
-        ToolTip = "Similarity score (100 = identical)";
+        ToolTip = Tips.SimilarScore;
     }
 
     protected override void OnRender(DrawingContext dc)

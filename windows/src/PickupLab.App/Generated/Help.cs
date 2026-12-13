@@ -7,10 +7,168 @@ namespace PickupLab.App;
 /// In XAML: ToolTip="{x:Static app:Tips.LibrarySearch}".</summary>
 public static class Tips
 {
+    /// <summary><c>backups.conflictChoice</c></summary>
+    public const string BackupsConflictChoice = "Which copy of your details to keep for this pickup. Measured values come from the raw files, so they can't conflict.";
+    /// <summary><c>backups.expand</c></summary>
+    public const string BackupsExpand = "Show or hide the differences.";
+    /// <summary><c>backups.import</c></summary>
+    public const string BackupsImport = "Apply the choices above. A snapshot is taken first, and nothing in your library is removed.";
+    /// <summary><c>backups.keepAllMine</c></summary>
+    public const string BackupsKeepAllMine = "Keep your library's copy of every conflicting pickup.";
+    /// <summary><c>backups.newestWins</c></summary>
+    public const string BackupsNewestWins = "For each conflict, use whichever copy was changed most recently. This is the default.";
+    /// <summary><c>backups.restore</c></summary>
+    public const string BackupsRestore = "Bring this capture back from the backup. Left unticked, it stays deleted.";
+    /// <summary><c>backups.restoreAll</c></summary>
+    public const string BackupsRestoreAll = "Tick or untick every deleted capture below.";
+    /// <summary><c>backups.useAllBackup</c></summary>
+    public const string BackupsUseAllBackup = "Use the backup's copy of every conflicting pickup.";
+    /// <summary><c>deviceFiles.archiveRecords</c></summary>
+    public const string DeviceFilesArchiveRecords = "Archive the pickups these files belong to. Nothing on the analyser changes.";
+    /// <summary><c>deviceFiles.delete</c></summary>
+    public const string DeviceFilesDelete = "Delete the selected files from the Tonefinder. Only files with a verified local backup are deleted.";
+    /// <summary><c>deviceFiles.hideRecords</c></summary>
+    public const string DeviceFilesHideRecords = "Hide the pickups these files belong to. Nothing on the analyser changes.";
+    /// <summary><c>deviceFiles.notSynced</c></summary>
+    public const string DeviceFilesNotSynced = "Sync first. Files without a byte-identical local copy can't be deleted.";
+    /// <summary><c>deviceFiles.refresh</c></summary>
+    public const string DeviceFilesRefresh = "List the files on the Tonefinder again. Only reads from the analyser.";
+    /// <summary><c>deviceFiles.then</c></summary>
+    public const string DeviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device.";
+    /// <summary><c>deviceFiles.verified</c></summary>
+    public const string DeviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device.";
     /// <summary><c>help.pageButton</c></summary>
     public const string HelpPageButton = "Open the help for this page";
     /// <summary><c>help.settingsButton</c></summary>
     public const string HelpSettingsButton = "Open the help for these settings";
+    /// <summary><c>hidden.archive</c></summary>
+    public const string HiddenArchive = "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately.";
+    /// <summary><c>hidden.delete</c></summary>
+    public const string HiddenDelete = "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first.";
+    /// <summary><c>hidden.hide</c></summary>
+    public const string HiddenHide = "Hide the selected pickups. They're left out of the library, Compare, Explore tools and reports, but kept on disk.";
+    /// <summary><c>hidden.removeRawFiles</c></summary>
+    public const string HiddenRemoveRawFiles = "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later.";
+    /// <summary><c>hidden.set</c></summary>
+    public const string HiddenSet = "Change this pickup's status, or delete it from the library.";
+    /// <summary><c>hidden.unhide</c></summary>
+    public const string HiddenUnhide = "Put the selected pickups back in the library.";
+    /// <summary><c>loadSim.addPickup</c></summary>
+    public const string LoadSimAddPickup = "Add a pickup to the simulation. It's added to Compare too.";
+    /// <summary><c>loadSim.ampInput</c></summary>
+    public const string LoadSimAmpInput = "Amp input resistance in kilohms (kΩ). 1000 kΩ (1 MΩ) is standard for valve amps.";
+    /// <summary><c>loadSim.at3k</c></summary>
+    public const string LoadSimAt3k = "How much more level each pickup has at 3 kHz with the bleed than without it.";
+    /// <summary><c>loadSim.bleedCap</c></summary>
+    public const string LoadSimBleedCap = "Bleed capacitor in picofarads (pF). A larger value lets more treble round the pot.";
+    /// <summary><c>loadSim.bleedParallel</c></summary>
+    public const string LoadSimBleedParallel = "Resistor across the capacitor, in kilohms (kΩ). It lets some full-range signal through, so more level and bass are kept when you turn down.";
+    /// <summary><c>loadSim.bleedPresets</c></summary>
+    public const string LoadSimBleedPresets = "Fill in typical values for this type of bleed.";
+    /// <summary><c>loadSim.bleedSeries</c></summary>
+    public const string LoadSimBleedSeries = "Resistor in series with the capacitor, in kilohms (kΩ). It limits how much treble bypasses the pot, so the sweep stays more even.";
+    /// <summary><c>loadSim.bleedType</c></summary>
+    public const string LoadSimBleedType = "A treble bleed fitted between the volume pot's input lug and wiper. It only has an effect with the volume turned down.";
+    /// <summary><c>loadSim.cable</c></summary>
+    public const string LoadSimCable = "Cable capacitance in picofarads (pF). About 470 pF is 3–5 m of typical guitar cable; low-capacitance cable is 200–300 pF.";
+    /// <summary><c>loadSim.modelledPeak</c></summary>
+    public const string LoadSimModelledPeak = "Frequency of each pickup's modelled resonant peak in this circuit.";
+    /// <summary><c>loadSim.peakLevel</c></summary>
+    public const string LoadSimPeakLevel = "Height of the modelled peak in dB, relative to the pickup's flat low-frequency output.";
+    /// <summary><c>loadSim.rcCorner</c></summary>
+    public const string LoadSimRcCorner = "Corner frequency of the bleed's resistor and capacitor: 1 / (2π R C).";
+    /// <summary><c>loadSim.reset</c></summary>
+    public const string LoadSimReset = "Put the circuit back to the values in Settings → Load model, both knobs on 10 and no treble bleed.";
+    /// <summary><c>loadSim.showWithoutBleed</c></summary>
+    public const string LoadSimShowWithoutBleed = "Also draw each pickup without the bleed, dashed, for comparison.";
+    /// <summary><c>loadSim.toneCap</c></summary>
+    public const string LoadSimToneCap = "Tone capacitor in nanofarads (nF). 47 nF is common in single-coil guitars. 0 means no tone circuit.";
+    /// <summary><c>loadSim.toneKnob</c></summary>
+    public const string LoadSimToneKnob = "Tone knob, 0–10, with an audio (log) taper. Needs a tone cap.";
+    /// <summary><c>loadSim.tonePot</c></summary>
+    public const string LoadSimTonePot = "Tone pot in kilohms (kΩ). Its resistance follows the Tone knob.";
+    /// <summary><c>loadSim.volumeKnob</c></summary>
+    public const string LoadSimVolumeKnob = "Volume knob, 0–10, with an audio (log) taper. Needs a volume pot.";
+    /// <summary><c>loadSim.volumePot</c></summary>
+    public const string LoadSimVolumePot = "Volume pot in kilohms (kΩ). 250 kΩ is typical for single coils. 0 means no volume pot.";
+    /// <summary><c>loadSim.yAxis</c></summary>
+    public const string LoadSimYAxis = "Fixed level range for the chart, so you can see the effect of each change. Curves below the range run along the bottom.";
+    /// <summary><c>pairing.compare</c></summary>
+    public const string PairingCompare = "Show both pickups on the Compare page, in place of what's there.";
+    /// <summary><c>pairing.outputRatio</c></summary>
+    public const string PairingOutputRatio = "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength.";
+    /// <summary><c>pairing.score</c></summary>
+    public const string PairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck.";
+    /// <summary><c>reports.add</c></summary>
+    public const string ReportsAdd = "Add a pickup to the report (up to 3).";
+    /// <summary><c>reports.build</c></summary>
+    public const string ReportsBuild = "Shown on the cover.";
+    /// <summary><c>reports.comparison</c></summary>
+    public const string ReportsComparison = "Overlaid curves, radar and a measurement table. Needs two or three pickups.";
+    /// <summary><c>reports.cover</c></summary>
+    public const string ReportsCover = "Your logo and company name from Settings, the build details and the date.";
+    /// <summary><c>reports.customer</c></summary>
+    public const string ReportsCustomer = "Shown on the cover as \"Prepared for\".";
+    /// <summary><c>reports.exportPdf</c></summary>
+    public const string ReportsExportPdf = "Save the report as a new PDF, stamped with the date and time, in the reports folder. Earlier reports are never overwritten.";
+    /// <summary><c>reports.glossary</c></summary>
+    public const string ReportsGlossary = "Explains the measurements, followed by your sign-off line.";
+    /// <summary><c>reports.guitar</c></summary>
+    public const string ReportsGuitar = "Shown on the cover.";
+    /// <summary><c>reports.load</c></summary>
+    public const string ReportsLoad = "Copy these details and pickups into a new report.";
+    /// <summary><c>reports.loadModel</c></summary>
+    public const string ReportsLoadModel = "The pickups modelled in the default guitar circuit from Settings → Load model.";
+    /// <summary><c>reports.open</c></summary>
+    public const string ReportsOpen = "Open the PDF made for this report.";
+    /// <summary><c>reports.perPickup</c></summary>
+    public const string ReportsPerPickup = "One page per pickup: key figures, construction details, frequency response and Tone DNA.";
+    /// <summary><c>reports.remove</c></summary>
+    public const string ReportsRemove = "Remove from the report.";
+    /// <summary><c>reports.serial</c></summary>
+    public const string ReportsSerial = "Shown on the cover and in the footer of every page.";
+    /// <summary><c>reports.showFolder</c></summary>
+    public const string ReportsShowFolder = "Open the folder where reports are saved.";
+    /// <summary><c>reports.title</c></summary>
+    public const string ReportsTitle = "Shown on the cover and used in the PDF's file name.";
+    /// <summary><c>reports.voicing</c></summary>
+    public const string ReportsVoicing = "A short note about the sound, shown on the cover.";
+    /// <summary><c>similar.compare</c></summary>
+    public const string SimilarCompare = "Show both pickups on the Compare page, in place of what's there.";
+    /// <summary><c>similar.details</c></summary>
+    public const string SimilarDetails = "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer.";
+    /// <summary><c>similar.includeInGuitar</c></summary>
+    public const string SimilarIncludeInGuitar = "Also rank pickups whose main capture was made with the pickup installed in a guitar.";
+    /// <summary><c>similar.reference</c></summary>
+    public const string SimilarReference = "The pickup to match. Every other pickup in the library is ranked by how close it is.";
+    /// <summary><c>similar.score</c></summary>
+    public const string SimilarScore = "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA.";
+    /// <summary><c>soundTarget.distance</c></summary>
+    public const string SoundTargetDistance = "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer.";
+    /// <summary><c>soundTarget.rowDna</c></summary>
+    public const string SoundTargetRowDna = "This pickup's Tone DNA: brightness, clarity, compression, attack and body, each 0–100.";
+    /// <summary><c>soundTarget.startFrom</c></summary>
+    public const string SoundTargetStartFrom = "Copy a pickup's Tone DNA into the sliders as a starting point. The pickup isn't changed.";
+    /// <summary><c>syncLog.showRawFiles</c></summary>
+    public const string SyncLogShowRawFiles = "Open the folder with the raw capture files.";
+    /// <summary><c>toneMap.colourBy</c></summary>
+    public const string ToneMapColourBy = "Colour the points by this field. Pickups with it blank are grouped as Unknown.";
+    /// <summary><c>toneMap.points</c></summary>
+    public const string ToneMapPoints = "Each point is one pickup, plotted from its main capture. Pickups missing either value are left out.";
+    /// <summary><c>toneMap.xAxis</c></summary>
+    public const string ToneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.";
+    /// <summary><c>toneMap.yAxis</c></summary>
+    public const string ToneMapYAxis = "The measurement to plot up the chart. Resonant frequencies use a log scale.";
+    /// <summary><c>updates.accept</c></summary>
+    public const string UpdatesAccept = "Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history.";
+    /// <summary><c>updates.acceptAll</c></summary>
+    public const string UpdatesAcceptAll = "Accept every waiting update as a new version of its pickup. Your notes, tags and details are kept.";
+    /// <summary><c>updates.fullCheck</c></summary>
+    public const string UpdatesFullCheck = "Downloads every file on the device and compares checksums with your library. Only reads from the device.";
+    /// <summary><c>updates.ignore</c></summary>
+    public const string UpdatesIgnore = "Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder.";
+    /// <summary><c>updates.ignoreAll</c></summary>
+    public const string UpdatesIgnoreAll = "Ignore every waiting update. The library stays as it is.";
 }
 
 /// <summary>Help pages (relative to the help folder) that the app can open.</summary>

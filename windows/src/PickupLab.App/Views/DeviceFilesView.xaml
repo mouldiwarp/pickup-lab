@@ -1,6 +1,7 @@
 <UserControl x:Class="PickupLab.App.Views.DeviceFilesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App">
     <UserControl.Resources>
         <!-- Status chip for hidden / archived records (Mac: StatusChip). -->
         <Style x:Key="StatusChip" TargetType="Border">
@@ -22,16 +23,19 @@
         <TextBlock DockPanel.Dock="Top" Text="Device Files" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Command="{Binding RefreshCommand}" Margin="0,0,8,0">
+                <Button Command="{Binding RefreshCommand}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.DeviceFilesRefresh}" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
                         <TextBlock Text="Refresh" />
                     </StackPanel>
                 </Button>
-                <Button Content="Hide records" Command="{Binding HideRecordsCommand}" IsEnabled="{Binding CanMark}" Margin="0,0,8,0" />
-                <Button Content="Archive records" Command="{Binding ArchiveRecordsCommand}" IsEnabled="{Binding CanMark}" Margin="0,0,8,0" />
+                <Button Content="Hide records" Command="{Binding HideRecordsCommand}" IsEnabled="{Binding CanMark}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.DeviceFilesHideRecords}" ToolTipService.ShowOnDisabled="True" />
+                <Button Content="Archive records" Command="{Binding ArchiveRecordsCommand}" IsEnabled="{Binding CanMark}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.DeviceFilesArchiveRecords}" ToolTipService.ShowOnDisabled="True" />
                 <Button Command="{Binding DeleteCommand}"
-                        ToolTip="Delete the selected files from the Tonefinder. Only files with a verified local backup are deleted.">
+                        ToolTip="{x:Static app:Tips.DeviceFilesDelete}" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Margin="0,0,6,0" Foreground="{StaticResource ErrorBrush}" />
                         <TextBlock Text="Delete from device…" />
@@ -92,13 +96,14 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Grid VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal"
+                                    <StackPanel Orientation="Horizontal" Background="Transparent"
+                                                ToolTip="{x:Static app:Tips.DeviceFilesVerified}"
                                                 Visibility="{Binding BackedUp, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" Foreground="{StaticResource OkBrush}" Margin="0,0,6,0" />
                                         <TextBlock Text="Verified" Foreground="{StaticResource OkBrush}" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Background="Transparent"
-                                                ToolTip="Sync first. Files without a byte-identical local copy can't be deleted."
+                                                ToolTip="{x:Static app:Tips.DeviceFilesNotSynced}"
                                                 Visibility="{Binding BackedUp, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                                         <TextBlock Text="&#xE7BA;" Style="{StaticResource IconText}" Foreground="{StaticResource WarnBrush}" Margin="0,0,6,0" />
                                         <TextBlock Text="Not synced" Foreground="{StaticResource WarnBrush}" />

@@ -1,0 +1,19 @@
+{
+  "reports.add": "Add a pickup to the report (up to 3).",
+  "reports.remove": "Remove from the report.",
+  "reports.title": "Shown on the cover and used in the PDF's file name.",
+  "reports.customer": "Shown on the cover as \"Prepared for\".",
+  "reports.build": "Shown on the cover.",
+  "reports.guitar": "Shown on the cover.",
+  "reports.serial": "Shown on the cover and in the footer of every page.",
+  "reports.voicing": "A short note about the sound, shown on the cover.",
+  "reports.cover": "Your logo and company name from Settings, the build details and the date.",
+  "reports.perPickup": "One page per pickup: key figures, construction details, frequency response and Tone DNA.",
+  "reports.comparison": "Overlaid curves, radar and a measurement table. Needs two or three pickups.",
+  "reports.loadModel": "The pickups modelled in the default guitar circuit from Settings → Load model.",
+  "reports.glossary": "Explains the measurements, followed by your sign-off line.",
+  "reports.exportPdf": "Save the report as a new PDF, stamped with the date and time, in the reports folder. Earlier reports are never overwritten.",
+  "reports.showFolder": "Open the folder where reports are saved.",
+  "reports.load": "Copy these details and pickups into a new report.",
+  "reports.open": "Open the PDF made for this report."
+}

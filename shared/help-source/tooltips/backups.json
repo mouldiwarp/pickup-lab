@@ -1,0 +1,10 @@
+{
+  "backups.keepAllMine": "Keep your library's copy of every conflicting pickup.",
+  "backups.useAllBackup": "Use the backup's copy of every conflicting pickup.",
+  "backups.newestWins": "For each conflict, use whichever copy was changed most recently. This is the default.",
+  "backups.conflictChoice": "Which copy of your details to keep for this pickup. Measured values come from the raw files, so they can't conflict.",
+  "backups.expand": "Show or hide the differences.",
+  "backups.restoreAll": "Tick or untick every deleted capture below.",
+  "backups.restore": "Bring this capture back from the backup. Left unticked, it stays deleted.",
+  "backups.import": "Apply the choices above. A snapshot is taken first, and nothing in your library is removed."
+}
