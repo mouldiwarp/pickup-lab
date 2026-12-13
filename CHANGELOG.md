@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **More tooltips:** hover over controls in the sidebar status panel, Library, pickup page, Bulk Edit, Compare and every Settings tab for a short explanation. The Mac and Windows apps use the same wording.
 - **Windows version (preview):** a native Windows 10/11 app is being built in the same repository. It reads and writes the same data folder and backups as the Mac app, so a library moves between the two. See [Pickup Lab for Windows](docs/windows.md) and [PARITY.md](PARITY.md) for what's done. No change to the Mac app.
 
 ## 0.1.9

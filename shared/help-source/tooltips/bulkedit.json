@@ -1,0 +1,13 @@
+{
+  "bulkEdit.columns": "Choose which columns to show. You can also right-click a column heading.",
+  "bulkEdit.includeHidden": "Also list pickups you have hidden or archived.",
+  "bulkEdit.filter": "Filter pickups by name, maker, model, serial or guitar.",
+  "bulkEdit.applyField": "The field to set on every selected pickup.",
+  "bulkEdit.applyValue": "The value to set. For construction fields, leave it empty to go back to the analyser's value.",
+  "bulkEdit.apply": "Set this field on every selected row. Nothing is saved until you press Save changes.",
+  "bulkEdit.measuredLocked": "Measured values come from the analyser and can't be edited.",
+  "bulkEdit.measuredCell": "Measured by the analyser (read-only).",
+  "bulkEdit.unsaved": "Unsaved changes.",
+  "bulkEdit.discard": "Throw away every unsaved change in the table.",
+  "bulkEdit.save": "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them."
+}

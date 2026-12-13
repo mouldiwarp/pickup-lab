@@ -17,12 +17,17 @@ struct CompareView: View {
             HStack {
                 PickupPicker(title: "Add pickup", selection: $adding).frame(maxWidth: 260)
                     .onChange(of: adding) { _, id in if let id { model.toggleCompare(id); adding = nil } }
+                    .help(Tips.compareAddPickup)
                 Picker("Curve", selection: $kind) { Text("Loaded / in guitar").tag(CurveKind.loaded); Text("Unloaded").tag(CurveKind.unloaded) }
                     .pickerStyle(.segmented).frame(width: 260)
-                Toggle("Normalise at 1 kHz", isOn: $normalise)
-                Toggle("Difference vs first", isOn: $delta).disabled(views.count < 2)
+                    .help(Tips.compareCurve)
+                Toggle("Normalise at 1 kHz", isOn: $normalise).help(Tips.compareNormalise)
+                // On a wrapper so the tooltip still shows while the toggle is disabled.
+                HStack { Toggle("Difference vs first", isOn: $delta).disabled(views.count < 2) }
+                    .contentShape(Rectangle())
+                    .help(Tips.compareDifference)
                 Spacer()
-                if !views.isEmpty { Button("Clear") { model.compareIds = [] } }
+                if !views.isEmpty { Button("Clear") { model.compareIds = [] }.help(Tips.compareClear) }
             }
             .controlSize(.small)
             .padding(12)
@@ -63,10 +68,12 @@ struct CompareView: View {
                     Text(v.name).font(.callout.weight(.medium))
                     if usesInGuitar(v) { InGuitarBadge(compact: true) }
                     Button { model.toggleCompare(v.id) } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(.secondary)
+                        .help(Tips.compareRemove)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(.quaternary.opacity(0.6), in: Capsule())
                 .onTapGesture(count: 2) { model.open(v.id) }
+                .help(Tips.compareOpenChip)
             }
         }
     }
@@ -134,7 +141,7 @@ struct MetricTable: View {
                                 if hi || lo {
                                     Image(systemName: hi ? "arrow.up" : "arrow.down")
                                         .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                                        .help(hi ? "Highest of the pickups compared" : "Lowest of the pickups compared")
+                                        .help(hi ? Tips.compareHighest : Tips.compareLowest)
                                 }
                             }
                         }

@@ -32,7 +32,7 @@ struct InGuitarBadge: View {
             .padding(.horizontal, 5).padding(.vertical, 2)
             .background(Theme.inGuitar.opacity(0.2), in: RoundedRectangle(cornerRadius: 3))
             .foregroundStyle(Theme.inGuitar)
-            .help("Captured with the pickup installed in a guitar: always loaded, no unloaded sweep")
+            .help(Tips.libraryInGuitarBadge)
     }
 }
 
@@ -41,8 +41,8 @@ struct DnaSourceBadge: View {
     /// Also label ratings that came from the Tonefinder (used where there is room).
     var showDevice = false
 
-    static let estimatedHelp = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response."
-    static let deviceHelp = "Tone DNA as rated by the Tonefinder."
+    static let estimatedHelp = Tips.libraryDnaEstimated
+    static let deviceHelp = Tips.libraryDnaDevice
 
     var body: some View {
         if source == .estimated {

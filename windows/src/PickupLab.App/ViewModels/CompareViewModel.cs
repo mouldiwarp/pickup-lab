@@ -171,7 +171,7 @@ public sealed partial class CompareViewModel : PageViewModel
                 var hi = spread && v is not null && text == maxText;
                 var lo = spread && v is not null && text == minText;
                 return new CompareCell(text, hi ? "↑" : lo ? "↓" : "",
-                    hi ? "Highest of the pickups compared" : lo ? "Lowest of the pickups compared" : null);
+                    hi ? Tips.CompareHighest : lo ? Tips.CompareLowest : null);
             }).ToList();
             rows.Add(new CompareMetricRow(d.Label, d.Help, cells));
         }

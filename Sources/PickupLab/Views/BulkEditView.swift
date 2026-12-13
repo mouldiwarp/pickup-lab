@@ -83,6 +83,7 @@ struct BulkEditView: View {
             ToolbarItem { columnsMenu }
             ToolbarItem {
                 Toggle("Include hidden & archived", isOn: $includeHidden)
+                    .help(Tips.bulkEditIncludeHidden)
             }
         }
         .searchable(text: $search, placement: .toolbar, prompt: "Filter pickups")
@@ -129,7 +130,7 @@ struct BulkEditView: View {
             Label(hidden == 0 ? "Columns" : "Columns (\(hidden) hidden)", systemImage: "tablecells")
         }
         .labelStyle(.titleAndIcon)
-        .help("Choose which columns to show. You can also right-click a column heading.")
+        .help(Tips.bulkEditColumns)
     }
 
     // MARK: Set on selected
@@ -143,15 +144,20 @@ struct BulkEditView: View {
             .labelsHidden()
             .frame(width: 170)
             .onChange(of: applyField) { applyValue = "" }
+            .help(Tips.bulkEditApplyField)
             applyValueEditor.frame(width: 200)
-            Button("Apply") { applyToSelected() }
-                .disabled(selection.isEmpty)
+                .help(Tips.bulkEditApplyValue)
+            // On a wrapper so the tooltip still shows while nothing is selected.
+            HStack { Button("Apply") { applyToSelected() }.disabled(selection.isEmpty) }
+                .contentShape(Rectangle())
+                .help(Tips.bulkEditApply)
             if let lastApply {
                 Text(lastApply).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
             Label("Measured values are locked", systemImage: "lock.fill")
                 .font(.caption).foregroundStyle(.secondary)
+                .help(Tips.bulkEditMeasuredLocked)
         }
         .padding(10)
     }
@@ -205,7 +211,7 @@ struct BulkEditView: View {
             Group {
                 TableColumn("Name", value: \Row[key: "name"]) { (r: Row) in
                     HStack(spacing: 4) {
-                        if changed.contains(r.id) { Circle().fill(Theme.gold).frame(width: 6, height: 6).help("Unsaved changes") }
+                        if changed.contains(r.id) { Circle().fill(Theme.gold).frame(width: 6, height: 6).help(Tips.bulkEditUnsaved) }
                         TextField("Name", text: text(r.view, \.name))
                     }
                 }
@@ -251,7 +257,7 @@ struct BulkEditView: View {
             Image(systemName: "lock.fill").font(.system(size: 8)).foregroundStyle(.tertiary)
             Text(value == nil ? "—" : Metric.def(k).format(value)).monospacedDigit().foregroundStyle(.secondary)
         }
-        .help("Measured by the analyser (read-only)")
+        .help(Tips.bulkEditMeasuredCell)
     }
 
     @ViewBuilder func constructionCell(_ v: PickupView, _ f: BulkField) -> some View {
@@ -291,10 +297,12 @@ struct BulkEditView: View {
             if n > 0 { Text("\(n) pickup\(n == 1 ? "" : "s") changed").foregroundStyle(Theme.gold) }
             Button("Discard") { model.bulkDrafts = [:]; lastApply = nil }
                 .disabled(model.bulkDrafts.isEmpty)
+                .help(Tips.bulkEditDiscard)
             Button("Save changes") { save() }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(n == 0)
+                .help(Tips.bulkEditSave)
         }
         .padding(10)
     }

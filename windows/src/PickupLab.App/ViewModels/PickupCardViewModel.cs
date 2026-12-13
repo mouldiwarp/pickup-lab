@@ -73,8 +73,9 @@ public sealed partial class PickupCardViewModel : ObservableObject
         if (v.DnaSource == DnaSource.Estimated)
         {
             RadarDash = new DoubleCollection { 3, 2 };
-            RadarHelp = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response.";
+            RadarHelp = Tips.LibraryDnaEstimated;
         }
+        else RadarHelp = Tips.LibraryDnaDevice;
         Radar = MiniGeometry.Radar(v.Dna);
     }
 

@@ -44,9 +44,7 @@ public sealed partial class LibraryViewModel : PageViewModel
         ? "Press Sync now to download captures from the Tonefinder."
         : "Set the Tonefinder's address in Settings > Device.";
     public string SortDirectionGlyph => SortAscending ? "" : ""; // Up / Down arrows
-    public string SortDirectionHelp => SortAscending
-        ? "Ascending (A–Z, lowest first). Click for descending."
-        : "Descending (Z–A, highest or newest first). Click for ascending.";
+    public string SortDirectionHelp => SortAscending ? Tips.LibrarySortAscending : Tips.LibrarySortDescending;
 
     bool _ready;
 

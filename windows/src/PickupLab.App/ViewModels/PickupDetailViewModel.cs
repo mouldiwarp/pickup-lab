@@ -69,7 +69,7 @@ public sealed partial class ConstructionFieldViewModel : ObservableObject
     public string SourceGlyph => HasOverride ? "" : ""; // Contact (you) / Component (analyser)
     public string SourceHelp => HasOverride
         ? $"Your value. The analyser recorded \"{DeviceRaw ?? ""}\"; clear this to go back to it."
-        : "From the analyser. Pick or type a value to override it.";
+        : Tips.PickupDeviceValue;
     public string? UnmappedWarning => !HasOverride && Unmapped
         ? $"Device value \"{DeviceRaw ?? ""}\" is not in the {Label} list. Add it as an alias in Settings > Dropdowns."
         : null;
