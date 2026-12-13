@@ -24,7 +24,8 @@ Everything else in these docs applies to both apps. This page lists only where W
 | App settings | `~/Library/Application Support/PickupLab/config.json` | `%APPDATA%\PickupLab\config.json` |
 | Deleted raw files go to | Trash | Recycle Bin |
 | Settings | ⌘, | Ctrl+, or the gear button in the sidebar |
-| Shortcuts | ⌘ | Ctrl |
+| Shortcuts | ⌘ | Ctrl (for example Ctrl+Shift+B exports a backup, Ctrl+Shift+I imports capture files) |
+| Backups and maintenance | Settings → Maintenance, File menu | Settings → Maintenance |
 
 `PICKUPLAB_CONFIG` works the same way on Windows. To try the app on a scratch library without touching your real one:
 
@@ -46,6 +47,12 @@ of the data folder, so set the device address and folders again on the new compu
 The PC must be on the same local network as the Tonefinder. The Mac's Local Network permission doesn't exist on Windows.
 If sync says the device is unreachable, check the address in the sidebar status panel. Then check that Windows calls
 the network **Private**: Settings → Network & internet → your connection → Network profile type.
+
+## PDF reports
+
+Reports are made with [QuestPDF](https://www.questpdf.com/) under its Community licence, which is free for individuals,
+open-source projects and businesses with under $1M annual revenue. Charts in Windows reports are high-resolution
+pictures rather than vector drawings, so they look the same on screen and when printed but don't scale endlessly.
 
 ## Not on Windows yet
 

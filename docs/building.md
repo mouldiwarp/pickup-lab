@@ -126,6 +126,7 @@ search and formatting.
 ```
 windows/src/PickupLab.Core/   net10.0 class library: the port of PickupLabCore (builds and tests on macOS too)
 windows/src/PickupLab.App/    WPF app (net10.0-windows)
+windows/src/PickupLab.Reports/ PDF reports (QuestPDF), net10.0 so its tests run on macOS
 windows/tests/                xUnit tests against shared/golden and shared/library-sample
 windows/build/                build-windows.ps1: self-contained win-x64 and win-arm64 zips
 ```
@@ -134,6 +135,11 @@ windows/build/                build-windows.ps1: self-contained win-x64 and win-
 dotnet test windows/PickupLab.slnx                               # on macOS or Windows
 PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests         # after changing shared behaviour in Swift
 ```
+
+Releases: pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`. It builds `PickupLab-Windows-x64.zip` and
+`PickupLab-Windows-arm64.zip` with `windows/build/build-windows.ps1`, waits up to an hour for the release to be created
+(by hand, with the Mac zips), then uploads the two Windows zips to it. If the release is made later than that, re-run
+the job. To build the zips on a PC: `./windows/build/build-windows.ps1 -Version x.y.z`.
 
 The WPF app builds on macOS, but it only runs on Windows. CI builds and tests it on a Windows runner. A change to
 shared behaviour has to be made in both apps, or CI fails on the golden files.
