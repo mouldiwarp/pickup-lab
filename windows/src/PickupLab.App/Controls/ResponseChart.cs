@@ -42,6 +42,12 @@ public sealed record BodeSeries(string Label, string ColorHex, IReadOnlyList<(do
     }
 }
 
+/// A labelled point on a response chart, e.g. a modelled resonant peak (PeakMarker in ChartViews.swift).
+public sealed record PeakMarker(double Hz, double Db, string ColorHex, string? Label = null)
+{
+    public string Text => Label ?? $"{Fmt.Hz(Hz)}  {Fmt.Db(Db)}";
+}
+
 /// Magnitude response (dB) against a log-frequency axis, drawn with ScottPlot.
 /// ScottPlot has no log axis, so X is log10(Hz) with hand-placed ticks. Reusable by Compare and other pages:
 /// set Series (and optionally YMin/YMax for a shared scale across pickups).
@@ -70,12 +76,24 @@ public sealed class ResponseChart : ContentControl
     public static readonly DependencyProperty CompactProperty = DependencyProperty.Register(
         nameof(Compact), typeof(bool), typeof(ResponseChart), new PropertyMetadata(false, Redraw));
 
+    public static readonly DependencyProperty YLabelProperty = DependencyProperty.Register(
+        nameof(YLabel), typeof(string), typeof(ResponseChart), new PropertyMetadata("dB", Redraw));
+    public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(
+        nameof(Peaks), typeof(IReadOnlyList<PeakMarker>), typeof(ResponseChart), new PropertyMetadata(null, Redraw));
+    public static readonly DependencyProperty ClampYProperty = DependencyProperty.Register(
+        nameof(ClampY), typeof(bool), typeof(ResponseChart), new PropertyMetadata(false, Redraw));
+
     public IReadOnlyList<BodeSeries>? Series { get => (IReadOnlyList<BodeSeries>?)GetValue(SeriesProperty); set => SetValue(SeriesProperty, value); }
     public double YMin { get => (double)GetValue(YMinProperty); set => SetValue(YMinProperty, value); }
     public double YMax { get => (double)GetValue(YMaxProperty); set => SetValue(YMaxProperty, value); }
     public double FMin { get => (double)GetValue(FMinProperty); set => SetValue(FMinProperty, value); }
     public double FMax { get => (double)GetValue(FMaxProperty); set => SetValue(FMaxProperty, value); }
     public bool ShowLegend { get => (bool)GetValue(ShowLegendProperty); set => SetValue(ShowLegendProperty, value); }
+    public string YLabel { get => (string)GetValue(YLabelProperty); set => SetValue(YLabelProperty, value); }
+    public IReadOnlyList<PeakMarker>? Peaks { get => (IReadOnlyList<PeakMarker>?)GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
+    /// With YMin and YMax set: keeps lines inside that range (very quiet settings run along the floor instead of
+    /// off the chart) and puts Y ticks on whole 6 or 12 dB steps from the bottom, as the Mac's fixed yDomain does.
+    public bool ClampY { get => (bool)GetValue(ClampYProperty); set => SetValue(ClampYProperty, value); }
     /// Hides axes, ticks and legend (thumbnails).
     public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
 
@@ -100,13 +118,16 @@ public sealed class ResponseChart : ContentControl
         plot.Grid.MajorLineColor = Color.FromHex("#FFFFFF").WithAlpha(0.08);
 
         double fMin = Math.Max(1, FMin), fMax = Math.Max(fMin * 2, FMax);
+        var clamp = ClampY && !double.IsNaN(YMin) && !double.IsNaN(YMax) && YMax > YMin;
+        double Y(double db) => clamp ? Math.Clamp(db, YMin, YMax) : db;
         double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
         foreach (var s in Series ?? [])
         {
             var color = Color.FromHex(s.ColorHex).WithAlpha(s.Opacity);
             var first = true;
-            foreach (var seg in Segments(s.Points, fMin, fMax))
+            foreach (var seg0 in Segments(s.Points, fMin, fMax))
             {
+                var seg = (seg0.Xs, Ys: seg0.Ys.Select(Y).ToArray());
                 var line = plot.Add.ScatterLine(seg.Xs, seg.Ys, color);
                 line.LineWidth = Compact ? 1.5f : 2f;
                 line.MarkerSize = 0;
@@ -118,6 +139,35 @@ public sealed class ResponseChart : ContentControl
             }
         }
 
+        // Peak markers: a faint dashed line, a dot and a label; labels of nearby peaks stack so they don't overlap.
+        var placed = new List<(double Hz, int Level)>();
+        foreach (var m in (Peaks ?? []).Where(m => m.Hz >= fMin && m.Hz <= fMax && double.IsFinite(m.Hz) && double.IsFinite(m.Db)).OrderBy(m => m.Hz))
+        {
+            var near = placed.Where(p => Math.Abs(Math.Log10(p.Hz / m.Hz)) < 0.18).Select(p => p.Level).ToHashSet();
+            var level = 0;
+            while (near.Contains(level)) level++;
+            placed.Add((m.Hz, level));
+            var color = Color.FromHex(m.ColorHex);
+            var x = Math.Log10(m.Hz);
+            var rule = plot.Add.VerticalLine(x, 1, color.WithAlpha(0.35));
+            rule.LinePattern = LinePattern.Dashed;
+            var dot = plot.Add.Marker(x, Y(m.Db), MarkerShape.FilledCircle, Compact ? 4 : 7, color);
+            dot.LegendText = "";
+            if (!Compact)
+            {
+                var label = plot.Add.Text(m.Text, x, Y(m.Db));
+                label.LabelFontSize = 10;
+                label.LabelBold = true;
+                label.LabelFontColor = color;
+                label.LabelBackgroundColor = Color.FromHex(ThemeColors.Obsidian).WithAlpha(0.85);
+                label.LabelBorderColor = color.WithAlpha(0.5);
+                label.LabelBorderWidth = 0.5f;
+                label.LabelPadding = 3;
+                label.LabelAlignment = Alignment.LowerCenter;
+                label.LabelOffsetY = -(6 + level * 20);
+            }
+        }
+
         var ticks = new ScottPlot.TickGenerators.NumericManual();
         foreach (var t in TickHz.Where(t => t >= fMin && t <= fMax)) ticks.AddMajor(Math.Log10(t), Fmt.HzTick(t));
         plot.Axes.Bottom.TickGenerator = ticks;
@@ -125,6 +175,15 @@ public sealed class ResponseChart : ContentControl
         double yMin = double.IsNaN(YMin) ? (double.IsFinite(lo) ? Math.Floor(lo / 6) * 6 : -30) : YMin;
         double yMax = double.IsNaN(YMax) ? (double.IsFinite(hi) ? Math.Ceiling(hi + 3) : 20) : YMax;
         if (yMax <= yMin) yMax = yMin + 6;
+        if (clamp)
+        {
+            // Ticks on whole steps from the bottom; the top keeps its exact headroom.
+            var step = yMax - yMin > 50 ? 12 : 6;
+            var yTicks = new ScottPlot.TickGenerators.NumericManual();
+            for (var t = yMin; t <= yMax + 1e-9; t += step) yTicks.AddMajor(t, t.ToString("0", System.Globalization.CultureInfo.CurrentCulture));
+            plot.Axes.Left.TickGenerator = yTicks;
+        }
+        else plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
         plot.Axes.SetLimits(Math.Log10(fMin), Math.Log10(fMax), yMin, yMax);
 
         if (Compact)
@@ -135,7 +194,7 @@ public sealed class ResponseChart : ContentControl
         }
         else
         {
-            plot.Axes.Left.Label.Text = "dB";
+            plot.Axes.Left.Label.Text = YLabel;
             plot.Axes.Bottom.Label.Text = "Frequency (Hz)";
             plot.Axes.Left.Label.ForeColor = Color.FromHex(ThemeColors.Steel);
             plot.Axes.Bottom.Label.ForeColor = Color.FromHex(ThemeColors.Steel);

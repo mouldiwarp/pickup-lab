@@ -266,7 +266,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     [RelayCommand]
     void FindSimilar()
     {
-        // TODO(Wave 2): pass PickupId to the Find Similar page once it exists.
+        SimilarViewModel.Pending = PickupId;
         App.Section = AppSection.Similar;
     }
 

@@ -189,6 +189,12 @@ public sealed partial class AppViewModel : ObservableObject
     PageViewModel CreatePage(AppSection s) => s switch
     {
         AppSection.Library => new LibraryViewModel(this),
+        AppSection.Compare => new CompareViewModel(this),
+        AppSection.ToneMap => new ToneMapViewModel(this),
+        AppSection.Similar => new SimilarViewModel(this),
+        AppSection.SoundTarget => new SoundTargetViewModel(this),
+        AppSection.LoadSim => new LoadSimViewModel(this),
+        AppSection.Pairing => new PairingViewModel(this),
         _ => new PlaceholderViewModel(this, s),
     };
 

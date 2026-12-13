@@ -11,6 +11,10 @@ public sealed class UiState
     [JsonPropertyName("librarySort")] public string LibrarySort { get; set; } = "captured";
     [JsonPropertyName("librarySortAscending")] public bool LibrarySortAscending { get; set; }
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
+    /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
+    [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
+    [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";
+    [JsonPropertyName("toneMapColour")] public string ToneMapColour { get; set; } = "pickupType";
 
     static string FilePath => Path.Combine(Path.GetDirectoryName(AppConfigStore.Path) ?? ".", "ui-state.json");
 
