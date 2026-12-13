@@ -58,6 +58,14 @@ public sealed partial class AppViewModel : ObservableObject
     public ObservableCollection<string> ReportIds { get; } = [];
     public IReadOnlyList<SidebarItem> SidebarItems { get; }
 
+    /// Backup zips, import, rebuild and snapshot restore (Settings → Maintenance and the launch hook).
+    public BackupActions Backups => _backups ??= new BackupActions(this);
+    BackupActions? _backups;
+
+    // Keyboard shortcuts matching the Mac's File menu: Ctrl+Shift+B export backup, Ctrl+Shift+I import capture files.
+    [RelayCommand] Task ExportBackup() => Backups.ExportBackup();
+    [RelayCommand] Task ImportCaptureFiles() => Backups.ImportFiles();
+
     public string AppVersion { get; } = "Version " +
         (Assembly.GetEntryAssembly()?.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "dev");
 
@@ -86,9 +94,9 @@ public sealed partial class AppViewModel : ObservableObject
     public void Start()
     {
         Reload();
-        // PICKUPLAB_OPEN_BACKUP=<file>: TODO(backups): open the backup viewer (Core BackupArchive.OpenBackup).
+        // PICKUPLAB_OPEN_BACKUP=<file>: opens the Import backup review (nothing changes unless the user clicks Import).
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_BACKUP") is { Length: > 0 } backup)
-            ShowToast($"Opening backups ({Path.GetFileName(backup)}) is not in the Windows version yet.");
+            _ = Backups.OpenBackupForImport(backup);
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_PICKUP") is { Length: > 0 } open && Library.View(open) is not null)
         {
             Section = AppSection.Library;
@@ -200,6 +208,7 @@ public sealed partial class AppViewModel : ObservableObject
         AppSection.Hidden => new HiddenArchivedViewModel(this),
         AppSection.DeviceFiles => new DeviceFilesViewModel(this),
         AppSection.Updates => new UpdatesViewModel(this),
+        AppSection.Reports => new ReportsViewModel(this),
         _ => new PlaceholderViewModel(this, s),
     };
 

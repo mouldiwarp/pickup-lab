@@ -1,0 +1,293 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PickupLab.App.Services;
+using PickupLab.Core;
+using PickupLab.Reports;
+
+namespace PickupLab.App.ViewModels;
+
+/// A pickup chosen for the report (coloured dot, name, remove button).
+public sealed class ReportPickupRow(PickupView v, int index)
+{
+    public string Id { get; } = v.Id;
+    public string Name { get; } = v.Name;
+    public bool HasInGuitar { get; } = v.HasInGuitar;
+    public Brush Color { get; } = Frozen(ReportStyle.PickupColor(index));
+
+    static Brush Frozen(string hex)
+    {
+        var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+        b.Freeze();
+        return b;
+    }
+}
+
+/// A pickup offered in the Add list.
+public sealed record ReportPickupChoice(string Id, string Name)
+{
+    public override string ToString() => Name;
+}
+
+/// An earlier export in "Previous reports".
+public sealed class ReportHistoryRow(ReportSpec spec)
+{
+    public ReportSpec Spec { get; } = spec;
+    public string Title { get; } = spec.Title + (spec.Customer.Length == 0 ? "" : $" · {spec.Customer}");
+    public string Date { get; } = Fmt.Date(spec.CreatedAt);
+    public bool HasPdf { get; } = spec.Pdf is { Length: > 0 };
+}
+
+/// Reports: pick up to three pickups, fill in the customer details, export a branded PDF.
+/// Port of ReportsView (ReportViews.swift); the pages themselves come from PickupLab.Reports.
+public sealed partial class ReportsViewModel : PageViewModel
+{
+    ReportSpec _spec = ReportSpec.Create([]);
+    readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    int _previewGeneration;
+
+    [ObservableProperty] private string _reportTitle = "Pickup measurement report";
+    [ObservableProperty] private string _customer = "";
+    [ObservableProperty] private string _build = "";
+    [ObservableProperty] private string _guitar = "";
+    [ObservableProperty] private string _serial = "";
+    [ObservableProperty] private string _voicing = "";
+    [ObservableProperty] private bool _includeCover = true;
+    [ObservableProperty] private bool _includePerPickup = true;
+    [ObservableProperty] private bool _includeComparison = true;
+    [ObservableProperty] private bool _includeLoadModel = true;
+    [ObservableProperty] private bool _includeGlossary = true;
+    [ObservableProperty] private bool _exporting;
+    [ObservableProperty] private bool _previewBusy;
+    [ObservableProperty] private string? _previewError;
+    [ObservableProperty] private ReportPickupChoice? _adding;
+    [ObservableProperty] private IReadOnlyList<ReportPickupChoice> _addChoices = [];
+
+    public ObservableCollection<ReportPickupRow> Pickups { get; } = [];
+    public ObservableCollection<ReportHistoryRow> History { get; } = [];
+    public ObservableCollection<ImageSource> PreviewPages { get; } = [];
+
+    public bool HasPickups => Pickups.Count > 0;
+    public bool CanAdd => Pickups.Count < AppViewModel.MaxReport;
+    public bool CanCompare => Pickups.Count >= 2;
+    public bool HasHistory => History.Count > 0;
+
+    public ReportsViewModel(AppViewModel app) : base(app, AppSection.Reports)
+    {
+        _previewTimer.Tick += (_, _) => { _previewTimer.Stop(); _ = RenderPreview(); };
+        app.ReportIds.CollectionChanged += (_, _) => { RebuildPickups(); SchedulePreview(); };
+        RebuildPickups();
+        LoadHistory();
+    }
+
+    public override void OnLibraryChanged()
+    {
+        RebuildPickups();
+        SchedulePreview();
+    }
+
+    public override void OnShown()
+    {
+        LoadHistory();
+        SchedulePreview();
+    }
+
+    List<PickupView> SelectedViews() => App.ReportIds.Select(App.Library.View).OfType<PickupView>().ToList();
+
+    void RebuildPickups()
+    {
+        Pickups.Clear();
+        var views = SelectedViews();
+        for (var i = 0; i < views.Count; i++) Pickups.Add(new ReportPickupRow(views[i], i));
+        AddChoices = App.Library.Views.Where(v => !App.ReportIds.Contains(v.Id))
+            .OrderBy(v => v.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(v => new ReportPickupChoice(v.Id, v.Name)).ToList();
+        OnPropertyChanged(nameof(HasPickups));
+        OnPropertyChanged(nameof(CanAdd));
+        OnPropertyChanged(nameof(CanCompare));
+    }
+
+    partial void OnAddingChanged(ReportPickupChoice? value)
+    {
+        if (value is null) return;
+        App.ToggleReport(value.Id);
+        // Clear the pick after the ComboBox has finished with it.
+        Dispatcher.CurrentDispatcher.BeginInvoke(() => Adding = null);
+    }
+
+    [RelayCommand]
+    void Remove(string? id)
+    {
+        if (id is not null) App.ReportIds.Remove(id);
+    }
+
+    void LoadHistory()
+    {
+        History.Clear();
+        try
+        {
+            foreach (var s in App.Service.Store.LoadReportSpecs().Take(8)) History.Add(new ReportHistoryRow(s));
+        }
+        catch (Exception) { } // an unreadable record just isn't listed
+        OnPropertyChanged(nameof(HasHistory));
+    }
+
+    // Any edit refreshes the preview.
+    partial void OnReportTitleChanged(string value) => SchedulePreview();
+    partial void OnCustomerChanged(string value) => SchedulePreview();
+    partial void OnBuildChanged(string value) => SchedulePreview();
+    partial void OnGuitarChanged(string value) => SchedulePreview();
+    partial void OnSerialChanged(string value) => SchedulePreview();
+    partial void OnVoicingChanged(string value) => SchedulePreview();
+    partial void OnIncludeCoverChanged(bool value) => SchedulePreview();
+    partial void OnIncludePerPickupChanged(bool value) => SchedulePreview();
+    partial void OnIncludeComparisonChanged(bool value) => SchedulePreview();
+    partial void OnIncludeLoadModelChanged(bool value) => SchedulePreview();
+    partial void OnIncludeGlossaryChanged(bool value) => SchedulePreview();
+
+    /// The spec as currently edited (a fresh copy, so background work never sees later edits).
+    ReportSpec CurrentSpec() => new()
+    {
+        Id = _spec.Id,
+        CreatedAt = _spec.CreatedAt,
+        PickupIds = [.. App.ReportIds],
+        Title = ReportTitle,
+        Customer = Customer,
+        Build = Build,
+        Guitar = Guitar,
+        Serial = Serial,
+        Voicing = Voicing,
+        Sections = new ReportSections
+        {
+            Cover = IncludeCover, PerPickup = IncludePerPickup, Comparison = IncludeComparison,
+            LoadModel = IncludeLoadModel, Glossary = IncludeGlossary,
+        },
+    };
+
+    void SchedulePreview()
+    {
+        if (App.CurrentPage != this) return;
+        _previewTimer.Stop();
+        _previewTimer.Start();
+    }
+
+    /// Renders the pages off the UI thread; a newer request supersedes an older one.
+    async Task RenderPreview()
+    {
+        var generation = ++_previewGeneration;
+        var spec = CurrentSpec();
+        var library = App.Library;
+        var config = App.Config;
+        if (spec.PickupIds.Count == 0)
+        {
+            PreviewPages.Clear();
+            PreviewError = null;
+            return;
+        }
+        PreviewBusy = true;
+        try
+        {
+            var images = await Task.Run(() =>
+            {
+                var doc = ReportExporter.Build(spec, library, config);
+                return ReportExporter.Preview(doc, dpi: 96).Select(ToImage).ToList();
+            });
+            if (generation != _previewGeneration) return;
+            PreviewPages.Clear();
+            foreach (var i in images) PreviewPages.Add(i);
+            PreviewError = null;
+        }
+        catch (Exception e)
+        {
+            if (generation == _previewGeneration) PreviewError = "Couldn't draw the preview: " + e.Message;
+        }
+        finally
+        {
+            if (generation == _previewGeneration) PreviewBusy = false;
+        }
+    }
+
+    static ImageSource ToImage(byte[] png)
+    {
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.StreamSource = new MemoryStream(png);
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
+    }
+
+    [RelayCommand]
+    async Task ExportPdf()
+    {
+        if (Exporting || App.ReportIds.Count == 0) return;
+        Exporting = true;
+        var spec = CurrentSpec();
+        var library = App.Library;
+        var config = App.Config;
+        var store = App.Service.Store;
+        try
+        {
+            var path = await Task.Run(() => ReportExporter.Export(store, spec, library, config));
+            LoadHistory();
+            _spec = ReportSpec.Create([]);
+            var name = Path.GetFileName(path);
+            App.ShowToast($"Saved {name}");
+            var error = config.OpenPdfAfterExport ? Shell.Open(path) : Shell.Reveal(path);
+            if (error is not null) App.ShowToast($"Saved {name}, but couldn't open it: {error}");
+        }
+        catch (Exception e)
+        {
+            App.ShowToast("PDF export failed: " + e.Message);
+        }
+        finally
+        {
+            Exporting = false;
+        }
+    }
+
+    [RelayCommand]
+    void ShowReportsFolder()
+    {
+        var dir = App.Service.Paths.Reports;
+        try { Directory.CreateDirectory(dir); } catch (Exception) { }
+        App.Dialogs.OpenFolder(dir);
+    }
+
+    /// Copies an earlier report's details and pickups into the form (as a new report).
+    [RelayCommand]
+    void LoadReport(ReportHistoryRow? row)
+    {
+        if (row is null) return;
+        var h = row.Spec;
+        _spec = ReportSpec.Create(h.PickupIds);
+        ReportTitle = h.Title;
+        Customer = h.Customer;
+        Build = h.Build;
+        Guitar = h.Guitar;
+        Serial = h.Serial;
+        Voicing = h.Voicing;
+        IncludeCover = h.Sections.Cover;
+        IncludePerPickup = h.Sections.PerPickup;
+        IncludeComparison = h.Sections.Comparison;
+        IncludeLoadModel = h.Sections.LoadModel;
+        IncludeGlossary = h.Sections.Glossary;
+        App.ReportIds.Clear();
+        foreach (var id in h.PickupIds.Where(id => App.Library.Views.Any(v => v.Id == id)).Take(AppViewModel.MaxReport))
+            App.ReportIds.Add(id);
+    }
+
+    [RelayCommand]
+    void OpenReport(ReportHistoryRow? row)
+    {
+        if (row?.Spec.Pdf is not { Length: > 0 } pdf) return;
+        var path = Path.Combine(App.Service.Paths.Reports, pdf);
+        if (!File.Exists(path)) { App.ShowToast($"{pdf} is no longer in the reports folder"); return; }
+        if (Shell.Open(path) is { } error) App.ShowToast($"Couldn't open {pdf}: {error}");
+    }
+}

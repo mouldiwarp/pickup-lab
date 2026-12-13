@@ -40,14 +40,14 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Sound Target | ✅ | 🟡 needs a check on a real PC |
 | Load Simulator | ✅ | 🟡 needs a check on a real PC |
 | Neck / Bridge Pairing | ✅ | 🟡 needs a check on a real PC |
-| Reports (PDF) | ✅ | — |
+| Reports (PDF) | ✅ | 🟡 needs a check on a real PC |
 | Sync Log | ✅ | 🟡 needs a check on a real PC |
 | Hidden & Archived | ✅ | 🟡 needs a check on a real PC |
 | Device Files (delete with verified backup) | ✅ | 🟡 needs a check on a real PC |
 | Updates (pending changed captures) | ✅ | 🟡 needs a check on a real PC |
 | Sidebar device status, editable address | ✅ | 🟡 needs a check on a real PC |
 | Settings (all of AppConfig) | ✅ | 🟡 needs a check on a real PC |
-| Backups and housekeeping | ✅ | — |
+| Backups and housekeeping | ✅ | 🟡 needs a check on a real PC |
 | Auto sync, notifications | ✅ | 🟡 sync, auto sync, full check; in-app toasts, no Windows notifications yet |
 | App update check | ✅ | — |
-| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | 🟡 all but `_OPEN_BACKUP` |
+| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | 🟡 needs a check on a real PC |
