@@ -10,7 +10,9 @@
    - **Same name, different contents** (the file was edited or re-measured on the analyser): held on the **Updates** page for you to accept or ignore. See [Changed files](#changed-files). If you turn off **Ask before applying changed files**, it's added straight away as a **new version** linked to the old one. Nothing is ever overwritten.
 4. The result is written to the Sync Log, and a notification lists any new captures.
 
-Syncs run when the app opens, every 10 minutes while it's open (configurable), and when you press **Sync now**. Checks that find nothing new, or find the analyser switched off, are shown in the sidebar but not added to the Sync Log.
+Syncs run when the app opens, every 10 minutes while it's open (configurable), and when you press **Sync now**.
+
+While a sync runs, the sidebar shows how long it has been going, how many files it has checked out of how many, and how many are new. **Cancel** stops it after the file being downloaded: what's already downloaded is kept, and the Sync Log says how many files weren't checked. The next sync picks them up. Opening Settings or changing the device address also cancels a sync, so it never carries on against the old address. Checks that find nothing new, or find the analyser switched off, are shown in the sidebar but not added to the Sync Log.
 
 ## Changed files
 

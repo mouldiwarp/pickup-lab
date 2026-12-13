@@ -237,6 +237,9 @@ internal static class RawHttp
                 catch (IOException e) { throw DeviceException.Connection(e.InnerException?.Message ?? e.Message); }
                 if (n == 0) break;
                 buffer.Write(chunk, 0, n);
+                // Done as soon as the body reaches its Content-Length: no need to wait for the device to close.
+                if (CompleteLength(buffer.GetBuffer().AsSpan(0, (int)buffer.Length)) is { } total && buffer.Length >= total)
+                    return buffer.GetBuffer().AsSpan(0, total).ToArray();
             }
             return buffer.ToArray();
         }
@@ -248,6 +251,26 @@ internal static class RawHttp
         {
             throw DeviceException.Connection(Explain(e));
         }
+    }
+
+    /// Total bytes of a response once its headers have arrived and give a Content-Length (and it isn't chunked);
+    /// null while the headers are incomplete or the length can only be known when the connection closes.
+    internal static int? CompleteLength(ReadOnlySpan<byte> raw)
+    {
+        var end = raw.IndexOf("\r\n\r\n"u8);
+        if (end < 0) return null;
+        int? len = null;
+        foreach (var l in Encoding.UTF8.GetString(raw[..end]).Split("\r\n").Skip(1))
+        {
+            var i = l.IndexOf(':');
+            if (i < 0) continue;
+            var name = l[..i].ToLowerInvariant();
+            var value = l[(i + 1)..].Trim(' ', '\t');
+            if (name == "transfer-encoding") return null;
+            if (name == "content-length") len = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : null;
+        }
+        if (len is not { } n || n < 0) return null;
+        return end + 4 + n;
     }
 
     /// Accepts any 2xx or 3xx answer (the device may redirect back to its menu after a delete).

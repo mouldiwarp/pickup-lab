@@ -28,7 +28,7 @@ Curves are labelled **modelled**. They are an electrical model, not a measuremen
 - **Volume pot:** modelled as a proper **divider**. The **Volume** knob sets where the wiper sits. The top section (input lug to wiper) is in series with the signal, and the bottom section (wiper to ground) is in parallel with the output.
 - **Output:** cable capacitance and the amp's input resistance, after the volume pot.
 
-The response is calculated from 20 Hz to 20 kHz and plotted up to 10 kHz (nothing above that matters for a guitar pickup) in dB, with 0 dB being the pickup's flat low-frequency output.
+The response is calculated from 20 Hz to 20 kHz and plotted up to 20 kHz in dB, with 0 dB being the pickup's flat low-frequency output.
 
 ### Knob law
 

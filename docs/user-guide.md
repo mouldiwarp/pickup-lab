@@ -71,7 +71,7 @@ When two pickups look like the same physical pickup (for example `G_PAF` and `PA
 
 Click a library card to open a pickup. The page shows:
 
-- **Frequency response:** unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 10 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye
+- **Frequency response:** unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 20 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye. Each curve's highest point is labelled with its frequency and level; labels of peaks close together stack. See [Zooming a chart](#zooming-a-chart)
 - **Tone DNA** radar
 - **All measurements** with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more
 - **Test integrity** chips from the analyser (green when OK, amber for warnings)
@@ -87,6 +87,17 @@ Polarity, guitar model and tags aren't shown. Pickup Lab still stores them, incl
 Measured values are shown with a 🔒 lock and **cannot be edited** anywhere in the app: DC resistance, inductance, capacitance, resonances, Q, peak levels and magnet strength.
 
 Every construction field can be edited, including turns, wire tension, fill factor and coil height. **Core length** and **Core width** are the size of the core the wire is wound on, in millimetres (one coil's core on a humbucker). The analyser doesn't record them; Pickup Designer uses them to work out how long each turn of wire is. Where the analyser recorded a value, it's shown as the placeholder (and in the tooltip). Typing or picking a value overrides it; clearing the field goes back to the analyser's value. The analyser's original value is never changed: it stays in the capture and the raw file.
+
+### Zooming a chart
+
+Frequency response charts (pickup page, Compare, Load Simulator) zoom in on frequency:
+
+- **Drag across the chart** to highlight a frequency band; when you let go, the chart zooms to it. Drag again to zoom further in.
+- **Mac:** you can also pinch on a trackpad to zoom around the pointer. Scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.
+- **Windows:** you can also turn the mouse wheel to zoom around the pointer.
+- **Shift-drag** moves a zoomed chart along. Double-click or **Reset zoom** goes back to 20 Hz – 20 kHz (on Windows also right-click → **Reset zoom**).
+
+While zoomed in, the dB scale fits the curves in view, so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the **Difference vs first** view of Compare, curves aren't labelled, because their highest point isn't a resonance.
 
 ## Bulk Edit
 

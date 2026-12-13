@@ -323,4 +323,41 @@ import Testing
                 },
         ] as [String: Any])
     }
+
+    /// Chart zoom, pan, peak labels and zoomed level ranges (ChartMath).
+    @Test func chart() throws {
+        let b = try build()
+        let limits = 20.0...Library.chartMaxHz
+        let windows: [ClosedRange<Double>] = [limits, 1000...8000, 3000...6000, 20...200]
+        var peaks: [[String: Any]] = []
+        for c in b.caps.captures.sorted(by: { $0.name < $1.name }) {
+            for kind in CurveKind.allCases {
+                let pts = Curves.points(c.data, kind).map { (f: $0.f, db: Optional($0.db)) }
+                for w in windows {
+                    let p = ChartMath.peak(pts, lo: w.lowerBound, hi: w.upperBound)
+                    peaks.append(["capture": c.name, "kind": kind.rawValue, "lo": w.lowerBound, "hi": w.upperBound,
+                                  "f": j(p?.f), "db": j(p?.db)])
+                }
+            }
+        }
+        func r(_ x: ClosedRange<Double>?) -> Any { x.map { [$0.lowerBound, $0.upperBound] } ?? NSNull() }
+        let zooms: [(ClosedRange<Double>, Double, Double)] = [
+            (limits, 1.25, 0.5), (limits, 2, 0), (limits, 2, 1), (limits, 0.5, 0.5), (1000...8000, 1 / 1.25, 0.3),
+            (1000...8000, 1000, 0.5), (3000...6000, 0.1, 0.9), (20...200, 1.5, 0.25),
+        ]
+        let pans: [(ClosedRange<Double>, Double)] = [(1000...8000, 0.25), (1000...8000, -0.5), (1000...8000, 5), (20...200, -1), (limits, 0.3)]
+        let selects: [(ClosedRange<Double>, Double, Double)] = [
+            (limits, 0.2, 0.6), (limits, 0.6, 0.2), (1000...8000, 0.5, 0.52), (limits, -0.2, 1.3), (limits, 0.99, 1.2), (20...200, 0, 0.5),
+        ]
+        try golden("chart.json", [
+            "limits": [limits.lowerBound, limits.upperBound],
+            "peaks": peaks,
+            "zoom": zooms.map { ["range": r($0.0), "factor": $0.1, "at": $0.2, "result": r(ChartMath.zoom($0.0, factor: $0.1, at: $0.2, limits: limits))] },
+            "pan": pans.map { ["range": r($0.0), "by": $0.1, "result": r(ChartMath.pan($0.0, by: $0.1, limits: limits))] },
+            "fitted": [[], [3.0], [-12.5, 4.2], [-40, -2, 7.9], [0.5, 0.6]].map { ["values": $0, "result": r(ChartMath.fittedRange($0))] },
+            "select": selects.map { ["range": r($0.0), "from": $0.1, "to": $0.2, "result": r(ChartMath.select($0.0, from: $0.1, to: $0.2, limits: limits))] },
+            "labelSpan": [0.0, 120, 260, 660, 1200].map { ["width": $0, "result": ChartMath.labelSpan(width: $0)] },
+        ] as [String: Any])
+    }
 }
+

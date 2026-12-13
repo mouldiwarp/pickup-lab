@@ -20,8 +20,9 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Options, aliases, construction resolve, grouping | ✅ | ✅ | options.json |
 | Data folder JSON format (db/, config/) | ✅ | ✅ | library-sample round trip |
 | Store: atomic writes, snapshots, backups to keep | ✅ | ✅ | StoreTests, library-sample import |
-| Device client (read-only GETs, guarded delete) | ✅ | ✅ | loopback wire tests |
-| Sync: incremental, full check, pending updates | ✅ | ✅ | SyncTests (fake device) |
+| Device client (read-only GETs, guarded delete, finish at Content-Length) | ✅ | ✅ | loopback wire tests, CompleteLength |
+| Chart maths: zoom, band select, pan, peak, fitted range, label spacing | ✅ | ✅ | chart.json |
+| Sync: incremental, full check, pending updates, progress, cancel | ✅ | ✅ | SyncTests (fake device) |
 | Tone DNA model (fitted / heuristic, "not rated" all-100s) | ✅ | ✅ | analysis.json |
 | Similarity, pairing, load model, treble bleed | ✅ | ✅ | analysis.json |
 | Library views, search query, formatting | ✅ | ✅ | analysis.json, format.json |
@@ -53,6 +54,9 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Backups and housekeeping | ✅ | 🟡 needs a check on a real PC |
 | Auto sync, notifications | ✅ | 🟡 sync, auto sync, full check; in-app toasts, no Windows notifications yet |
 | App update check | ✅ | — |
+| Chart zoom (drag a band, pinch / wheel) and Shift-drag pan, fitted dB range while zoomed | ✅ | 🟡 needs a check on a real PC |
+| Peak labels on response charts (screen and PDF), charts to 20 kHz | ✅ | 🟡 needs a check on a real PC |
+| Sync progress (time, checked, new) and Cancel; Settings / address change cancels | ✅ | 🟡 needs a check on a real PC |
 | Help window (bundled docs, search) | ✅ | 🟡 needs a check on a real PC |
 | Help menu | ✅ | 🟡 needs a check on a real PC |
 | ? help buttons on each page | ✅ | 🟡 needs a check on a real PC |

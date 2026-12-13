@@ -1,0 +1,90 @@
+// C# counterpart of Sources/PickupLabCore/ChartMath.swift, pinned by shared/golden/chart.json.
+namespace PickupLab.Core;
+
+/// Zoom, pan, peak and level-range rules for the response charts.
+public static class ChartMath
+{
+    /// The narrowest zoom: the right edge is at least this many times the left (about a third of an octave).
+    public const double MinZoomRatio = 1.25;
+
+    /// Zooms `range` (Hz, log axis) by `factor` (above 1 zooms in) keeping the frequency at `fraction`
+    /// (0 = left edge, 1 = right edge) under the pointer. Stays inside `limits`; null means "whole range".
+    public static (double Lo, double Hi)? Zoom((double Lo, double Hi) range, double factor, double fraction, (double Lo, double Hi) limits)
+    {
+        if (!(factor > 0) || !double.IsFinite(factor) || !(range.Lo > 0) || !(limits.Lo > 0)) return range;
+        double lo = Math.Log10(range.Lo), hi = Math.Log10(range.Hi);
+        double fullLo = Math.Log10(limits.Lo), fullHi = Math.Log10(limits.Hi);
+        var t = Math.Min(Math.Max(fraction, 0), 1);
+        var anchor = lo + (hi - lo) * t;
+        var span = (hi - lo) / factor;
+        span = Math.Min(Math.Max(span, Math.Log10(MinZoomRatio)), fullHi - fullLo);
+        if (span >= fullHi - fullLo - 1e-9) return null;
+        var newLo = anchor - span * t;
+        newLo = Math.Min(Math.Max(newLo, fullLo), fullHi - span);
+        return (Math.Pow(10, newLo), Math.Pow(10, newLo + span));
+    }
+
+    /// The range picked by dragging across the plot from `from` to `to` (fractions of the width, 0 = left edge,
+    /// either order) while `range` is shown. Widened about its middle to at least MinZoomRatio and kept inside
+    /// `limits`; null means "whole range". Port of ChartMath.select.
+    public static (double Lo, double Hi)? Select((double Lo, double Hi) range, double from, double to, (double Lo, double Hi) limits)
+    {
+        if (range.Lo <= 0 || limits.Lo <= 0) return range;
+        double lo = Math.Log10(range.Lo), hi = Math.Log10(range.Hi);
+        double fullLo = Math.Log10(limits.Lo), fullHi = Math.Log10(limits.Hi);
+        double a = Math.Clamp(Math.Min(from, to), 0, 1), b = Math.Clamp(Math.Max(from, to), 0, 1);
+        double newLo = lo + (hi - lo) * a, newHi = lo + (hi - lo) * b;
+        var minSpan = Math.Log10(MinZoomRatio);
+        if (newHi - newLo < minSpan)
+        {
+            var mid = (newLo + newHi) / 2;
+            newLo = mid - minSpan / 2; newHi = mid + minSpan / 2;
+        }
+        if (newHi - newLo >= fullHi - fullLo - 1e-9) return null;
+        var span = newHi - newLo;
+        newLo = Math.Min(Math.Max(newLo, fullLo), fullHi - span);
+        return (Math.Pow(10, newLo), Math.Pow(10, newLo + span));
+    }
+
+    /// Moves `range` along by `fraction` of its own width (positive = towards higher frequencies), inside `limits`.
+    public static (double Lo, double Hi) Pan((double Lo, double Hi) range, double fraction, (double Lo, double Hi) limits)
+    {
+        if (!(range.Lo > 0) || !(limits.Lo > 0)) return range;
+        double lo = Math.Log10(range.Lo), hi = Math.Log10(range.Hi);
+        var span = hi - lo;
+        double fullLo = Math.Log10(limits.Lo), fullHi = Math.Log10(limits.Hi);
+        var newLo = Math.Min(Math.Max(lo + span * fraction, fullLo), fullHi - span);
+        return (Math.Pow(10, newLo), Math.Pow(10, newLo + span));
+    }
+
+    /// The highest point of a curve between `lo` and `hi` Hz. Null when the highest point is the first or last
+    /// point in view: the curve is still rising or falling there, so it isn't a peak.
+    public static (double F, double Db)? Peak(IEnumerable<(double F, double? Db)> points, double lo, double hi)
+    {
+        var inView = new List<(double F, double Db)>();
+        foreach (var p in points)
+            if (p.F >= lo && p.F <= hi && p.Db is { } db && double.IsFinite(db)) inView.Add((p.F, db));
+        if (inView.Count < 3) return null;
+        var best = 0;
+        for (var i = 1; i < inView.Count; i++) if (inView[best].Db < inView[i].Db) best = i; // first maximum, as Swift's max(by:)
+        if (best == 0 || best == inView.Count - 1) return null;
+        return inView[best];
+    }
+
+    /// Level range for a zoomed view: the visible curves plus 10% headroom (at least 1 dB) above and below,
+    /// rounded out to whole 3 dB steps.
+    public static (double Lo, double Hi)? FittedRange(IEnumerable<double> values)
+    {
+        var v = values.Where(double.IsFinite).ToList();
+        if (v.Count == 0) return null;
+        double lo = v.Min(), hi = v.Max();
+        var pad = Math.Max((hi - lo) * 0.1, 1);
+        var bottom = Math.Floor((lo - pad) / 3) * 3;
+        var top = Math.Ceiling((hi + pad) / 3) * 3;
+        return (bottom, Math.Max(top, bottom + 3));
+    }
+
+    /// The share of the plot's width a peak label takes (labels are about `label` wide, the axes about 60), so
+    /// peaks closer than that stack their labels. Times the decades in view, it's the stacking distance.
+    public static double LabelSpan(double width, double label = 100) => Math.Min(0.5, label / Math.Max(width - 60, 1));
+}

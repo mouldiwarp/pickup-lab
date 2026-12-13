@@ -17,7 +17,7 @@ public static class ReportCharts
     /// Pixels per point. 3 gives about 216 dpi, sharp in print without bloating the PDF.
     public const float Scale = 3;
 
-    static readonly double[] TickHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+    static readonly double[] TickHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
     /// Magnitude response against log frequency. `yDomain` fixes the dB range (values outside are clamped to it, like
     /// BodePlot's yDomain); null scales to the data.
@@ -80,11 +80,41 @@ public static class ReportCharts
             yMax = double.IsFinite(hi) ? Math.Ceiling(hi + 3) : 20;
         }
         if (yMax <= yMin) yMax = yMin + 6;
+        // Each curve's highest point: a dot and a label, stacked when peaks are close (as on screen). A range that
+        // scales to the data grows at the top to fit the labels; in a fixed range a label moves down to fit, like
+        // the Mac chart's annotation overflow. Dots go in before any label so no dot covers another curve's label.
+        var peaks = series.Select(s => (s, p: ChartMath.Peak(s.Points.Select(q => (q.F, (double?)q.Db)), fMin, fMax)))
+            .Where(t => t.p is not null).Select(t => (S: t.s, P: t.p!.Value)).OrderBy(t => t.P.F).ToList();
+        var levels = PeakLabels.Levels(peaks.Select(t => t.P.F).ToList(), ChartMath.LabelSpan(widthPt, 75) * Math.Log10(fMax / fMin));
+        var plotHeight = Math.Max(heightPt - 30, 20);
+        static double Above(int level) => 4 + level * 14 + 13;
+        if (yDomain is null)
+            yMax = PeakLabels.Top(peaks.Select((t, i) => (t.P.Db, Above(levels[i]))), yMin, yMax, plotHeight);
         plot.Axes.SetLimits(Math.Log10(fMin), Math.Log10(fMax), yMin, yMax);
+        var peakYs = peaks.Select(t => Math.Min(Math.Max(t.P.Db, yMin), yMax)).ToList();
+        for (var i = 0; i < peaks.Count; i++)
+            plot.Add.Marker(Math.Log10(peaks[i].P.F), peakYs[i], MarkerShape.FilledCircle, 5,
+                            Color.FromHex(peaks[i].S.ColorHex).WithAlpha(peaks[i].S.Opacity)).LegendText = "";
+        for (var i = 0; i < peaks.Count; i++)
+        {
+            var (s, p) = peaks[i];
+            var color = Color.FromHex(s.ColorHex).WithAlpha(s.Opacity);
+            var label = plot.Add.Text($"{Fmt.Hz(p.F)}  {Fmt.Db(p.Db)}", Math.Log10(p.F),
+                                      PeakLabels.Anchor(peakYs[i], Above(levels[i]), yMin, yMax, plotHeight));
+            label.LabelFontSize = 7;
+            label.LabelBold = true;
+            label.LabelFontColor = color;
+            label.LabelBackgroundColor = Colors.White;
+            label.LabelBorderColor = color.WithAlpha(s.Dashed ? 0.25 : 0.5);
+            label.LabelBorderWidth = 0.5f;
+            label.LabelPadding = 2;
+            label.LabelAlignment = Alignment.LowerCenter;
+            label.LabelOffsetY = -(4 + levels[i] * 14);
+        }
 
         if (showLegend && series.Count > 0)
         {
-            plot.ShowLegend(Alignment.UpperLeft);
+            plot.ShowLegend(Alignment.LowerLeft); // peak labels sit at the top
             plot.Legend.FontSize = 8;
             plot.Legend.BackgroundColor = Colors.White.WithAlpha(0.85);
             plot.Legend.OutlineColor = Color.FromHex(ReportStyle.Rule);

@@ -195,6 +195,10 @@ enum RawHTTP {
         func receive() {
             conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [self] data, _, isComplete, error in
                 if let data { buffer.append(data) }
+                // Done as soon as the body reaches its Content-Length: no need to wait for the device to close.
+                if let n = RawHTTP.completeLength(buffer), buffer.count >= n {
+                    box.finish(.success(buffer.prefix(n))); conn.cancel(); return
+                }
                 if let error {
                     if case .posix(let code) = error, code == .ECONNRESET, !buffer.isEmpty {
                         box.finish(.success(buffer)); conn.cancel(); return
@@ -205,6 +209,21 @@ enum RawHTTP {
                 receive()
             }
         }
+    }
+
+    /// Total bytes of a response once its headers have arrived and give a Content-Length (and it isn't chunked);
+    /// nil while the headers are incomplete or the length can only be known when the connection closes.
+    static func completeLength(_ raw: Data) -> Int? {
+        guard let r = raw.range(of: Data("\r\n\r\n".utf8)) else { return nil }
+        var len: Int?
+        for l in String(decoding: raw[..<r.lowerBound], as: UTF8.self).components(separatedBy: "\r\n").dropFirst() {
+            guard let i = l.firstIndex(of: ":") else { continue }
+            let name = l[..<i].lowercased(), value = l[l.index(after: i)...].trimmingCharacters(in: .whitespaces)
+            if name == "transfer-encoding" { return nil }
+            if name == "content-length" { len = Int(value) }
+        }
+        guard let len, len >= 0 else { return nil }
+        return r.upperBound - raw.startIndex + len
     }
 
     /// Accepts any 2xx or 3xx answer (the device may redirect back to its menu after a delete).

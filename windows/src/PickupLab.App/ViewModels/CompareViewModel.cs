@@ -43,6 +43,8 @@ public sealed partial class CompareViewModel : PageViewModel
     [ObservableProperty] private bool _delta;
     [ObservableProperty] private bool _isEmpty = true;
     [ObservableProperty] private bool _canDelta;
+    /// Peak labels on the chart: not for difference curves, where the highest point isn't a resonance.
+    [ObservableProperty] private bool _curvePeaks = true;
     [ObservableProperty] private IReadOnlyList<CompareChip> _chips = [];
     [ObservableProperty] private string _chartTitle = "Frequency response";
     [ObservableProperty] private string _yLabel = "dB re 1 kHz";
@@ -111,6 +113,7 @@ public sealed partial class CompareViewModel : PageViewModel
         IsEmpty = views.Count == 0;
         CanDelta = views.Count >= 2;
         var delta = Delta && views.Count >= 2;
+        CurvePeaks = !delta;
 
         Chips = views.Select((v, i) => new CompareChip(v.Id, v.Name, ThemeColors.Brush(Explore.Series(i)), UsesInGuitar(v),
             new RelayCommand(() => App.ToggleCompare(v.Id)), new RelayCommand(() => App.OpenPickup(v.Id)))).ToList();

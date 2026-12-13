@@ -61,6 +61,9 @@ final class AppModel {
     var bulkSort: [KeyPathComparator<BulkEditView.Row>] = [KeyPathComparator(\BulkEditView.Row[key: "name"])]
 
     var syncing = false
+    /// When the running sync started, and how far it has got (files checked of those to check, new so far).
+    var syncStartedAt: Date?
+    var syncProgress: SyncProgress?
     var lastSyncMessage: String?
     /// Changed copies of existing captures waiting for the user (see Updates page).
     var pendingUpdates: [PendingUpdate] = []
@@ -110,6 +113,9 @@ final class AppModel {
     var connectionTest: String?
 
     private var autoSyncTask: Task<Void, Never>?
+    private var syncTask: Task<Void, Never>?
+    /// The device address the running sync is talking to, so changing it can stop that sync.
+    private var syncingHost: String?
     private var fullCheckTask: Task<Void, Never>?
     private var fullCheckRetryAt: Date?
 
@@ -174,6 +180,7 @@ final class AppModel {
 
     /// Persist config. Rebuilds the store if folders changed, and reschedules auto-sync.
     func saveConfig() {
+        if syncing, let h = syncingHost, h != "\(config.deviceHost):\(config.devicePort)" { cancelSync() }
         do { try AppConfigStore.save(config) } catch { toast = "Could not save settings: \(error.localizedDescription)" }
         if store.paths != DataPaths(config) {
             store = Store(paths: DataPaths(config), backupsToKeep: config.backupsToKeep)
@@ -246,14 +253,33 @@ final class AppModel {
             return
         }
         syncing = true
-        defer { syncing = false }
+        syncStartedAt = Date()
+        syncProgress = nil
+        syncingHost = "\(config.deviceHost):\(config.devicePort)"
+        fullChecking = full
+        let task = Task { await runSync(background: background, full: full) }
+        syncTask = task
+        await task.value
+        syncTask = nil
+        syncingHost = nil
+        syncStartedAt = nil
+        syncProgress = nil
+        fullChecking = false
+        syncing = false
+    }
+
+    /// Stops the running sync after the file it's on. What it has downloaded so far is kept.
+    func cancelSync() {
+        syncTask?.cancel()
+    }
+
+    private func runSync(background: Bool, full: Bool) async {
         let client = DeviceClient(config: config)
         var opts = SyncOptions(delayBetweenDownloadsMs: config.delayBetweenDownloadsMs, inGuitar: config.inGuitar)
         opts.quiet = background
         opts.fullCheck = full
         opts.askBeforeUpdating = config.askBeforeApplyingUpdates
-        fullChecking = full
-        defer { fullChecking = false }
+        opts.progress = { [weak self] p in Task { @MainActor in if self?.syncing == true { self?.syncProgress = p } } }
         let r = await store.sync(from: client, options: opts)
         lastSyncMessage = r.message
         lastChecked = Date()

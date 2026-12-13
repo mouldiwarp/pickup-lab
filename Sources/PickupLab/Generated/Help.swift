@@ -41,6 +41,10 @@ enum Tips {
     static let bulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them."
     /// `bulkEdit.unsaved`
     static let bulkEditUnsaved = "Unsaved changes."
+    /// `chart.zoomMac`
+    static let chartZoomMac = "Zoom: drag across the chart to pick a frequency band, or pinch on a trackpad. Shift-drag to move along. Double-click to show the whole range."
+    /// `chart.zoomWindows`
+    static let chartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along. Double-click, or right-click > Reset zoom, to show the whole range."
     /// `compare.addPickup`
     static let compareAddPickup = "Add another pickup from the library to the comparison."
     /// `compare.clear`
@@ -311,6 +315,8 @@ enum Tips {
     static let settingsVolumePot = "Value of the volume pot. 0 means none."
     /// `sidebar.appVersion`
     static let sidebarAppVersion = "Pickup Lab version and build number."
+    /// `sidebar.cancelSync`
+    static let sidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest."
     /// `sidebar.editAddress`
     static let sidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart."
     /// `sidebar.networkAccessMac`

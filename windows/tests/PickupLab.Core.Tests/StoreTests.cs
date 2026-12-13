@@ -440,3 +440,27 @@ public class LibraryDeleteTests
         Assert.Equal(new[] { bridge.Id, gpaf.Id }.Order(StringComparer.Ordinal), store.LoadCaptures().DeletedIds!);
     }
 }
+
+public class SyncCancelTests
+{
+    /// Port of cancelStopsAndReports (CoreTests.swift).
+    [Fact]
+    public async Task CancelStopsAndReports()
+    {
+        using var root = new TempRoot();
+        var store = new Store(root.Paths);
+        var dev = new FakeDevice("G_PAF.txt", "PAF_BRIDGE.txt", "GIBSON_BURST2_#1.txt");
+        using var cts = new CancellationTokenSource();
+        var seen = new List<SyncProgress>();
+        var opts = new SyncOptions
+        {
+            Progress = p => { seen.Add(p); if (p.Checked == 1) cts.Cancel(); },
+        };
+        var r = await store.SyncAsync(dev, opts, cts.Token);
+        Assert.True(r.Ok);
+        Assert.Single(dev.Downloads);
+        Assert.Equal("Sync cancelled: 1 new, 0 unchanged, 2 not checked", r.Message);
+        Assert.Equal([new SyncProgress(0, 3, 0), new SyncProgress(1, 3, 1)], seen);
+        Assert.Single(store.LoadCaptures().Captures);
+    }
+}

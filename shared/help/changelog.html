@@ -30,6 +30,15 @@
   <section id="results" hidden aria-live="polite"></section>
   <article id="content">
 <h1 id="changelog">Changelog</h1>
+<h2 id="030">0.3.0</h2>
+<p>Thanks to the Tonefinder team, whose Windows version suggested most of these.</p>
+<ul>
+<li><strong>Zoom into charts:</strong> on frequency response charts (pickup page, Compare, Load Simulator), drag across the chart to highlight a frequency band and zoom to it. A trackpad pinch (Mac) or the mouse wheel (Windows) also zooms around the pointer. Shift-drag moves along; double-click or <strong>Reset zoom</strong> goes back. While zoomed, the dB scale fits what's in view and the frequency axis gets finer ticks.</li>
+<li><strong>Peak labels:</strong> each curve's highest point is labelled with its frequency and level, on screen and in PDF reports. Labels of peaks close together stack instead of overlapping. Not on Compare's <strong>Difference vs first</strong> view.</li>
+<li><strong>Charts run to 20 kHz</strong> instead of 10 kHz, on screen and in reports.</li>
+<li><strong>Faster sync:</strong> each download finishes as soon as the whole file has arrived, instead of waiting for the analyser to close the connection.</li>
+<li><strong>Cancel a sync:</strong> while syncing, the sidebar shows the time taken, files checked out of the total and new captures, with a <strong>Cancel</strong> button. Opening Settings or changing the device address also cancels a sync. Captures already downloaded are kept, and the Sync Log says how many files weren't checked.</li>
+</ul>
 <h2 id="020">0.2.0</h2>
 <ul>
 <li><strong>The repository is now <code>mouldiwarp/pickup-lab</code></strong>, because it builds the Mac and Windows apps. Old links, including the download link, redirect to it.</li>

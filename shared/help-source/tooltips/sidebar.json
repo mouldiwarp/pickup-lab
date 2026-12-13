@@ -5,6 +5,7 @@
   "sidebar.networkSettingsMac": "Open System Settings > Privacy & Security > Local Network.",
   "sidebar.updatesWaiting": "Changed files on the Tonefinder, held until you accept them.",
   "sidebar.syncNow": "Download any new captures from the Tonefinder now. Syncing only reads from the analyser.",
+  "sidebar.cancelSync": "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest.",
   "sidebar.setUpDevice": "Enter the Tonefinder's address so Pickup Lab can sync with it.",
   "sidebar.testAddress": "Check that the Tonefinder answers at this address. Nothing is downloaded.",
   "sidebar.saveAndSync": "Save the address and sync straight away.",

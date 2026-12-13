@@ -81,7 +81,7 @@
                         <StackPanel>
                             <TextBlock Text="{Binding ChartTitle}" Style="{StaticResource SectionHeader}" />
                             <controls:ResponseChart Height="340" Series="{Binding Series}" YLabel="{Binding YLabel}"
-                                                    ShowLegend="False" />
+                                                    ShowLegend="False" CurvePeaks="{Binding CurvePeaks}" />
                         </StackPanel>
                     </Border>
 

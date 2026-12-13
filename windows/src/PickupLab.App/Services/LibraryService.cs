@@ -70,7 +70,8 @@ public sealed class LibraryService
     public int UpdatePickups(IReadOnlyList<Pickup> edits) => Store.UpdatePickups(edits);
 
     /// Checks the device and downloads anything new, off the UI thread. Never modifies the device.
-    public Task<SyncLogEntry> SyncAsync(bool background, bool full, CancellationToken ct = default)
+    /// Cancelling `ct` stops after the file in progress; `progress` is called from a worker thread.
+    public Task<SyncLogEntry> SyncAsync(bool background, bool full, CancellationToken ct = default, Action<SyncProgress>? progress = null)
     {
         var c = Config;
         var opts = new SyncOptions
@@ -80,9 +81,11 @@ public sealed class LibraryService
             AskBeforeUpdating = c.AskBeforeApplyingUpdates,
             DelayBetweenDownloadsMs = c.DelayBetweenDownloadsMs,
             InGuitar = c.InGuitar,
+            Progress = progress,
         };
         var store = Store;
-        return Task.Run(() => store.SyncAsync(new DeviceClient(c), opts, ct), ct);
+        // ct isn't passed to Task.Run: a sync cancelled before it starts still returns its "Sync cancelled" entry.
+        return Task.Run(() => store.SyncAsync(new DeviceClient(c), opts, ct));
     }
 
     /// Raw capture text for "Show raw file". Read-only.

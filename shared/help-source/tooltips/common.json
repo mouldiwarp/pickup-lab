@@ -1,4 +1,6 @@
 {
   "help.pageButton": "Open the help for this page",
-  "help.settingsButton": "Open the help for these settings"
+  "help.settingsButton": "Open the help for these settings",
+  "chart.zoomMac": "Zoom: drag across the chart to pick a frequency band, or pinch on a trackpad. Shift-drag to move along. Double-click to show the whole range.",
+  "chart.zoomWindows": "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along. Double-click, or right-click > Reset zoom, to show the whole range."
 }

@@ -240,3 +240,19 @@ public class DeviceClientWireTests
         Assert.Equal(["g-paf", "gibson-burst2-1"], store.LoadPickups().Pickups.Select(p => p.Id).Order(StringComparer.Ordinal));
     }
 }
+
+/// Port of responseCompleteAtContentLength (CoreTests.swift): a download finishes at Content-Length.
+public class CompleteLengthTests
+{
+    static int? L(string s) => RawHttp.CompleteLength(Encoding.UTF8.GetBytes(s));
+
+    [Fact]
+    public void FinishesAtContentLength()
+    {
+        Assert.Null(L("HTTP/1.0 200 OK\r\nContent-Length: 5\r\n"));
+        Assert.Equal(43, L("HTTP/1.0 200 OK\r\nContent-Length: 5\r\n\r\nab"));
+        Assert.Equal(37, L("HTTP/1.0 200 OK\r\ncontent-length:0\r\n\r\n"));
+        Assert.Null(L("HTTP/1.0 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 5\r\n\r\n"));
+        Assert.Null(L("HTTP/1.0 200 OK\r\nServer: x\r\n\r\nabc"));
+    }
+}

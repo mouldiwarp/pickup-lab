@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import PickupLabCore
 
@@ -100,6 +101,30 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
 }
 
 @Suite struct SyncTests {
+    /// Cancelling keeps what was downloaded, reports progress, and says how many files weren't checked.
+    @Test func cancelStopsAndReports() async throws {
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = Store(paths: DataPaths(root: root))
+        let dev = FakeDevice([
+            "G_PAF.txt": try fixture("G_PAF.txt"),
+            "PAF_BRIDGE.txt": try fixture("PAF_BRIDGE.txt"),
+            "GIBSON_BURST2_#1.txt": try fixture("GIBSON_BURST2_#1.txt"),
+        ])
+        let seen = Mutex<[SyncProgress]>([])
+        var opts = SyncOptions()
+        opts.progress = { p in
+            seen.withLock { $0.append(p) }
+            if p.checked == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+        }
+        let r = await Task { await store.sync(from: dev, options: opts) }.value
+        #expect(r.ok)
+        #expect(dev.downloads.count == 1)
+        #expect(r.message == "Sync cancelled: 1 new, 0 unchanged, 2 not checked")
+        #expect(seen.withLock { $0 } == [SyncProgress(checked: 0, total: 3, new: 0), SyncProgress(checked: 1, total: 3, new: 1)])
+        #expect(try await store.loadCaptures().captures.count == 1)
+    }
+
     @Test func incrementalAndVersioned() async throws {
         let root = tempRoot()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -328,12 +353,12 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
         return caps.captures
     }
 
-    @Test func responseRangeCoversAllCurvesTo10k() throws {
+    @Test func responseRangeCoversAllCurvesToChartTop() throws {
         let caps = try captures()
         var hi = -Double.infinity, lo = Double.infinity
         for c in caps { for k in CurveKind.allCases {
             let v = Curves.values(c.data, k)
-            for i in c.data.freq.indices where c.data.freq[i] >= 20 && c.data.freq[i] <= 10_000 {
+            for i in c.data.freq.indices where c.data.freq[i] >= 20 && c.data.freq[i] <= Library.chartMaxHz {
                 if let x = v[i] { hi = max(hi, x); lo = min(lo, x) }
             }
         } }
@@ -721,5 +746,14 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         #expect(throws: BackupError.self) { try Store.openBackup(zip) }
         #expect(Store.safeRelative("raw/../../etc/passwd") == nil)
         #expect(Store.safeRelative("raw/2026-12-01/A.txt") == "2026-12-01/A.txt")
+    }
+
+    @Test func responseCompleteAtContentLength() {
+        func d(_ s: String) -> Data { Data(s.utf8) }
+        #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\nContent-Length: 5\r\n")) == nil)
+        #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\nContent-Length: 5\r\n\r\nab")) == 43)
+        #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\ncontent-length:0\r\n\r\n")) == 37)
+        #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 5\r\n\r\n")) == nil)
+        #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\nServer: x\r\n\r\nabc")) == nil)
     }
 }

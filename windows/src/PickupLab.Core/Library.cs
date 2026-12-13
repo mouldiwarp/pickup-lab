@@ -94,10 +94,11 @@ public sealed class Library
         Views = AllViews.Where(v => v.Pickup.IsVisible).ToList();
     }
 
-    /// Highest frequency worth charting: nothing a guitar pickup does above 10 kHz matters.
-    public const double ChartMaxHz = 10_000;
+    /// Highest frequency on the response charts. The Tonefinder measures to about 22 kHz; the charts show the
+    /// audio band, and only where there is data. (Find Similar and Tone DNA still work up to 10 kHz.)
+    public const double ChartMaxHz = 20_000;
 
-    /// dB range covering every capture (loaded and unloaded, hidden ones too) up to 10 kHz.
+    /// dB range covering every capture (loaded and unloaded, hidden ones too) up to the chart's top frequency.
     /// Top = largest peak + 25%; bottom = lowest level, rounded down to a 6 dB step.
     public static (double Lower, double Upper) ComputeResponseRange(IEnumerable<Capture> captures, double fMin = 20, double fMax = ChartMaxHz)
     {

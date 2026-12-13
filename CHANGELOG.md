@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+Thanks to the Tonefinder team, whose Windows version suggested most of these.
+
+- **Zoom into charts:** on frequency response charts (pickup page, Compare, Load Simulator), drag across the chart to highlight a frequency band and zoom to it. A trackpad pinch (Mac) or the mouse wheel (Windows) also zooms around the pointer. Shift-drag moves along; double-click or **Reset zoom** goes back. While zoomed, the dB scale fits what's in view and the frequency axis gets finer ticks.
+- **Peak labels:** each curve's highest point is labelled with its frequency and level, on screen and in PDF reports. Labels of peaks close together stack instead of overlapping. Not on Compare's **Difference vs first** view.
+- **Charts run to 20 kHz** instead of 10 kHz, on screen and in reports.
+- **Faster sync:** each download finishes as soon as the whole file has arrived, instead of waiting for the analyser to close the connection.
+- **Cancel a sync:** while syncing, the sidebar shows the time taken, files checked out of the total and new captures, with a **Cancel** button. Opening Settings or changing the device address also cancels a sync. Captures already downloaded are kept, and the Sync Log says how many files weren't checked.
+
 ## 0.2.0
 
 - **The repository is now `mouldiwarp/pickup-lab`**, because it builds the Mac and Windows apps. Old links, including the download link, redirect to it.

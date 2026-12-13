@@ -63,9 +63,16 @@
                                 Visibility="{Binding PendingUpdatesText, Converter={StaticResource NullToVisibility}}">
                             <TextBlock Text="{Binding PendingUpdatesText}" Foreground="{StaticResource WarnBrush}" FontSize="11" />
                         </Button>
+                        <TextBlock Text="{Binding SyncProgressText}" FontSize="11" Foreground="{StaticResource GoldBrush}" Margin="0,4,0,0"
+                                   Visibility="{Binding SyncProgressText, Converter={StaticResource NullToVisibility}}" />
+                        <DockPanel Margin="0,8,0,0" Visibility="{Binding Syncing, Converter={StaticResource BoolToVisibility}}">
+                            <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelSyncCommand}" MinWidth="70" Margin="8,0,0,0"
+                                    ToolTip="{x:Static app:Tips.SidebarCancelSync}" />
+                            <ProgressBar IsIndeterminate="True" Height="4" VerticalAlignment="Center" />
+                        </DockPanel>
                         <Button Command="{Binding SyncCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
                                 ToolTip="{x:Static app:Tips.SidebarSyncNow}" ToolTipService.ShowOnDisabled="True"
-                                Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}}">
+                                Visibility="{Binding ShowSyncNow, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE895;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
                                 <TextBlock Text="Sync now" />

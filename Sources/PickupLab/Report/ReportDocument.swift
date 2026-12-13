@@ -125,7 +125,7 @@ struct ReportDocument {
             }
             VStack(alignment: .leading, spacing: 6) {
                 SectionTitle("Frequency response")
-                BodePlot(series: printSeries(v, i), showLegend: true, yDomain: responseRange).frame(height: 190)
+                BodePlot(series: printSeries(v, i), showLegend: true, yDomain: responseRange, zoomable: false).frame(height: 190)
                     .environment(\.colorScheme, .light)
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -177,7 +177,7 @@ struct ReportDocument {
                     let ref = Curves.sample(c.data.freq, c.data.loaded, at: 1000) ?? 0
                     return BodeSeries(id: v.id, label: v.name, color: color(i), dashed: c.inGuitar,
                                       points: Curves.points(c.data, .loaded).map { Curves.Point(f: $0.f, db: $0.db - ref) })
-                }, yLabel: "dB re 1 kHz", showLegend: false)
+                }, yLabel: "dB re 1 kHz", showLegend: false, zoomable: false)
                 .frame(height: 250)
             }
             HStack(alignment: .top, spacing: 20) {
@@ -252,7 +252,7 @@ struct ReportDocument {
                 if let b = RlcModel.simulate(c, load: toneDown) { out.append(BodeSeries(id: v.id + "5", label: v.name + " (tone 5)", color: color(i), dashed: true, points: b.points)) }
                 return out
             }
-            BodePlot(series: sims, yLabel: "dB (modelled)", showLegend: false).frame(height: 300)
+            BodePlot(series: sims, yLabel: "dB (modelled)", showLegend: false, zoomable: false).frame(height: 300)
             Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 5) {
                 GridRow {
                     Text("Pickup"); Text("Peak, tone 10"); Text("Peak, tone 5")

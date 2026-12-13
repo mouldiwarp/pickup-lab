@@ -28,6 +28,8 @@ struct SettingsView: View {
             }
             .padding(.top, 6)
         }
+        // The Tonefinder serves one connection at a time, and Settings can test or change it: stop any running sync.
+        .onAppear { model.cancelSync() }
         .frame(width: 720, height: 560)
         .scenePadding()
     }

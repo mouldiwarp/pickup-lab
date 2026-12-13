@@ -16,7 +16,12 @@ public sealed class SyncOptions
     public bool AskBeforeUpdating { get; set; } = true;
     public int DelayBetweenDownloadsMs { get; set; }
     public InGuitarRule InGuitar { get; set; } = new();
+    /// Called after each file is checked (and once before the first), from the sync's thread.
+    public Action<SyncProgress>? Progress { get; set; }
 }
+
+/// How far a running sync has got: files checked of those it needs to look at, and new captures so far.
+public readonly record struct SyncProgress(int Checked, int Total, int New);
 
 /// Moves a file to the Recycle Bin (Windows) or Trash. Core has no platform API for this,
 /// so the app supplies one; it should throw if the file couldn't be moved.
@@ -406,6 +411,15 @@ public sealed partial class Store
         {
             listing = await device.ListAsync(ct);
         }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            var r = new SyncLogEntry
+            {
+                At = at, Ok = true, Message = "Sync cancelled", Listed = 0, Downloaded = [], NewCaptures = [], Unchanged = 0, Errors = [],
+            };
+            if (!options.Quiet) { try { AppendSyncLog(r); } catch { } }
+            return r;
+        }
         catch (Exception e)
         {
             var r = new SyncLogEntry
@@ -420,6 +434,7 @@ public sealed partial class Store
         var result = new SyncLogEntry { At = at, Ok = true, Message = "", Listed = listing.Count };
         if (options.FullCheck) result.FullCheck = true;
         var staged = new List<string>();
+        var notChecked = 0;
         try
         {
             CapturesDb caps;
@@ -435,6 +450,7 @@ public sealed partial class Store
             var todo = options.FullCheck ? listing
                 : listing.Where(f => !(caps.Index.TryGetValue(f.Name, out var e) && e.Size == f.Size)).ToList();
             var snapshotTaken = false;
+            options.Progress?.Invoke(new SyncProgress(0, todo.Count, 0));
 
             // Sequential: the device serves one connection at a time.
             for (var i = 0; i < todo.Count; i++)
@@ -444,6 +460,8 @@ public sealed partial class Store
                 {
                     try { await Task.Delay(options.DelayBetweenDownloadsMs, ct); } catch (OperationCanceledException) { }
                 }
+                // Cancelled: keep what's been downloaded so far and stop.
+                if (ct.IsCancellationRequested) { notChecked = todo.Count - i; break; }
                 try
                 {
                     var bytes = await device.DownloadAsync(f.Name, ct);
@@ -475,12 +493,21 @@ public sealed partial class Store
                     caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = cap?.Id ?? id };
                     if (cap is not null) result.NewCaptures.Add(cap.Id);
                 }
+                catch (Exception) when (ct.IsCancellationRequested)
+                {
+                    notChecked = todo.Count - i;
+                    break;
+                }
                 catch (Exception e)
                 {
                     result.Errors.Add($"{f.Name}: {e.Message}");
                 }
+                finally
+                {
+                    options.Progress?.Invoke(new SyncProgress(i + 1, todo.Count, result.NewCaptures.Count));
+                }
             }
-            result.Unchanged = listing.Count - result.NewCaptures.Count - staged.Count - result.Errors.Count;
+            result.Unchanged = listing.Count - result.NewCaptures.Count - staged.Count - result.Errors.Count - notChecked;
             if (options.FullCheck) updates.LastFullCheckAt = at;
             lock (_gate)
             {
@@ -498,10 +525,11 @@ public sealed partial class Store
         }
         if (staged.Count > 0) result.PendingUpdates = staged;
         result.Ok = result.Errors.Count == 0;
-        result.Message = (options.FullCheck ? "Full check: " : "")
+        result.Message = (notChecked > 0 ? "Sync cancelled: " : options.FullCheck ? "Full check: " : "")
             + $"{result.NewCaptures.Count} new, {result.Unchanged} unchanged"
             + (staged.Count == 0 ? "" : $", {staged.Count} update{(staged.Count == 1 ? "" : "s")} waiting")
-            + (result.Errors.Count == 0 ? "" : $", {result.Errors.Count} failed");
+            + (result.Errors.Count == 0 ? "" : $", {result.Errors.Count} failed")
+            + (notChecked > 0 ? $", {notChecked} not checked" : "");
         if (!options.Quiet || options.FullCheck || result.NewCaptures.Count > 0 || staged.Count > 0 || result.Errors.Count > 0)
         {
             try { AppendSyncLog(result); } catch { }

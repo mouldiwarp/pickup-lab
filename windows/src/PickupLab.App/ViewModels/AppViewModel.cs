@@ -224,7 +224,12 @@ public sealed partial class AppViewModel : ObservableObject
     void BackToLibrary() => SelectedPickupId = null;
 
     [RelayCommand]
-    void OpenSettings() => _dialogs.ShowSettings();
+    void OpenSettings()
+    {
+        // Settings may change the device address or folders under a running sync, so stop it first (as on the Mac).
+        CancelSync();
+        _dialogs.ShowSettings();
+    }
 
     [RelayCommand]
     void EditDeviceAddress() => _dialogs.EditDeviceAddress();
@@ -338,7 +343,43 @@ public sealed partial class AppViewModel : ObservableObject
 
     public string CaptureCountText => $"{Library.Captures.Count} captures";
 
-    partial void OnSyncingChanged(bool value) => OnPropertyChanged(nameof(StatusState));
+    partial void OnSyncingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(StatusState));
+        OnPropertyChanged(nameof(ShowSyncNow));
+        OnPropertyChanged(nameof(SyncProgressText));
+    }
+
+    /// "Sync now" shows when a device is set and no sync is running; Cancel takes its place during a sync.
+    public bool ShowSyncNow => DeviceConfigured && !Syncing;
+
+    DateTime? _syncStartedAt;
+    SyncProgress? _syncProgress;
+    CancellationTokenSource? _syncCts;
+    string? _syncingHost;
+    readonly System.Windows.Threading.DispatcherTimer _syncClock = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    /// "Syncing · 12 s · 3 of 8 checked · 1 new" while a sync runs (port of syncProgressText in PickupLabApp.swift).
+    public string? SyncProgressText
+    {
+        get
+        {
+            if (!Syncing || _syncStartedAt is not { } start) return null;
+            var parts = new List<string> { "Syncing", $"{Math.Max(0, (int)(DateTime.Now - start).TotalSeconds)} s" };
+            if (_syncProgress is { Total: > 0 } p)
+            {
+                parts.Add($"{p.Checked} of {p.Total} checked");
+                if (p.New > 0) parts.Add($"{p.New} new");
+            }
+            return string.Join(" · ", parts);
+        }
+    }
+
+    /// Stops a running sync after the file it's on; what was downloaded is kept.
+    [RelayCommand]
+    public void CancelSync() => _syncCts?.Cancel();
+
+    string HostKey(AppConfig c) => $"{DeviceClient.CleanHost(c.DeviceHost)}:{c.DevicePort}";
     partial void OnLastSyncMessageChanged(string? value) => OnPropertyChanged(nameof(LastSyncText));
 
     [RelayCommand]
@@ -351,13 +392,27 @@ public sealed partial class AppViewModel : ObservableObject
     {
         if (Syncing) return;
         if (!DeviceConfigured) { LastSyncMessage = "Set the device address in Settings > Device"; return; }
+        using var cts = _syncCts = new CancellationTokenSource();
+        _syncStartedAt = DateTime.Now;
+        _syncProgress = null;
+        _syncingHost = HostKey(Config);
+        _syncClock.Tick -= OnSyncClock; // subscribe once
+        _syncClock.Tick += OnSyncClock;
+        _syncClock.Start();
         Syncing = true;
         FullChecking = full;
         List<PendingUpdate>? offer = null;
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        void Progress(SyncProgress p) => dispatcher?.BeginInvoke(() =>
+        {
+            if (!Syncing || !ReferenceEquals(_syncCts, cts)) return;
+            _syncProgress = p;
+            OnPropertyChanged(nameof(SyncProgressText));
+        });
         try
         {
             SyncLogEntry r;
-            try { r = await Service.SyncAsync(background, full); }
+            try { r = await Service.SyncAsync(background, full, cts.Token, Progress); }
             catch (Exception e)
             {
                 LastSyncMessage = "Sync failed: " + e.Message;
@@ -372,6 +427,11 @@ public sealed partial class AppViewModel : ObservableObject
         }
         finally
         {
+            _syncClock.Stop();
+            _syncCts = null;
+            _syncingHost = null;
+            _syncStartedAt = null;
+            _syncProgress = null;
             Syncing = false;
             FullChecking = false;
         }
@@ -379,6 +439,8 @@ public sealed partial class AppViewModel : ObservableObject
         // "Data change detected" prompt, or a toast while Bulk Edit has unsaved changes.
         if (offer is not null) OfferUpdates(offer);
     }
+
+    void OnSyncClock(object? sender, EventArgs e) => OnPropertyChanged(nameof(SyncProgressText));
 
     CancellationTokenSource? _autoSync, _fullCheck;
     DateTime? _fullCheckRetryAt;
@@ -459,6 +521,8 @@ public sealed partial class AppViewModel : ObservableObject
     /// Saves settings to the settings file and reloads the library if the folders changed.
     public bool ApplyConfig(AppConfig cfg)
     {
+        // A new device address stops a sync that is talking to the old one.
+        if (Syncing && _syncingHost is { } h && h != HostKey(cfg)) CancelSync();
         try { AppConfigStore.Save(cfg); }
         catch (Exception e)
         {
@@ -473,6 +537,7 @@ public sealed partial class AppViewModel : ObservableObject
         ScheduleFullCheck();
         if (foldersChanged) Reload();
         OnPropertyChanged(nameof(DeviceConfigured));
+        OnPropertyChanged(nameof(ShowSyncNow));
         OnPropertyChanged(nameof(DeviceAddressText));
         OnPropertyChanged(nameof(StatusState));
         return true;

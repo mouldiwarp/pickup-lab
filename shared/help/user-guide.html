@@ -130,7 +130,7 @@
 <h2 id="pickup-details">Pickup details</h2>
 <p>Click a library card to open a pickup. The page shows:</p>
 <ul>
-<li><strong>Frequency response:</strong> unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 10 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye</li>
+<li><strong>Frequency response:</strong> unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 20 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye. Each curve's highest point is labelled with its frequency and level; labels of peaks close together stack. See <a href="#zooming-a-chart">Zooming a chart</a></li>
 <li><strong>Tone DNA</strong> radar</li>
 <li><strong>All measurements</strong> with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more</li>
 <li><strong>Test integrity</strong> chips from the analyser (green when OK, amber for warnings)</li>
@@ -143,6 +143,15 @@
 <h3 id="what-you-can-and-cant-edit">What you can and can't edit</h3>
 <p>Measured values are shown with a 🔒 lock and <strong>cannot be edited</strong> anywhere in the app: DC resistance, inductance, capacitance, resonances, Q, peak levels and magnet strength.</p>
 <p>Every construction field can be edited, including turns, wire tension, fill factor and coil height. <strong>Core length</strong> and <strong>Core width</strong> are the size of the core the wire is wound on, in millimetres (one coil's core on a humbucker). The analyser doesn't record them; Pickup Designer uses them to work out how long each turn of wire is. Where the analyser recorded a value, it's shown as the placeholder (and in the tooltip). Typing or picking a value overrides it; clearing the field goes back to the analyser's value. The analyser's original value is never changed: it stays in the capture and the raw file.</p>
+<h3 id="zooming-a-chart">Zooming a chart</h3>
+<p>Frequency response charts (pickup page, Compare, Load Simulator) zoom in on frequency:</p>
+<ul>
+<li><strong>Drag across the chart</strong> to highlight a frequency band; when you let go, the chart zooms to it. Drag again to zoom further in.</li>
+<li><strong>Mac:</strong> you can also pinch on a trackpad to zoom around the pointer. Scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.</li>
+<li><strong>Windows:</strong> you can also turn the mouse wheel to zoom around the pointer.</li>
+<li><strong>Shift-drag</strong> moves a zoomed chart along. Double-click or <strong>Reset zoom</strong> goes back to 20 Hz – 20 kHz (on Windows also right-click → <strong>Reset zoom</strong>).</li>
+</ul>
+<p>While zoomed in, the dB scale fits the curves in view, so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the <strong>Difference vs first</strong> view of Compare, curves aren't labelled, because their highest point isn't a resonance.</p>
 <h2 id="bulk-edit">Bulk Edit</h2>
 <p><img src="images/bulkedit.png" alt="Bulk Edit" /></p>
 <p>A table of every pickup's editable details, for tidying up many pickups at once.</p>

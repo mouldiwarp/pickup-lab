@@ -73,10 +73,11 @@ public struct Library: Sendable {
         views = allViews.filter { $0.pickup.isVisible }
     }
 
-    /// Highest frequency worth charting: nothing a guitar pickup does above 10 kHz matters.
-    public static let chartMaxHz: Double = 10_000
+    /// Highest frequency on the response charts. The Tonefinder measures to about 22 kHz; the charts show the
+    /// audio band, and only where there is data. (Find Similar and Tone DNA still work up to 10 kHz.)
+    public static let chartMaxHz: Double = 20_000
 
-    /// dB range covering every capture (loaded and unloaded, hidden ones too) up to 10 kHz.
+    /// dB range covering every capture (loaded and unloaded, hidden ones too) up to the chart's top frequency.
     /// Top = largest peak + 25%; bottom = lowest level, rounded down to a 6 dB step.
     public static func responseRange(_ captures: [Capture], fMin: Double = 20, fMax: Double = chartMaxHz) -> ClosedRange<Double> {
         var lo = Double.infinity, hi = -Double.infinity

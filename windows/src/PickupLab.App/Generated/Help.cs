@@ -45,6 +45,10 @@ public static class Tips
     public const string BulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them.";
     /// <summary><c>bulkEdit.unsaved</c></summary>
     public const string BulkEditUnsaved = "Unsaved changes.";
+    /// <summary><c>chart.zoomMac</c></summary>
+    public const string ChartZoomMac = "Zoom: drag across the chart to pick a frequency band, or pinch on a trackpad. Shift-drag to move along. Double-click to show the whole range.";
+    /// <summary><c>chart.zoomWindows</c></summary>
+    public const string ChartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along. Double-click, or right-click > Reset zoom, to show the whole range.";
     /// <summary><c>compare.addPickup</c></summary>
     public const string CompareAddPickup = "Add another pickup from the library to the comparison.";
     /// <summary><c>compare.clear</c></summary>
@@ -315,6 +319,8 @@ public static class Tips
     public const string SettingsVolumePot = "Value of the volume pot. 0 means none.";
     /// <summary><c>sidebar.appVersion</c></summary>
     public const string SidebarAppVersion = "Pickup Lab version and build number.";
+    /// <summary><c>sidebar.cancelSync</c></summary>
+    public const string SidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest.";
     /// <summary><c>sidebar.editAddress</c></summary>
     public const string SidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart.";
     /// <summary><c>sidebar.networkAccessMac</c></summary>

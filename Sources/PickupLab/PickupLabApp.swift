@@ -239,20 +239,31 @@ struct SyncStatusPanel: View {
             if model.fullChecking {
                 Text("Full check: comparing every file…").font(.caption2).foregroundStyle(Theme.gold)
             }
+            if model.syncing, let start = model.syncStartedAt {
+                TimelineView(.periodic(from: start, by: 1)) { ctx in
+                    Text(syncProgressText(since: start, now: ctx.date)).font(.caption2.monospacedDigit()).foregroundStyle(Theme.gold)
+                }
+            }
             if let t = model.lastChecked {
                 Text("Checked \(t.formatted(date: .omitted, time: .shortened))" + (model.nextCheck.map { " · next \($0.formatted(date: .omitted, time: .shortened))" } ?? ""))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             HStack {
                 if model.deviceConfigured {
-                    Button {
-                        Task { await model.sync() }
-                    } label: {
-                        if model.syncing { ProgressView().controlSize(.small) } else { Label("Sync now", systemImage: "arrow.triangle.2.circlepath").fixedSize() }
+                    if model.syncing {
+                        ProgressView().controlSize(.small)
+                        Button("Cancel") { model.cancelSync() }
+                            .controlSize(.small)
+                            .help(Tips.sidebarCancelSync)
+                    } else {
+                        Button {
+                            Task { await model.sync() }
+                        } label: {
+                            Label("Sync now", systemImage: "arrow.triangle.2.circlepath").fixedSize()
+                        }
+                        .controlSize(.small)
+                        .help(Tips.sidebarSyncNow)
                     }
-                    .controlSize(.small)
-                    .disabled(model.syncing)
-                    .help(Tips.sidebarSyncNow)
                 } else {
                     Button("Set up device…") { editingAddress = true }
                         .help(Tips.sidebarSetUpDevice)
@@ -264,6 +275,16 @@ struct SyncStatusPanel: View {
         }
         .padding(10)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    /// "Syncing · 12 s · 3 of 8 checked · 1 new" while a sync runs.
+    func syncProgressText(since start: Date, now: Date) -> String {
+        var parts = ["Syncing", "\(max(0, Int(now.timeIntervalSince(start)))) s"]
+        if let p = model.syncProgress, p.total > 0 {
+            parts.append("\(p.checked) of \(p.total) checked")
+            if p.new > 0 { parts.append("\(p.new) new") }
+        }
+        return parts.joined(separator: " · ")
     }
 
     var statusColor: Color {

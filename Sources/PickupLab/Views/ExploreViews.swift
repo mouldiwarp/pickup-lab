@@ -39,7 +39,7 @@ struct CompareView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         legend(views)
                         GroupBox(delta ? "Difference from \(views[0].name)" : "Frequency response") {
-                            BodePlot(series: series(views), yLabel: delta ? "Δ dB" : (normalise ? "dB re 1 kHz" : "dB"), showLegend: false).frame(height: 340)
+                            BodePlot(series: series(views), yLabel: delta ? "Δ dB" : (normalise ? "dB re 1 kHz" : "dB"), showLegend: false, curvePeaks: !delta).frame(height: 340)
                         }
                         HStack(alignment: .top, spacing: 16) {
                             GroupBox("Tone DNA") {

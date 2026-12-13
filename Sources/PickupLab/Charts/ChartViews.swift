@@ -32,7 +32,6 @@ extension BodeSeries {
     }
 }
 
-/// Magnitude response on a log-frequency axis.
 /// A labelled point on a Bode plot, e.g. a resonant peak.
 struct PeakMarker: Identifiable {
     var id: String
@@ -40,9 +39,44 @@ struct PeakMarker: Identifiable {
     var db: Double
     var color: Color
     var label: String? = nil
+    /// Labels for an unloaded (dashed) curve get a dashed outline.
+    var dashed = false
+    /// Modelled peaks get a faint line down to the axis; a curve's own highest point doesn't need one.
+    var rule = true
     var text: String { label ?? "\(Fmt.hz(f))  \(Fmt.db(db))" }
 }
 
+/// Zoom state for one chart.
+@MainActor @Observable
+final class ChartZoomState {
+    /// Visible frequencies; nil = the whole range.
+    var range: ClosedRange<Double>?
+    /// The band being dragged out to zoom into, as fractions of the plot width (start, current).
+    var selection: (from: Double, to: Double)?
+    /// Pointer position across the plot (0 = left edge, 1 = right edge), while it's over the chart.
+    @ObservationIgnored var pointer: Double?
+    @ObservationIgnored var limits: ClosedRange<Double> = 20...Library.chartMaxHz
+    /// Set while a Shift-drag moves a zoomed view along.
+    @ObservationIgnored var dragStart: ClosedRange<Double>?
+    @ObservationIgnored var pinchStart: ClosedRange<Double>?
+
+    var visible: ClosedRange<Double> { range ?? limits }
+
+    func zoom(by factor: Double, at fraction: Double, from base: ClosedRange<Double>? = nil) {
+        range = ChartMath.zoom(base ?? visible, factor: factor, at: fraction, limits: limits)
+    }
+
+    /// Zooms to the dragged-out band. A band narrower than a few points is a click, not a selection.
+    func finishSelection(plotWidth: Double) {
+        defer { selection = nil }
+        guard let sel = selection, abs(sel.to - sel.from) * plotWidth >= 6 else { return }
+        range = ChartMath.select(visible, from: sel.from, to: sel.to, limits: limits)
+    }
+}
+
+/// Magnitude response on a log-frequency axis.
+/// Interactive charts zoom into a band dragged across the plot (or a trackpad pinch around the pointer), move along
+/// with a Shift-drag, and go back to the whole range on a double-click. Each curve's highest point in view is labelled unless `peaks` are given.
 struct BodePlot: View {
     var series: [BodeSeries]
     var yLabel = "dB"
@@ -51,53 +85,112 @@ struct BodePlot: View {
     var showLegend = true
     var compact = false
     var peaks: [PeakMarker] = []
-    /// Fixed dB range. nil = scale to the data.
+    /// Fixed dB range. nil = scale to the data. While zoomed in, the range follows the visible curves instead.
     var yDomain: ClosedRange<Double>? = nil
+    /// Label each curve's highest point (when `peaks` is empty).
+    var curvePeaks = true
+    /// Off for printed reports.
+    var zoomable = true
+
+    @State private var zoom = ChartZoomState()
+    /// The chart's width, for spacing peak labels (a label is about 100 points wide).
+    @State private var width: Double = 600
+
+    private var interactive: Bool { zoomable && !compact }
+    private var lo: Double { interactive ? max(zoom.visible.lowerBound, fMin) : fMin }
+    private var hi: Double { interactive ? min(zoom.visible.upperBound, fMax) : fMax }
+    private var zoomed: Bool { interactive && zoom.range != nil }
+
+    /// Points to draw: those in view plus one either side, so lines run to the edges (the plot is clipped).
+    private func visiblePoints(_ pts: [Curves.Point]) -> [Curves.Point] {
+        guard let first = pts.firstIndex(where: { $0.f >= lo }) else { return [] }
+        let last = pts.lastIndex(where: { $0.f <= hi }) ?? first
+        return Array(pts[max(0, first - 1)...min(pts.count - 1, max(first, last) + 1)])
+    }
+
+    private var drawn: [(series: BodeSeries, points: [Curves.Point])] {
+        series.map { ($0, visiblePoints($0.points)) }
+    }
+
+    /// The level range in use: fitted to what's in view while zoomed, else the fixed one (if any).
+    private var domain: ClosedRange<Double>? {
+        guard zoomed else { return yDomain }
+        var values = series.flatMap { $0.points.filter { $0.f >= lo && $0.f <= hi }.map(\.db) }
+        values += allPeaks.map(\.db)
+        return ChartMath.fittedRange(values) ?? yDomain
+    }
 
     /// Keeps lines inside a fixed range so very quiet settings run along the floor instead of off the chart.
     private func y(_ db: Double) -> Double {
-        guard let d = yDomain else { return db }
+        guard let d = domain, !zoomed else { return db }
         return min(max(db, d.lowerBound), d.upperBound)
+    }
+
+    private var allPeaks: [PeakMarker] {
+        if !peaks.isEmpty || compact || !curvePeaks { return peaks }
+        return series.compactMap { s in
+            guard let p = ChartMath.peak(s.points.map { (f: $0.f, db: Optional($0.db)) }, lo: lo, hi: hi) else { return nil }
+            return PeakMarker(id: "peak-" + s.id, f: p.f, db: p.db, color: s.color, dashed: s.dashed, rule: false)
+        }
     }
 
     /// Stacks labels of peaks that sit close together so they don't overlap.
     private var peakLayout: [(marker: PeakMarker, level: Int)] {
+        // Peaks closer than a label's width (in decades at this size) stack instead of overlapping.
+        let near = ChartMath.labelSpan(width: width) * log10(hi / lo)
         var out: [(marker: PeakMarker, level: Int)] = []
-        for m in peaks.filter({ $0.f >= fMin && $0.f <= fMax && $0.f.isFinite && $0.db.isFinite }).sorted(by: { $0.f < $1.f }) {
-            let near = out.filter { abs(log10($0.marker.f / m.f)) < 0.18 }.map(\.level)
+        for m in allPeaks.filter({ $0.f >= lo && $0.f <= hi && $0.f.isFinite && $0.db.isFinite }).sorted(by: { $0.f < $1.f }) {
+            let taken = out.filter { abs(log10($0.marker.f / m.f)) < near }.map(\.level)
             var level = 0
-            while near.contains(level) { level += 1 }
+            while taken.contains(level) { level += 1 }
             out.append((m, level))
         }
         return out
     }
 
     private var yTicks: [Double]? {
-        guard let d = yDomain else { return nil }
-        let step: Double = d.upperBound - d.lowerBound > 50 ? 12 : 6
+        guard let d = domain else { return nil }
+        let span = d.upperBound - d.lowerBound
+        let step: Double = zoomed ? (span > 36 ? 6 : 3) : (span > 50 ? 12 : 6)
         // Ticks on whole steps from the bottom; the top keeps its exact headroom.
         return Array(stride(from: d.lowerBound, through: d.upperBound, by: step))
     }
 
-    private static let ticks: [Double] = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+    private static let ticks: [Double] = [20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000]
+
+    /// Frequency ticks for the visible range: the usual 1-2-5 steps, with 3s added when zoomed in close.
+    private var xTicks: [Double] {
+        if compact { return [100, 1000, 10000].filter { $0 >= lo && $0 <= hi } }
+        let base = Self.ticks.filter { $0 >= lo && $0 <= hi && !(String(Int($0)).hasPrefix("3")) }
+        if base.count >= 4 { return base }
+        var fine: [Double] = []
+        var decade = pow(10, floor(log10(lo)))
+        while decade <= hi {
+            for m in [1.0, 1.5, 2, 3, 4, 5, 6, 7, 8] where decade * m >= lo && decade * m <= hi { fine.append(decade * m) }
+            decade *= 10
+        }
+        return fine
+    }
 
     var body: some View {
-        Chart {
-            ForEach(series) { s in
-                ForEach(s.points.filter { $0.f >= fMin && $0.f <= fMax }) { p in
-                    LineMark(x: .value("Hz", p.f), y: .value(yLabel, y(p.db)), series: .value("Series", s.id))
-                        .foregroundStyle(s.color)
-                        .lineStyle(StrokeStyle(lineWidth: compact ? 1.2 : 1.8, dash: s.dashed ? [5, 3] : []))
+        let chart = Chart {
+            ForEach(drawn, id: \.series.id) { item in
+                ForEach(item.points) { p in
+                    LineMark(x: .value("Hz", p.f), y: .value(yLabel, y(p.db)), series: .value("Series", item.series.id))
+                        .foregroundStyle(item.series.color)
+                        .lineStyle(StrokeStyle(lineWidth: compact ? 1.2 : 1.8, dash: item.series.dashed ? [5, 3] : []))
                         .interpolationMethod(.monotone)
                 }
             }
             ForEach(peakLayout, id: \.marker.id) { item in
-                RuleMark(x: .value("Hz", item.marker.f))
-                    .foregroundStyle(item.marker.color.opacity(0.35))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                if item.marker.rule {
+                    RuleMark(x: .value("Hz", item.marker.f))
+                        .foregroundStyle(item.marker.color.opacity(0.35))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                }
                 PointMark(x: .value("Hz", item.marker.f), y: .value(yLabel, y(item.marker.db)))
                     .foregroundStyle(item.marker.color)
-                    .symbolSize(compact ? 18 : 45)
+                    .symbolSize(compact ? 18 : (item.marker.rule ? 45 : 28))
                     .annotation(position: .top, spacing: 6 + CGFloat(item.level) * 20,
                                 overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                         if !compact {
@@ -106,14 +199,15 @@ struct BodePlot: View {
                                 .foregroundStyle(item.marker.color)
                                 .padding(.horizontal, 5).padding(.vertical, 2)
                                 .background(.background.opacity(0.85), in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(item.marker.color.opacity(0.5), lineWidth: 0.5))
+                                .overlay(RoundedRectangle(cornerRadius: 4)
+                                    .stroke(item.marker.color.opacity(0.6), style: StrokeStyle(lineWidth: 0.75, dash: item.marker.dashed ? [3, 2] : [])))
                         }
                     }
             }
         }
-        .chartXScale(domain: fMin...fMax, type: .log)
+        .chartXScale(domain: lo...hi, type: .log)
         .chartXAxis {
-            AxisMarks(values: compact ? [100, 1000, 10000] : Self.ticks.filter { $0 >= fMin && $0 <= fMax }) { v in
+            AxisMarks(values: xTicks) { v in
                 AxisGridLine().foregroundStyle(.secondary.opacity(0.2))
                 AxisValueLabel { if let d = v.as(Double.self) { Text(Fmt.hzTick(d)) } }
             }
@@ -134,9 +228,89 @@ struct BodePlot: View {
         .chartYAxisLabel(compact ? "" : yLabel, position: .leading)
         .chartXAxisLabel(compact ? "" : "Frequency", alignment: .center)
         .chartLegend(.hidden)
-        .modifier(FixedYDomain(domain: yDomain))
-        .overlay(alignment: .topTrailing) {
-            if showLegend && !compact { legend.padding(6) }
+        .chartPlotStyle { $0.clipped() }
+        .modifier(FixedYDomain(domain: domain))
+        // Bottom left, inside the axes: peak labels sit at the top, and curves fall away to the bottom right.
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+        .overlay(alignment: .bottomLeading) {
+            if showLegend && !compact { legend.padding(.leading, 46).padding(.bottom, 46) }
+        }
+
+        if interactive {
+            chart
+                .chartOverlay { proxy in
+                    GeometryReader { geo in
+                        let plot = proxy.plotFrame.map { geo[$0] } ?? CGRect(origin: .zero, size: geo.size)
+                        if let sel = zoom.selection {
+                            let a = plot.minX + CGFloat(min(sel.from, sel.to)) * plot.width
+                            let b = plot.minX + CGFloat(max(sel.from, sel.to)) * plot.width
+                            Rectangle()
+                                .fill(Color.accentColor.opacity(0.15))
+                                .overlay(Rectangle().stroke(Color.accentColor.opacity(0.6), lineWidth: 1))
+                                .frame(width: max(b - a, 1), height: plot.height)
+                                .position(x: (a + b) / 2, y: plot.midY)
+                                .allowsHitTesting(false)
+                        }
+                        Rectangle().fill(.clear).contentShape(Rectangle())
+                            .onContinuousHover { phase in
+                                switch phase {
+                                case .active(let p) where plot.contains(p):
+                                    zoom.pointer = Double((p.x - plot.minX) / max(plot.width, 1))
+                                default:
+                                    zoom.pointer = nil
+                                }
+                            }
+                            .gesture(
+                                DragGesture(minimumDistance: 3)
+                                    .onChanged { g in
+                                        let w = Double(max(plot.width, 1))
+                                        let x = { (v: CGFloat) in min(max(Double(v - plot.minX) / w, 0), 1) }
+                                        if zoom.dragStart == nil && zoom.selection == nil {
+                                            // Shift-drag moves a zoomed view along; a plain drag picks a band.
+                                            if zoom.range != nil && NSEvent.modifierFlags.contains(.shift) {
+                                                zoom.dragStart = zoom.visible
+                                            } else {
+                                                zoom.selection = (x(g.startLocation.x), x(g.startLocation.x))
+                                            }
+                                        }
+                                        if let start = zoom.dragStart {
+                                            zoom.range = ChartMath.pan(start, by: -Double(g.translation.width) / w, limits: zoom.limits)
+                                        } else if let sel = zoom.selection {
+                                            zoom.selection = (sel.from, x(g.location.x))
+                                        }
+                                    }
+                                    .onEnded { _ in
+                                        zoom.dragStart = nil
+                                        zoom.finishSelection(plotWidth: Double(plot.width))
+                                    }
+                            )
+                            .simultaneousGesture(
+                                MagnifyGesture()
+                                    .onChanged { g in
+                                        let start = zoom.pinchStart ?? zoom.visible
+                                        zoom.pinchStart = start
+                                        zoom.zoom(by: g.magnification, at: zoom.pointer ?? 0.5, from: start)
+                                    }
+                                    .onEnded { _ in zoom.pinchStart = nil }
+                            )
+                            .onTapGesture(count: 2) { zoom.range = nil }
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if zoomed {
+                        Button("Reset zoom") { zoom.range = nil }
+                            .controlSize(.mini)
+                            .padding(.trailing, 6).padding(.bottom, 46)
+                    }
+                }
+                .contextMenu {
+                    Button("Reset zoom") { zoom.range = nil }.disabled(!zoomed)
+                }
+                .help(Tips.chartZoomMac)
+                .onAppear { zoom.limits = fMin...fMax }
+                .onChange(of: fMin...fMax) { _, r in zoom.limits = r; zoom.range = nil }
+        } else {
+            chart
         }
     }
 

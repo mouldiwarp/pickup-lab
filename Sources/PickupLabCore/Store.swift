@@ -26,10 +26,20 @@ public struct SyncOptions: Sendable {
     public var askBeforeUpdating = true
     public var delayBetweenDownloadsMs: Int = 0
     public var inGuitar = InGuitarRule()
+    /// Called after each file is checked, with (files checked, files to check, new captures so far).
+    public var progress: (@Sendable (SyncProgress) -> Void)?
     public init(delayBetweenDownloadsMs: Int = 0, inGuitar: InGuitarRule = InGuitarRule()) {
         self.delayBetweenDownloadsMs = delayBetweenDownloadsMs
         self.inGuitar = inGuitar
     }
+}
+
+/// How far a sync has got, for the sidebar.
+public struct SyncProgress: Sendable, Equatable {
+    public var checked: Int
+    public var total: Int
+    public var new: Int
+    public init(checked: Int, total: Int, new: Int) { self.checked = checked; self.total = total; self.new = new }
 }
 
 /// All file-backed data. One actor so syncs and edits never interleave writes.
@@ -303,6 +313,12 @@ public actor Store {
         do {
             listing = try await device.list()
         } catch {
+            if Task.isCancelled {
+                let r = SyncLogEntry(at: at, ok: true, message: "Sync cancelled", listed: 0, downloaded: [], newCaptures: [],
+                                     unchanged: 0, errors: [], offline: nil)
+                if !options.quiet { try? appendSyncLog(r) }
+                return r
+            }
             let r = SyncLogEntry(at: at, ok: false, message: Self.offlineMessage(error), listed: 0,
                                  downloaded: [], newCaptures: [], unchanged: 0, errors: [], offline: true)
             if !options.quiet { try? appendSyncLog(r) }
@@ -313,6 +329,7 @@ public actor Store {
                                   unchanged: 0, errors: [], offline: nil)
         if options.fullCheck { result.fullCheck = true }
         var staged: [String] = []
+        var notChecked = 0
         do {
             var caps = try loadCaptures()
             var picks = try loadPickups()
@@ -322,8 +339,12 @@ public actor Store {
             var snapshotTaken = false
 
             // Sequential: the device serves one connection at a time.
+            options.progress?(SyncProgress(checked: 0, total: todo.count, new: 0))
             for (i, f) in todo.enumerated() {
                 if i > 0, options.delayBetweenDownloadsMs > 0 { try? await Task.sleep(for: .milliseconds(options.delayBetweenDownloadsMs)) }
+                // Cancelled: keep what's been downloaded so far and stop.
+                if Task.isCancelled { notChecked = todo.count - i; break }
+                defer { options.progress?(SyncProgress(checked: i + 1, total: todo.count, new: result.newCaptures.count)) }
                 do {
                     let bytes = try await device.download(f.name)
                     result.downloaded.append(f.name)
@@ -350,10 +371,11 @@ public actor Store {
                     caps.index[f.name] = IndexEntry(size: f.size, captureId: cap?.id ?? id)
                     if let cap { result.newCaptures.append(cap.id) }
                 } catch {
+                    if Task.isCancelled { notChecked = todo.count - i; break }
                     result.errors.append("\(f.name): \(error.localizedDescription)")
                 }
             }
-            result.unchanged = listing.count - result.newCaptures.count - staged.count - result.errors.count
+            result.unchanged = listing.count - result.newCaptures.count - staged.count - result.errors.count - notChecked
             if options.fullCheck { updates.lastFullCheckAt = at }
             if !result.downloaded.isEmpty {
                 try saveCaptures(caps)
@@ -365,10 +387,11 @@ public actor Store {
         }
         if !staged.isEmpty { result.pendingUpdates = staged }
         result.ok = result.errors.isEmpty
-        result.message = (options.fullCheck ? "Full check: " : "")
+        result.message = (notChecked > 0 ? "Sync cancelled: " : options.fullCheck ? "Full check: " : "")
             + "\(result.newCaptures.count) new, \(result.unchanged) unchanged"
             + (staged.isEmpty ? "" : ", \(staged.count) update\(staged.count == 1 ? "" : "s") waiting")
             + (result.errors.isEmpty ? "" : ", \(result.errors.count) failed")
+            + (notChecked > 0 ? ", \(notChecked) not checked" : "")
         if !options.quiet || options.fullCheck || !result.newCaptures.isEmpty || !staged.isEmpty || !result.errors.isEmpty {
             try? appendSyncLog(result)
         }

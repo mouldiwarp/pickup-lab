@@ -15,14 +15,9 @@ namespace PickupLab.App.Controls;
 /// One curve on a response chart. Points are (Hz, dB); null dB values break the line.
 public sealed record BodeSeries(string Label, string ColorHex, IReadOnlyList<(double Hz, double? Db)> Points, bool Dashed = false, double Opacity = 1)
 {
-    public static IReadOnlyList<(double, double?)> FromCapture(Capture c, CurveKind kind)
-    {
-        var ys = kind == CurveKind.Loaded ? c.Data.Loaded : c.Data.Unloaded;
-        var n = Math.Min(c.Data.Freq.Count, ys.Count);
-        var list = new List<(double, double?)>(n);
-        for (var i = 0; i < n; i++) list.Add((c.Data.Freq[i], ys[i]));
-        return list;
-    }
+    /// The chart points for one curve (Curves.Points, as on the Mac), so peak labels land on the same points.
+    public static IReadOnlyList<(double, double?)> FromCapture(Capture c, CurveKind kind) =>
+        Curves.Points(c.Data, kind).Select(p => (p.F, (double?)p.Db)).ToList();
 
     /// Port of BodeSeries.forView (ChartViews.swift): bench unloaded (dashed), bench loaded, in-guitar.
     public static List<BodeSeries> ForView(PickupView v, string colorHex, string prefix = "", bool includeUnloaded = true)
@@ -43,7 +38,8 @@ public sealed record BodeSeries(string Label, string ColorHex, IReadOnlyList<(do
 }
 
 /// A labelled point on a response chart, e.g. a modelled resonant peak (PeakMarker in ChartViews.swift).
-public sealed record PeakMarker(double Hz, double Db, string ColorHex, string? Label = null)
+/// Automatic curve peaks have no vertical rule and a fainter outline for dashed curves.
+public sealed record PeakMarker(double Hz, double Db, string ColorHex, string? Label = null, bool Dashed = false, bool Rule = true)
 {
     public string Text => Label ?? $"{Fmt.Hz(Hz)}  {Fmt.Db(Db)}";
 }
@@ -55,11 +51,34 @@ public sealed record PeakMarker(double Hz, double Db, string ColorHex, string? L
 /// Rendered with the ScottPlot core library into a bitmap rather than the ScottPlot.WPF control: that control
 /// depends on SkiaSharp.Views.WPF, which only ships net8.0-windows10.0.19041 and net462 builds, so with this
 /// project's 10.0.17763 target it would fall back to the .NET Framework build (NU1701). The charts here are
-/// not interactive, so a bitmap redrawn on resize is enough.
+/// redrawn as a bitmap on resize and on every zoom step; the mouse handling below maps the pointer onto the plot
+/// area of the last render (ScottPlot measures it in WPF units, whatever the display scaling).
+///
+/// Zoom (port of BodePlot in ChartViews.swift, rules in ChartMath): dragging across the plot zooms into that band,
+/// the mouse wheel zooms around the pointer, Shift-drag moves a zoomed view along, double-click / right-click > Reset zoom / the Reset zoom button go back to the whole range.
+/// While zoomed the level range fits what's in view. Each curve gets a label at its highest point in view.
 public sealed class ResponseChart : ContentControl
 {
     readonly ScottPlot.Plot _model = new();
     readonly System.Windows.Controls.Image _image = new() { Stretch = Stretch.Fill };
+    readonly Button _reset = new()
+    {
+        Content = "Reset zoom", FontSize = 11, Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 0, 8, 44),
+        HorizontalAlignment = System.Windows.HorizontalAlignment.Right, VerticalAlignment = System.Windows.VerticalAlignment.Bottom, Visibility = Visibility.Collapsed,
+    };
+    readonly ContextMenu _menu = new();
+    /// The zoomed frequency range; null shows the whole FMin..FMax range.
+    (double Lo, double Hi)? _zoom;
+    (double X, (double Lo, double Hi) Range)? _dragStart;
+    /// The band being dragged out to zoom into: where the drag started and where the pointer is (WPF units).
+    (double From, double To)? _selection;
+    readonly System.Windows.Shapes.Rectangle _band = new()
+    {
+        HorizontalAlignment = System.Windows.HorizontalAlignment.Left, VerticalAlignment = System.Windows.VerticalAlignment.Top,
+        Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(40, 0x4A, 0x9E, 0xFF)),
+        Stroke = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(150, 0x4A, 0x9E, 0xFF)),
+        StrokeThickness = 1, IsHitTestVisible = false, Visibility = Visibility.Collapsed,
+    };
 
     public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
         nameof(Series), typeof(IReadOnlyList<BodeSeries>), typeof(ResponseChart), new PropertyMetadata(null, Redraw));
@@ -82,6 +101,10 @@ public sealed class ResponseChart : ContentControl
         nameof(Peaks), typeof(IReadOnlyList<PeakMarker>), typeof(ResponseChart), new PropertyMetadata(null, Redraw));
     public static readonly DependencyProperty ClampYProperty = DependencyProperty.Register(
         nameof(ClampY), typeof(bool), typeof(ResponseChart), new PropertyMetadata(false, Redraw));
+    public static readonly DependencyProperty CurvePeaksProperty = DependencyProperty.Register(
+        nameof(CurvePeaks), typeof(bool), typeof(ResponseChart), new PropertyMetadata(true, Redraw));
+    public static readonly DependencyProperty ZoomableProperty = DependencyProperty.Register(
+        nameof(Zoomable), typeof(bool), typeof(ResponseChart), new PropertyMetadata(true, ResetZoom));
 
     public IReadOnlyList<BodeSeries>? Series { get => (IReadOnlyList<BodeSeries>?)GetValue(SeriesProperty); set => SetValue(SeriesProperty, value); }
     public double YMin { get => (double)GetValue(YMinProperty); set => SetValue(YMinProperty, value); }
@@ -96,17 +119,167 @@ public sealed class ResponseChart : ContentControl
     public bool ClampY { get => (bool)GetValue(ClampYProperty); set => SetValue(ClampYProperty, value); }
     /// Hides axes, ticks and legend (thumbnails).
     public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
+    /// Label each curve's highest point in view (only when Peaks is empty). Off for difference curves.
+    public bool CurvePeaks { get => (bool)GetValue(CurvePeaksProperty); set => SetValue(CurvePeaksProperty, value); }
+    /// Mouse zoom and pan. Never on Compact charts.
+    public bool Zoomable { get => (bool)GetValue(ZoomableProperty); set => SetValue(ZoomableProperty, value); }
+
+    bool Interactive => Zoomable && !Compact;
 
     public ResponseChart()
     {
-        Content = _image;
-        SizeChanged += (_, _) => Render();
+        var grid = new Grid { Background = System.Windows.Media.Brushes.Transparent };
+        grid.Children.Add(_image);
+        grid.Children.Add(_band);
+        grid.Children.Add(_reset);
+        Content = grid;
+        _reset.Click += (_, _) => SetZoom(null);
+        _reset.ToolTip = Tips.ChartZoomWindows;
+        var item = new MenuItem { Header = "Reset zoom" };
+        item.Click += (_, _) => SetZoom(null);
+        _menu.Items.Add(item);
+        // Width changes redraw (peak label spacing depends on it); height-only changes just re-render.
+        SizeChanged += (_, e) => { if (e.WidthChanged) Draw(); else Render(); };
         Draw();
     }
 
     static void Redraw(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ResponseChart)d).Draw();
+    static void ResetZoom(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ResponseChart)d).SetZoom(null);
 
-    static readonly double[] TickHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+    (double Lo, double Hi) Limits
+    {
+        get
+        {
+            double fMin = Math.Max(1, FMin), fMax = Math.Max(fMin * 2, FMax);
+            return (fMin, fMax);
+        }
+    }
+
+    void SetZoom((double Lo, double Hi)? range)
+    {
+        _zoom = Interactive ? range : null;
+        Draw();
+    }
+
+    // MARK: Mouse
+
+    /// Where the pointer is across the plot area (0 = left edge, 1 = right edge), or null outside it.
+    double? PlotFraction(System.Windows.Point p, bool clamp = false)
+    {
+        var r = _model.RenderManager.LastRender.DataRect;
+        if (r.Width <= 1) return null;
+        var t = (p.X - r.Left) / r.Width;
+        if (clamp) return Math.Clamp(t, 0, 1);
+        return p.X >= r.Left && p.X <= r.Right && p.Y >= r.Top && p.Y <= r.Bottom ? t : null;
+    }
+
+    protected override void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        if (!Interactive || PlotFraction(e.GetPosition(this)) is not { } t) return;
+        var current = _zoom ?? Limits;
+        SetZoom(ChartMath.Zoom(current, Math.Pow(1.15, e.Delta / 120.0), t, Limits));
+        e.Handled = true;
+    }
+
+    protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        if (!Interactive || PlotFraction(e.GetPosition(this)) is null) return;
+        if (e.ClickCount == 2) { SetZoom(null); e.Handled = true; return; }
+        var x = e.GetPosition(this).X;
+        // Shift-drag moves a zoomed view along; a plain drag picks a band to zoom into.
+        if (_zoom is { } z && System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift))
+            _dragStart = (x, z);
+        else
+            _selection = (x, x);
+        CaptureMouse();
+        e.Handled = true;
+    }
+
+    protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
+        var r = _model.RenderManager.LastRender.DataRect;
+        var x = e.GetPosition(this).X;
+        if (_dragStart is { } d)
+        {
+            _zoom = ChartMath.Pan(d.Range, -(x - d.X) / Math.Max(r.Width, 1), Limits);
+            Draw();
+        }
+        else if (_selection is { } sel)
+        {
+            _selection = (sel.From, Math.Clamp(x, r.Left, r.Right));
+            ShowBand(r);
+        }
+    }
+
+    void ShowBand(ScottPlot.PixelRect r)
+    {
+        if (_selection is not { } sel) { _band.Visibility = Visibility.Collapsed; return; }
+        double a = Math.Min(sel.From, sel.To), b = Math.Max(sel.From, sel.To);
+        _band.Margin = new Thickness(a, r.Top, 0, 0);
+        _band.Width = Math.Max(b - a, 1);
+        _band.Height = Math.Max(r.Height, 1);
+        _band.Visibility = Visibility.Visible;
+    }
+
+    protected override void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (_dragStart is null && _selection is null) return;
+        _dragStart = null;
+        var sel = _selection;
+        _selection = null;
+        _band.Visibility = Visibility.Collapsed;
+        ReleaseMouseCapture();
+        // A band narrower than a few pixels is a click, not a selection.
+        var r = _model.RenderManager.LastRender.DataRect;
+        if (sel is { } s && Math.Abs(s.To - s.From) >= 6 && r.Width > 1)
+            SetZoom(ChartMath.Select(_zoom ?? Limits, (s.From - r.Left) / r.Width, (s.To - r.Left) / r.Width, Limits));
+    }
+
+    protected override void OnLostMouseCapture(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        _dragStart = null;
+        _selection = null;
+        _band.Visibility = Visibility.Collapsed;
+    }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        // A new frequency range starts unzoomed.
+        if (e.Property == FMinProperty || e.Property == FMaxProperty || e.Property == CompactProperty) _zoom = null;
+    }
+
+    static readonly double[] TickHz = [20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000];
+
+    /// Frequency ticks for the visible range: the usual 1-2-5 steps, with finer ones when zoomed in close
+    /// (port of xTicks in ChartViews.swift).
+    static List<double> XTicks(double lo, double hi)
+    {
+        var baseTicks = TickHz.Where(t => t >= lo && t <= hi && !((int)t).ToString(System.Globalization.CultureInfo.InvariantCulture).StartsWith('3')).ToList();
+        if (baseTicks.Count >= 4) return baseTicks;
+        var fine = new List<double>();
+        for (var decade = Math.Pow(10, Math.Floor(Math.Log10(lo))); decade <= hi; decade *= 10)
+            foreach (var m in (double[])[1, 1.5, 2, 3, 4, 5, 6, 7, 8])
+                if (decade * m >= lo && decade * m <= hi) fine.Add(decade * m);
+        return fine;
+    }
+
+    /// Each curve's highest point in view, unless markers were given (port of allPeaks).
+    List<PeakMarker> AllPeaks(double lo, double hi)
+    {
+        if ((Peaks?.Count ?? 0) > 0 || Compact || !CurvePeaks) return [.. Peaks ?? []];
+        var list = new List<PeakMarker>();
+        foreach (var s in Series ?? [])
+            if (ChartMath.Peak(s.Points, lo, hi) is { } p)
+                list.Add(new PeakMarker(p.F, p.Db, s.ColorHex, Dashed: s.Dashed, Rule: false));
+        return list;
+    }
 
     void Draw()
     {
@@ -117,15 +290,27 @@ public sealed class ResponseChart : ContentControl
         plot.Axes.Color(Color.FromHex(ThemeColors.Steel));
         plot.Grid.MajorLineColor = Color.FromHex("#FFFFFF").WithAlpha(0.08);
 
-        double fMin = Math.Max(1, FMin), fMax = Math.Max(fMin * 2, FMax);
-        var clamp = ClampY && !double.IsNaN(YMin) && !double.IsNaN(YMax) && YMax > YMin;
+        if (!Interactive) _zoom = null;
+        var zoomed = _zoom is not null;
+        var (fMin, fMax) = _zoom ?? Limits;
+        var peaks = AllPeaks(fMin, fMax);
+        // Zoomed: the level range fits the curves and peaks in view (ChartMath.FittedRange); otherwise as set.
+        (double Lo, double Hi)? fitted = null;
+        if (zoomed)
+        {
+            var values = (Series ?? []).SelectMany(s => s.Points.Where(p => p.Hz >= fMin && p.Hz <= fMax && p.Db is not null).Select(p => p.Db!.Value))
+                .Concat(peaks.Select(m => m.Db));
+            fitted = ChartMath.FittedRange(values);
+        }
+        var clamp = !zoomed && ClampY && !double.IsNaN(YMin) && !double.IsNaN(YMax) && YMax > YMin;
         double Y(double db) => clamp ? Math.Clamp(db, YMin, YMax) : db;
         double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
         foreach (var s in Series ?? [])
         {
             var color = Color.FromHex(s.ColorHex).WithAlpha(s.Opacity);
             var first = true;
-            foreach (var seg0 in Segments(s.Points, fMin, fMax))
+            // The whole curve; ScottPlot clips it to the zoomed plot area, so lines run to the edges.
+            foreach (var seg0 in Segments(s.Points, Limits.Lo, Limits.Hi))
             {
                 var seg = (seg0.Xs, Ys: seg0.Ys.Select(Y).ToArray());
                 var line = plot.Add.ScatterLine(seg.Xs, seg.Ys, color);
@@ -139,52 +324,67 @@ public sealed class ResponseChart : ContentControl
             }
         }
 
-        // Peak markers: a faint dashed line, a dot and a label; labels of nearby peaks stack so they don't overlap.
-        var placed = new List<(double Hz, int Level)>();
-        foreach (var m in (Peaks ?? []).Where(m => m.Hz >= fMin && m.Hz <= fMax && double.IsFinite(m.Hz) && double.IsFinite(m.Db)).OrderBy(m => m.Hz))
-        {
-            var near = placed.Where(p => Math.Abs(Math.Log10(p.Hz / m.Hz)) < 0.18).Select(p => p.Level).ToHashSet();
-            var level = 0;
-            while (near.Contains(level)) level++;
-            placed.Add((m.Hz, level));
-            var color = Color.FromHex(m.ColorHex);
-            var x = Math.Log10(m.Hz);
-            var rule = plot.Add.VerticalLine(x, 1, color.WithAlpha(0.35));
-            rule.LinePattern = LinePattern.Dashed;
-            var dot = plot.Add.Marker(x, Y(m.Db), MarkerShape.FilledCircle, Compact ? 4 : 7, color);
-            dot.LegendText = "";
-            if (!Compact)
-            {
-                var label = plot.Add.Text(m.Text, x, Y(m.Db));
-                label.LabelFontSize = 10;
-                label.LabelBold = true;
-                label.LabelFontColor = color;
-                label.LabelBackgroundColor = Color.FromHex(ThemeColors.Obsidian).WithAlpha(0.85);
-                label.LabelBorderColor = color.WithAlpha(0.5);
-                label.LabelBorderWidth = 0.5f;
-                label.LabelPadding = 3;
-                label.LabelAlignment = Alignment.LowerCenter;
-                label.LabelOffsetY = -(6 + level * 20);
-            }
-        }
-
         var ticks = new ScottPlot.TickGenerators.NumericManual();
-        foreach (var t in TickHz.Where(t => t >= fMin && t <= fMax)) ticks.AddMajor(Math.Log10(t), Fmt.HzTick(t));
+        foreach (var t in Compact ? TickHz.Where(t => t >= fMin && t <= fMax).ToList() : XTicks(fMin, fMax))
+            ticks.AddMajor(Math.Log10(t), Fmt.HzTick(t));
         plot.Axes.Bottom.TickGenerator = ticks;
 
         double yMin = double.IsNaN(YMin) ? (double.IsFinite(lo) ? Math.Floor(lo / 6) * 6 : -30) : YMin;
         double yMax = double.IsNaN(YMax) ? (double.IsFinite(hi) ? Math.Ceiling(hi + 3) : 20) : YMax;
+        if (fitted is { } fr) (yMin, yMax) = fr;
         if (yMax <= yMin) yMax = yMin + 6;
-        if (clamp)
+        var shown = peaks.Where(m => m.Hz >= fMin && m.Hz <= fMax && double.IsFinite(m.Hz) && double.IsFinite(m.Db)).OrderBy(m => m.Hz).ToList();
+        var levels = PickupLab.Reports.PeakLabels.Levels(shown.Select(m => m.Hz).ToList(),
+            ChartMath.LabelSpan(ActualWidth > 0 ? ActualWidth : 600, 115) * Math.Log10(fMax / fMin));
+        var plotHeight = Math.Max((ActualHeight > 0 ? ActualHeight : 300) - 50, 40);
+        static double Above(int level) => 6 + level * 20 + 19;
+        if (!Compact && (fitted is not null || (!clamp && double.IsNaN(YMax))))
+            yMax = PickupLab.Reports.PeakLabels.Top(shown.Select((m, i) => (Y(m.Db), Above(levels[i]))), yMin, yMax, plotHeight);
+        if (clamp || fitted is not null)
         {
             // Ticks on whole steps from the bottom; the top keeps its exact headroom.
-            var step = yMax - yMin > 50 ? 12 : 6;
+            var span = yMax - yMin;
+            var step = fitted is not null ? (span > 36 ? 6 : 3) : (span > 50 ? 12 : 6);
             var yTicks = new ScottPlot.TickGenerators.NumericManual();
             for (var t = yMin; t <= yMax + 1e-9; t += step) yTicks.AddMajor(t, t.ToString("0", System.Globalization.CultureInfo.CurrentCulture));
             plot.Axes.Left.TickGenerator = yTicks;
         }
         else plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
+        // Peak markers: a faint dashed line (given markers only), a dot and a label. Labels of nearby peaks stack
+        // (PeakLabels); a range that scales to the data grows at the top to fit them, and in a fixed range a label
+        // moves down to fit, like the Mac chart's annotation overflow. Dots go in before labels.
+        foreach (var m in shown)
+        {
+            var color = Color.FromHex(m.ColorHex);
+            if (m.Rule)
+            {
+                var rule = plot.Add.VerticalLine(Math.Log10(m.Hz), 1, color.WithAlpha(0.35));
+                rule.LinePattern = LinePattern.Dashed;
+            }
+            plot.Add.Marker(Math.Log10(m.Hz), Y(m.Db), MarkerShape.FilledCircle, Compact ? 4 : 7, color).LegendText = "";
+        }
+        for (var i = 0; i < shown.Count && !Compact; i++)
+        {
+            var m = shown[i];
+            var color = Color.FromHex(m.ColorHex);
+            var label = plot.Add.Text(m.Text, Math.Log10(m.Hz), PickupLab.Reports.PeakLabels.Anchor(Y(m.Db), Above(levels[i]), yMin, yMax, plotHeight));
+            label.LabelFontSize = 10;
+            label.LabelBold = true;
+            label.LabelFontColor = color;
+            label.LabelBackgroundColor = Color.FromHex(ThemeColors.Obsidian).WithAlpha(0.85);
+            // ScottPlot has no dashed label outline: a dashed curve's label gets a fainter one instead.
+            label.LabelBorderColor = color.WithAlpha(m.Dashed ? 0.25 : 0.5);
+            label.LabelBorderWidth = 0.5f;
+            label.LabelPadding = 3;
+            label.LabelAlignment = Alignment.LowerCenter;
+            label.LabelOffsetY = -(6 + levels[i] * 20);
+        }
+
         plot.Axes.SetLimits(Math.Log10(fMin), Math.Log10(fMax), yMin, yMax);
+        _reset.Visibility = zoomed ? Visibility.Visible : Visibility.Collapsed;
+        ContextMenu = zoomed ? _menu : null;
+        ToolTip = Interactive ? Tips.ChartZoomWindows : null;
+        Cursor = zoomed ? System.Windows.Input.Cursors.SizeWE : null;
 
         if (Compact)
         {
@@ -200,7 +400,7 @@ public sealed class ResponseChart : ContentControl
             plot.Axes.Bottom.Label.ForeColor = Color.FromHex(ThemeColors.Steel);
             if (ShowLegend && (Series?.Count ?? 0) > 0)
             {
-                plot.ShowLegend(Alignment.UpperLeft);
+                plot.ShowLegend(Alignment.LowerLeft); // peak labels sit at the top, and curves fall away to the bottom right
                 plot.Legend.BackgroundColor = Color.FromHex(ThemeColors.Slate).WithAlpha(0.8);
                 plot.Legend.FontColor = Color.FromHex(ThemeColors.OffWhite);
                 plot.Legend.OutlineColor = Color.FromHex(ThemeColors.Steel).WithAlpha(0.4);
