@@ -155,15 +155,25 @@ final class AppModel {
             compareIds = ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }
             section = .compare
         }
-        // For documentation screenshots: PICKUPLAB_SNAPSHOT=/path/shot.png sizes the window to 1440×900,
-        // draws it into that PNG a few seconds after launch and quits. It needs no screen-recording access.
-        if let out = ProcessInfo.processInfo.environment["PICKUPLAB_SNAPSHOT"], !out.isEmpty {
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                if let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }) {
-                    w.setFrame(NSRect(origin: w.frame.origin, size: NSSize(width: 1440, height: 900)), display: true)
+        // For documentation screenshots: PICKUPLAB_WINDOW_SIZE=1440x900 sizes the window on launch.
+        let env = ProcessInfo.processInfo.environment
+        if let spec = env["PICKUPLAB_WINDOW_SIZE"] ?? (env["PICKUPLAB_SNAPSHOT"] != nil ? "1440x900" : nil) {
+            let parts = spec.split(separator: "x").compactMap { Double($0) }
+            if parts.count == 2 {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1))
+                    if let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }) {
+                        w.setFrame(NSRect(x: 40, y: 40, width: parts[0], height: parts[1]), display: true)
+                    }
                 }
-                try? await Task.sleep(for: .seconds(Double(ProcessInfo.processInfo.environment["PICKUPLAB_SNAPSHOT_DELAY"] ?? "") ?? 3))
+            }
+        }
+        // For checking a screen without screen-recording access: PICKUPLAB_SNAPSHOT=/path/shot.png draws the
+        // window into that PNG a few seconds after launch (PICKUPLAB_SNAPSHOT_DELAY seconds, default 4) and quits.
+        // Blurred backgrounds don't come out right, so documentation screenshots use screencapture instead.
+        if let out = env["PICKUPLAB_SNAPSHOT"], !out.isEmpty {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(Double(env["PICKUPLAB_SNAPSHOT_DELAY"] ?? "") ?? 4))
                 if let w = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
                    let view = w.contentView?.superview ?? w.contentView,
                    let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
