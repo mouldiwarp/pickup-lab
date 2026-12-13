@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Help and tooltips are up to date (docs/ and shared/help-source/ match shared/help/ and Tips)
+        run: dotnet run --project tools/HelpGen -- --check
       - name: Test core against the shared golden files
         run: dotnet test windows/PickupLab.slnx -c Release
       - name: Publish app (x64)
