@@ -1,0 +1,8 @@
+{
+  "hidden.unhide": "Put the selected pickups back in the library.",
+  "hidden.hide": "Hide the selected pickups. They're left out of the library, Compare, Explore tools and reports, but kept on disk.",
+  "hidden.archive": "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately.",
+  "hidden.delete": "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first.",
+  "hidden.set": "Change this pickup's status, or delete it from the library.",
+  "hidden.removeRawFiles": "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later."
+}

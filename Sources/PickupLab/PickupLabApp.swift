@@ -35,6 +35,19 @@ struct PickupLabApp: App {
                         .keyboardShortcut(KeyEquivalent(Character("\(min(i + 1, 9))")), modifiers: .command)
                 }
             }
+            CommandGroup(replacing: .help) {
+                Button("Pickup Lab Help") { HelpWindow.shared.open(HelpTopics.contents) }
+                    .keyboardShortcut("?", modifiers: .command)
+                Button("Help for This Page") { if let t = model.helpTopic { HelpWindow.shared.open(t) } }
+                    .disabled(model.helpTopic == nil)
+                Divider()
+                Button("Search Help…") { HelpWindow.shared.openSearch() }
+                Button("Release Notes") { HelpWindow.shared.open(HelpTopics.releaseNotes) }
+                Button("Troubleshooting") { HelpWindow.shared.open(HelpTopics.troubleshooting) }
+                Divider()
+                Button("Online Documentation") { NSWorkspace.shared.open(HelpLinks.onlineDocs) }
+                Button("Report a Problem…") { NSWorkspace.shared.open(HelpLinks.reportProblem) }
+            }
         }
 
         Settings {
@@ -116,6 +129,10 @@ struct RootView: View {
             // Let the atmosphere show through lists, forms and tables.
             .scrollContentBackground(model.config.showBackground ? .hidden : .automatic)
             }
+            // One ? for every page: the section's help, or the pickup page's.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { HelpButton(topic: model.helpTopic) }
+            }
         }
         .tint(Theme.gold)
         .overlay(alignment: .bottom) {
@@ -171,7 +188,7 @@ struct SyncStatusPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Circle().fill(statusColor).frame(width: 8, height: 8)
+                Circle().fill(statusColor).frame(width: 8, height: 8).help(Tips.sidebarStatusLight)
                 Button { editingAddress = true } label: {
                     HStack(spacing: 4) {
                         Text(model.deviceConfigured ? model.config.deviceBaseDescription.replacingOccurrences(of: "http://", with: "") : "No device set")
@@ -181,7 +198,7 @@ struct SyncStatusPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Change the Tonefinder's address")
+                .help(Tips.sidebarEditAddress)
                 .popover(isPresented: $editingAddress, arrowEdge: .trailing) { DeviceAddressEditor() }
                 Spacer()
             }
@@ -200,9 +217,9 @@ struct SyncStatusPanel: View {
                         }
                     }
                     .disabled(model.checkingLocalNetwork)
-                    .help("Asks macOS for Local Network permission. If you've blocked it before, opens System Settings so you can switch it on.")
+                    .help(Tips.sidebarNetworkAccessMac)
                     Button { LocalNetworkAccess.openSystemSettings() } label: { Image(systemName: "gearshape") }
-                        .help("Open System Settings > Privacy & Security > Local Network")
+                        .help(Tips.sidebarNetworkSettingsMac)
                 }
                 .controlSize(.small)
             }
@@ -215,7 +232,7 @@ struct SyncStatusPanel: View {
                 }
                 .controlSize(.small)
                 .tint(Theme.gold)
-                .help("Changed files on the Tonefinder, held until you accept them")
+                .help(Tips.sidebarUpdatesWaiting)
             }
             if model.fullChecking {
                 Text("Full check: comparing every file…").font(.caption2).foregroundStyle(Theme.gold)
@@ -233,8 +250,10 @@ struct SyncStatusPanel: View {
                     }
                     .controlSize(.small)
                     .disabled(model.syncing)
+                    .help(Tips.sidebarSyncNow)
                 } else {
                     Button("Set up device…") { editingAddress = true }
+                        .help(Tips.sidebarSetUpDevice)
                 }
                 Spacer()
                 Text("\(model.library.captures.count) captures").font(.caption2).foregroundStyle(.secondary).lineLimit(1).fixedSize()
@@ -281,7 +300,7 @@ struct AppNameHeader: View {
                     .font(.system(size: 9.5).monospacedDigit())
                     .lineLimit(1)
                     .foregroundStyle(.tertiary)
-                    .help("Pickup Lab version and build number")
+                    .help(Tips.sidebarAppVersion)
             }
             Spacer(minLength: 0)
         }
@@ -308,9 +327,11 @@ struct DeviceAddressEditor: View {
             HStack {
                 TextField("Address", text: $host, prompt: Text("e.g. 192.168.1.50"))
                     .frame(width: 180)
+                    .help(Tips.settingsDeviceAddress)
                     .onSubmit { save(sync: true) }
                 Text(":").foregroundStyle(.secondary)
                 TextField("Port", value: $port, format: .number.grouping(.never)).frame(width: 50)
+                    .help(Tips.settingsDevicePort)
             }
             Text("The IP the Tonefinder shows on its screen or in your router's list of devices. It can change when the router restarts.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -321,12 +342,14 @@ struct DeviceAddressEditor: View {
             HStack {
                 Button("Test") { Task { await test() } }
                     .disabled(clean.isEmpty || testing)
+                    .help(Tips.sidebarTestAddress)
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                 Button("Save") { save(sync: false) }.disabled(clean.isEmpty)
                 Button("Save and Sync") { save(sync: true) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(clean.isEmpty)
+                    .help(Tips.sidebarSaveAndSync)
             }
             .controlSize(.small)
         }

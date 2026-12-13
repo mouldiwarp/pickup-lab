@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WPF app for Windows 10/11. Builds on macOS with EnableWindowsTargeting; runs only on Windows. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>PickupLab.App</RootNamespace>
+    <AssemblyName>PickupLab</AssemblyName>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- ThemeMode (Fluent) is marked experimental in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Keep the packages' API docs (.xml) out of the published folder. -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PickupLab.Core/PickupLab.Core.csproj" />
+    <ProjectReference Include="..\PickupLab.Reports\PickupLab.Reports.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Help window's pages (built from docs/ by tools/HelpGen), in a Help folder next to PickupLab.exe,
+         not inside the single-file exe, so WebView2 can load them as files. -->
+    <Content Include="..\..\..\shared\help\**" Link="Help\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

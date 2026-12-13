@@ -1,0 +1,13 @@
+{
+  "sidebar.editAddress": "Change the Tonefinder's address. Home routers can give it a new one after a restart.",
+  "sidebar.statusLight": "Green: the last sync worked. Orange: the Tonefinder didn't answer. Red: the last sync failed. Gold: syncing now. Grey: no device set, or not synced yet.",
+  "sidebar.networkAccessMac": "Asks macOS for Local Network permission. If you've blocked it before, opens System Settings so you can switch it on.",
+  "sidebar.networkSettingsMac": "Open System Settings > Privacy & Security > Local Network.",
+  "sidebar.updatesWaiting": "Changed files on the Tonefinder, held until you accept them.",
+  "sidebar.syncNow": "Download any new captures from the Tonefinder now. Syncing only reads from the analyser.",
+  "sidebar.setUpDevice": "Enter the Tonefinder's address so Pickup Lab can sync with it.",
+  "sidebar.testAddress": "Check that the Tonefinder answers at this address. Nothing is downloaded.",
+  "sidebar.saveAndSync": "Save the address and sync straight away.",
+  "sidebar.settingsWindows": "Settings (Ctrl+,).",
+  "sidebar.appVersion": "Pickup Lab version and build number."
+}

@@ -17,12 +17,17 @@ struct CompareView: View {
             HStack {
                 PickupPicker(title: "Add pickup", selection: $adding).frame(maxWidth: 260)
                     .onChange(of: adding) { _, id in if let id { model.toggleCompare(id); adding = nil } }
+                    .help(Tips.compareAddPickup)
                 Picker("Curve", selection: $kind) { Text("Loaded / in guitar").tag(CurveKind.loaded); Text("Unloaded").tag(CurveKind.unloaded) }
                     .pickerStyle(.segmented).frame(width: 260)
-                Toggle("Normalise at 1 kHz", isOn: $normalise)
-                Toggle("Difference vs first", isOn: $delta).disabled(views.count < 2)
+                    .help(Tips.compareCurve)
+                Toggle("Normalise at 1 kHz", isOn: $normalise).help(Tips.compareNormalise)
+                // On a wrapper so the tooltip still shows while the toggle is disabled.
+                HStack { Toggle("Difference vs first", isOn: $delta).disabled(views.count < 2) }
+                    .contentShape(Rectangle())
+                    .help(Tips.compareDifference)
                 Spacer()
-                if !views.isEmpty { Button("Clear") { model.compareIds = [] } }
+                if !views.isEmpty { Button("Clear") { model.compareIds = [] }.help(Tips.compareClear) }
             }
             .controlSize(.small)
             .padding(12)
@@ -63,10 +68,12 @@ struct CompareView: View {
                     Text(v.name).font(.callout.weight(.medium))
                     if usesInGuitar(v) { InGuitarBadge(compact: true) }
                     Button { model.toggleCompare(v.id) } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(.secondary)
+                        .help(Tips.compareRemove)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(.quaternary.opacity(0.6), in: Capsule())
                 .onTapGesture(count: 2) { model.open(v.id) }
+                .help(Tips.compareOpenChip)
             }
         }
     }
@@ -134,7 +141,7 @@ struct MetricTable: View {
                                 if hi || lo {
                                     Image(systemName: hi ? "arrow.up" : "arrow.down")
                                         .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                                        .help(hi ? "Highest of the pickups compared" : "Lowest of the pickups compared")
+                                        .help(hi ? Tips.compareHighest : Tips.compareLowest)
                                 }
                             }
                         }
@@ -191,14 +198,16 @@ struct ToneMapView: View {
                     ForEach(DnaAxis.allCases) { (a: DnaAxis) in Text("Tone DNA: " + a.label).tag("dna:" + a.rawValue) }
                 }
                 .frame(width: 230)
-                .help("Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.")
+                .help(Tips.toneMapXAxis)
                 metricPicker("Y", $yKey)
+                    .help(Tips.toneMapYAxis)
                 Picker("Colour by", selection: $colourField) {
                     ForEach(model.library.options.lists.filter { ["pickupType", "position", "magnetType", "wireAWG", "magnetShape"].contains($0.id) }) {
                         Text($0.label).tag($0.id)
                     }
                 }
                 .frame(width: 200)
+                .help(Tips.toneMapColourBy)
                 Spacer()
             }
             .controlSize(.small).padding(12)
@@ -228,7 +237,9 @@ struct ToneMapView: View {
                 }
             }
             .padding(20)
-            Text("Triangles are in-guitar captures. Click a point to open the pickup.").font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 14)
+            Text("Triangles are in-guitar captures. Click a point to open the pickup.").font(.caption).foregroundStyle(.secondary)
+                .help(Tips.toneMapPoints)
+                .padding([.horizontal, .bottom], 14)
         }
         .navigationTitle("Tone Map")
     }
@@ -257,7 +268,9 @@ struct SimilarView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 PickupPicker(title: "Closest to", selection: $target).frame(maxWidth: 320)
+                    .help(Tips.similarReference)
                 Toggle("Include in-guitar captures", isOn: $includeInGuitar)
+                    .help(Tips.similarIncludeInGuitar)
                 Spacer()
             }
             .controlSize(.small).padding(12)
@@ -275,6 +288,7 @@ struct SimilarView: View {
                                 Text("Curve shape within \(String(format: "%.1f", h.curveRmsDb)) dB RMS · metrics distance \(String(format: "%.2f", h.metricDist))"
                                      + (h.dnaDist.map { " · DNA distance \(Int($0))" } ?? ""))
                                     .font(.caption).foregroundStyle(.secondary)
+                                    .help(Tips.similarDetails)
                             }
                             Spacer()
                             BodePlot(series: [
@@ -282,6 +296,7 @@ struct SimilarView: View {
                                 BodeSeries(id: "h", label: v.name, color: Theme.gold, points: Curves.points(v.primary.data, v.primary.primaryKind, maxPoints: 120)),
                             ], fMin: 50, showLegend: false, compact: true).chartYAxis(.hidden).frame(width: 200, height: 54)
                             Button("Compare") { model.compareIds = [t.id, v.id]; model.section = .compare }
+                                .help(Tips.similarCompare)
                         }
                         .padding(.vertical, 4)
                     }
@@ -297,6 +312,7 @@ struct SimilarView: View {
 
 struct ScoreRing: View {
     var score: Int
+    var help = Tips.similarScore
     var body: some View {
         ZStack {
             Circle().stroke(.secondary.opacity(0.2), lineWidth: 4)
@@ -304,7 +320,7 @@ struct ScoreRing: View {
             Text("\(score)").font(.caption.monospacedDigit().weight(.semibold))
         }
         .frame(width: 38, height: 38)
-        .help("Similarity score (100 = identical)")
+        .help(help)
     }
 }
 
@@ -328,6 +344,7 @@ struct SoundTargetView: View {
                 }
                 Divider()
                 PickupPicker(title: "Start from", selection: $matchFrom)
+                    .help(Tips.soundTargetStartFrom)
                     .onChange(of: matchFrom) { _, id in if let v = id.flatMap({ model.library.view($0) }) { target = v.dna } }
                 DnaRadar(entries: [.init(id: "t", dna: target, color: Theme.gold)]).frame(height: 200)
             }
@@ -344,9 +361,11 @@ struct SoundTargetView: View {
                             HStack { Text(v.name).font(.headline); DnaSourceBadge(source: v.dnaSource); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
                             Text(DnaAxis.allCases.map { "\($0.label.prefix(3)) \(Int(v.dna[$0]))" }.joined(separator: "  "))
                                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                .help(Tips.soundTargetRowDna)
                         }
                         Spacer()
                         Text("Δ \(Int(r.distance))").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                            .help(Tips.soundTargetDistance)
                         Button("Open") { model.open(v.id) }.controlSize(.small)
                     }
                 }
@@ -392,14 +411,21 @@ struct LoadSimView: View {
             Form {
                 SwiftUI.Section("Guitar circuit") {
                     LabeledContent("Cable") { NumberField(value: bind(\.cablePf, base), range: 0...3000, step: 50, unit: "pF") }
+                        .help(Tips.loadSimCable)
                     LabeledContent("Volume pot") { NumberField(value: bind(\.volumeKohm, base), range: 0...1000, step: 50, unit: "kΩ", zeroNote: "none") }
+                        .help(Tips.loadSimVolumePot)
                     LabeledContent("Tone pot") { NumberField(value: bind(\.toneKohm, base), range: 0...1000, step: 50, unit: "kΩ") }
+                        .help(Tips.loadSimTonePot)
                     LabeledContent("Tone cap") { NumberField(value: bind(\.toneCapNf, base), range: 0...100, step: 1, unit: "nF", zeroNote: "none") }
+                        .help(Tips.loadSimToneCap)
                     LabeledContent("Amp input") { NumberField(value: bind(\.ampInputKohm, base), range: 100...10000, step: 100, unit: "kΩ") }
+                        .help(Tips.loadSimAmpInput)
                 }
                 SwiftUI.Section("Knobs") {
                     LabeledContent("Volume \(String(format: "%.1f", volumeKnob))") { Slider(value: $volumeKnob, in: 0...10) }.disabled(base.volumeKohm == 0)
+                        .help(Tips.loadSimVolumeKnob)
                     LabeledContent("Tone \(String(format: "%.1f", toneKnob))") { Slider(value: $toneKnob, in: 0...10) }.disabled(base.toneCapNf == 0)
+                        .help(Tips.loadSimToneKnob)
                     if toneKnob < 2 && base.toneCapNf > 0 {
                         Text("Near 0 the tone cap sits almost directly across the pickup and resonates with its inductance, so a lower, broader bump appears (the \u{201C}woman tone\u{201D} effect). This is real circuit behaviour, not a glitch.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -408,9 +434,11 @@ struct LoadSimView: View {
                 BleedSection(bleed: $bleed, showWithoutBleed: $showWithoutBleed, volumeKnob: volumeKnob, hasVolume: base.volumeKohm > 0)
                 SwiftUI.Section("Chart") {
                     Picker("Y axis", selection: $yRange) { ForEach(YRange.allCases) { Text($0.label).tag($0) } }
+                        .help(Tips.loadSimYAxis)
                 }
                 SwiftUI.Section {
                     Button("Reset to defaults from Settings") { load = nil; volumeKnob = 10; toneKnob = 10; bleed = .none }
+                        .help(Tips.loadSimReset)
                     Text("Pickups come from Compare (or the first three in the library). Curves are modelled from each pickup's measured R, L and C, so pickups captured under different loads can be compared fairly. The volume pot is modelled as an audio-taper divider with the tone circuit on its input lug.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -422,6 +450,7 @@ struct LoadSimView: View {
                 HStack {
                     PickupPicker(title: "Add pickup", selection: $adding).frame(maxWidth: 260)
                         .onChange(of: adding) { _, id in if let id { model.toggleCompare(id); adding = nil } }
+                        .help(Tips.loadSimAddPickup)
                     Spacer()
                     if bleedActive {
                         Text("Solid: with \(bleed.kind.short)" + (showWithoutBleed ? " · dashed: no bleed" : ""))
@@ -435,8 +464,8 @@ struct LoadSimView: View {
                     .frame(minHeight: 320)
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 4) {
                     GridRow {
-                        Text("Pickup"); Text("Modelled peak"); Text("Peak level")
-                        if bleedActive { Text("At 3 kHz vs no bleed") }
+                        Text("Pickup"); Text("Modelled peak").help(Tips.loadSimModelledPeak); Text("Peak level").help(Tips.loadSimPeakLevel)
+                        if bleedActive { Text("At 3 kHz vs no bleed").help(Tips.loadSimAt3k) }
                     }
                     .font(.caption).foregroundStyle(.secondary)
                     ForEach(sims, id: \.view.id) { s in
@@ -496,21 +525,28 @@ struct BleedSection: View {
             Picker("Type", selection: Binding(get: { bleed.kind }, set: { bleed = TrebleBleed.defaults($0) })) {
                 ForEach(TrebleBleed.Kind.allCases) { Text($0.label).tag($0) }
             }
+            .help(Tips.loadSimBleedType)
             if bleed.kind != .none {
                 Menu("Typical values") {
                     ForEach(TrebleBleed.presets(bleed.kind)) { p in Button(p.name) { bleed = p.bleed } }
                 }
+                .help(Tips.loadSimBleedPresets)
                 LabeledContent("Capacitor") { NumberField(value: $bleed.capPf, range: 10...10000, step: 10, unit: "pF") }
+                    .help(Tips.loadSimBleedCap)
                 if bleed.kind != .capOnly {
                     LabeledContent("Series resistor") { NumberField(value: $bleed.seriesKohm, range: 0...1000, step: 5, unit: "kΩ") }
+                        .help(Tips.loadSimBleedSeries)
                 }
                 if bleed.kind == .seriesRCParallel {
                     LabeledContent("Resistor across cap") { NumberField(value: $bleed.parallelKohm, range: 0...1000, step: 5, unit: "kΩ") }
+                        .help(Tips.loadSimBleedParallel)
                 }
                 if let fc = bleed.cornerHz {
                     LabeledContent("RC corner") { Text(Fmt.hz(fc)).monospacedDigit().foregroundStyle(.secondary) }
+                    .help(Tips.loadSimRcCorner)
                 }
                 Toggle("Also show without bleed (dashed)", isOn: $showWithoutBleed)
+                    .help(Tips.loadSimShowWithoutBleed)
                 if !hasVolume {
                     Text("Needs a volume pot.").font(.caption).foregroundStyle(.orange)
                 } else if volumeKnob >= 10 {
@@ -547,7 +583,7 @@ struct PairingView: View {
                 List(pairs) { p in
                     if let n = model.library.view(p.neck), let b = model.library.view(p.bridge) {
                         HStack(spacing: 14) {
-                            ScoreRing(score: p.score)
+                            ScoreRing(score: p.score, help: Tips.pairingScore)
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack {
                                     Text(n.name).font(.headline); Text("neck").font(.caption).foregroundStyle(.secondary)
@@ -560,7 +596,9 @@ struct PairingView: View {
                             DnaRadar(entries: [.init(id: "n", dna: n.dna, color: Theme.series(1)), .init(id: "b", dna: b.dna, color: Theme.gold)], showLabels: false)
                                 .frame(width: 56, height: 56)
                             Text(String(format: "Output %.2f×", p.outputRatio)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                .help(Tips.pairingOutputRatio)
                             Button("Compare") { model.compareIds = [n.id, b.id]; model.section = .compare }
+                                .help(Tips.pairingCompare)
                         }
                         .padding(.vertical, 4)
                     }
@@ -600,6 +638,7 @@ struct SyncLogView: View {
         .navigationTitle("Sync Log")
         .toolbar {
             Button { model.reveal(model.paths.raw) } label: { Label("Show raw files", systemImage: "folder") }
+                .help(Tips.syncLogShowRawFiles)
         }
     }
 }

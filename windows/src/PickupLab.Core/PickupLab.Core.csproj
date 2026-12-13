@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure logic, no UI: the C# counterpart of Sources/PickupLabCore. Plain net10.0 so it builds and tests on macOS too. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PickupLab.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PickupLab.Core.Tests" />
+  </ItemGroup>
+</Project>

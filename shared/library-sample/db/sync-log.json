@@ -1,0 +1,45 @@
+[
+  {
+    "at" : "2026-12-01T10:00:00.000Z",
+    "downloaded" : [
+      "G_PAF.txt",
+      "PAF_BRIDGE.txt",
+      "GIBSON_BURST2_#1.txt",
+      "SEYMOUR_-_JB.txt"
+    ],
+    "errors" : [
+
+    ],
+    "listed" : 4,
+    "message" : "4 new, 0 unchanged",
+    "newCaptures" : [
+      "6837916ddc708675",
+      "6e35e8882e734bdf",
+      "a2f869caea7e78d1",
+      "bfede4cddf474170"
+    ],
+    "ok" : true,
+    "unchanged" : 0
+  },
+  {
+    "at" : "2026-12-01T09:00:00.000Z",
+    "deleted" : [
+      "OLD.txt"
+    ],
+    "downloaded" : [
+
+    ],
+    "errors" : [
+      "timeout"
+    ],
+    "fullCheck" : true,
+    "listed" : 0,
+    "message" : "Device offline",
+    "newCaptures" : [
+
+    ],
+    "offline" : true,
+    "ok" : false,
+    "unchanged" : 0
+  }
+]

@@ -1,0 +1,51 @@
+<UserControl x:Class="PickupLab.App.Views.PairingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Neck / Bridge Pairing" Style="{StaticResource PageTitle}" Margin="20,16,20,10" />
+        <Grid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="&#xE71B;" Style="{StaticResource IconText}" FontSize="40" Foreground="{StaticResource SteelBrush}"
+                           HorizontalAlignment="Center" Margin="0,0,0,10" />
+                <TextBlock Text="No neck/bridge pairs yet" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" />
+                <TextBlock Text="Pairing needs pickups with Position set to Neck and Bridge. Set it on the pickup page (it's inferred from names like _NECK / _BRIDGE)."
+                           Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <ItemsControl ItemsSource="{Binding Rows}" Margin="20,0,20,20">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                <DockPanel>
+                                    <controls:ScoreRing DockPanel.Dock="Left" Score="{Binding Score}" Margin="0,0,14,0" VerticalAlignment="Center"
+                                                        ToolTip="{x:Static app:Tips.PairingScore}" />
+                                    <Button DockPanel.Dock="Right" Content="Compare" Command="{Binding Compare}" VerticalAlignment="Center" Margin="14,0,0,0"
+                                            ToolTip="{x:Static app:Tips.PairingCompare}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Output}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                               Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                               ToolTip="{x:Static app:Tips.PairingOutputRatio}" />
+                                    <controls:DnaRadar DockPanel.Dock="Right" Width="56" Height="56" ShowLabels="False" Entries="{Binding Radar}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Neck}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
+                                            <TextBlock Text="neck" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,8,0" />
+                                            <TextBlock Text="+" Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Bridge}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
+                                            <TextBlock Text="bridge" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

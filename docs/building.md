@@ -107,11 +107,66 @@ Sources/PickupLab/            SwiftUI app
   Views/                      library, pickup detail, bulk edit, explore, device files, settings
   Charts/                     frequency response, radar and load charts
   Report/                     report form and PDF rendering
-Tests/PickupLabCoreTests/     swift-testing suite, with sample captures in Fixtures/
+Tests/PickupLabCoreTests/     swift-testing suite, with sample captures in Fixtures/ and GoldenTests
+shared/golden/                expected results written by Swift, checked by both test suites
+shared/library-sample/        a small data folder for the Windows format round-trip tests
+windows/                      the Windows app (see below)
 Resources/                    app icon (AppIcon.png) and entitlements
 scripts/                      build-app.sh, make-icon.swift
 docs/                         user documentation
 ```
+
+## Windows app
+
+The Windows 10/11 app is a native C#/.NET 10 port in `windows/`, kept at feature parity with the Mac app
+([PARITY.md](../PARITY.md)). It shares no code with the Swift app. Instead, both read the same data folder format, and
+the golden files in `shared/golden/` pin shared behaviour such as parsing, Tone DNA, similarity, pairing, the load model,
+search and formatting.
+
+```
+windows/src/PickupLab.Core/   net10.0 class library: the port of PickupLabCore (builds and tests on macOS too)
+windows/src/PickupLab.App/    WPF app (net10.0-windows)
+windows/src/PickupLab.Reports/ PDF reports (QuestPDF), net10.0 so its tests run on macOS
+windows/tests/                xUnit tests against shared/golden and shared/library-sample
+windows/build/                build-windows.ps1: self-contained win-x64 and win-arm64 zips
+```
+
+```bash
+dotnet test windows/PickupLab.slnx                               # on macOS or Windows
+PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests         # after changing shared behaviour in Swift
+```
+
+Releases: pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`. It builds `PickupLab-Windows-x64.zip` and
+`PickupLab-Windows-arm64.zip` with `windows/build/build-windows.ps1`, waits up to an hour for the release to be created
+(by hand, with the Mac zips), then uploads the two Windows zips to it. If the release is made later than that, re-run
+the job. To build the zips on a PC: `./windows/build/build-windows.ps1 -Version x.y.z`.
+
+The WPF app builds on macOS, but it only runs on Windows. CI builds and tests it on a Windows runner. A change to
+shared behaviour has to be made in both apps, or CI fails on the golden files.
+
+## Help and tooltips
+
+The in-app help is built from these docs. `tools/HelpGen` turns `docs/*.md` and `CHANGELOG.md` into a small help
+site in `shared/help/`, with contents, search and light and dark styling. Both apps show those pages: the Mac app
+bundles them in `Contents/Resources/Help`, and the Windows app ships them in a `Help` folder next to `PickupLab.exe`.
+The pages, their order and the topics the apps open (the ? button on each page) are listed in
+`shared/help-source/topics.json`.
+
+Tooltip text is shared word for word between the apps. Each area of the app has a file in
+`shared/help-source/tooltips/` (for example `"library.searchField": "…"`). HelpGen turns them into a `Tips` constant
+for each app: `Sources/PickupLab/Generated/Help.swift` (`.help(Tips.librarySearchField)`) and
+`windows/src/PickupLab.App/Generated/Help.cs` (`ToolTip="{x:Static app:Tips.LibrarySearchField}"`). A tooltip that is
+used but not defined is a build error on both platforms.
+
+After editing a doc or a tooltip, run:
+
+```bash
+dotnet run --project tools/HelpGen          # regenerate shared/help and the Tips files
+dotnet run --project tools/HelpGen -- --check   # what CI runs: fails if anything is out of date
+```
+
+Don't edit the generated files by hand. HelpGen also fails if a help link or topic points at a heading that
+doesn't exist, so renaming a heading in the docs may mean updating `topics.json`.
 
 ## Device safety for contributors
 
@@ -119,4 +174,4 @@ The analyser has pages that reset it, upgrade its firmware and change its clock.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please run `swift test` before opening a pull request, and don't commit real customer captures, device addresses or signing details.
+Issues and pull requests are welcome. Please run `swift test` (and `dotnet test windows/PickupLab.slnx` if you changed shared behaviour or the Windows app) before opening a pull request, and don't commit real customer captures, device addresses or signing details.

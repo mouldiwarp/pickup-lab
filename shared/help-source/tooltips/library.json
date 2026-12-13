@@ -1,0 +1,17 @@
+{
+  "library.clearSearch": "Clear the search.",
+  "library.searchSyntax": "Show the search syntax: measurement comparisons such as L>5 and the fields you can use.",
+  "library.captureFilter": "Show every pickup, only pickups with a bench capture, or only pickups captured in a guitar.",
+  "library.sort": "Sort the pickups.",
+  "library.sortAscending": "Ascending (A–Z, lowest first). Click for descending.",
+  "library.sortDescending": "Descending (Z–A, highest or newest first). Click for ascending.",
+  "library.importFiles": "Add capture files from disk, for example ones copied off the Tonefinder another way.",
+  "library.cardStats": "R: DC resistance at 20 °C. L: inductance. f: loaded resonance, measured in the guitar for in-guitar captures.",
+  "library.inGuitarBadge": "Captured with the pickup installed in a guitar: always loaded, no unloaded sweep.",
+  "library.dnaEstimated": "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response.",
+  "library.dnaDevice": "Tone DNA as rated by the Tonefinder.",
+  "library.compareToggle": "Add this pickup to Compare, or take it out again.",
+  "library.reportToggle": "Add this pickup to the report, or take it out again.",
+  "library.possiblySame": "Pairs of pickups whose captures look like the same pickup measured more than once.",
+  "library.merge": "Group both captures under one pickup. Can be undone with Split on the pickup page."
+}

@@ -70,6 +70,7 @@ struct LibraryView: View {
         ToolbarItemGroup {
             PickupSortMenu(key: $sortKey, ascending: $sortAscending)
             Button { ImportPanel.run(model) } label: { Label("Import files", systemImage: "square.and.arrow.down") }
+                .help(Tips.libraryImportFiles)
         }
     }
 
@@ -79,9 +80,10 @@ struct LibraryView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Search, e.g. humbucker L>5 R<9k fres:2k-3k bright>=50 alnico", text: $query)
                     .textFieldStyle(.plain)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary) }
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary).help(Tips.libraryClearSearch) }
                 Button { showHelp.toggle() } label: { Image(systemName: "questionmark.circle") }
                     .buttonStyle(.plain)
+                    .help(Tips.librarySearchSyntax)
                     .popover(isPresented: $showHelp) { Text(Query.help).font(.system(.caption, design: .monospaced)).padding().frame(width: 420) }
             }
             .padding(8)
@@ -89,6 +91,7 @@ struct LibraryView: View {
             HStack(spacing: 10) {
                 Picker("", selection: $only) { ForEach(Filter.allCases) { Text($0.label).tag($0) } }
                     .pickerStyle(.segmented).frame(width: 230).labelsHidden()
+                    .help(Tips.libraryCaptureFilter)
                 ForEach(Self.facetFields, id: \.self) { f in
                     let label = model.library.options.lists.first { $0.id == f }?.label ?? f
                     Picker(label, selection: Binding(get: { facet[f] ?? "" }, set: { facet[f] = $0 })) {
@@ -111,6 +114,7 @@ struct LibraryView: View {
     var suggestions: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Possibly the same pickup", systemImage: "link.badge.plus").font(.headline)
+                .help(Tips.libraryPossiblySame)
             ForEach(model.library.suggestions) { s in
                 HStack {
                     Text(model.library.view(s.a)?.name ?? s.a).fontWeight(.medium)
@@ -119,7 +123,7 @@ struct LibraryView: View {
                     Text("· \(s.reason)").foregroundStyle(.secondary).font(.caption)
                     Spacer()
                     Button("Merge") { Task { await model.merge(into: s.a, from: s.b) } }
-                        .help("Group both captures under one pickup. Can be undone with Split on the pickup page.")
+                        .help(Tips.libraryMerge)
                 }
                 .font(.callout)
             }
@@ -149,6 +153,7 @@ struct PickupCard: View {
                 MiniBode(view: view).frame(height: 70)
                 DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)], showLabels: false)
                     .frame(width: 70, height: 70)
+                    .help(view.dnaSource == .estimated ? Tips.libraryDnaEstimated : Tips.libraryDnaDevice)
             }
             HStack(spacing: 12) {
                 stat("R", Fmt.ohm(c.metrics.resistance20C ?? c.metrics.resistance))
@@ -156,12 +161,13 @@ struct PickupCard: View {
                 stat(c.inGuitar ? "f in gtr" : "f loaded", Fmt.hz(c.metrics.loadedResonantHz))
                 if let highlight { stat(highlight.label, highlight.value, gold: true) }
             }
+            .help(Tips.libraryCardStats)
             HStack {
                 Text(Fmt.day(c.sortDate)).font(.caption2).foregroundStyle(.secondary)
                 DnaSourceBadge(source: view.dnaSource)
                 Spacer(minLength: 4)
-                toggle("Compare", on: model.compareIds.contains(view.id)) { model.toggleCompare(view.id) }
-                toggle("Report", on: model.reportIds.contains(view.id)) { model.toggleReport(view.id) }
+                toggle("Compare", on: model.compareIds.contains(view.id)) { model.toggleCompare(view.id) }.help(Tips.libraryCompareToggle)
+                toggle("Report", on: model.reportIds.contains(view.id)) { model.toggleReport(view.id) }.help(Tips.libraryReportToggle)
             }
         }
         .padding(12)

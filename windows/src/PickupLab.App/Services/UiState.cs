@@ -1,0 +1,57 @@
+using System.IO;
+using System.Text.Json.Serialization;
+using PickupLab.Core;
+
+namespace PickupLab.App.Services;
+
+/// Small UI preferences (the Mac app keeps these in @AppStorage). Stored next to the settings file,
+/// so a PICKUPLAB_CONFIG scratch setup keeps its own copy. Never stored in the data folder.
+public sealed class UiState
+{
+    [JsonPropertyName("librarySort")] public string LibrarySort { get; set; } = "captured";
+    [JsonPropertyName("librarySortAscending")] public bool LibrarySortAscending { get; set; }
+    [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
+    /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
+    [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
+    [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";
+    [JsonPropertyName("toneMapColour")] public string ToneMapColour { get; set; } = "pickupType";
+    /// Bulk Edit columns: order, visibility and width (the Mac's @AppStorage("bulkEditColumns")). Null = the standard layout.
+    [JsonPropertyName("bulkEditColumns")] public List<BulkEditColumnState>? BulkEditColumns { get; set; }
+    /// Where the Help window was last left (the Mac autosaves its frame). Null = centred, standard size.
+    [JsonPropertyName("helpWindow")] public WindowBounds? HelpWindow { get; set; }
+
+    static string FilePath => Path.Combine(Path.GetDirectoryName(AppConfigStore.Path) ?? ".", "ui-state.json");
+
+    public static UiState Load()
+    {
+        try { return JsonFile.Read<UiState>(FilePath) ?? new UiState(); }
+        catch (Exception) { return new UiState(); }
+    }
+
+    public void Save()
+    {
+        try { JsonFile.Write(this, FilePath); }
+        catch (Exception) { /* preferences are best-effort */ }
+    }
+}
+
+/// One Bulk Edit column as the user left it. `Id` is the column's sort key ("name", "maker", "f.turns", ...).
+public sealed class BulkEditColumnState
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("visible")] public bool Visible { get; set; } = true;
+    /// Width in device-independent pixels; null = the standard width.
+    [JsonPropertyName("width")] public double? Width { get; set; }
+    /// Position from the left (DataGrid DisplayIndex).
+    [JsonPropertyName("order")] public int Order { get; set; }
+}
+
+/// A window's position and size in device-independent pixels.
+public sealed class WindowBounds
+{
+    [JsonPropertyName("left")] public double Left { get; set; }
+    [JsonPropertyName("top")] public double Top { get; set; }
+    [JsonPropertyName("width")] public double Width { get; set; }
+    [JsonPropertyName("height")] public double Height { get; set; }
+    [JsonPropertyName("maximized")] public bool Maximized { get; set; }
+}

@@ -1,0 +1,189 @@
+<UserControl x:Class="PickupLab.App.Views.LoadSimView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource OffWhiteBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Width" Value="130" />
+        </Style>
+        <Style x:Key="Row" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="Group" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Load Simulator" Style="{StaticResource PageTitle}" Margin="20,16,20,10" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Circuit -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="20,0,8,20">
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <TextBlock Text="Guitar circuit" Style="{StaticResource SectionHeader}" />
+                            <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimCable}">
+                                <TextBlock Text="Cable" Style="{StaticResource RowLabel}" />
+                                <controls:NumberField Value="{Binding CablePf}" Minimum="0" Maximum="3000" Step="50" Unit="pF" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimVolumePot}">
+                                <TextBlock Text="Volume pot" Style="{StaticResource RowLabel}" />
+                                <controls:NumberField Value="{Binding VolumeKohm}" Minimum="0" Maximum="1000" Step="50" Unit="kΩ" ZeroNote="none" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimTonePot}">
+                                <TextBlock Text="Tone pot" Style="{StaticResource RowLabel}" />
+                                <controls:NumberField Value="{Binding ToneKohm}" Minimum="0" Maximum="1000" Step="50" Unit="kΩ" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimToneCap}">
+                                <TextBlock Text="Tone cap" Style="{StaticResource RowLabel}" />
+                                <controls:NumberField Value="{Binding ToneCapNf}" Minimum="0" Maximum="100" Step="1" Unit="nF" ZeroNote="none" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimAmpInput}">
+                                <TextBlock Text="Amp input" Style="{StaticResource RowLabel}" />
+                                <controls:NumberField Value="{Binding AmpInputKohm}" Minimum="100" Maximum="10000" Step="100" Unit="kΩ" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <TextBlock Text="Knobs" Style="{StaticResource SectionHeader}" />
+                            <DockPanel Style="{StaticResource Row}" IsEnabled="{Binding VolumeEnabled}"
+                                       ToolTip="{x:Static app:Tips.LoadSimVolumeKnob}" ToolTipService.ShowOnDisabled="True">
+                                <TextBlock Text="{Binding VolumeLabel}" Style="{StaticResource RowLabel}" />
+                                <Slider Minimum="0" Maximum="10" Value="{Binding VolumeKnob}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}" IsEnabled="{Binding ToneEnabled}"
+                                       ToolTip="{x:Static app:Tips.LoadSimToneKnob}" ToolTipService.ShowOnDisabled="True">
+                                <TextBlock Text="{Binding ToneLabel}" Style="{StaticResource RowLabel}" />
+                                <Slider Minimum="0" Maximum="10" Value="{Binding ToneKnob}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="{x:Static vm:LoadSimViewModel.WomanToneNote}" Style="{StaticResource Caption}"
+                                       Visibility="{Binding ShowWomanTone, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <TextBlock Text="Treble bleed" Style="{StaticResource SectionHeader}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Type" Style="{StaticResource RowLabel}" />
+                                <ComboBox ItemsSource="{x:Static vm:LoadSimViewModel.BleedKinds}" DisplayMemberPath="Label"
+                                          SelectedItem="{Binding BleedKind}" ToolTip="{x:Static app:Tips.LoadSimBleedType}" />
+                            </DockPanel>
+                            <StackPanel Visibility="{Binding HasBleed, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="" Style="{StaticResource RowLabel}" />
+                                    <ComboBox ItemsSource="{Binding Presets}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedPreset}"
+                                              ToolTip="{x:Static app:Tips.LoadSimBleedPresets}" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}" ToolTip="{x:Static app:Tips.LoadSimBleedCap}">
+                                    <TextBlock Text="Capacitor" Style="{StaticResource RowLabel}" />
+                                    <controls:NumberField Value="{Binding CapPf}" Minimum="10" Maximum="10000" Step="10" Unit="pF" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}" Visibility="{Binding ShowSeries, Converter={StaticResource BoolToVisibility}}"
+                                           ToolTip="{x:Static app:Tips.LoadSimBleedSeries}">
+                                    <TextBlock Text="Series resistor" Style="{StaticResource RowLabel}" />
+                                    <controls:NumberField Value="{Binding SeriesKohm}" Minimum="0" Maximum="1000" Step="5" Unit="kΩ" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}" Visibility="{Binding ShowParallel, Converter={StaticResource BoolToVisibility}}"
+                                           ToolTip="{x:Static app:Tips.LoadSimBleedParallel}">
+                                    <TextBlock Text="Resistor across cap" Style="{StaticResource RowLabel}" />
+                                    <controls:NumberField Value="{Binding ParallelKohm}" Minimum="0" Maximum="1000" Step="5" Unit="kΩ" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}" Visibility="{Binding CornerText, Converter={StaticResource NullToVisibility}}"
+                                           ToolTip="{x:Static app:Tips.LoadSimRcCorner}">
+                                    <TextBlock Text="RC corner" Style="{StaticResource RowLabel}" />
+                                    <TextBlock Text="{Binding CornerText}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource SteelBrush}"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                                <CheckBox Content="Also show without bleed (dashed)" IsChecked="{Binding ShowWithoutBleed}" Margin="0,2,0,6"
+                                          ToolTip="{x:Static app:Tips.LoadSimShowWithoutBleed}" />
+                                <TextBlock Text="Needs a volume pot." FontSize="11" Foreground="{StaticResource WarnBrush}"
+                                           Visibility="{Binding NeedsVolumeNote, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="A bleed does nothing with the volume on 10. Turn the volume down to hear it." Style="{StaticResource Caption}"
+                                           Visibility="{Binding VolumeOnTenNote, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Static vm:LoadSimViewModel.BleedFooter}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <TextBlock Text="Chart" Style="{StaticResource SectionHeader}" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Y axis" Style="{StaticResource RowLabel}" />
+                                <ComboBox ItemsSource="{x:Static vm:LoadSimViewModel.YRanges}" DisplayMemberPath="Label"
+                                          SelectedItem="{Binding YRange}" ToolTip="{x:Static app:Tips.LoadSimYAxis}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="Reset to defaults from Settings" Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                            ToolTip="{x:Static app:Tips.LoadSimReset}" />
+                    <TextBlock Text="{x:Static vm:LoadSimViewModel.Caption}" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Chart and table -->
+            <DockPanel Grid.Column="1" Margin="8,0,20,20">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding BleedLegend}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                               Visibility="{Binding BleedActive, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Add pickup" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding AddingId}" Width="240" ToolTip="{x:Static app:Tips.LoadSimAddPickup}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Results table -->
+                <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Grid.Resources>
+                        <Style x:Key="Head" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                            <Setter Property="Width" Value="150" />
+                        </Style>
+                    </Grid.Resources>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="Pickup" Style="{StaticResource Head}" Width="220" />
+                            <TextBlock Text="Modelled peak" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimModelledPeak}" />
+                            <TextBlock Text="Peak level" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimPeakLevel}" />
+                            <TextBlock Text="At 3 kHz vs no bleed" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimAt3k}"
+                                       Visibility="{Binding BleedActive, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,1">
+                                        <StackPanel Orientation="Horizontal" Width="220">
+                                            <Ellipse Width="8" Height="8" Fill="{Binding Color}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource OffWhiteBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Peak}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                        <TextBlock Text="{Binding Level}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                        <TextBlock Text="{Binding At3k}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+
+                <Border Style="{StaticResource Card}" Padding="10" MinHeight="320">
+                    <controls:ResponseChart Series="{Binding Series}" Peaks="{Binding Peaks}" YLabel="dB (modelled)"
+                                            YMin="{Binding YMin}" YMax="{Binding YMax}" ClampY="True" ShowLegend="False" />
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

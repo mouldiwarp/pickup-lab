@@ -1,0 +1,176 @@
+<UserControl x:Class="PickupLab.App.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:app="clr-namespace:PickupLab.App">
+    <DockPanel Margin="20,16,20,0">
+        <!-- Title and count -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource Secondary}" VerticalAlignment="Bottom" />
+            <TextBlock Text="Library" Style="{StaticResource PageTitle}" />
+        </DockPanel>
+
+        <!-- Search -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="Search" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                     ToolTip="{Binding QueryHelp}" VerticalContentAlignment="Center" />
+            <!-- Placeholder text while the box is empty -->
+            <TextBlock Text="{Binding SearchPlaceholder}" Style="{StaticResource Secondary}" IsHitTestVisible="False"
+                       VerticalAlignment="Center" Margin="10,0,0,0">
+                <TextBlock.Visibility>
+                    <Binding Path="Text" ElementName="Search" Converter="{StaticResource NullToVisibility}" ConverterParameter="Invert" />
+                </TextBlock.Visibility>
+            </TextBlock>
+            <Button Grid.Column="1" Content="Clear" Command="{Binding ClearQueryCommand}" Margin="6,0,0,0" ToolTip="{x:Static app:Tips.LibraryClearSearch}"
+                    Visibility="{Binding Query, Converter={StaticResource NullToVisibility}}" />
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding QueryErrors}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap"
+                   Margin="0,0,0,6" Visibility="{Binding QueryErrors, Converter={StaticResource NullToVisibility}}" />
+
+        <!-- Filters, facets and sort -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <ComboBox ItemsSource="{x:Static vm:LibraryViewModel.Filters}" DisplayMemberPath="Label"
+                      SelectedItem="{Binding Filter}" MinWidth="110" Margin="0,0,8,4" ToolTip="{x:Static app:Tips.LibraryCaptureFilter}" />
+            <ItemsControl ItemsSource="{Binding Facets}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Selected}" MinWidth="140" Margin="0,0,8,4" ToolTip="{Binding Label}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Sort" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="8,0,6,4" />
+            <ComboBox ItemsSource="{Binding SortKeys}" DisplayMemberPath="Label" SelectedItem="{Binding SortKey}"
+                      MinWidth="170" Margin="0,0,4,4" ToolTip="{x:Static app:Tips.LibrarySort}" />
+            <Button Command="{Binding ToggleSortDirectionCommand}" ToolTip="{Binding SortDirectionHelp}" Margin="0,0,0,4" Padding="8,4">
+                <TextBlock Text="{Binding SortDirectionGlyph}" Style="{StaticResource IconText}" />
+            </Button>
+        </WrapPanel>
+
+        <Grid>
+            <!-- Empty library -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="&#xE8F1;" Style="{StaticResource IconText}" FontSize="40" HorizontalAlignment="Center"
+                           Foreground="{StaticResource SteelBrush}" />
+                <TextBlock Text="No captures yet" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+
+            <!-- Card grid -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,16">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:PickupCardViewModel}">
+                            <Border x:Name="CardBorder" Style="{StaticResource Card}" Width="300" Margin="0,0,12,12" Padding="12"
+                                    Cursor="Hand" Background="{StaticResource CardBrush}">
+                                <Border.InputBindings>
+                                    <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}" />
+                                </Border.InputBindings>
+                                <StackPanel>
+                                    <!-- Name and in-guitar badge -->
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource InGuitarBadge}" VerticalAlignment="Top"
+                                                ToolTip="{x:Static app:Tips.LibraryInGuitarBadge}"
+                                                Visibility="{Binding HasInGuitar, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="IN GUITAR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource InGuitarBrush}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{StaticResource OffWhiteBrush}" ToolTip="{Binding Name}" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Secondary}" FontSize="11"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,8" />
+
+                                    <!-- Mini response curve and DNA radar -->
+                                    <DockPanel Height="70">
+                                        <Grid DockPanel.Dock="Right" Width="70" Height="70" Margin="6,0,0,0">
+                                            <Polygon Points="{Binding RadarGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
+                                            <Polygon Points="{Binding Radar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1"
+                                                     StrokeDashArray="{Binding RadarDash}" ToolTip="{Binding RadarHelp}"
+                                                     Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock Text="{Binding DnaBadge}" Style="{StaticResource Caption}" FontSize="9" TextAlignment="Center"
+                                                       VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"
+                                                       Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                        </Grid>
+                                        <Viewbox Stretch="Fill">
+                                            <Canvas Width="200" Height="70" ClipToBounds="True">
+                                                <Polyline Points="{Binding BodeUnloaded}" Stroke="{StaticResource SteelBrush}" StrokeThickness="1" StrokeDashArray="3,2" />
+                                                <Polyline Points="{Binding BodeInGuitar}" Stroke="{StaticResource InGuitarBrush}" StrokeThickness="1.2" />
+                                                <Polyline Points="{Binding BodeLoaded}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </DockPanel>
+
+                                    <!-- Key metrics -->
+                                    <Grid Margin="0,8,0,0" Background="Transparent" ToolTip="{x:Static app:Tips.LibraryCardStats}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="R" Style="{StaticResource Caption}" />
+                                            <TextBlock Text="{Binding R}" FontFamily="{StaticResource MonoFont}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="L" Style="{StaticResource Caption}" />
+                                            <TextBlock Text="{Binding L}" FontFamily="{StaticResource MonoFont}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding FLabel}" Style="{StaticResource Caption}" />
+                                            <TextBlock Text="{Binding F}" FontFamily="{StaticResource MonoFont}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <!-- The sort key's value, when it isn't one of the three above -->
+                                    <TextBlock Margin="0,4,0,0" Foreground="{StaticResource GoldBrush}" FontSize="11"
+                                               Visibility="{Binding HighlightLabel, Converter={StaticResource NullToVisibility}}">
+                                        <Run Text="{Binding HighlightLabel, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding HighlightValue, Mode=OneWay}" />
+                                    </TextBlock>
+
+                                    <!-- Date and selection toggles -->
+                                    <DockPanel Margin="0,8,0,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <ToggleButton IsChecked="{Binding InCompare, Mode=OneWay}" Command="{Binding ToggleCompareCommand}"
+                                                          ToolTip="{x:Static app:Tips.LibraryCompareToggle}" Padding="6,2" Margin="4,0,0,0">
+                                                <TextBlock Text="&#xE9D5;" Style="{StaticResource IconText}" FontSize="12" />
+                                            </ToggleButton>
+                                            <ToggleButton IsChecked="{Binding InReport, Mode=OneWay}" Command="{Binding ToggleReportCommand}"
+                                                          ToolTip="{x:Static app:Tips.LibraryReportToggle}" Padding="6,2" Margin="4,0,0,0">
+                                                <TextBlock Text="&#xE8A5;" Style="{StaticResource IconText}" FontSize="12" />
+                                            </ToggleButton>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Day}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <!-- Only measured in a guitar: amber outline -->
+                                <DataTrigger Binding="{Binding InGuitarOnly}" Value="True">
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource InGuitarBrush}" />
+                                </DataTrigger>
+                                <Trigger SourceName="CardBorder" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+                                </Trigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -44,6 +44,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$EXEC"
 
+# The Help window's pages (built from docs/ by tools/HelpGen). Copied before signing so the seal covers them.
+[[ -f shared/help/index.html ]] || { echo "shared/help is missing: run dotnet run --project tools/HelpGen"; exit 1; }
+cp -R shared/help "$APP/Contents/Resources/Help"
+
 ICON_KEY=""
 if [[ -f "$ICON" ]]; then
   echo "==> Making icon from $ICON"

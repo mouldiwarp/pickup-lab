@@ -1,0 +1,73 @@
+<UserControl x:Class="PickupLab.App.Views.MaintenanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:app="clr-namespace:PickupLab.App">
+    <UserControl.Resources>
+        <Style x:Key="Group" TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,8,6" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8">
+            <GroupBox Header="Data" Style="{StaticResource Group}">
+                <StackPanel>
+                    <WrapPanel IsEnabled="{Binding Backups.Busy, Converter={StaticResource InverseBool}}">
+                        <Button Content="Import capture files…" Command="{Binding ImportFilesCommand}" Style="{StaticResource Action}"
+                                ToolTip="{x:Static app:Tips.SettingsImportCaptures}" ToolTipService.ShowOnDisabled="True" />
+                        <Button Content="Rebuild library from raw files…" Command="{Binding RebuildCommand}" Style="{StaticResource Action}"
+                                ToolTip="{x:Static app:Tips.SettingsRebuildLibrary}" ToolTipService.ShowOnDisabled="True" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding DataHelp}" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Backup files" Style="{StaticResource Group}">
+                <StackPanel>
+                    <WrapPanel>
+                        <Button Content="Export backup…" Command="{Binding ExportBackupCommand}" Style="{StaticResource Action}"
+                                ToolTip="{x:Static app:Tips.SettingsExportBackup}" ToolTipService.ShowOnDisabled="True"
+                                IsEnabled="{Binding Backups.Busy, Converter={StaticResource InverseBool}}" />
+                        <Button Content="Import backup…" Command="{Binding ImportBackupCommand}" Style="{StaticResource Action}"
+                                ToolTip="{x:Static app:Tips.SettingsImportBackup}" ToolTipService.ShowOnDisabled="True"
+                                IsEnabled="{Binding Backups.Busy, Converter={StaticResource InverseBool}}" />
+                        <ProgressBar IsIndeterminate="True" Width="60" Height="6" VerticalAlignment="Center" Margin="0,0,0,6"
+                                     Visibility="{Binding Backups.Busy, Converter={StaticResource BoolToVisibility}}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding BackupHelp}" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Automatic snapshots" Style="{StaticResource Group}">
+                <StackPanel>
+                    <TextBlock Text="No backups yet" Style="{StaticResource Secondary}" Margin="0,0,0,6"
+                               Visibility="{Binding HasSnapshots, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    <ItemsControl ItemsSource="{Binding Snapshots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:SnapshotRow}">
+                                <DockPanel Margin="0,2,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Restore…" Padding="8,1" VerticalAlignment="Center"
+                                            ToolTip="{x:Static app:Tips.SettingsRestoreSnapshot}" ToolTipService.ShowOnDisabled="True"
+                                            Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            IsEnabled="{Binding DataContext.Backups.Busy, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBool}}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource MonoFont}" />
+                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Show backups folder" Command="{Binding ShowBackupsFolderCommand}" Style="{StaticResource Action}" Margin="0,6,0,0" />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

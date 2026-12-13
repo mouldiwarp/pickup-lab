@@ -1,0 +1,150 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PickupLab.App.Services;
+
+namespace PickupLab.App.ViewModels;
+
+public sealed record FilterChoice(string Id, string Label);
+
+/// A dropdown that narrows the grid to one value of a construction field ("Any pickup type", "Humbucker", ...).
+public sealed partial class FacetViewModel(string fieldId, string label, Action changed) : ObservableObject
+{
+    public string FieldId { get; } = fieldId;
+    public string Label { get; } = label;
+    public string AnyLabel => "Any " + Label.ToLowerInvariant();
+    public ObservableCollection<ChoiceItem> Choices { get; } = [];
+    /// "" = any.
+    [ObservableProperty] private string? _selected = "";
+    partial void OnSelectedChanged(string? value) => changed();
+}
+
+/// The Library page: searchable, sortable grid of active pickups (LibraryView.swift).
+public sealed partial class LibraryViewModel : PageViewModel
+{
+    public static readonly string[] FacetFields = ["pickupType", "position", "magnetType", "wireAWG"];
+    public static readonly IReadOnlyList<FilterChoice> Filters =
+        [new("all", "All"), new("bench", "Bench"), new("inGuitar", "In guitar")];
+
+    [ObservableProperty] private string _query = "";
+    [ObservableProperty] private FilterChoice _filter = Filters[0];
+    [ObservableProperty] private PickupSortKey _sortKey;
+    [ObservableProperty] private bool _sortAscending;
+    [ObservableProperty] private string? _queryErrors;
+    [ObservableProperty] private string _countText = "";
+    [ObservableProperty] private IReadOnlyList<PickupCardViewModel> _cards = [];
+
+    public IReadOnlyList<PickupSortKey> SortKeys => PickupSortKey.All;
+    public ObservableCollection<FacetViewModel> Facets { get; } = [];
+    public string QueryHelp => PickupLab.Core.Query.Help;
+    public string SearchPlaceholder => "Search, e.g. humbucker L>5 R<9k fres:2k-3k bright>=50 alnico";
+
+    public bool IsEmpty => App.Library.Views.Count == 0;
+    public string EmptyMessage => App.DeviceConfigured
+        ? "Press Sync now to download captures from the Tonefinder."
+        : "Set the Tonefinder's address in Settings > Device.";
+    public string SortDirectionGlyph => SortAscending ? "" : ""; // Up / Down arrows
+    public string SortDirectionHelp => SortAscending ? Tips.LibrarySortAscending : Tips.LibrarySortDescending;
+
+    bool _ready;
+
+    public LibraryViewModel(AppViewModel app) : base(app, AppSection.Library)
+    {
+        _sortKey = PickupSortKey.Find(app.Ui.LibrarySort);
+        _sortAscending = app.Ui.LibrarySortAscending;
+        app.SelectionsChanged += (_, _) => { foreach (var c in Cards) c.RefreshSelection(); };
+        BuildFacets();
+        _ready = true;
+        Refresh();
+    }
+
+    public override void OnLibraryChanged()
+    {
+        _ready = false;
+        BuildFacets();
+        _ready = true;
+        Refresh();
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyMessage));
+    }
+
+    public override void OnShown()
+    {
+        OnPropertyChanged(nameof(EmptyMessage));
+        foreach (var c in Cards) c.RefreshSelection();
+    }
+
+    void BuildFacets()
+    {
+        var previous = Facets.ToDictionary(f => f.FieldId, f => f.Selected ?? "");
+        Facets.Clear();
+        foreach (var id in FacetFields)
+        {
+            var label = App.Library.Options.Lists.FirstOrDefault(l => l.Id == id)?.Label ?? id;
+            var f = new FacetViewModel(id, label, Refresh);
+            f.Choices.Add(new ChoiceItem("", f.AnyLabel));
+            foreach (var v in App.Library.Values(id)) f.Choices.Add(new ChoiceItem(v, v));
+            var prev = previous.GetValueOrDefault(id) ?? "";
+            f.Selected = f.Choices.Any(c => c.Value == prev) ? prev : "";
+            Facets.Add(f);
+        }
+    }
+
+    partial void OnQueryChanged(string value) => Refresh();
+    partial void OnFilterChanged(FilterChoice value) => Refresh();
+
+    partial void OnSortKeyChanged(PickupSortKey value)
+    {
+        // Picking a key sorts the natural way for it (newest / highest first for dates and measurements).
+        SortAscending = !value.DescendingByDefault;
+        SaveSort();
+        Refresh();
+    }
+
+    partial void OnSortAscendingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SortDirectionGlyph));
+        OnPropertyChanged(nameof(SortDirectionHelp));
+        SaveSort();
+        Refresh();
+    }
+
+    void SaveSort()
+    {
+        if (!_ready) return;
+        App.Ui.LibrarySort = SortKey.Id;
+        App.Ui.LibrarySortAscending = SortAscending;
+        App.Ui.Save();
+    }
+
+    [RelayCommand]
+    void ToggleSortDirection() => SortAscending = !SortAscending;
+
+    [RelayCommand]
+    void ClearQuery() => Query = "";
+
+    [RelayCommand]
+    void Open(PickupCardViewModel? card)
+    {
+        if (card is not null) App.OpenPickup(card.Id);
+    }
+
+    void Refresh()
+    {
+        if (!_ready) return;
+        var (pred, errors) = PickupLab.Core.Query.Compile(Query);
+        QueryErrors = errors.Count == 0 ? null : string.Join(" · ", errors);
+        var facets = Facets.Where(f => !string.IsNullOrEmpty(f.Selected)).ToList();
+        var filtered = App.Library.Views.Where(v =>
+        {
+            if (Filter.Id == "bench" && !v.HasBench) return false;
+            if (Filter.Id == "inGuitar" && !v.HasInGuitar) return false;
+            foreach (var f in facets) if (v.Field(f.FieldId) != f.Selected) return false;
+            return pred(v);
+        });
+        var sorted = PickupSorting.Sorted(filtered, SortKey.Id, SortAscending);
+        var range = App.Library.ResponseRange;
+        Cards = sorted.Select(v => new PickupCardViewModel(App, v, SortKey, range)).ToList();
+        CountText = $"{Cards.Count} of {App.Library.Views.Count}";
+    }
+}

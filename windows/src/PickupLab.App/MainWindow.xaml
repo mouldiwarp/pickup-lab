@@ -1,0 +1,224 @@
+<Window x:Class="PickupLab.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+        xmlns:views="clr-namespace:PickupLab.App.Views"
+        xmlns:app="clr-namespace:PickupLab.App"
+        xmlns:services="clr-namespace:PickupLab.App.Services"
+        Title="Pickup Lab" Width="1280" Height="820" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ObsidianBrush}">
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding ExportBackupCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding ImportCaptureFilesCommand}" />
+        <!-- F1: help for the page showing (the Mac's Help > Help for This Page) -->
+        <KeyBinding Key="F1" Command="{Binding HelpForPageCommand}" />
+    </Window.InputBindings>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Background photo (Settings > Reports > Window background) behind everything -->
+        <Image Grid.ColumnSpan="2" Source="{Binding BackgroundImage}" Stretch="UniformToFill" Opacity="{Binding BackgroundOpacity}"
+               IsHitTestVisible="False" Visibility="{Binding BackgroundImage, Converter={StaticResource NullToVisibility}}" />
+        <!-- Soft gold glow, as on the Mac -->
+        <Rectangle Grid.ColumnSpan="2" IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <RadialGradientBrush Center="0.85,0" GradientOrigin="0.85,0" RadiusX="0.6" RadiusY="0.7">
+                    <GradientStop Color="#22C5A059" Offset="0" />
+                    <GradientStop Color="#00C5A059" Offset="1" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- App name -->
+                <StackPanel DockPanel.Dock="Top" Margin="16,16,16,10">
+                    <TextBlock Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                    <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
+                </StackPanel>
+
+                <!-- Status panel and settings -->
+                <Border DockPanel.Dock="Bottom" Margin="10" Padding="10" Background="{StaticResource PanelBrush}" CornerRadius="6">
+                    <StackPanel>
+                        <DockPanel>
+                            <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                                     Fill="{Binding StatusState, Converter={StaticResource StatusBrush}}" ToolTip="{x:Static app:Tips.SidebarStatusLight}" />
+                            <Button DockPanel.Dock="Right" Command="{Binding EditDeviceAddressCommand}" ToolTip="{x:Static app:Tips.SidebarEditAddress}"
+                                    Padding="4,1" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource IconText}" FontSize="11" />
+                            </Button>
+                            <TextBlock Text="{Binding DeviceAddressText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceAddressText}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding LastSyncText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                   Visibility="{Binding LastSyncText, Converter={StaticResource NullToVisibility}}" />
+                        <Button Command="{Binding ShowUpdatesCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
+                                Background="Transparent" BorderThickness="0" ToolTip="{x:Static app:Tips.SidebarUpdatesWaiting}"
+                                Visibility="{Binding PendingUpdatesText, Converter={StaticResource NullToVisibility}}">
+                            <TextBlock Text="{Binding PendingUpdatesText}" Foreground="{StaticResource WarnBrush}" FontSize="11" />
+                        </Button>
+                        <Button Command="{Binding SyncCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                ToolTip="{x:Static app:Tips.SidebarSyncNow}" ToolTipService.ShowOnDisabled="True"
+                                Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE895;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                                <TextBlock Text="Sync now" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Set up device…" Command="{Binding EditDeviceAddressCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                ToolTip="{x:Static app:Tips.SidebarSetUpDevice}"
+                                Visibility="{Binding DeviceConfigured, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Command="{Binding OpenSettingsCommand}" ToolTip="{x:Static app:Tips.SidebarSettingsWindows}"
+                                    Padding="4,1" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
+                            </Button>
+                            <!-- Help menu: the same items, in the same order, as the Mac's Help menu -->
+                            <Button DockPanel.Dock="Right" Click="HelpMenu_Click" ToolTip="{x:Static app:Tips.HelpMenuButton}"
+                                    AutomationProperties.Name="Help" Padding="4,1" Margin="0,0,2,0" Background="Transparent" BorderThickness="0">
+                                <TextBlock Text="&#xE897;" Style="{StaticResource IconText}" />
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Pickup Lab Help" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.Contents}" />
+                                        <MenuItem Header="Help for This Page" Command="{Binding HelpForPageCommand}" InputGestureText="F1" />
+                                        <Separator />
+                                        <MenuItem Header="Search Help…" Command="{Binding SearchHelpCommand}" />
+                                        <MenuItem Header="Release Notes" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.ReleaseNotes}" />
+                                        <MenuItem Header="Troubleshooting" Command="{Binding OpenHelpCommand}" CommandParameter="{x:Static app:HelpTopics.Troubleshooting}" />
+                                        <Separator />
+                                        <MenuItem Header="Online Documentation" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.OnlineDocs}" />
+                                        <MenuItem Header="Report a Problem…" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.ReportProblem}" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            <TextBlock Text="{Binding CaptureCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0"
+                                   ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Sections -->
+                <ListBox ItemsSource="{Binding SidebarItems}" SelectedItem="{Binding SelectedSidebarItem}"
+                         Background="Transparent" BorderThickness="0" Margin="6,0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Padding" Value="8,5" />
+                            <Style.Triggers>
+                                <!-- Group headers can't be selected -->
+                                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                    <Setter Property="Margin" Value="0,10,0,0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:SidebarItem}">
+                            <Grid>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" FontWeight="SemiBold"
+                                           Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}}" />
+                                <DockPanel Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" Width="22" Foreground="{StaticResource GoldBrush}" />
+                                    <Border DockPanel.Dock="Right" Background="{StaticResource GoldTintBrush}" CornerRadius="7" Padding="6,0"
+                                            Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}">
+                                        <TextBlock Text="{Binding Badge}" FontSize="11" Foreground="{StaticResource GoldBrush}" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <DockPanel Grid.Column="1">
+            <!-- One ? for every page: the section's help, or the pickup page's (the Mac's toolbar ? button) -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,4,12,0">
+                <Button DockPanel.Dock="Right" Command="{Binding HelpForPageCommand}" ToolTip="{x:Static app:Tips.HelpPageButton}"
+                        AutomationProperties.Name="Help for this page" Padding="4,2" Background="Transparent" BorderThickness="0">
+                    <TextBlock Text="&#xE9CE;" Style="{StaticResource IconText}" FontSize="15" />
+                </Button>
+                <Border />
+            </DockPanel>
+            <!-- The data folder couldn't be read: say so, don't crash -->
+            <Border DockPanel.Dock="Top" Background="#33E0736A" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="0,0,0,1" Padding="16,8"
+                    Visibility="{Binding LoadError, Converter={StaticResource NullToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Settings…" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Data folder problem" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+                        <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ContentControl Content="{Binding CurrentPage}" Focusable="False">
+                <ContentControl.Resources>
+                    <!-- One DataTemplate per page view model (see PageViewModel for how to add a section). -->
+                    <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+                        <views:LibraryView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
+                        <views:PickupDetailView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:CompareViewModel}">
+                        <views:CompareView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ToneMapViewModel}">
+                        <views:ToneMapView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SimilarViewModel}">
+                        <views:SimilarView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SoundTargetViewModel}">
+                        <views:SoundTargetView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:LoadSimViewModel}">
+                        <views:LoadSimView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PairingViewModel}">
+                        <views:PairingView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:BulkEditViewModel}">
+                        <views:BulkEditView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SyncLogViewModel}">
+                        <views:SyncLogView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:HiddenArchivedViewModel}">
+                        <views:HiddenArchivedView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:DeviceFilesViewModel}">
+                        <views:DeviceFilesView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:UpdatesViewModel}">
+                        <views:UpdatesView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+                        <views:ReportsView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
+                        <views:PlaceholderView />
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+        </DockPanel>
+
+        <!-- Toast -->
+        <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Padding="14,8"
+                CornerRadius="16" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                IsHitTestVisible="False" Visibility="{Binding Toast, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding Toast}" Foreground="{StaticResource OffWhiteBrush}" />
+        </Border>
+    </Grid>
+</Window>

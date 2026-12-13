@@ -1,0 +1,46 @@
+<Window x:Class="PickupLab.App.Views.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:PickupLab.App"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Pickup Lab Help" Width="920" Height="720" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ObsidianBrush}">
+    <Window.Resources>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Toolbar: Back, Forward, Contents ... Open in Browser (the Mac's Help window toolbar) -->
+        <Border DockPanel.Dock="Top" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <Button x:Name="BrowserButton" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Margin="0"
+                        Click="OpenInBrowser_Click" ToolTip="{x:Static app:Tips.HelpOpenInBrowser}" AutomationProperties.Name="Open in Browser">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE774;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                        <TextBlock Text="Open in Browser" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="BackButton" Style="{StaticResource ToolButton}" Click="Back_Click" IsEnabled="False"
+                            ToolTip="{x:Static app:Tips.HelpBack}" AutomationProperties.Name="Back">
+                        <TextBlock Text="&#xE72B;" Style="{StaticResource IconText}" />
+                    </Button>
+                    <Button x:Name="ForwardButton" Style="{StaticResource ToolButton}" Click="Forward_Click" IsEnabled="False"
+                            ToolTip="{x:Static app:Tips.HelpForward}" AutomationProperties.Name="Forward">
+                        <TextBlock Text="&#xE72A;" Style="{StaticResource IconText}" />
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="Home_Click"
+                            ToolTip="{x:Static app:Tips.HelpHome}" AutomationProperties.Name="Contents">
+                        <TextBlock Text="&#xE80F;" Style="{StaticResource IconText}" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <wv2:WebView2 x:Name="Web" />
+    </DockPanel>
+</Window>

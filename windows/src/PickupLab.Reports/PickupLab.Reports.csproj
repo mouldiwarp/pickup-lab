@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The printed PDF report (QuestPDF, charts drawn with ScottPlot/SkiaSharp). No WPF, so it builds and is tested on macOS too. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PickupLab.Reports</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PickupLab.Core/PickupLab.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+  </ItemGroup>
+</Project>

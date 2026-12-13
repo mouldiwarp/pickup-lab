@@ -1,0 +1,52 @@
+{
+  "_comment": "Help pages in contents order, and the topics the apps open (page#anchor, GitHub-style anchors). Keys that match a sidebar Section rawValue are opened by that page's ? button. tools/HelpGen checks every anchor exists.",
+  "pages": [
+    { "source": "docs/README.md", "file": "index.html", "title": "Contents" },
+    { "source": "docs/getting-started.md", "file": "getting-started.html", "title": "Getting started" },
+    { "source": "docs/user-guide.md", "file": "user-guide.html", "title": "User guide" },
+    { "source": "docs/device-and-sync.md", "file": "device-and-sync.html", "title": "Device and sync" },
+    { "source": "docs/load-simulator.md", "file": "load-simulator.html", "title": "Load Simulator" },
+    { "source": "docs/settings.md", "file": "settings.html", "title": "Settings reference" },
+    { "source": "docs/data-and-files.md", "file": "data-and-files.html", "title": "Data and files" },
+    { "source": "docs/troubleshooting.md", "file": "troubleshooting.html", "title": "Troubleshooting" },
+    { "source": "docs/windows.md", "file": "windows.html", "title": "Windows (preview)" },
+    { "source": "CHANGELOG.md", "file": "changelog.html", "title": "Release notes" }
+  ],
+  "online": {
+    "_comment": "Files linked from the docs that are not help pages open on GitHub.",
+    "base": "https://github.com/mouldiwarp/pickup-lab-mac/blob/main/"
+  },
+  "topics": {
+    "contents": "index.html",
+    "library": "user-guide.html#library",
+    "search": "user-guide.html#search-and-queries",
+    "pickup": "user-guide.html#pickup-details",
+    "bulkEdit": "user-guide.html#bulk-edit",
+    "compare": "user-guide.html#compare",
+    "toneMap": "user-guide.html#tone-map",
+    "similar": "user-guide.html#find-similar",
+    "soundTarget": "user-guide.html#sound-target",
+    "loadSim": "load-simulator.html",
+    "pairing": "user-guide.html#neck--bridge-pairing",
+    "reports": "user-guide.html#reports",
+    "syncLog": "user-guide.html#sync-log",
+    "hidden": "user-guide.html#hide-archive-and-delete",
+    "deviceFiles": "user-guide.html#device-files",
+    "updates": "user-guide.html#updates",
+    "toneDna": "user-guide.html#tone-dna",
+    "backups": "user-guide.html#backup-files",
+    "deviceStatus": "device-and-sync.html#the-status-panel",
+    "sync": "device-and-sync.html",
+    "settings": "settings.html",
+    "settingsStorage": "settings.html#storage",
+    "settingsDevice": "settings.html#device",
+    "settingsCaptures": "settings.html#captures",
+    "settingsReports": "settings.html#reports",
+    "settingsLoadModel": "settings.html#load-model",
+    "settingsDropdowns": "settings.html#dropdowns",
+    "settingsMaintenance": "settings.html#maintenance",
+    "troubleshooting": "troubleshooting.html",
+    "releaseNotes": "changelog.html",
+    "windows": "windows.html"
+  }
+}

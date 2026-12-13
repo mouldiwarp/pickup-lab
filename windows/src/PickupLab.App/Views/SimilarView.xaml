@@ -1,0 +1,65 @@
+<UserControl x:Class="PickupLab.App.Views.SimilarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="20,16,20,10">
+            <StackPanel>
+                <TextBlock Text="Find Similar" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
+                <WrapPanel>
+                    <TextBlock Text="Closest to" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding TargetId}" Width="300" Margin="0,0,16,0"
+                              ToolTip="{x:Static app:Tips.SimilarReference}" />
+                    <CheckBox Content="Include in-guitar captures" IsChecked="{Binding IncludeInGuitar}" VerticalAlignment="Center"
+                              ToolTip="{x:Static app:Tips.SimilarIncludeInGuitar}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
+                        Visibility="{Binding HasTarget, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <TextBlock Text="&#xE721;" Style="{StaticResource IconText}" FontSize="40" Foreground="{StaticResource SteelBrush}"
+                           HorizontalAlignment="Center" Margin="0,0,0,10" />
+                <TextBlock Text="Pick a pickup" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" />
+                <TextBlock Text="Ranks every other pickup by how close its loaded response, measurements and Tone DNA are."
+                           Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding HasTarget, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Rows}" Margin="20,0,20,20">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Rank}" Width="26" FontSize="16" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource SteelBrush}" />
+                                    <controls:ScoreRing DockPanel.Dock="Left" Score="{Binding Score}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                                    <Button DockPanel.Dock="Right" Content="Compare" Command="{Binding Compare}" VerticalAlignment="Center"
+                                            Margin="14,0,0,0" ToolTip="{x:Static app:Tips.SimilarCompare}" />
+                                    <controls:ResponseChart DockPanel.Dock="Right" Width="200" Height="54" Compact="True" FMin="50"
+                                                            ShowLegend="False" Series="{Binding Mini}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource OffWhiteBrush}" />
+                                            <Border Style="{StaticResource InGuitarBadge}" Margin="8,0,0,0"
+                                                    Visibility="{Binding InGuitar, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="IN GUITAR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource InGuitarBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Caption}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                                   ToolTip="{x:Static app:Tips.SimilarDetails}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

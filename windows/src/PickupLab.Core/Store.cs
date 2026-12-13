@@ -1,0 +1,756 @@
+// C# counterpart of Sources/PickupLabCore/Store.swift (the Store actor). The static helpers (`Sync`) are in Sync.cs,
+// and backup files (export / open / merge) in BackupArchive.cs.
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace PickupLab.Core;
+
+public sealed class SyncOptions
+{
+    /// Background polls set this so checks that find nothing new (or a device that's switched off)
+    /// don't fill the sync log.
+    public bool Quiet { get; set; }
+    /// Download every file and compare checksums, instead of only files whose size changed.
+    public bool FullCheck { get; set; }
+    /// Hold changed copies of existing captures for the user to accept (true) or import them straight away (false).
+    public bool AskBeforeUpdating { get; set; } = true;
+    public int DelayBetweenDownloadsMs { get; set; }
+    public InGuitarRule InGuitar { get; set; } = new();
+}
+
+/// Moves a file to the Recycle Bin (Windows) or Trash. Core has no platform API for this,
+/// so the app supplies one; it should throw if the file couldn't be moved.
+public interface ITrash
+{
+    void MoveToTrash(string path);
+}
+
+/// The default when no app-supplied trash is set: refuses, so nothing is ever deleted permanently
+/// (the Swift app has no permanent-delete fallback either).
+public sealed class NoTrash : ITrash
+{
+    public static readonly NoTrash Instance = new();
+    public void MoveToTrash(string path) => throw new NotSupportedException("Moving files to the Recycle Bin isn't available here.");
+}
+
+public sealed class StoreException(string message) : Exception(message)
+{
+    public static StoreException StagedFileChanged(string f) =>
+        new($"The waiting copy of {f} has changed on disk since it was downloaded, so it wasn't applied.");
+}
+
+/// All file-backed data. Every method holds one lock, so syncs and edits never interleave writes
+/// (Swift: an actor; like the actor, the async methods release it while waiting on the device).
+/// JSON formats match the Mac app exactly, so either can open the same folder.
+public sealed partial class Store
+{
+    readonly Lock _gate = new();
+
+    public DataPaths Paths { get; }
+    public int BackupsToKeep { get; private set; }
+    /// Used by DeleteFromLibrary(trashRaw: true). The Windows app sets a Recycle Bin implementation.
+    public ITrash Trash { get; set; } = NoTrash.Instance;
+    /// Pause after each device delete (the ESP32 handles one connection at a time).
+    internal int DeleteDelayMs { get; set; } = 400;
+
+    public Store(DataPaths paths, int backupsToKeep = 20)
+    {
+        Paths = paths;
+        BackupsToKeep = backupsToKeep;
+    }
+
+    public void SetBackupsToKeep(int n) { lock (_gate) BackupsToKeep = Math.Max(1, n); }
+
+    // MARK: Load / save
+
+    public CapturesDb LoadCaptures() { lock (_gate) return JsonFile.Read<CapturesDb>(Paths.Captures) ?? new CapturesDb(); }
+    public void SaveCaptures(CapturesDb db) { lock (_gate) JsonFile.Write(db, Paths.Captures); }
+
+    public PickupsDb LoadPickups() { lock (_gate) return JsonFile.Read<PickupsDb>(Paths.Pickups) ?? new PickupsDb(); }
+    public void SavePickups(PickupsDb db) { lock (_gate) JsonFile.Write(db, Paths.Pickups); }
+
+    public OptionsConfig LoadOptions()
+    {
+        lock (_gate)
+        {
+            if (JsonFile.Read<OptionsConfig>(Paths.Options) is { } o) return o;
+            var d = Options.Defaults;
+            JsonFile.Write(d, Paths.Options);
+            return d;
+        }
+    }
+
+    public void SaveOptions(OptionsConfig o)
+    {
+        lock (_gate)
+        {
+            Snapshot("before options edit");
+            JsonFile.Write(o, Paths.Options);
+        }
+    }
+
+    public List<SyncLogEntry> LoadSyncLog() { lock (_gate) return JsonFile.Read<List<SyncLogEntry>>(Paths.SyncLog) ?? []; }
+
+    internal void AppendSyncLog(SyncLogEntry e)
+    {
+        lock (_gate)
+        {
+            var log = LoadSyncLog();
+            log.Insert(0, e);
+            JsonFile.Write(log.Take(200).ToList(), Paths.SyncLog);
+        }
+    }
+
+    // MARK: Pickup edits
+
+    /// Hide, archive or restore pickups. Captures and raw files are untouched.
+    public void SetStatus(PickupStatus status, IReadOnlyCollection<string> ids)
+    {
+        lock (_gate)
+        {
+            var db = LoadPickups();
+            var set = ids.ToHashSet();
+            if (!db.Pickups.Any(p => set.Contains(p.Id))) return;
+            Snapshot($"before marking {ids.Count} pickup(s) {StatusRaw(status)}");
+            var now = Iso.Now();
+            foreach (var p in db.Pickups.Where(p => set.Contains(p.Id)))
+            {
+                p.Status = status == PickupStatus.Active ? null : status;
+                p.UpdatedAt = now;
+            }
+            SavePickups(db);
+        }
+    }
+
+    static string StatusRaw(PickupStatus s) => s.ToString().ToLowerInvariant();
+
+    /// Permanently removes pickups and their captures from the library. A backup snapshot is taken first,
+    /// so Settings > Maintenance > Restore can undo it. Raw files are kept unless `trashRaw` is set, in which
+    /// case they are moved to the Recycle Bin via `Trash` (still recoverable). Deleted captures are remembered so a later
+    /// sync or rebuild doesn't bring them back. Nothing on the device is touched.
+    public (int Pickups, int Captures, int RawTrashed) DeleteFromLibrary(IReadOnlyCollection<string> ids, bool trashRaw = false)
+    {
+        lock (_gate)
+        {
+            var picks = LoadPickups();
+            var caps = LoadCaptures();
+            var set = ids.ToHashSet();
+            var gone = picks.Pickups.Where(p => set.Contains(p.Id)).ToList();
+            if (gone.Count == 0) return (0, 0, 0);
+            Snapshot($"before deleting {gone.Count} pickup(s) from the library");
+            var capIds = gone.SelectMany(p => p.CaptureIds).ToHashSet();
+            capIds.UnionWith(caps.Captures.Where(c => set.Contains(c.PickupId)).Select(c => c.Id));
+            var trashed = 0;
+            if (trashRaw)
+            {
+                foreach (var c in caps.Captures.Where(c => capIds.Contains(c.Id)))
+                {
+                    var u = Paths.RawFile(c.RawPath);
+                    // Another capture can share a raw file only if it has the same hash, i.e. the same id, so this is safe.
+                    if (!File.Exists(u)) continue;
+                    try { Trash.MoveToTrash(u); trashed++; } catch { }
+                }
+            }
+            caps.Captures.RemoveAll(c => capIds.Contains(c.Id));
+            caps.DeletedIds = (caps.DeletedIds ?? []).Union(capIds).Distinct().Order(StringComparer.Ordinal).ToList();
+            picks.Pickups.RemoveAll(p => set.Contains(p.Id));
+            SaveCaptures(caps);
+            SavePickups(picks);
+            return (gone.Count, capIds.Count, trashed);
+        }
+    }
+
+    /// True when the device file `name` of `size` bytes has a byte-identical copy in the raw folder.
+    public bool HasVerifiedBackup(string name, int size)
+    {
+        lock (_gate)
+        {
+            CapturesDb db;
+            try { db = LoadCaptures(); } catch { return false; }
+            if (!db.Index.TryGetValue(name, out var entry) || entry.Size != size) return false;
+            var cap = db.Captures.FirstOrDefault(c => c.Id == entry.CaptureId);
+            if (cap is null) return false;
+            byte[] data;
+            try { data = File.ReadAllBytes(Paths.RawFile(cap.RawPath)); } catch { return false; }
+            return data.Length == size && Sync.Sha256(data) == cap.Sha256;
+        }
+    }
+
+    /// Deletes files from the device, one at a time, but only those with a verified local backup.
+    /// Re-lists the device afterwards to confirm each file is gone. Local records are not changed.
+    public async Task<List<DeviceDeleteResult>> DeleteFromDeviceAsync(IReadOnlyList<DeviceFile> files, IDeletingDeviceSource device,
+                                                                      CancellationToken ct = default)
+    {
+        var out_ = new List<DeviceDeleteResult>();
+        foreach (var f in files)
+        {
+            if (!HasVerifiedBackup(f.Name, f.Size))
+            {
+                out_.Add(new(f.Name, false, "Skipped: no verified local backup. Sync first."));
+                continue;
+            }
+            try
+            {
+                await device.DeleteFileAsync(f.Name, ct);
+                out_.Add(new(f.Name, true, "Deleted"));
+            }
+            catch (Exception e)
+            {
+                out_.Add(new(f.Name, false, e.Message));
+            }
+            try { await Task.Delay(DeleteDelayMs, ct); } catch (OperationCanceledException) { } // the ESP32 handles one connection at a time
+        }
+        try
+        {
+            var still = await device.ListAsync(ct);
+            var names = still.Select(s => s.Name).ToHashSet();
+            for (var i = 0; i < out_.Count; i++)
+                if (out_[i].Ok && names.Contains(out_[i].Name)) out_[i] = out_[i] with { Ok = false, Message = "The device still lists this file" };
+        }
+        catch { }
+        var ok = out_.Where(r => r.Ok).Select(r => r.Name).ToList();
+        var failed = out_.Where(r => !r.Ok).Select(r => $"{r.Name}: {r.Message}").ToList();
+        try
+        {
+            AppendSyncLog(new SyncLogEntry
+            {
+                At = Iso.Now(), Ok = failed.Count == 0,
+                Message = $"Deleted {ok.Count} file{(ok.Count == 1 ? "" : "s")} from device" + (failed.Count == 0 ? "" : $", {failed.Count} failed"),
+                Listed = 0, Downloaded = [], NewCaptures = [], Unchanged = 0, Errors = failed, Offline = null, Deleted = ok,
+            });
+        }
+        catch { }
+        return out_;
+    }
+
+    public int UpdatePickup(Pickup p) => UpdatePickups([p]);
+
+    /// Save edited pickup records. Measurements live on the captures, which are never touched here,
+    /// and the capture list can't change. Construction fields are all editable: the analyser only
+    /// records what was typed into it, so a value set here overrides it (the device value is kept).
+    /// Returns how many pickups actually changed.
+    public int UpdatePickups(IReadOnlyList<Pickup> edits)
+    {
+        if (edits.Count == 0) return 0;
+        lock (_gate)
+        {
+            var db = LoadPickups();
+            var changed = 0;
+            var now = Iso.Now();
+            foreach (var e in edits)
+            {
+                var i = db.Pickups.FindIndex(p => p.Id == e.Id);
+                if (i < 0) continue;
+                var old = db.Pickups[i];
+                var n = e.Copy();
+                n.CaptureIds = [.. old.CaptureIds];
+                n.CreatedAt = old.CreatedAt;
+                n.UpdatedAt = old.UpdatedAt;
+                if (JsonFile.Serialize(n) == JsonFile.Serialize(old)) continue;
+                if (changed == 0) Snapshot(edits.Count == 1 ? $"before editing {e.Id}" : $"before bulk edit of {edits.Count} pickups");
+                changed++;
+                n.UpdatedAt = now;
+                db.Pickups[i] = n;
+            }
+            if (changed > 0) SavePickups(db);
+            return changed;
+        }
+    }
+
+    /// Move all captures of `sourceId` into `targetId` and delete the source pickup record (captures are kept).
+    public void MergePickups(string targetId, string sourceId)
+    {
+        if (targetId == sourceId) return;
+        lock (_gate)
+        {
+            var picks = LoadPickups();
+            var caps = LoadCaptures();
+            var ti = picks.Pickups.FindIndex(p => p.Id == targetId);
+            var si = picks.Pickups.FindIndex(p => p.Id == sourceId);
+            if (ti < 0 || si < 0) return;
+            Snapshot($"before merging {sourceId} into {targetId}");
+            var target = picks.Pickups[ti];
+            var moved = picks.Pickups[si].CaptureIds;
+            target.CaptureIds.AddRange(moved.Where(id => !target.CaptureIds.Contains(id)).ToList());
+            foreach (var (k, v) in picks.Pickups[si].Construction)
+                if (!target.Construction.ContainsKey(k)) target.Construction[k] = v;
+            target.UpdatedAt = Iso.Now();
+            foreach (var c in caps.Captures.Where(c => moved.Contains(c.Id))) c.PickupId = targetId;
+            picks.Pickups.RemoveAt(si);
+            SaveCaptures(caps);
+            SavePickups(picks);
+        }
+    }
+
+    /// Split one capture out into its own new pickup.
+    public string? SplitCapture(string captureId)
+    {
+        lock (_gate)
+        {
+            var picks = LoadPickups();
+            var caps = LoadCaptures();
+            var cap = caps.Captures.FirstOrDefault(c => c.Id == captureId);
+            if (cap is null) return null;
+            var owner = picks.Pickups.FirstOrDefault(p => p.Id == cap.PickupId);
+            if (owner is null || owner.CaptureIds.Count <= 1) return null;
+            Snapshot($"before splitting {captureId}");
+            owner.CaptureIds.RemoveAll(id => id == captureId);
+            var np = Sync.NewPickup(cap.Name, picks.Pickups);
+            np.CaptureIds = [captureId];
+            picks.Pickups.Add(np);
+            cap.PickupId = np.Id;
+            SaveCaptures(caps);
+            SavePickups(picks);
+            return np.Id;
+        }
+    }
+
+    // MARK: Reports
+
+    public void SaveReportSpec(ReportSpec s) { lock (_gate) JsonFile.Write(s, Path.Combine(Paths.Specs, $"{s.Id}.json")); }
+
+    public List<ReportSpec> LoadReportSpecs()
+    {
+        lock (_gate)
+        {
+            if (!Directory.Exists(Paths.Specs)) return [];
+            var out_ = new List<ReportSpec>();
+            foreach (var f in Directory.EnumerateFiles(Paths.Specs).Where(f => Path.GetExtension(f) == ".json"))
+            {
+                try { if (JsonFile.Read<ReportSpec>(f) is { } s) out_.Add(s); } catch { }
+            }
+            return out_.OrderByDescending(s => s.CreatedAt, StringComparer.Ordinal).ToList();
+        }
+    }
+
+    // MARK: Backups
+
+    /// Copy db/ + config/ into backups/db-<timestamp>/ and keep the newest N. Raw captures are never deleted.
+    public string? Snapshot(string reason)
+    {
+        lock (_gate)
+        {
+            var hasDb = Directory.Exists(Paths.Db);
+            var hasCfg = Directory.Exists(Paths.Config);
+            if (!hasDb && !hasCfg) return null;
+            var stamp = Iso.Now().Replace(":", "-").Replace(".", "-");
+            var dir = Path.Combine(Paths.Backups, $"db-{stamp}");
+            var n = 2;
+            while (Path.Exists(dir)) { dir = Path.Combine(Paths.Backups, $"db-{stamp}-{n}"); n++; }
+            Directory.CreateDirectory(dir);
+            if (hasDb) FileUtil.CopyDirectory(Paths.Db, Path.Combine(dir, "db"));
+            if (hasCfg) FileUtil.CopyDirectory(Paths.Config, Path.Combine(dir, "config"));
+            File.WriteAllBytes(Path.Combine(dir, "REASON.txt"), Encoding.UTF8.GetBytes($"{reason}\n{Iso.Now()}\n"));
+            var all = ListBackups().AsEnumerable().Reverse().ToList(); // oldest first
+            foreach (var old in all.Take(Math.Max(0, all.Count - BackupsToKeep)))
+            {
+                try { FileUtil.RemoveItem(Path.Combine(Paths.Backups, old)); } catch { }
+            }
+            return dir;
+        }
+    }
+
+    /// Newest first.
+    public List<string> ListBackups()
+    {
+        if (!Directory.Exists(Paths.Backups)) return [];
+        return Directory.EnumerateFileSystemEntries(Paths.Backups).Select(Path.GetFileName).OfType<string>()
+            .Where(n => n.StartsWith("db-", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal).Reverse().ToList();
+    }
+
+    public string BackupReason(string name)
+    {
+        try
+        {
+            var text = File.ReadAllText(Path.Combine(Paths.Backups, name, "REASON.txt"), Encoding.UTF8);
+            return text.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        }
+        catch { return ""; }
+    }
+
+    /// Restore db/ and config/ from a snapshot (the current state is snapshotted first).
+    public void RestoreBackup(string name)
+    {
+        lock (_gate)
+        {
+            var src = Path.Combine(Paths.Backups, name);
+            if (!Path.Exists(src)) return;
+            Snapshot($"before restoring {name}");
+            foreach (var sub in new[] { "db", "config" })
+            {
+                var from = Path.Combine(src, sub);
+                if (!Path.Exists(from)) continue;
+                var to = Path.Combine(Paths.Root, sub);
+                if (Path.Exists(to)) FileUtil.RemoveItem(to);
+                FileUtil.CopyDirectory(from, to);
+            }
+        }
+    }
+
+    // MARK: Sync
+
+    internal static string OfflineMessage(Exception error) =>
+        error is DeviceException { Kind: DeviceErrorKind.Connection } d
+            ? $"Device not reachable. {d.Detail}"
+            : $"Device not reachable: {error.Message}";
+
+    /// Pull only new or changed captures from the device. Never modifies the device.
+    /// Device problems are reported in the result (offline = true), not thrown.
+    public async Task<SyncLogEntry> SyncAsync(IDeviceSource device, SyncOptions? options = null, CancellationToken ct = default)
+    {
+        options ??= new SyncOptions();
+        var at = Iso.Now();
+        List<DeviceFile> listing;
+        try
+        {
+            listing = await device.ListAsync(ct);
+        }
+        catch (Exception e)
+        {
+            var r = new SyncLogEntry
+            {
+                At = at, Ok = false, Message = OfflineMessage(e), Listed = 0, Downloaded = [], NewCaptures = [], Unchanged = 0,
+                Errors = [], Offline = true,
+            };
+            if (!options.Quiet) { try { AppendSyncLog(r); } catch { } }
+            return r;
+        }
+
+        var result = new SyncLogEntry { At = at, Ok = true, Message = "", Listed = listing.Count };
+        if (options.FullCheck) result.FullCheck = true;
+        var staged = new List<string>();
+        try
+        {
+            CapturesDb caps;
+            PickupsDb picks;
+            UpdatesDb updates;
+            lock (_gate)
+            {
+                caps = LoadCaptures();
+                picks = LoadPickups();
+                updates = LoadUpdates();
+            }
+            // Quick check: only files that are new or whose size changed. Full check: every file.
+            var todo = options.FullCheck ? listing
+                : listing.Where(f => !(caps.Index.TryGetValue(f.Name, out var e) && e.Size == f.Size)).ToList();
+            var snapshotTaken = false;
+
+            // Sequential: the device serves one connection at a time.
+            for (var i = 0; i < todo.Count; i++)
+            {
+                var f = todo[i];
+                if (i > 0 && options.DelayBetweenDownloadsMs > 0)
+                {
+                    try { await Task.Delay(options.DelayBetweenDownloadsMs, ct); } catch (OperationCanceledException) { }
+                }
+                try
+                {
+                    var bytes = await device.DownloadAsync(f.Name, ct);
+                    result.Downloaded.Add(f.Name);
+                    var id = Sync.CaptureId(bytes);
+                    caps.Index.TryGetValue(f.Name, out var known);
+                    if (known is not null && (known.CaptureId == id || caps.Captures.Any(c => c.Id == id)))
+                    {
+                        // Same bytes as a capture we already have.
+                        caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = id };
+                        continue;
+                    }
+                    if (known is not null && options.AskBeforeUpdating)
+                    {
+                        // A changed copy of a capture we already have: hold it for the user.
+                        bool held;
+                        lock (_gate) held = StageUpdate(bytes, f.Name, f.Size, options.FullCheck ? "full check" : "sync", caps, updates);
+                        if (held) staged.Add(f.Name);
+                        // Remember the new size so quick checks don't download it again; keep the current capture.
+                        caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = known.CaptureId };
+                        continue;
+                    }
+                    Capture? cap;
+                    lock (_gate)
+                    {
+                        if (!snapshotTaken) { Snapshot($"before sync {at}"); snapshotTaken = true; }
+                        cap = Sync.ImportBytes(bytes, f.Name, f.Size, caps, picks, Paths, options.InGuitar);
+                    }
+                    caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = cap?.Id ?? id };
+                    if (cap is not null) result.NewCaptures.Add(cap.Id);
+                }
+                catch (Exception e)
+                {
+                    result.Errors.Add($"{f.Name}: {e.Message}");
+                }
+            }
+            result.Unchanged = listing.Count - result.NewCaptures.Count - staged.Count - result.Errors.Count;
+            if (options.FullCheck) updates.LastFullCheckAt = at;
+            lock (_gate)
+            {
+                if (result.Downloaded.Count > 0)
+                {
+                    SaveCaptures(caps);
+                    SavePickups(picks);
+                }
+                if (options.FullCheck || staged.Count > 0) SaveUpdates(updates);
+            }
+        }
+        catch (Exception e)
+        {
+            result.Errors.Add(e.Message);
+        }
+        if (staged.Count > 0) result.PendingUpdates = staged;
+        result.Ok = result.Errors.Count == 0;
+        result.Message = (options.FullCheck ? "Full check: " : "")
+            + $"{result.NewCaptures.Count} new, {result.Unchanged} unchanged"
+            + (staged.Count == 0 ? "" : $", {staged.Count} update{(staged.Count == 1 ? "" : "s")} waiting")
+            + (result.Errors.Count == 0 ? "" : $", {result.Errors.Count} failed");
+        if (!options.Quiet || options.FullCheck || result.NewCaptures.Count > 0 || staged.Count > 0 || result.Errors.Count > 0)
+        {
+            try { AppendSyncLog(result); } catch { }
+        }
+        return result;
+    }
+
+    // MARK: Updates to existing captures
+
+    public UpdatesDb LoadUpdates()
+    {
+        lock (_gate)
+        {
+            try { return JsonFile.Read<UpdatesDb>(Paths.Updates) ?? new UpdatesDb(); }
+            catch { return new UpdatesDb(); }
+        }
+    }
+
+    internal void SaveUpdates(UpdatesDb u) { lock (_gate) JsonFile.Write(u, Paths.Updates); }
+
+    [GeneratedRegex(@"\.txt$", RegexOptions.IgnoreCase)] internal static partial Regex TxtSuffix();
+    [GeneratedRegex(@"[/\\:]")] internal static partial Regex UnsafeChars();
+    [GeneratedRegex(@"__[0-9a-f]{8}\.txt$")] private static partial Regex HashedSuffix();
+
+    /// Save a changed copy of an existing capture to incoming/ and add it to the pending list.
+    /// Returns false if it's already pending, was ignored before, or was deleted from the library.
+    internal bool StageUpdate(byte[] bytes, string fileName, int size, string via, CapturesDb caps, UpdatesDb updates)
+    {
+        var hash = Sync.Sha256(bytes);
+        var id = hash[..16];
+        if (updates.Pending.Any(p => p.Id == id)) return false;
+        if (updates.Dismissed.TryGetValue(fileName, out var dismissed) && dismissed.Contains(hash)) return false;
+        if (caps.DeletedIds?.Contains(id) == true) return false;
+
+        var stem = TxtSuffix().Replace(fileName, "");
+        var parsed = TonefinderParser.Parse(Encoding.UTF8.GetString(bytes), stem);
+        var previous = Sync.LatestVersion(caps.Captures, fileName);
+        var changes = new List<FieldChange>();
+        if (previous is not null)
+        {
+            foreach (var k in previous.Meta.Keys.Union(parsed.Meta.Keys).Order(StringComparer.Ordinal))
+            {
+                var o = previous.Meta.GetValueOrDefault(k) ?? "";
+                var n = parsed.Meta.GetValueOrDefault(k) ?? "";
+                if (TonefinderParser.TrimWs(o) != TonefinderParser.TrimWs(n)) changes.Add(new FieldChange { Key = k, Old = o, New = n });
+            }
+        }
+        var curveChanged = previous is null || !Sync.SameCurves(previous.Data, parsed.Data);
+
+        Directory.CreateDirectory(Paths.Incoming);
+        var safe = UnsafeChars().Replace(stem, "_");
+        var stagedName = $"{safe}__{hash[..8]}.txt";
+        var path = Path.Combine(Paths.Incoming, stagedName);
+        if (!File.Exists(path)) FileUtil.WriteNew(path, bytes);
+
+        // A newer change to the same file replaces an older one that's still waiting (its file stays in incoming/).
+        updates.Pending.RemoveAll(p => p.FileName == fileName);
+        updates.Pending.Add(new PendingUpdate
+        {
+            Id = id, Sha256 = hash, FileName = fileName, Size = size, DetectedAt = Iso.Now(), Via = via, StagedFile = stagedName,
+            PreviousCaptureId = previous?.Id, PickupId = previous?.PickupId, Changes = changes, CurveChanged = curveChanged,
+        });
+        return true;
+    }
+
+    /// Add accepted updates to the library as new versions of their pickups. Returns how many were applied.
+    public int AcceptUpdates(IReadOnlyCollection<string> ids, InGuitarRule rule)
+    {
+        lock (_gate)
+        {
+            var updates = LoadUpdates();
+            var chosen = updates.Pending.Where(u => ids.Contains(u.Id)).ToList();
+            if (chosen.Count == 0) return 0;
+            var caps = LoadCaptures();
+            var picks = LoadPickups();
+            Snapshot($"before accepting {chosen.Count} update{(chosen.Count == 1 ? "" : "s")}");
+            var applied = 0;
+            foreach (var u in chosen)
+            {
+                var path = Path.Combine(Paths.Incoming, u.StagedFile);
+                var bytes = File.ReadAllBytes(path);
+                if (Sync.Sha256(bytes) != u.Sha256) throw StoreException.StagedFileChanged(u.FileName);
+                var cap = Sync.ImportBytes(bytes, u.FileName, u.Size, caps, picks, Paths, rule);
+                caps.Index[u.FileName] = new IndexEntry { Size = u.Size, CaptureId = cap?.Id ?? u.Id };
+                if (cap is not null) applied++;
+                // It's in raw/ now, so the staged copy isn't needed.
+                try { File.Delete(path); } catch { }
+                updates.Pending.RemoveAll(p => p.Id == u.Id);
+            }
+            SaveCaptures(caps);
+            SavePickups(picks);
+            SaveUpdates(updates);
+            return applied;
+        }
+    }
+
+    /// Ignore updates: the library is unchanged and the same file isn't offered again. The staged copy is kept in incoming/.
+    public void DismissUpdates(IReadOnlyCollection<string> ids)
+    {
+        lock (_gate)
+        {
+            var updates = LoadUpdates();
+            foreach (var u in updates.Pending.Where(u => ids.Contains(u.Id)))
+            {
+                if (!updates.Dismissed.TryGetValue(u.FileName, out var list)) updates.Dismissed[u.FileName] = list = [];
+                list.Add(u.Sha256);
+            }
+            updates.Pending.RemoveAll(u => ids.Contains(u.Id));
+            SaveUpdates(updates);
+        }
+    }
+
+    /// Import capture files picked by hand (e.g. copied off the device another way).
+    public (int Added, int Skipped, List<string> Errors) ImportFiles(IEnumerable<string> files, InGuitarRule rule)
+    {
+        lock (_gate)
+        {
+            var caps = LoadCaptures();
+            var picks = LoadPickups();
+            Snapshot("before manual import");
+            int added = 0, skipped = 0;
+            var errors = new List<string>();
+            foreach (var u in files)
+            {
+                var name = Path.GetFileName(u);
+                try
+                {
+                    var bytes = File.ReadAllBytes(u);
+                    // Importing a file by hand brings back a capture that was deleted from the library.
+                    var cid = Sync.CaptureId(bytes);
+                    caps.DeletedIds?.RemoveAll(x => x == cid);
+                    if (Sync.ImportBytes(bytes, name, bytes.Length, caps, picks, Paths, rule) is not null) added++; else skipped++;
+                }
+                catch (Exception e)
+                {
+                    errors.Add($"{name}: {e.Message}");
+                }
+            }
+            SaveCaptures(caps);
+            SavePickups(picks);
+            return (added, skipped, errors);
+        }
+    }
+
+    /// Rebuild captures.json from the raw archive (e.g. after a parser change). Keeps the user's pickup grouping.
+    public (int Files, int Captures, int Errors) ReimportFromRaw(InGuitarRule rule)
+    {
+        lock (_gate)
+        {
+            Snapshot("before reimport from raw");
+            var old = LoadCaptures();
+            var picks = LoadPickups();
+            var byId = new Dictionary<string, Capture>();
+            foreach (var c in old.Captures) byId.TryAdd(c.Id, c);
+
+            // Relative paths with forward slashes, as stored in Capture.RawPath (minus "raw/").
+            var files = new List<string>();
+            if (Directory.Exists(Paths.Raw))
+            {
+                foreach (var f in Directory.EnumerateFiles(Paths.Raw, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+                    if (Path.GetExtension(f).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+                        files.Add(Path.GetRelativePath(Paths.Raw, f).Replace('\\', '/'));
+            }
+            // Oldest raw folders first so versions are numbered in order.
+            files.Sort(StringComparer.Ordinal);
+
+            var fresh = new CapturesDb { Captures = [], Index = old.Index, DeletedIds = old.DeletedIds };
+            foreach (var p in picks.Pickups) p.CaptureIds = [];
+            var errors = 0;
+            foreach (var relPath in files)
+            {
+                try
+                {
+                    var rel = "raw/" + relPath;
+                    var bytes = File.ReadAllBytes(Paths.RawFile(rel));
+                    var id = Sync.CaptureId(bytes);
+                    var prev = byId.GetValueOrDefault(id);
+                    var lastName = relPath[(relPath.LastIndexOf('/') + 1)..];
+                    var fileName = prev?.FileName ?? HashedSuffix().Replace(lastName, ".txt");
+                    var cap = Sync.ImportBytes(bytes, fileName, prev?.DeviceSize ?? bytes.Length, fresh, picks, Paths, rule, existingRawPath: rel);
+                    if (cap is not null && prev is not null && prev.PickupId != cap.PickupId
+                        && picks.Pickups.FirstOrDefault(p => p.Id == prev.PickupId) is { } keep)
+                    {
+                        // keep the user's grouping
+                        picks.Pickups.FirstOrDefault(p => p.Id == cap.PickupId)?.CaptureIds.RemoveAll(x => x == cap.Id);
+                        cap.PickupId = prev.PickupId;
+                        keep.CaptureIds.Add(cap.Id);
+                    }
+                }
+                catch
+                {
+                    errors++;
+                }
+            }
+            picks.Pickups.RemoveAll(p => p.CaptureIds.Count == 0);
+            SaveCaptures(fresh);
+            SavePickups(picks);
+            return (files.Count, fresh.Captures.Count, errors);
+        }
+    }
+
+    /// Re-apply the in-guitar rule to every capture (after changing it in Settings).
+    public int ReapplyInGuitar(InGuitarRule rule)
+    {
+        lock (_gate)
+        {
+            var caps = LoadCaptures();
+            var changed = 0;
+            foreach (var c in caps.Captures)
+            {
+                var v = rule.Matches(c.FileName, c.Integrity);
+                if (v != c.InGuitar) { c.InGuitar = v; changed++; }
+            }
+            if (changed > 0)
+            {
+                Snapshot("before re-applying in-guitar rule");
+                SaveCaptures(caps);
+            }
+            return changed;
+        }
+    }
+}
+
+/// File helpers with Foundation's FileManager semantics.
+internal static class FileUtil
+{
+    /// FileManager.copyItem for a folder: recursive, fails if the destination exists.
+    internal static void CopyDirectory(string from, string to)
+    {
+        if (Path.Exists(to)) throw new IOException($"“{Path.GetFileName(to)}” already exists.");
+        Directory.CreateDirectory(to);
+        foreach (var d in Directory.EnumerateDirectories(from, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, d)));
+        foreach (var f in Directory.EnumerateFiles(from, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+            File.Copy(f, Path.Combine(to, Path.GetRelativePath(from, f)));
+    }
+
+    /// FileManager.removeItem: a file or a whole folder.
+    internal static void RemoveItem(string path)
+    {
+        if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        else if (File.Exists(path)) File.Delete(path);
+        else throw new FileNotFoundException(path);
+    }
+
+    /// Data.write(options: .withoutOverwriting): fails if the file exists.
+    internal static void WriteNew(string path, byte[] bytes)
+    {
+        using var fs = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        fs.Write(bytes);
+    }
+}
