@@ -1,6 +1,7 @@
 <UserControl x:Class="PickupLab.App.Views.HiddenArchivedView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
              xmlns:vm="clr-namespace:PickupLab.App.ViewModels">
     <UserControl.Resources>
         <!-- Status chip (Mac: StatusChip): gold for hidden, grey for archived. -->
@@ -23,11 +24,14 @@
         <TextBlock DockPanel.Dock="Top" Text="Hidden &amp; Archived" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Unhide" Command="{Binding UnhideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0" />
-                <Button Content="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0" />
-                <Button Content="Archive" Command="{Binding ArchiveSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0" />
+                <Button Content="Unhide" Command="{Binding UnhideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.HiddenUnhide}" ToolTipService.ShowOnDisabled="True" />
+                <Button Content="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.HiddenHide}" ToolTipService.ShowOnDisabled="True" />
+                <Button Content="Archive" Command="{Binding ArchiveSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
+                        ToolTip="{x:Static app:Tips.HiddenArchive}" ToolTipService.ShowOnDisabled="True" />
                 <Button Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}"
-                        ToolTip="Permanently remove the selected pickups and their captures from Pickup Lab">
+                        ToolTip="{x:Static app:Tips.HiddenDelete}" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Margin="0,0,6,0" Foreground="{StaticResource ErrorBrush}" />
                         <TextBlock Text="Delete from library…" />
@@ -120,7 +124,7 @@
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Open" Command="{Binding OpenCommand}" Padding="8,1" Margin="0,0,6,0" />
                                     <Menu Background="Transparent" VerticalAlignment="Center">
-                                        <MenuItem Header="Set ▾" Padding="8,1">
+                                        <MenuItem Header="Set ▾" Padding="8,1" ToolTip="{x:Static app:Tips.HiddenSet}">
                                             <MenuItem Header="Unhide (back to library)" Command="{Binding UnhideCommand}" />
                                             <MenuItem Header="Hide" Command="{Binding HideCommand}"
                                                       IsEnabled="{Binding IsHidden, Converter={StaticResource InverseBool}}" />

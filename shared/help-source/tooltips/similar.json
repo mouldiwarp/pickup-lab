@@ -1,0 +1,7 @@
+{
+  "similar.reference": "The pickup to match. Every other pickup in the library is ranked by how close it is.",
+  "similar.includeInGuitar": "Also rank pickups whose main capture was made with the pickup installed in a guitar.",
+  "similar.score": "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA.",
+  "similar.details": "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer.",
+  "similar.compare": "Show both pickups on the Compare page, in place of what's there."
+}

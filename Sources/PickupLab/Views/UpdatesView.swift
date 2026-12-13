@@ -24,11 +24,13 @@ struct UpdatesView: View {
                     }
                 }
                 .disabled(model.syncing || !model.deviceConfigured)
-                .help("Downloads every file on the device and compares checksums with your library. Only reads from the device.")
+                .help(Tips.updatesFullCheck)
                 if pending.count > 1 {
                     Button("Ignore all") { Task { await model.dismissUpdates(pending.map(\.id)) } }
+                        .help(Tips.updatesIgnoreAll)
                     Button("Accept all") { Task { await model.acceptUpdates(pending.map(\.id)) } }
                         .buttonStyle(.borderedProminent)
+                        .help(Tips.updatesAcceptAll)
                 }
             }
             .padding(12)
@@ -72,10 +74,10 @@ struct UpdateCard: View {
                 Text("Data change detected on \(update.fileName)").font(.headline)
                 Spacer()
                 Button("Ignore") { Task { await model.dismissUpdates([update.id]) } }
-                    .help("Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder.")
+                    .help(Tips.updatesIgnore)
                 Button("Accept update") { Task { await model.acceptUpdates([update.id]) } }
                     .buttonStyle(.borderedProminent)
-                    .help("Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history.")
+                    .help(Tips.updatesAccept)
             }
             Text(detailLine(view)).font(.caption).foregroundStyle(.secondary)
             if update.changes.isEmpty && !update.curveChanged {

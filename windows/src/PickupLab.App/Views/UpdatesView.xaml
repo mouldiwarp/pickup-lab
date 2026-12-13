@@ -1,13 +1,14 @@
 <UserControl x:Class="PickupLab.App.Views.UpdatesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
              x:Name="Root">
     <DockPanel Margin="20,16,20,16">
         <TextBlock DockPanel.Dock="Top" Text="Updates" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding FullCheckCommand}" Margin="0,0,8,0"
-                        ToolTip="Downloads every file on the device and compares checksums with your library. Only reads from the device.">
+                        ToolTip="{x:Static app:Tips.UpdatesFullCheck}" ToolTipService.ShowOnDisabled="True">
                     <Grid>
                         <TextBlock Text="Full check now"
                                    Visibility="{Binding DataContext.App.FullChecking, ElementName=Root, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
@@ -19,8 +20,9 @@
                     </Grid>
                 </Button>
                 <StackPanel Orientation="Horizontal" Visibility="{Binding ShowBulk, Converter={StaticResource BoolToVisibility}}">
-                    <Button Content="Ignore all" Command="{Binding IgnoreAllCommand}" Margin="0,0,8,0" />
-                    <Button Content="Accept all" Command="{Binding AcceptAllCommand}" Style="{DynamicResource AccentButtonStyle}" />
+                    <Button Content="Ignore all" Command="{Binding IgnoreAllCommand}" Margin="0,0,8,0" ToolTip="{x:Static app:Tips.UpdatesIgnoreAll}" />
+                    <Button Content="Accept all" Command="{Binding AcceptAllCommand}" Style="{DynamicResource AccentButtonStyle}"
+                            ToolTip="{x:Static app:Tips.UpdatesAcceptAll}" />
                 </StackPanel>
             </StackPanel>
             <StackPanel VerticalAlignment="Center">
@@ -48,10 +50,10 @@
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Button Content="Ignore" Margin="0,0,8,0"
                                                     Command="{Binding DataContext.IgnoreCommand, ElementName=Root}" CommandParameter="{Binding Id}"
-                                                    ToolTip="Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder." />
+                                                    ToolTip="{x:Static app:Tips.UpdatesIgnore}" />
                                             <Button Content="Accept update" Style="{DynamicResource AccentButtonStyle}"
                                                     Command="{Binding DataContext.AcceptCommand, ElementName=Root}" CommandParameter="{Binding Id}"
-                                                    ToolTip="Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history." />
+                                                    ToolTip="{x:Static app:Tips.UpdatesAccept}" />
                                         </StackPanel>
                                         <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />

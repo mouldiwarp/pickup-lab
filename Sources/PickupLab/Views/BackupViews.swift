@@ -155,8 +155,11 @@ struct ImportBackupSheet: View {
                 Spacer()
                 Text("Set all:").font(.caption).foregroundStyle(.secondary)
                 Button("Keep mine") { for c in plan.conflicts { choices[c.id] = .keepMine } }
+                    .help(Tips.backupsKeepAllMine)
                 Button("Use backup") { for c in plan.conflicts { choices[c.id] = .useBackup } }
+                    .help(Tips.backupsUseAllBackup)
                 Button("Newest wins") { for c in plan.conflicts { choices[c.id] = c.backupIsNewer ? .useBackup : .keepMine } }
+                    .help(Tips.backupsNewestWins)
             }
             .controlSize(.small)
             Text("The same pickup was edited in both places. Measured values can't differ, so these are your own details. The whole pickup record comes from the copy you choose.")
@@ -177,6 +180,7 @@ struct ImportBackupSheet: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(plan.conflicts.count <= 3)
+                .help(Tips.backupsExpand)
                 Text(c.mine.name).fontWeight(.semibold)
                 Text("· \(c.changes.count) difference\(c.changes.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
                 Text(c.backupIsNewer ? "backup is newer" : "yours is newer")
@@ -188,6 +192,7 @@ struct ImportBackupSheet: View {
                     ForEach(MergeChoice.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 200)
+                .help(Tips.backupsConflictChoice)
             }
             if open {
                 Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
@@ -234,6 +239,7 @@ struct ImportBackupSheet: View {
                     restore = restore.count == plan.deletedHere.count ? [] : Set(plan.deletedHere.map(\.id))
                 }
                 .controlSize(.small)
+                .help(Tips.backupsRestoreAll)
             }
             Text("These captures are in the backup but you deleted them here. They stay deleted unless you tick them.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -243,6 +249,7 @@ struct ImportBackupSheet: View {
                     + Text("  \(c.fileName) · v\(c.version)").font(.caption).foregroundStyle(.secondary)
                 }
                 .toggleStyle(.checkbox)
+                .help(Tips.backupsRestore)
             }
         }
     }
@@ -264,6 +271,7 @@ struct ImportBackupSheet: View {
             Button("Import") { Task { await model.applyBackupImport(session, choices: choices, restore: restore) } }
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.backupBusy)
+                .help(Tips.backupsImport)
         }
     }
 }

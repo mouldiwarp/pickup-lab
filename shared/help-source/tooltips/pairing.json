@@ -1,0 +1,5 @@
+{
+  "pairing.score": "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck.",
+  "pairing.outputRatio": "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength.",
+  "pairing.compare": "Show both pickups on the Compare page, in place of what's there."
+}

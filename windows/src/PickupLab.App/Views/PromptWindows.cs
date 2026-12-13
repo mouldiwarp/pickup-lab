@@ -88,7 +88,7 @@ static class PromptWindows
     {
         var w = Make(owner, "Delete from library", 500);
         bool? result = null;
-        var trash = new CheckBox { Content = "Also move the raw backup files to the Recycle Bin", Margin = new Thickness(0, 0, 0, 4) };
+        var trash = new CheckBox { Content = "Also move the raw backup files to the Recycle Bin", Margin = new Thickness(0, 0, 0, 4), ToolTip = Tips.HiddenRemoveRawFiles };
         const string keep = "Raw backup files stay in the data folder (recommended), so Import can bring a capture back later.";
         const string bin = "The raw .txt files go to the Windows Recycle Bin and can be put back until you empty it.";
         var hint = new TextBlock { Text = keep, FontSize = 11, Foreground = Secondary, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
@@ -115,7 +115,7 @@ static class PromptWindows
     {
         var w = Make(owner, "Delete from device", 480);
         int? result = null;
-        var then = new ComboBox { ItemsSource = thenOptions, SelectedIndex = Math.Clamp(thenIndex, 0, thenOptions.Count - 1), Width = 220 };
+        var then = new ComboBox { ItemsSource = thenOptions, SelectedIndex = Math.Clamp(thenIndex, 0, thenOptions.Count - 1), Width = 220, ToolTip = Tips.DeviceFilesThen };
         var thenRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
         thenRow.Children.Add(new TextBlock { Text = "Then", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
         thenRow.Children.Add(then);

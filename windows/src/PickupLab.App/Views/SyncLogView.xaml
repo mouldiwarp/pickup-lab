@@ -1,10 +1,11 @@
 <UserControl x:Class="PickupLab.App.Views.SyncLogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App">
     <DockPanel Margin="20,16,20,16">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button DockPanel.Dock="Right" Command="{Binding ShowRawFilesCommand}" VerticalAlignment="Bottom"
-                    ToolTip="Open the folder with the raw capture files">
+                    ToolTip="{x:Static app:Tips.SyncLogShowRawFiles}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE8B7;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
                     <TextBlock Text="Show raw files" />

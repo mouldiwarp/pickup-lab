@@ -37,14 +37,14 @@ struct HiddenArchivedView: View {
                     .pickerStyle(.segmented).labelsHidden().frame(width: 260)
                 Spacer()
                 let ids = Array(selection.filter { id in rows.contains { $0.id == id } })
-                Button("Unhide") { act(.active, ids) }.disabled(ids.isEmpty)
-                Button("Hide") { act(.hidden, ids) }.disabled(ids.isEmpty)
-                Button("Archive") { act(.archived, ids) }.disabled(ids.isEmpty)
+                Button("Unhide") { act(.active, ids) }.disabled(ids.isEmpty).help(Tips.hiddenUnhide)
+                Button("Hide") { act(.hidden, ids) }.disabled(ids.isEmpty).help(Tips.hiddenHide)
+                Button("Archive") { act(.archived, ids) }.disabled(ids.isEmpty).help(Tips.hiddenArchive)
                 Button(role: .destructive) {
                     deleting = rows.filter { ids.contains($0.id) }
                 } label: { Label("Delete from library…", systemImage: "trash") }
                     .disabled(ids.isEmpty)
-                    .help("Permanently remove the selected pickups and their captures from Pickup Lab")
+                    .help(Tips.hiddenDelete)
             }
             .padding(12)
             Divider()
@@ -75,6 +75,7 @@ struct HiddenArchivedView: View {
                                 Button("Delete from library…", role: .destructive) { deleting = [v] }
                             }
                             .fixedSize()
+                            .help(Tips.hiddenSet)
                         }
                         .controlSize(.small)
                     }
@@ -134,6 +135,7 @@ struct LibraryDeleteSheet: View {
             }
             .frame(maxHeight: 160)
             Toggle("Also move the raw backup files to the Trash", isOn: $trashRaw)
+                .help(Tips.hiddenRemoveRawFiles)
             Text(trashRaw ? "The raw .txt files go to the macOS Trash and can be put back until you empty it."
                           : "Raw backup files stay in the data folder (recommended), so Import can bring a capture back later.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -225,12 +227,16 @@ struct DeviceFilesView: View {
                 Spacer()
                 Button { Task { await model.refreshDeviceFiles() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                     .disabled(model.deviceBusy)
+                    .help(Tips.deviceFilesRefresh)
                 Button("Hide records") { mark(.hidden, chosen) }.disabled(chosen.allSatisfy { $0.view == nil })
+                    .help(Tips.deviceFilesHideRecords)
                 Button("Archive records") { mark(.archived, chosen) }.disabled(chosen.allSatisfy { $0.view == nil })
+                    .help(Tips.deviceFilesArchiveRecords)
                 Button(role: .destructive) {
                     confirming = chosen.map(\.file)
                 } label: { Label("Delete from device…", systemImage: "trash") }
                     .disabled(chosen.isEmpty || model.deviceBusy)
+                    .help(Tips.deviceFilesDelete)
             }
             .padding(12)
             Divider()
@@ -245,9 +251,10 @@ struct DeviceFilesView: View {
                     TableColumn("Local backup", value: \Row[key: "backup"]) { r in
                         if r.backedUp {
                             Label("Verified", systemImage: "checkmark.seal.fill").foregroundStyle(Theme.ok)
+                                .help(Tips.deviceFilesVerified)
                         } else {
                             Label("Not synced", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                                .help("Sync first. Files without a byte-identical local copy can't be deleted.")
+                                .help(Tips.deviceFilesNotSynced)
                         }
                     }
                     .width(110)
@@ -327,6 +334,7 @@ struct DeleteConfirmSheet: View {
             .frame(maxHeight: 180)
             Picker("Then", selection: $markAfter) { ForEach(DeviceFilesView.MarkAfter.allCases) { Text($0.label).tag($0) } }
                 .frame(width: 280)
+                .help(Tips.deviceFilesThen)
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)

@@ -3,10 +3,168 @@
 
 /// Tooltip text, shared word for word with the Windows app (Help.cs).
 enum Tips {
+    /// `backups.conflictChoice`
+    static let backupsConflictChoice = "Which copy of your details to keep for this pickup. Measured values come from the raw files, so they can't conflict."
+    /// `backups.expand`
+    static let backupsExpand = "Show or hide the differences."
+    /// `backups.import`
+    static let backupsImport = "Apply the choices above. A snapshot is taken first, and nothing in your library is removed."
+    /// `backups.keepAllMine`
+    static let backupsKeepAllMine = "Keep your library's copy of every conflicting pickup."
+    /// `backups.newestWins`
+    static let backupsNewestWins = "For each conflict, use whichever copy was changed most recently. This is the default."
+    /// `backups.restore`
+    static let backupsRestore = "Bring this capture back from the backup. Left unticked, it stays deleted."
+    /// `backups.restoreAll`
+    static let backupsRestoreAll = "Tick or untick every deleted capture below."
+    /// `backups.useAllBackup`
+    static let backupsUseAllBackup = "Use the backup's copy of every conflicting pickup."
+    /// `deviceFiles.archiveRecords`
+    static let deviceFilesArchiveRecords = "Archive the pickups these files belong to. Nothing on the analyser changes."
+    /// `deviceFiles.delete`
+    static let deviceFilesDelete = "Delete the selected files from the Tonefinder. Only files with a verified local backup are deleted."
+    /// `deviceFiles.hideRecords`
+    static let deviceFilesHideRecords = "Hide the pickups these files belong to. Nothing on the analyser changes."
+    /// `deviceFiles.notSynced`
+    static let deviceFilesNotSynced = "Sync first. Files without a byte-identical local copy can't be deleted."
+    /// `deviceFiles.refresh`
+    static let deviceFilesRefresh = "List the files on the Tonefinder again. Only reads from the analyser."
+    /// `deviceFiles.then`
+    static let deviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device."
+    /// `deviceFiles.verified`
+    static let deviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device."
     /// `help.pageButton`
     static let helpPageButton = "Open the help for this page"
     /// `help.settingsButton`
     static let helpSettingsButton = "Open the help for these settings"
+    /// `hidden.archive`
+    static let hiddenArchive = "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately."
+    /// `hidden.delete`
+    static let hiddenDelete = "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first."
+    /// `hidden.hide`
+    static let hiddenHide = "Hide the selected pickups. They're left out of the library, Compare, Explore tools and reports, but kept on disk."
+    /// `hidden.removeRawFiles`
+    static let hiddenRemoveRawFiles = "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later."
+    /// `hidden.set`
+    static let hiddenSet = "Change this pickup's status, or delete it from the library."
+    /// `hidden.unhide`
+    static let hiddenUnhide = "Put the selected pickups back in the library."
+    /// `loadSim.addPickup`
+    static let loadSimAddPickup = "Add a pickup to the simulation. It's added to Compare too."
+    /// `loadSim.ampInput`
+    static let loadSimAmpInput = "Amp input resistance in kilohms (kΩ). 1000 kΩ (1 MΩ) is standard for valve amps."
+    /// `loadSim.at3k`
+    static let loadSimAt3k = "How much more level each pickup has at 3 kHz with the bleed than without it."
+    /// `loadSim.bleedCap`
+    static let loadSimBleedCap = "Bleed capacitor in picofarads (pF). A larger value lets more treble round the pot."
+    /// `loadSim.bleedParallel`
+    static let loadSimBleedParallel = "Resistor across the capacitor, in kilohms (kΩ). It lets some full-range signal through, so more level and bass are kept when you turn down."
+    /// `loadSim.bleedPresets`
+    static let loadSimBleedPresets = "Fill in typical values for this type of bleed."
+    /// `loadSim.bleedSeries`
+    static let loadSimBleedSeries = "Resistor in series with the capacitor, in kilohms (kΩ). It limits how much treble bypasses the pot, so the sweep stays more even."
+    /// `loadSim.bleedType`
+    static let loadSimBleedType = "A treble bleed fitted between the volume pot's input lug and wiper. It only has an effect with the volume turned down."
+    /// `loadSim.cable`
+    static let loadSimCable = "Cable capacitance in picofarads (pF). About 470 pF is 3–5 m of typical guitar cable; low-capacitance cable is 200–300 pF."
+    /// `loadSim.modelledPeak`
+    static let loadSimModelledPeak = "Frequency of each pickup's modelled resonant peak in this circuit."
+    /// `loadSim.peakLevel`
+    static let loadSimPeakLevel = "Height of the modelled peak in dB, relative to the pickup's flat low-frequency output."
+    /// `loadSim.rcCorner`
+    static let loadSimRcCorner = "Corner frequency of the bleed's resistor and capacitor: 1 / (2π R C)."
+    /// `loadSim.reset`
+    static let loadSimReset = "Put the circuit back to the values in Settings → Load model, both knobs on 10 and no treble bleed."
+    /// `loadSim.showWithoutBleed`
+    static let loadSimShowWithoutBleed = "Also draw each pickup without the bleed, dashed, for comparison."
+    /// `loadSim.toneCap`
+    static let loadSimToneCap = "Tone capacitor in nanofarads (nF). 47 nF is common in single-coil guitars. 0 means no tone circuit."
+    /// `loadSim.toneKnob`
+    static let loadSimToneKnob = "Tone knob, 0–10, with an audio (log) taper. Needs a tone cap."
+    /// `loadSim.tonePot`
+    static let loadSimTonePot = "Tone pot in kilohms (kΩ). Its resistance follows the Tone knob."
+    /// `loadSim.volumeKnob`
+    static let loadSimVolumeKnob = "Volume knob, 0–10, with an audio (log) taper. Needs a volume pot."
+    /// `loadSim.volumePot`
+    static let loadSimVolumePot = "Volume pot in kilohms (kΩ). 250 kΩ is typical for single coils. 0 means no volume pot."
+    /// `loadSim.yAxis`
+    static let loadSimYAxis = "Fixed level range for the chart, so you can see the effect of each change. Curves below the range run along the bottom."
+    /// `pairing.compare`
+    static let pairingCompare = "Show both pickups on the Compare page, in place of what's there."
+    /// `pairing.outputRatio`
+    static let pairingOutputRatio = "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength."
+    /// `pairing.score`
+    static let pairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck."
+    /// `reports.add`
+    static let reportsAdd = "Add a pickup to the report (up to 3)."
+    /// `reports.build`
+    static let reportsBuild = "Shown on the cover."
+    /// `reports.comparison`
+    static let reportsComparison = "Overlaid curves, radar and a measurement table. Needs two or three pickups."
+    /// `reports.cover`
+    static let reportsCover = "Your logo and company name from Settings, the build details and the date."
+    /// `reports.customer`
+    static let reportsCustomer = "Shown on the cover as \"Prepared for\"."
+    /// `reports.exportPdf`
+    static let reportsExportPdf = "Save the report as a new PDF, stamped with the date and time, in the reports folder. Earlier reports are never overwritten."
+    /// `reports.glossary`
+    static let reportsGlossary = "Explains the measurements, followed by your sign-off line."
+    /// `reports.guitar`
+    static let reportsGuitar = "Shown on the cover."
+    /// `reports.load`
+    static let reportsLoad = "Copy these details and pickups into a new report."
+    /// `reports.loadModel`
+    static let reportsLoadModel = "The pickups modelled in the default guitar circuit from Settings → Load model."
+    /// `reports.open`
+    static let reportsOpen = "Open the PDF made for this report."
+    /// `reports.perPickup`
+    static let reportsPerPickup = "One page per pickup: key figures, construction details, frequency response and Tone DNA."
+    /// `reports.remove`
+    static let reportsRemove = "Remove from the report."
+    /// `reports.serial`
+    static let reportsSerial = "Shown on the cover and in the footer of every page."
+    /// `reports.showFolder`
+    static let reportsShowFolder = "Open the folder where reports are saved."
+    /// `reports.title`
+    static let reportsTitle = "Shown on the cover and used in the PDF's file name."
+    /// `reports.voicing`
+    static let reportsVoicing = "A short note about the sound, shown on the cover."
+    /// `similar.compare`
+    static let similarCompare = "Show both pickups on the Compare page, in place of what's there."
+    /// `similar.details`
+    static let similarDetails = "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer."
+    /// `similar.includeInGuitar`
+    static let similarIncludeInGuitar = "Also rank pickups whose main capture was made with the pickup installed in a guitar."
+    /// `similar.reference`
+    static let similarReference = "The pickup to match. Every other pickup in the library is ranked by how close it is."
+    /// `similar.score`
+    static let similarScore = "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA."
+    /// `soundTarget.distance`
+    static let soundTargetDistance = "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer."
+    /// `soundTarget.rowDna`
+    static let soundTargetRowDna = "This pickup's Tone DNA: brightness, clarity, compression, attack and body, each 0–100."
+    /// `soundTarget.startFrom`
+    static let soundTargetStartFrom = "Copy a pickup's Tone DNA into the sliders as a starting point. The pickup isn't changed."
+    /// `syncLog.showRawFiles`
+    static let syncLogShowRawFiles = "Open the folder with the raw capture files."
+    /// `toneMap.colourBy`
+    static let toneMapColourBy = "Colour the points by this field. Pickups with it blank are grouped as Unknown."
+    /// `toneMap.points`
+    static let toneMapPoints = "Each point is one pickup, plotted from its main capture. Pickups missing either value are left out."
+    /// `toneMap.xAxis`
+    static let toneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength."
+    /// `toneMap.yAxis`
+    static let toneMapYAxis = "The measurement to plot up the chart. Resonant frequencies use a log scale."
+    /// `updates.accept`
+    static let updatesAccept = "Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history."
+    /// `updates.acceptAll`
+    static let updatesAcceptAll = "Accept every waiting update as a new version of its pickup. Your notes, tags and details are kept."
+    /// `updates.fullCheck`
+    static let updatesFullCheck = "Downloads every file on the device and compares checksums with your library. Only reads from the device."
+    /// `updates.ignore`
+    static let updatesIgnore = "Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder."
+    /// `updates.ignoreAll`
+    static let updatesIgnoreAll = "Ignore every waiting update. The library stays as it is."
 }
 
 /// Help pages (relative to the help folder) that the app can open.
