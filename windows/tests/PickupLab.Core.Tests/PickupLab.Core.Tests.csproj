@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/PickupLab.Core/PickupLab.Core.csproj" />
+    <ProjectReference Include="..\..\src\PickupLab.Reports\PickupLab.Reports.csproj" />
   </ItemGroup>
 </Project>

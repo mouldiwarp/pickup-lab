@@ -1,0 +1,188 @@
+<Window x:Class="PickupLab.App.Views.ImportBackupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+        Title="Import backup" Width="780" Height="640" MinWidth="560" MinHeight="400"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="8,1" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <!-- The chosen copy's value is gold; the other is grey and struck through, as on the Mac. -->
+        <Style x:Key="MineValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxWidth" Value="260" />
+            <Setter Property="Margin" Value="0,2,14,2" />
+            <Setter Property="Foreground" Value="{StaticResource SteelBrush}" />
+            <Setter Property="TextDecorations" Value="Strikethrough" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding MineChosen}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource GoldBrush}" />
+                    <Setter Property="FontWeight" Value="Medium" />
+                    <Setter Property="TextDecorations" Value="{x:Null}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BackupValue" TargetType="TextBlock" BasedOn="{StaticResource MineValue}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding BackupChosen}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource GoldBrush}" />
+                    <Setter Property="FontWeight" Value="Medium" />
+                    <Setter Property="TextDecorations" Value="{x:Null}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding MineChosen}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource SteelBrush}" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Padding="18" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <TextBlock Text="&#xE777;" Style="{StaticResource IconText}" FontSize="30" Foreground="{StaticResource GoldBrush}"
+                           VerticalAlignment="Top" Margin="0,0,12,0" />
+                <StackPanel>
+                    <TextBlock Text="Import backup" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding FileName}" FontFamily="{StaticResource MonoFont}" Margin="0,3,0,0" />
+                    <TextBlock Text="{Binding MadeBy}" Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Padding="14" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Import" Command="{Binding ImportCommand}" IsDefault="True" MinWidth="80" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" MinWidth="80" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE81C;" Style="{StaticResource IconText}" Foreground="{StaticResource SteelBrush}" Margin="0,0,6,0" />
+                    <TextBlock Text="{Binding FooterText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="18">
+                <!-- What will change -->
+                <TextBlock Text="What will change" Style="{StaticResource SectionHeader}" />
+                <ItemsControl ItemsSource="{Binding Summary}" Margin="0,0,0,18">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ImportSummaryRow}">
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="{Binding Icon}" Width="22">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+                                            <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Warning}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Text}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Conflicts -->
+                <StackPanel Margin="0,0,0,18" Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock Text="Set all:" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                            <Button Content="Keep mine" Command="{Binding KeepAllMineCommand}" Style="{StaticResource Small}" />
+                            <Button Content="Use backup" Command="{Binding UseAllBackupCommand}" Style="{StaticResource Small}" />
+                            <Button Content="Newest wins" Command="{Binding NewestWinsCommand}" Style="{StaticResource Small}" />
+                        </StackPanel>
+                        <TextBlock Text="Conflicts" Style="{StaticResource SectionHeader}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding ConflictsHelp}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Conflicts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ConflictRow}">
+                                <Border Style="{StaticResource Card}" Padding="10" Margin="0,0,0,8">
+                                    <Expander IsExpanded="{Binding IsExpanded, Mode=OneTime}">
+                                        <Expander.Header>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Differences}" Style="{StaticResource Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource Chip}" Margin="8,0,12,0">
+                                                    <TextBlock Text="{Binding Newer}" FontSize="10" />
+                                                </Border>
+                                                <RadioButton Content="Keep mine" IsChecked="{Binding KeepMine}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                <RadioButton Content="Use backup" IsChecked="{Binding UseBackup}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Expander.Header>
+                                        <StackPanel Margin="20,8,0,0" Grid.IsSharedSizeScope="True">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Field" />
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Mine" />
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Backup" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="1" Text="{Binding MineHeader}" Style="{StaticResource Caption}" FontSize="10" Margin="0,0,14,2" />
+                                                <TextBlock Grid.Column="2" Text="{Binding BackupHeader}" Style="{StaticResource Caption}" FontSize="10" Margin="0,0,0,2" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Fields}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type vm:ConflictFieldRow}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" SharedSizeGroup="Field" />
+                                                                <ColumnDefinition Width="Auto" SharedSizeGroup="Mine" />
+                                                                <ColumnDefinition Width="Auto" SharedSizeGroup="Backup" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" Margin="0,2,14,2" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Mine}" Style="{StaticResource MineValue}" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding Backup}" Style="{StaticResource BackupValue}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Expander>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Deleted here -->
+                <StackPanel Margin="0,0,0,18" Visibility="{Binding HasDeleted, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{Binding RestoreAllLabel}" Command="{Binding ToggleRestoreAllCommand}" Style="{StaticResource Small}" />
+                        <TextBlock Text="Deleted from this library" Style="{StaticResource SectionHeader}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding DeletedHelp}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Deleted}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:DeletedCaptureRow}">
+                                <CheckBox IsChecked="{Binding Restore}" Margin="0,2">
+                                    <TextBlock>
+                                        <Run Text="Restore" />
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource SteelBrush}" FontSize="11" />
+                                    </TextBlock>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- New pickups -->
+                <StackPanel Visibility="{Binding HasNewPickups, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="New pickups" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding NewPickups}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

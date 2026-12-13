@@ -84,6 +84,28 @@ public sealed class DialogService(Window owner) : IDialogService
         return d.ShowDialog(owner) == true ? d.FileName : null;
     }
 
+    public IReadOnlyList<string>? PickFiles(string filter, string? initial)
+    {
+        var d = new OpenFileDialog { Filter = filter, CheckFileExists = true, Multiselect = true };
+        if (initial is not null && Directory.Exists(initial)) d.InitialDirectory = initial;
+        return d.ShowDialog(owner) == true ? d.FileNames : null;
+    }
+
+    public string? PickSaveFile(string filter, string? initialDir, string defaultName)
+    {
+        var d = new SaveFileDialog { Filter = filter, FileName = defaultName, OverwritePrompt = true, AddExtension = true };
+        if (initialDir is not null && Directory.Exists(initialDir)) d.InitialDirectory = initialDir;
+        return d.ShowDialog(owner) == true ? d.FileName : null;
+    }
+
+    public bool ShowImportBackup(ImportBackupViewModel review)
+    {
+        // Owned by whichever window is active (Settings, or the main window at launch).
+        var w = new ImportBackupWindow { Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive) ?? owner, DataContext = review };
+        review.Close = ok => { w.DialogResult = ok; };
+        return w.ShowDialog() == true;
+    }
+
     public void OpenFolder(string path)
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }

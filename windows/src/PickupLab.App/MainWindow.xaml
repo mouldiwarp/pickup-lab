@@ -8,6 +8,8 @@
         Background="{StaticResource ObsidianBrush}">
     <Window.InputBindings>
         <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding ExportBackupCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding ImportCaptureFilesCommand}" />
     </Window.InputBindings>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -135,6 +137,9 @@
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
                         <views:PickupDetailView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+                        <views:ReportsView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
                         <views:PlaceholderView />

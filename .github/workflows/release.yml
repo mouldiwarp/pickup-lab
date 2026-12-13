@@ -1,0 +1,48 @@
+name: Release (Windows)
+
+# Adds the Windows zips to the GitHub release made for a v* tag. The Mac release is still made by hand
+# (scripts/build-app.sh, then `gh release create`, see CLAUDE.md); this workflow waits for that release to exist
+# and uploads only PickupLab-Windows-x64.zip and PickupLab-Windows-arm64.zip. It never touches PickupLab.zip.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows zips
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test and build both zips
+        shell: pwsh
+        run: ./windows/build/build-windows.ps1 -Version "${{ github.ref_name }}"
+
+      - name: Upload to the release (waits for it to exist)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = @('windows/publish/PickupLab-Windows-x64.zip', 'windows/publish/PickupLab-Windows-arm64.zip')
+          # The release is created by hand after the tag is pushed, so wait for it: up to an hour.
+          for ($i = 1; $i -le 60; $i++) {
+            gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Host "Release $env:TAG not found yet (try $i of 60); waiting a minute"
+            Start-Sleep -Seconds 60
+          }
+          if ($LASTEXITCODE -ne 0) { throw "No release $env:TAG after an hour. Create it, then re-run this job." }
+          for ($try = 1; $try -le 3; $try++) {
+            gh release upload $env:TAG @files --clobber --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Seconds 20
+          }
+          throw 'Upload failed.'

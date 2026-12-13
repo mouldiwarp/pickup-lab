@@ -28,6 +28,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         _prefixesText = string.Join(", ", _draft.InGuitar.Prefixes);
     }
 
+    /// The Maintenance tab has its own view model.
+    public MaintenanceViewModel Maintenance => _maintenance ??= new MaintenanceViewModel(_app);
+    MaintenanceViewModel? _maintenance;
+
     public string SettingsFilePath => AppConfigStore.Path;
     public string DefaultDataRoot => AppConfig.DefaultDataRoot;
     public DataPaths Paths => new(Draft);
