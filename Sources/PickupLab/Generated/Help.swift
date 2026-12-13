@@ -339,16 +339,38 @@ enum Tips {
     static let sidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them."
     /// `similar.compare`
     static let similarCompare = "Show both pickups on the Compare page, in place of what's there."
+    /// `similar.detailChart`
+    static let similarDetailChart = "The reference pickup dashed, the selected match solid."
+    /// `similar.detailRadar`
+    static let similarDetailRadar = "Tone DNA of the reference pickup (dashed) and the selected match (solid)."
     /// `similar.details`
     static let similarDetails = "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer."
     /// `similar.includeInGuitar`
     static let similarIncludeInGuitar = "Also rank pickups whose main capture was made with the pickup installed in a guitar."
+    /// `similar.open`
+    static let similarOpen = "Open the selected match's pickup page."
+    /// `similar.partCurve`
+    static let similarPartCurve = "How far apart the two response curves are in shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Lower is closer."
+    /// `similar.partDna`
+    static let similarPartDna = "How far apart the two Tone DNA profiles are (RMS over the five values). Lower is closer. Shown only when both pickups have Tone DNA."
+    /// `similar.partMetrics`
+    static let similarPartMetrics = "How far apart the key measurements are (resistance, inductance, resonance and Q), each scaled to its usual range. Lower is closer."
     /// `similar.reference`
     static let similarReference = "The pickup to match. Every other pickup in the library is ranked by how close it is."
+    /// `similar.row`
+    static let similarRow = "Click a match, or move with the up and down arrow keys, to see it in detail alongside."
     /// `similar.score`
-    static let similarScore = "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA."
+    static let similarScore = "Similarity score as a percentage (100% = identical). It combines curve shape, key measurements and Tone DNA. Weaker matches have a fainter ring."
     /// `soundTarget.distance`
     static let soundTargetDistance = "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer."
+    /// `soundTarget.open`
+    static let soundTargetOpen = "Open this pickup's page."
+    /// `soundTarget.radar`
+    static let soundTargetRadar = "Drag a point along its axis to set that value; the sliders follow. The selected or hovered pickup is drawn solid over your target (dashed)."
+    /// `soundTarget.reset`
+    static let soundTargetReset = "Set all five values back to 50."
+    /// `soundTarget.row`
+    static let soundTargetRow = "Click, or hover, to draw this pickup over your target on the radar."
     /// `soundTarget.rowDna`
     static let soundTargetRowDna = "This pickup's Tone DNA: brightness, clarity, compression, attack and body, each 0–100."
     /// `soundTarget.startFrom`

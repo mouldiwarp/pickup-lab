@@ -343,16 +343,38 @@ public static class Tips
     public const string SidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them.";
     /// <summary><c>similar.compare</c></summary>
     public const string SimilarCompare = "Show both pickups on the Compare page, in place of what's there.";
+    /// <summary><c>similar.detailChart</c></summary>
+    public const string SimilarDetailChart = "The reference pickup dashed, the selected match solid.";
+    /// <summary><c>similar.detailRadar</c></summary>
+    public const string SimilarDetailRadar = "Tone DNA of the reference pickup (dashed) and the selected match (solid).";
     /// <summary><c>similar.details</c></summary>
     public const string SimilarDetails = "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer.";
     /// <summary><c>similar.includeInGuitar</c></summary>
     public const string SimilarIncludeInGuitar = "Also rank pickups whose main capture was made with the pickup installed in a guitar.";
+    /// <summary><c>similar.open</c></summary>
+    public const string SimilarOpen = "Open the selected match's pickup page.";
+    /// <summary><c>similar.partCurve</c></summary>
+    public const string SimilarPartCurve = "How far apart the two response curves are in shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Lower is closer.";
+    /// <summary><c>similar.partDna</c></summary>
+    public const string SimilarPartDna = "How far apart the two Tone DNA profiles are (RMS over the five values). Lower is closer. Shown only when both pickups have Tone DNA.";
+    /// <summary><c>similar.partMetrics</c></summary>
+    public const string SimilarPartMetrics = "How far apart the key measurements are (resistance, inductance, resonance and Q), each scaled to its usual range. Lower is closer.";
     /// <summary><c>similar.reference</c></summary>
     public const string SimilarReference = "The pickup to match. Every other pickup in the library is ranked by how close it is.";
+    /// <summary><c>similar.row</c></summary>
+    public const string SimilarRow = "Click a match, or move with the up and down arrow keys, to see it in detail alongside.";
     /// <summary><c>similar.score</c></summary>
-    public const string SimilarScore = "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA.";
+    public const string SimilarScore = "Similarity score as a percentage (100% = identical). It combines curve shape, key measurements and Tone DNA. Weaker matches have a fainter ring.";
     /// <summary><c>soundTarget.distance</c></summary>
     public const string SoundTargetDistance = "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer.";
+    /// <summary><c>soundTarget.open</c></summary>
+    public const string SoundTargetOpen = "Open this pickup's page.";
+    /// <summary><c>soundTarget.radar</c></summary>
+    public const string SoundTargetRadar = "Drag a point along its axis to set that value; the sliders follow. The selected or hovered pickup is drawn solid over your target (dashed).";
+    /// <summary><c>soundTarget.reset</c></summary>
+    public const string SoundTargetReset = "Set all five values back to 50.";
+    /// <summary><c>soundTarget.row</c></summary>
+    public const string SoundTargetRow = "Click, or hover, to draw this pickup over your target on the radar.";
     /// <summary><c>soundTarget.rowDna</c></summary>
     public const string SoundTargetRowDna = "This pickup's Tone DNA: brightness, clarity, compression, attack and body, each 0–100.";
     /// <summary><c>soundTarget.startFrom</c></summary>

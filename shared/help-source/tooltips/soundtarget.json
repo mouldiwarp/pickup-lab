@@ -1,5 +1,9 @@
 {
   "soundTarget.startFrom": "Copy a pickup's Tone DNA into the sliders as a starting point. The pickup isn't changed.",
   "soundTarget.rowDna": "This pickup's Tone DNA: brightness, clarity, compression, attack and body, each 0–100.",
-  "soundTarget.distance": "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer."
+  "soundTarget.distance": "How far this pickup's Tone DNA is from your target (RMS over the five values). Lower is closer.",
+  "soundTarget.radar": "Drag a point along its axis to set that value; the sliders follow. The selected or hovered pickup is drawn solid over your target (dashed).",
+  "soundTarget.reset": "Set all five values back to 50.",
+  "soundTarget.row": "Click, or hover, to draw this pickup over your target on the radar.",
+  "soundTarget.open": "Open this pickup's page."
 }

@@ -88,3 +88,54 @@ public static class ChartMath
     /// peaks closer than that stack their labels. Times the decades in view, it's the stacking distance.
     public static double LabelSpan(double width, double label = 100) => Math.Min(0.5, label / Math.Max(width - 60, 1));
 }
+
+/// Geometry for dragging the Tone DNA radar on Sound Target (RadarMath in ChartMath.swift). Pinned by
+/// shared/golden/radar.json. Positions are offsets from the radar's centre, x to the right and y downwards; the first
+/// axis points straight up and the rest follow clockwise.
+public static class RadarMath
+{
+    /// Direction of axis `index` of `count`, in radians.
+    public static double Angle(int index, int count) => -Math.PI / 2 + index * 2 * Math.PI / Math.Max(count, 1);
+
+    /// The value (0–100, whole numbers) a pointer at (dx, dy) sets on axis `index`: how far along that axis it lies,
+    /// as a share of the radius. Pointers beyond the end or behind the centre are clamped.
+    public static double Value(double dx, double dy, int index, int count, double radius)
+    {
+        if (!(radius > 0) || !double.IsFinite(dx) || !double.IsFinite(dy)) return 0;
+        var a = Angle(index, count);
+        var along = (dx * Math.Cos(a) + dy * Math.Sin(a)) / radius * 100;
+        return Math.Round(Math.Min(Math.Max(along, 0), 100), MidpointRounding.AwayFromZero);
+    }
+
+    /// Where the handle for axis `index` sits when it has `value` (0–100).
+    public static (double X, double Y) Handle(double value, int index, int count, double radius)
+    {
+        var a = Angle(index, count);
+        var v = Math.Min(Math.Max(value, 0), 100) / 100 * radius;
+        return (Math.Cos(a) * v, Math.Sin(a) * v);
+    }
+
+    /// The axis whose handle is nearest the pointer, if one is within `reach`. The first wins a tie.
+    public static int? NearestHandle(double dx, double dy, IReadOnlyList<double> values, double radius, double reach)
+    {
+        int? best = null;
+        var bestDist = double.PositiveInfinity;
+        for (var i = 0; i < values.Count; i++)
+        {
+            var (x, y) = Handle(values[i], i, values.Count, radius);
+            var d = Math.Sqrt((dx - x) * (dx - x) + (dy - y) * (dy - y));
+            if (d < bestDist) { best = i; bestDist = d; }
+        }
+        return bestDist <= reach ? best : null;
+    }
+}
+
+/// How a similarity score ring is drawn (ScoreRingStyle in ChartMath.swift). Gold only: weaker matches fade.
+public static class ScoreRingStyle
+{
+    /// Arc opacity: 1 for 75 and above, 0.75 from 50, 0.5 below.
+    public static double Opacity(int score) => score >= 75 ? 1 : score >= 50 ? 0.75 : 0.5;
+
+    /// What screen readers say for a ring.
+    public static string Spoken(int score) => $"{score.ToString(System.Globalization.CultureInfo.InvariantCulture)} percent match";
+}

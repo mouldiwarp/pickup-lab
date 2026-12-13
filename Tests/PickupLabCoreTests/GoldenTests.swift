@@ -359,5 +359,39 @@ import Testing
             "labelSpan": [0.0, 120, 260, 660, 1200].map { ["width": $0, "result": ChartMath.labelSpan(width: $0)] },
         ] as [String: Any])
     }
+
+    /// Sound Target radar dragging (RadarMath) and Find Similar ring style (ScoreRingStyle).
+    @Test func radar() throws {
+        let points: [(Double, Double)] = [(0, -80), (0, -200), (0, 40), (76, -25), (47, 65), (-47, 65), (-76, -25), (10, -10),
+                                          (30.5, -60.25), (-0.4, -50.5), (0, -50.5), (0, 0), (120, 0)]
+        var values: [[String: Any]] = []
+        for (dx, dy) in points {
+            for axis in 0..<5 {
+                values.append(["dx": dx, "dy": dy, "axis": axis, "radius": 100.0,
+                               "result": RadarMath.value(dx: dx, dy: dy, axis: axis, count: 5, radius: 100)])
+            }
+        }
+        let handles: [[Double]] = [[50, 50, 50, 50, 50], [0, 100, 25, 75, 10], [100, 0, 0, 0, 100]]
+        var handleOut: [[String: Any]] = []
+        for v in handles {
+            for i in 0..<5 {
+                let h = RadarMath.handle(value: v[i], axis: i, count: 5, radius: 120)
+                handleOut.append(["values": v, "axis": i, "radius": 120.0, "x": h.x, "y": h.y])
+            }
+        }
+        var nearest: [[String: Any]] = []
+        for v in handles {
+            for (dx, dy) in points {
+                let n = RadarMath.nearestHandle(dx: dx, dy: dy, values: v, radius: 100, reach: 14)
+                nearest.append(["values": v, "dx": dx, "dy": dy, "radius": 100.0, "reach": 14.0, "result": n.map { $0 as Any } ?? NSNull()])
+            }
+        }
+        try golden("radar.json", [
+            "value": values,
+            "handle": handleOut,
+            "nearest": nearest,
+            "ring": [0, 49, 50, 74, 75, 100].map { ["score": $0, "opacity": ScoreRingStyle.opacity($0), "spoken": ScoreRingStyle.spoken($0)] },
+        ] as [String: Any])
+    }
 }
 

@@ -1,7 +1,14 @@
 {
   "similar.reference": "The pickup to match. Every other pickup in the library is ranked by how close it is.",
   "similar.includeInGuitar": "Also rank pickups whose main capture was made with the pickup installed in a guitar.",
-  "similar.score": "Similarity score (100 = identical). It combines curve shape, key measurements and Tone DNA.",
+  "similar.score": "Similarity score as a percentage (100% = identical). It combines curve shape, key measurements and Tone DNA. Weaker matches have a fainter ring.",
   "similar.details": "Curve shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Metrics and DNA distance: how far apart the measurements and Tone DNA are. Lower is closer.",
-  "similar.compare": "Show both pickups on the Compare page, in place of what's there."
+  "similar.compare": "Show both pickups on the Compare page, in place of what's there.",
+  "similar.row": "Click a match, or move with the up and down arrow keys, to see it in detail alongside.",
+  "similar.partCurve": "How far apart the two response curves are in shape: the RMS difference from 100 Hz to 10 kHz, with level offsets removed. Lower is closer.",
+  "similar.partMetrics": "How far apart the key measurements are (resistance, inductance, resonance and Q), each scaled to its usual range. Lower is closer.",
+  "similar.partDna": "How far apart the two Tone DNA profiles are (RMS over the five values). Lower is closer. Shown only when both pickups have Tone DNA.",
+  "similar.detailChart": "The reference pickup dashed, the selected match solid.",
+  "similar.detailRadar": "Tone DNA of the reference pickup (dashed) and the selected match (solid).",
+  "similar.open": "Open the selected match's pickup page."
 }

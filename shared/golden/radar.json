@@ -1,0 +1,1236 @@
+{
+  "handle" : [
+    {
+      "axis" : 0,
+      "radius" : 120,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "x" : 3.67394039744206e-15,
+      "y" : -60
+    },
+    {
+      "axis" : 1,
+      "radius" : 120,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "x" : 57.063390977709211,
+      "y" : -18.541019662496844
+    },
+    {
+      "axis" : 2,
+      "radius" : 120,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "x" : 35.267115137548387,
+      "y" : 48.541019662496851
+    },
+    {
+      "axis" : 3,
+      "radius" : 120,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "x" : -35.26711513754838,
+      "y" : 48.541019662496851
+    },
+    {
+      "axis" : 4,
+      "radius" : 120,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "x" : -57.063390977709219,
+      "y" : -18.541019662496836
+    },
+    {
+      "axis" : 0,
+      "radius" : 120,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ],
+      "x" : 0,
+      "y" : -0
+    },
+    {
+      "axis" : 1,
+      "radius" : 120,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ],
+      "x" : 114.12678195541842,
+      "y" : -37.082039324993687
+    },
+    {
+      "axis" : 2,
+      "radius" : 120,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ],
+      "x" : 17.633557568774194,
+      "y" : 24.270509831248425
+    },
+    {
+      "axis" : 3,
+      "radius" : 120,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ],
+      "x" : -52.900672706322574,
+      "y" : 72.811529493745269
+    },
+    {
+      "axis" : 4,
+      "radius" : 120,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ],
+      "x" : -11.412678195541844,
+      "y" : -3.7082039324993676
+    },
+    {
+      "axis" : 0,
+      "radius" : 120,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ],
+      "x" : 7.3478807948841199e-15,
+      "y" : -120
+    },
+    {
+      "axis" : 1,
+      "radius" : 120,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ],
+      "x" : 0,
+      "y" : -0
+    },
+    {
+      "axis" : 2,
+      "radius" : 120,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ],
+      "x" : 0,
+      "y" : 0
+    },
+    {
+      "axis" : 3,
+      "radius" : 120,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ],
+      "x" : -0,
+      "y" : 0
+    },
+    {
+      "axis" : 4,
+      "radius" : 120,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ],
+      "x" : -114.12678195541844,
+      "y" : -37.082039324993673
+    }
+  ],
+  "nearest" : [
+    {
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : 0,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : 0,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : 3,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : 0,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        0,
+        100,
+        25,
+        75,
+        10
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : 1,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "reach" : 14,
+      "result" : null,
+      "values" : [
+        100,
+        0,
+        0,
+        0,
+        100
+      ]
+    }
+  ],
+  "ring" : [
+    {
+      "opacity" : 0.5,
+      "score" : 0,
+      "spoken" : "0 percent match"
+    },
+    {
+      "opacity" : 0.5,
+      "score" : 49,
+      "spoken" : "49 percent match"
+    },
+    {
+      "opacity" : 0.75,
+      "score" : 50,
+      "spoken" : "50 percent match"
+    },
+    {
+      "opacity" : 0.75,
+      "score" : 74,
+      "spoken" : "74 percent match"
+    },
+    {
+      "opacity" : 1,
+      "score" : 75,
+      "spoken" : "75 percent match"
+    },
+    {
+      "opacity" : 1,
+      "score" : 100,
+      "spoken" : "100 percent match"
+    }
+  ],
+  "value" : [
+    {
+      "axis" : 0,
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "result" : 80
+    },
+    {
+      "axis" : 1,
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 2,
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 0,
+      "dy" : -80,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 0,
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "result" : 100
+    },
+    {
+      "axis" : 1,
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "result" : 62
+    },
+    {
+      "axis" : 2,
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 0,
+      "dy" : -200,
+      "radius" : 100,
+      "result" : 62
+    },
+    {
+      "axis" : 0,
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 1,
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 2,
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "result" : 32
+    },
+    {
+      "axis" : 3,
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "result" : 32
+    },
+    {
+      "axis" : 4,
+      "dx" : 0,
+      "dy" : 40,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 1,
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 80
+    },
+    {
+      "axis" : 2,
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 24
+    },
+    {
+      "axis" : 3,
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 1,
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 2,
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 80
+    },
+    {
+      "axis" : 3,
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 4,
+      "dx" : 47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 1,
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 2,
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 3,
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 80
+    },
+    {
+      "axis" : 4,
+      "dx" : -47,
+      "dy" : 65,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 0,
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 25
+    },
+    {
+      "axis" : 1,
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 2,
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 24
+    },
+    {
+      "axis" : 4,
+      "dx" : -76,
+      "dy" : -25,
+      "radius" : 100,
+      "result" : 80
+    },
+    {
+      "axis" : 0,
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "result" : 10
+    },
+    {
+      "axis" : 1,
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "result" : 13
+    },
+    {
+      "axis" : 2,
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 10,
+      "dy" : -10,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "result" : 60
+    },
+    {
+      "axis" : 1,
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "result" : 48
+    },
+    {
+      "axis" : 2,
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 30.5,
+      "dy" : -60.25,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 51
+    },
+    {
+      "axis" : 1,
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 15
+    },
+    {
+      "axis" : 2,
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : -0.40000000000000002,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 16
+    },
+    {
+      "axis" : 0,
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 51
+    },
+    {
+      "axis" : 1,
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 16
+    },
+    {
+      "axis" : 2,
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 0,
+      "dy" : -50.5,
+      "radius" : 100,
+      "result" : 16
+    },
+    {
+      "axis" : 0,
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 1,
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 2,
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 3,
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 0,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 0,
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 1,
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 100
+    },
+    {
+      "axis" : 2,
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 71
+    },
+    {
+      "axis" : 3,
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    },
+    {
+      "axis" : 4,
+      "dx" : 120,
+      "dy" : 0,
+      "radius" : 100,
+      "result" : 0
+    }
+  ]
+}

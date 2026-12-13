@@ -83,3 +83,51 @@ public enum ChartMath {
         min(0.5, label / max(width - 60, 1))
     }
 }
+
+/// Geometry for dragging the Tone DNA radar on Sound Target. Pinned by shared/golden/radar.json.
+///
+/// Positions are offsets from the radar's centre in points, x to the right and y downwards. The first axis points
+/// straight up and the rest follow clockwise, as the radar draws them.
+public enum RadarMath {
+    /// Direction of axis `index` of `count`, in radians.
+    public static func angle(_ index: Int, count: Int) -> Double {
+        -Double.pi / 2 + Double(index) * 2 * .pi / Double(max(count, 1))
+    }
+
+    /// The value (0–100, whole numbers) a pointer at (`dx`, `dy`) sets on axis `index`: how far along that axis it
+    /// lies, as a share of the radius. Pointers beyond the end or behind the centre are clamped.
+    public static func value(dx: Double, dy: Double, axis index: Int, count: Int, radius: Double) -> Double {
+        guard radius > 0, dx.isFinite, dy.isFinite else { return 0 }
+        let a = angle(index, count: count)
+        let along = (dx * cos(a) + dy * sin(a)) / radius * 100
+        return min(max(along, 0), 100).rounded()
+    }
+
+    /// Where the handle for axis `index` sits when it has `value` (0–100).
+    public static func handle(value: Double, axis index: Int, count: Int, radius: Double) -> (x: Double, y: Double) {
+        let a = angle(index, count: count)
+        let v = min(max(value, 0), 100) / 100 * radius
+        return (cos(a) * v, sin(a) * v)
+    }
+
+    /// The axis whose handle is nearest the pointer, if one is within `reach` points. The first wins a tie.
+    public static func nearestHandle(dx: Double, dy: Double, values: [Double], radius: Double, reach: Double) -> Int? {
+        var best: Int?, bestDist = Double.infinity
+        for (i, v) in values.enumerated() {
+            let h = handle(value: v, axis: i, count: values.count, radius: radius)
+            let d = hypot(dx - h.x, dy - h.y)
+            if d < bestDist { best = i; bestDist = d }
+        }
+        return bestDist <= reach ? best : nil
+    }
+}
+
+/// How a similarity score ring is drawn (Find Similar). Gold only: gold and teal are the pickups' own colours, so
+/// weaker matches fade rather than change colour.
+public enum ScoreRingStyle {
+    /// Arc opacity: 1 for 75 and above, 0.75 from 50, 0.5 below.
+    public static func opacity(_ score: Int) -> Double { score >= 75 ? 1 : score >= 50 ? 0.75 : 0.5 }
+
+    /// What screen readers say for a ring.
+    public static func spoken(_ score: Int) -> String { "\(score) percent match" }
+}
