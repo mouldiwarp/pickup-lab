@@ -235,8 +235,8 @@ public static class Tips
     public const string ReportsTitle = "Shown on the cover and used in the PDF's file name.";
     /// <summary><c>reports.voicing</c></summary>
     public const string ReportsVoicing = "A short note about the sound, shown on the cover.";
-    /// <summary><c>settings.addDeviceValueMac</c></summary>
-    public const string SettingsAddDeviceValueMac = "Add this device value to the list, with the analyser's spelling as an alias.";
+    /// <summary><c>settings.addDeviceValue</c></summary>
+    public const string SettingsAddDeviceValue = "Add this device value to the list, with the analyser's spelling as an alias.";
     /// <summary><c>settings.ampInput</c></summary>
     public const string SettingsAmpInput = "Input impedance of the amplifier. 1000 kΩ (1 MΩ) is typical.";
     /// <summary><c>settings.askBeforeApplying</c></summary>
@@ -277,10 +277,12 @@ public static class Tips
     public const string SettingsLogo = "PNG, JPEG or PDF, shown on the report cover.";
     /// <summary><c>settings.namePrefixes</c></summary>
     public const string SettingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored.";
-    /// <summary><c>settings.optionAliasesMac</c></summary>
-    public const string SettingsOptionAliasesMac = "Other spellings the analyser uses for this value, comma separated.";
-    /// <summary><c>settings.optionArchivedMac</c></summary>
-    public const string SettingsOptionArchivedMac = "Archived values stay valid on existing pickups but are hidden from dropdowns.";
+    /// <summary><c>settings.optionAliases</c></summary>
+    public const string SettingsOptionAliases = "Other spellings the analyser uses for this value, comma separated.";
+    /// <summary><c>settings.optionArchived</c></summary>
+    public const string SettingsOptionArchived = "Archived values stay valid on existing pickups but are hidden from dropdowns.";
+    /// <summary><c>settings.optionReorderWindows</c></summary>
+    public const string SettingsOptionReorderWindows = "Drag to move this value up or down the list. Alt+Up and Alt+Down move it too.";
     /// <summary><c>settings.pauseBetweenDownloads</c></summary>
     public const string SettingsPauseBetweenDownloads = "Wait this long between files. Increase it if the analyser struggles with back-to-back downloads.";
     /// <summary><c>settings.photoStrength</c></summary>
