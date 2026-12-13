@@ -1,6 +1,6 @@
 # Pickup Lab documentation
 
-Pickup Lab is a native macOS app, with a Windows 10/11 version in preview, for people who measure guitar pickups with a **Tonefinder** analyser. It copies new captures off the analyser, keeps untouched backups, and gives you a searchable library, comparisons, modelling tools and PDF reports.
+Pickup Lab is a native macOS app, and a Windows 10/11 app, for people who measure guitar pickups with a **Tonefinder** analyser. It copies new captures off the analyser, keeps untouched backups, and gives you a searchable library, comparisons, modelling tools and PDF reports.
 
 > Pickup Lab is an independent project. It is not affiliated with or endorsed by the makers of the Tonefinder.
 
@@ -17,7 +17,7 @@ Pickup Lab is a native macOS app, with a Windows 10/11 version in preview, for p
 | [Settings reference](settings.md) | Every setting, with defaults |
 | [Data and files](data-and-files.md) | Where data lives, the capture file format, backups and recovery |
 | [Troubleshooting](troubleshooting.md) | Permissions, device offline, missing values, common questions |
-| [Windows (preview)](windows.md) | Installing on Windows 10/11, where files live, moving a library between Mac and PC |
+| [Windows](windows.md) | Installing on Windows 10/11, where files live, moving a library between Mac and PC |
 | [Building and contributing](building.md) | Build from source, tests, signing and notarisation, project layout |
 
 See also the [changelog](../CHANGELOG.md).

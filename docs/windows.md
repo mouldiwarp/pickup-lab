@@ -1,10 +1,11 @@
-# Pickup Lab for Windows (preview)
+# Pickup Lab for Windows
 
-A Windows 10 and 11 version of Pickup Lab is being built alongside the Mac app, in the same repository. It is a native
+The Windows 10 and 11 version of Pickup Lab is built alongside the Mac app, in the same repository, and is tested on
+both with every release. It is a native
 Windows app (C#/.NET, WPF), not a copy of the Mac code, and it reads and writes the **same data folder format**. You can
 move a library or a backup between a Mac and a PC.
 
-It is a preview. [PARITY.md](../PARITY.md) lists which features are done on Windows and which are still being worked on.
+[PARITY.md](../PARITY.md) lists every feature and its status on both.
 Everything else in these docs applies to both apps. This page lists only where Windows differs.
 
 ## Install

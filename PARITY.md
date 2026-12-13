@@ -32,32 +32,32 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 
 | Feature | macOS | Windows |
 | --- | --- | --- |
-| Library (cards, sorting, search) | ✅ | 🟡 needs a check on a real PC |
-| Pickup details, construction overrides | ✅ | 🟡 needs a check on a real PC |
-| Pickup page: archive / hide menu, Split off a capture | ✅ | 🟡 needs a check on a real PC |
-| Library: "Possibly the same pickup" merge, Import files button | ✅ | 🟡 needs a check on a real PC |
-| Bulk Edit (column chooser, saved layout) | ✅ | 🟡 needs a check on a real PC |
-| Compare (↑ ↓ markers) | ✅ | 🟡 needs a check on a real PC |
-| Tone Map (Output default X axis) | ✅ | 🟡 needs a check on a real PC |
-| Find Similar | ✅ | 🟡 needs a check on a real PC |
-| Sound Target | ✅ | 🟡 needs a check on a real PC |
-| Load Simulator | ✅ | 🟡 needs a check on a real PC |
-| Neck / Bridge Pairing | ✅ | 🟡 needs a check on a real PC |
-| Reports (PDF) | ✅ | 🟡 needs a check on a real PC |
-| Sync Log | ✅ | 🟡 needs a check on a real PC |
-| Hidden & Archived | ✅ | 🟡 needs a check on a real PC |
-| Device Files (delete with verified backup) | ✅ | 🟡 needs a check on a real PC |
-| Updates (pending changed captures) | ✅ | 🟡 needs a check on a real PC |
-| Sidebar device status, editable address | ✅ | 🟡 needs a check on a real PC |
-| Settings (all of AppConfig) | ✅ | 🟡 needs a check on a real PC |
-| Settings → Dropdowns editor (values, aliases, archived values) | ✅ | 🟡 needs a check on a real PC |
-| Backups and housekeeping | ✅ | 🟡 needs a check on a real PC |
+| Library (cards, sorting, search) | ✅ | ✅ |
+| Pickup details, construction overrides | ✅ | ✅ |
+| Pickup page: archive / hide menu, Split off a capture | ✅ | ✅ |
+| Library: "Possibly the same pickup" merge, Import files button | ✅ | ✅ |
+| Bulk Edit (column chooser, saved layout) | ✅ | ✅ |
+| Compare (↑ ↓ markers) | ✅ | ✅ |
+| Tone Map (Output default X axis) | ✅ | ✅ |
+| Find Similar | ✅ | ✅ |
+| Sound Target | ✅ | ✅ |
+| Load Simulator | ✅ | ✅ |
+| Neck / Bridge Pairing | ✅ | ✅ |
+| Reports (PDF) | ✅ | ✅ |
+| Sync Log | ✅ | ✅ |
+| Hidden & Archived | ✅ | ✅ |
+| Device Files (delete with verified backup) | ✅ | ✅ |
+| Updates (pending changed captures) | ✅ | ✅ |
+| Sidebar device status, editable address | ✅ | ✅ |
+| Settings (all of AppConfig) | ✅ | ✅ |
+| Settings → Dropdowns editor (values, aliases, archived values) | ✅ | ✅ |
+| Backups and housekeeping | ✅ | ✅ |
 | Auto sync, notifications | ✅ | 🟡 sync, auto sync, full check; in-app toasts, no Windows notifications yet |
 | App update check | ✅ | — |
-| Chart zoom (drag a band, pinch / wheel) and Shift-drag pan, fitted dB range while zoomed | ✅ | 🟡 needs a check on a real PC |
-| Peak labels on response charts (screen and PDF), charts to 20 kHz | ✅ | 🟡 needs a check on a real PC |
-| Sync progress (time, checked, new) and Cancel; Settings / address change cancels | ✅ | 🟡 needs a check on a real PC |
-| Help window (bundled docs, search) | ✅ | 🟡 needs a check on a real PC |
-| Help menu | ✅ | 🟡 needs a check on a real PC |
-| ? help buttons on each page | ✅ | 🟡 needs a check on a real PC |
-| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | 🟡 needs a check on a real PC |
+| Chart zoom (drag a band, pinch / wheel) and Shift-drag pan, fitted dB range while zoomed | ✅ | ✅ |
+| Peak labels on response charts (screen and PDF), charts to 20 kHz | ✅ | ✅ |
+| Sync progress (time, checked, new) and Cancel; Settings / address change cancels | ✅ | ✅ |
+| Help window (bundled docs, search) | ✅ | ✅ |
+| Help menu | ✅ | ✅ |
+| ? help buttons on each page | ✅ | ✅ |
+| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | ✅ |
