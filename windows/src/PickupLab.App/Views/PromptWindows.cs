@@ -5,8 +5,8 @@ using PickupLab.App.Services;
 
 namespace PickupLab.App.Views;
 
-/// Small modal windows built in code: the updates prompt and the two delete confirmations
-/// (Mac: the "Data change detected" alert, LibraryDeleteSheet and DeleteConfirmSheet).
+/// Small modal windows built in code: the updates prompt, the two delete confirmations and a multiple-choice question
+/// (Mac: the "Data change detected" alert, LibraryDeleteSheet, DeleteConfirmSheet and confirmationDialog).
 static class PromptWindows
 {
     static Brush Res(string key, Brush fallback) => Application.Current?.TryFindResource(key) as Brush ?? fallback;
@@ -82,6 +82,29 @@ static class PromptWindows
         w.Content = root;
         w.ShowDialog();
         return choice;
+    }
+
+    /// Cancel plus one button per choice. No default button, so Enter doesn't pick one by accident (Esc cancels).
+    public static string? Choose(Window owner, string title, string message, IReadOnlyList<string> choices)
+    {
+        var w = Make(owner, "Pickup Lab", 480);
+        string? result = null;
+        var cancel = MakeButton("Cancel");
+        cancel.IsCancel = true;
+        var buttons = new List<Button> { cancel };
+        foreach (var c in choices)
+        {
+            var b = MakeButton(c);
+            b.Click += (_, _) => { result = c; w.Close(); };
+            buttons.Add(b);
+        }
+        var root = new StackPanel { Margin = new Thickness(20) };
+        root.Children.Add(Heading(title));
+        root.Children.Add(Body(message));
+        root.Children.Add(ButtonRow([.. buttons]));
+        w.Content = root;
+        w.ShowDialog();
+        return result;
     }
 
     public static bool? ConfirmLibraryDelete(Window owner, string title, string message, IReadOnlyList<string> lines)

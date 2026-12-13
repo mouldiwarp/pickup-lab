@@ -22,6 +22,8 @@ public interface IDialogService
     /// Returns the index of the chosen "Then" option, or null when cancelled.
     int? ConfirmDeviceDelete(string title, string message, IReadOnlyList<PromptLine> lines,
                              IReadOnlyList<string> thenOptions, int thenIndex, bool canDelete);
+    /// A question with several answers (Mac: confirmationDialog). Returns the chosen label, or null when cancelled.
+    string? Choose(string title, string message, IReadOnlyList<string> choices);
     /// Several files at once (Import capture files). Null if cancelled.
     IReadOnlyList<string>? PickFiles(string filter, string? initial);
     /// Where to save a new file, starting in initialDir with defaultName filled in. Null if cancelled.

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PickupLab.App.Services;
+using PickupLab.Core;
 
 namespace PickupLab.App.ViewModels;
 
@@ -19,6 +20,16 @@ public sealed partial class FacetViewModel(string fieldId, string label, Action 
     partial void OnSelectedChanged(string? value) => changed();
 }
 
+/// One "Possibly the same pickup" row: name A ↔ name B · reason, and Merge (into A, from B).
+public sealed partial class SuggestionRowViewModel(AppViewModel app, GroupSuggestion s)
+{
+    public string NameA { get; } = app.Library.View(s.A)?.Name ?? s.A;
+    public string NameB { get; } = app.Library.View(s.B)?.Name ?? s.B;
+    public string Reason { get; } = "· " + s.Reason;
+
+    [RelayCommand] Task Merge() => app.Merge(s.A, s.B);
+}
+
 /// The Library page: searchable, sortable grid of active pickups (LibraryView.swift).
 public sealed partial class LibraryViewModel : PageViewModel
 {
@@ -33,6 +44,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     [ObservableProperty] private string? _queryErrors;
     [ObservableProperty] private string _countText = "";
     [ObservableProperty] private IReadOnlyList<PickupCardViewModel> _cards = [];
+    [ObservableProperty] private IReadOnlyList<SuggestionRowViewModel> _suggestions = [];
 
     public IReadOnlyList<PickupSortKey> SortKeys => PickupSortKey.All;
     public ObservableCollection<FacetViewModel> Facets { get; } = [];
@@ -42,7 +54,8 @@ public sealed partial class LibraryViewModel : PageViewModel
     public bool IsEmpty => App.Library.Views.Count == 0;
     public string EmptyMessage => App.DeviceConfigured
         ? "Press Sync now to download captures from the Tonefinder."
-        : "Set the Tonefinder's address in Settings > Device.";
+        : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I).";
+    public bool HasSuggestions => Suggestions.Count > 0;
     public string SortDirectionGlyph => SortAscending ? "" : ""; // Up / Down arrows
     public string SortDirectionHelp => SortAscending ? Tips.LibrarySortAscending : Tips.LibrarySortDescending;
 
@@ -54,6 +67,7 @@ public sealed partial class LibraryViewModel : PageViewModel
         _sortAscending = app.Ui.LibrarySortAscending;
         app.SelectionsChanged += (_, _) => { foreach (var c in Cards) c.RefreshSelection(); };
         BuildFacets();
+        BuildSuggestions();
         _ready = true;
         Refresh();
     }
@@ -62,6 +76,7 @@ public sealed partial class LibraryViewModel : PageViewModel
     {
         _ready = false;
         BuildFacets();
+        BuildSuggestions();
         _ready = true;
         Refresh();
         OnPropertyChanged(nameof(IsEmpty));
@@ -73,6 +88,10 @@ public sealed partial class LibraryViewModel : PageViewModel
         OnPropertyChanged(nameof(EmptyMessage));
         foreach (var c in Cards) c.RefreshSelection();
     }
+
+    partial void OnSuggestionsChanged(IReadOnlyList<SuggestionRowViewModel> value) => OnPropertyChanged(nameof(HasSuggestions));
+
+    void BuildSuggestions() => Suggestions = App.Library.Suggestions.Select(s => new SuggestionRowViewModel(App, s)).ToList();
 
     void BuildFacets()
     {
@@ -119,6 +138,10 @@ public sealed partial class LibraryViewModel : PageViewModel
 
     [RelayCommand]
     void ToggleSortDirection() => SortAscending = !SortAscending;
+
+    /// The Mac toolbar's Import files button (same as Ctrl+Shift+I and Settings → Maintenance).
+    [RelayCommand]
+    Task ImportFiles() => App.Backups.ImportFiles();
 
     [RelayCommand]
     void ClearQuery() => Query = "";

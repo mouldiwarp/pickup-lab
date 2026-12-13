@@ -99,7 +99,8 @@ public sealed class CaptureSectionViewModel(Capture c, Action<Capture> showRaw)
     public IRelayCommand ShowRawCommand { get; } = new RelayCommand(() => showRaw(c));
 }
 
-public sealed record HistoryRow(string FileName, string VersionText, string Date, string Id, bool InGuitar);
+/// A row of "Captures and versions". `CanSplit` when the pickup has more than one capture ("Split off").
+public sealed record HistoryRow(string FileName, string VersionText, string Date, string Id, bool InGuitar, bool CanSplit, IRelayCommand SplitCommand);
 
 /// The pickup page (PickupDetailView.swift): response chart, Tone DNA, captures, and the construction editor.
 public sealed partial class PickupDetailViewModel : PageViewModel
@@ -139,6 +140,10 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     public string DnaNote => DnaEstimated
         ? "Estimated by Pickup Lab from the frequency response. The Tonefinder did not rate this capture."
         : "Rated by the Tonefinder.";
+
+    /// The archive / hide button: "Archive…" for a pickup in the library, "Hidden…" or "Archived…" otherwise.
+    public string StatusButtonLabel => _view.Pickup.IsVisible ? "Archive…" : $"{_view.Pickup.EffectiveStatus}…";
+    public string StatusButtonHelp => _view.Pickup.IsVisible ? Tips.PickupArchiveMenu : Tips.PickupStatusMenu;
 
     public bool InCompare => App.InCompare(PickupId);
     public bool InReport => App.InReport(PickupId);
@@ -190,7 +195,11 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         if (_view.InGuitar is { } g) CaptureSections.Add(new CaptureSectionViewModel(g, ShowRaw));
         History.Clear();
         foreach (var c in _view.Captures)
-            History.Add(new HistoryRow(c.FileName, c.Version > 1 ? $"v{c.Version}" : "", Fmt.Date(c.SortDate), c.Id, c.InGuitar));
+        {
+            var id = c.Id;
+            History.Add(new HistoryRow(c.FileName, c.Version > 1 ? $"v{c.Version}" : "", Fmt.Date(c.SortDate), c.Id, c.InGuitar,
+                _view.Captures.Count > 1, new AsyncRelayCommand(() => App.Split(id))));
+        }
 
         Dna.Clear();
         foreach (var a in DnaAxes.All)
@@ -200,7 +209,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         _loading = false;
         IsDirty = false;
         foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(HasInGuitar), nameof(CanShowUnloaded), nameof(YMin), nameof(YMax),
-                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
+                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
             OnPropertyChanged(n);
     }
 
@@ -268,6 +277,32 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     {
         SimilarViewModel.Pending = PickupId;
         App.Section = AppSection.Similar;
+    }
+
+    /// Archive, hide or unhide this pickup, after saying what that means (Mac: the pickup page's confirmationDialog).
+    /// Uses the same path as the Hidden & Archived page (AppViewModel.SetStatus).
+    [RelayCommand]
+    async Task ChangeStatus()
+    {
+        var s = _view.Pickup.EffectiveStatus;
+        var title = _view.Pickup.IsVisible ? $"Archive or hide {_view.Name}?" : $"{_view.Name} is {s.ToString().ToLowerInvariant()}";
+        const string message = "Archive retires a pickup for good, for example one you've re-tested under a new name. Hide puts it aside for now. "
+            + "Either way it leaves the library, Compare, the explore tools and reports, its captures and raw files are kept, "
+            + "and a later sync won't bring it back. You can undo it from Hidden & Archived.";
+        const string archive = "Archive", hide = "Hide from library", unhide = "Unhide (back to library)";
+        var choices = new List<string>();
+        if (s != PickupStatus.Archived) choices.Add(archive);
+        if (s != PickupStatus.Hidden) choices.Add(hide);
+        if (s != PickupStatus.Active) choices.Add(unhide);
+        var chosen = App.Dialogs.Choose(title, message, choices);
+        PickupStatus? status = chosen switch
+        {
+            archive => PickupStatus.Archived,
+            hide => PickupStatus.Hidden,
+            unhide => PickupStatus.Active,
+            _ => null,
+        };
+        if (status is { } st) await App.SetStatus(st, [PickupId]);
     }
 
     void ShowRaw(Capture c)

@@ -125,6 +125,9 @@ public sealed class DialogService(Window owner) : IDialogService
     public bool? ConfirmLibraryDelete(string title, string message, IReadOnlyList<string> lines) =>
         PromptWindows.ConfirmLibraryDelete(owner, title, message, lines);
 
+    public string? Choose(string title, string message, IReadOnlyList<string> choices) =>
+        PromptWindows.Choose(owner, title, message, choices);
+
     public int? ConfirmDeviceDelete(string title, string message, IReadOnlyList<PromptLine> lines,
                                     IReadOnlyList<string> thenOptions, int thenIndex, bool canDelete) =>
         PromptWindows.ConfirmDeviceDelete(owner, title, message, lines, thenOptions, thenIndex, canDelete);

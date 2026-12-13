@@ -28,6 +28,12 @@
                                   Command="{Binding ToggleCompareCommand}" Margin="0,0,6,0" ToolTip="{x:Static app:Tips.LibraryCompareToggle}" />
                     <ToggleButton Content="{Binding ReportLabel}" IsChecked="{Binding InReport, Mode=OneWay}"
                                   Command="{Binding ToggleReportCommand}" ToolTip="{x:Static app:Tips.LibraryReportToggle}" />
+                    <Button Command="{Binding ChangeStatusCommand}" ToolTip="{Binding StatusButtonHelp}" Margin="6,0,0,0" Padding="8,4">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7B8;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding StatusButtonLabel}" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
@@ -167,10 +173,15 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="File" Text="{Binding FileName}" FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="1" Text="{Binding VersionText}" Foreground="{StaticResource GoldBrush}" Margin="8,0" />
-                                            <TextBlock Grid.Column="2" Text="{Binding Date}" Style="{StaticResource Secondary}" />
+                                            <TextBlock x:Name="File" Text="{Binding FileName}" FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding VersionText}" Foreground="{StaticResource GoldBrush}" Margin="8,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Date}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Content="Split off" Command="{Binding SplitCommand}" Padding="8,1" Margin="8,0,0,0"
+                                                    FontSize="11" ToolTip="{x:Static app:Tips.PickupSplit}"
+                                                    Visibility="{Binding CanSplit, Converter={StaticResource BoolToVisibility}}" />
                                         </Grid>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding InGuitar}" Value="True">
