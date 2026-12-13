@@ -35,6 +35,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     public MaintenanceViewModel Maintenance => _maintenance ??= new MaintenanceViewModel(_app);
     MaintenanceViewModel? _maintenance;
 
+    /// The Dropdowns tab keeps its own draft and Save lists / Discard buttons, as on the Mac.
+    public DropdownsViewModel Dropdowns => _dropdowns ??= new DropdownsViewModel(_app, s => Status = s);
+    DropdownsViewModel? _dropdowns;
+
     public string SettingsFilePath => AppConfigStore.Path;
     public string DefaultDataRoot => AppConfig.DefaultDataRoot;
     public DataPaths Paths => new(Draft);

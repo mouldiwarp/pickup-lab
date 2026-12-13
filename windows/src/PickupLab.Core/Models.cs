@@ -1,6 +1,7 @@
 // C# counterpart of Sources/PickupLabCore/Models.swift. JSON names and shapes match db/*.json exactly,
 // so the macOS and Windows apps can open the same data folder.
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
@@ -279,6 +280,8 @@ public sealed class OptionItem
     }
 
     [JsonIgnore] public bool IsArchived => Archived ?? false;
+    /// Fields this version doesn't know (e.g. from a newer Mac app), kept so saving doesn't drop them.
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 public sealed class OptionList
@@ -288,11 +291,15 @@ public sealed class OptionList
     /// Device META key that feeds this list, if any.
     [JsonPropertyName("deviceKey")] public string? DeviceKey { get; set; }
     [JsonPropertyName("items")] public List<OptionItem> Items { get; set; } = [];
+    /// Fields this version doesn't know (e.g. from a newer Mac app), kept so saving doesn't drop them.
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 public sealed class OptionsConfig
 {
     [JsonPropertyName("lists")] public List<OptionList> Lists { get; set; } = [];
+    /// Fields this version doesn't know (e.g. from a newer Mac app), kept so saving doesn't drop them.
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 // MARK: - Databases

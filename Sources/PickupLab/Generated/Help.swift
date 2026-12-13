@@ -231,8 +231,8 @@ enum Tips {
     static let reportsTitle = "Shown on the cover and used in the PDF's file name."
     /// `reports.voicing`
     static let reportsVoicing = "A short note about the sound, shown on the cover."
-    /// `settings.addDeviceValueMac`
-    static let settingsAddDeviceValueMac = "Add this device value to the list, with the analyser's spelling as an alias."
+    /// `settings.addDeviceValue`
+    static let settingsAddDeviceValue = "Add this device value to the list, with the analyser's spelling as an alias."
     /// `settings.ampInput`
     static let settingsAmpInput = "Input impedance of the amplifier. 1000 kΩ (1 MΩ) is typical."
     /// `settings.askBeforeApplying`
@@ -273,10 +273,12 @@ enum Tips {
     static let settingsLogo = "PNG, JPEG or PDF, shown on the report cover."
     /// `settings.namePrefixes`
     static let settingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored."
-    /// `settings.optionAliasesMac`
-    static let settingsOptionAliasesMac = "Other spellings the analyser uses for this value, comma separated."
-    /// `settings.optionArchivedMac`
-    static let settingsOptionArchivedMac = "Archived values stay valid on existing pickups but are hidden from dropdowns."
+    /// `settings.optionAliases`
+    static let settingsOptionAliases = "Other spellings the analyser uses for this value, comma separated."
+    /// `settings.optionArchived`
+    static let settingsOptionArchived = "Archived values stay valid on existing pickups but are hidden from dropdowns."
+    /// `settings.optionReorderWindows`
+    static let settingsOptionReorderWindows = "Drag to move this value up or down the list. Alt+Up and Alt+Down move it too."
     /// `settings.pauseBetweenDownloads`
     static let settingsPauseBetweenDownloads = "Wait this long between files. Increase it if the analyser struggles with back-to-back downloads."
     /// `settings.photoStrength`

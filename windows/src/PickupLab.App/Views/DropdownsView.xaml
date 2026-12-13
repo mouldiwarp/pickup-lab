@@ -1,0 +1,130 @@
+<UserControl x:Class="PickupLab.App.Views.DropdownsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels">
+    <!-- Settings → Dropdowns (OptionsEditor in SettingsView.swift): lists on the left, the selected list's values on the right. -->
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ListBox ItemsSource="{Binding Lists}" SelectedItem="{Binding SelectedList}" AutomationProperties.Name="Dropdown lists">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:OptionListRow}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <DockPanel Grid.Column="1" Margin="10,0,0,0">
+            <!-- Footer: Discard / Save lists (this tab doesn't use the window's Apply / Revert) -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="Save lists" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="80" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Discard" Command="{Binding DiscardCommand}" MinWidth="80" />
+                <TextBlock Text="{Binding FooterHelp}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- No list chosen -->
+            <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360" Margin="0,60,0,0"
+                        Visibility="{Binding HasList, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <DockPanel Visibility="{Binding HasList, Converter={StaticResource BoolToVisibility}}">
+                <!-- Title and device field -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding ListLabel}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding DeviceFieldText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+
+                <!-- Device readings no value matches -->
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" Visibility="{Binding HasUnmapped, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Device values not in this list:" Style="{StaticResource Caption}" Foreground="{StaticResource WarnBrush}"
+                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ItemsControl ItemsSource="{Binding Unmapped}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding StringFormat='+ {0}'}" Padding="6,1" Margin="0,2,6,2"
+                                        Command="{Binding DataContext.AddDeviceValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" ToolTip="{x:Static app:Tips.SettingsAddDeviceValue}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </WrapPanel>
+
+                <!-- New value -->
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <Button DockPanel.Dock="Right" Content="Add" Command="{Binding AddCommand}" MinWidth="60" Margin="6,0,0,0" />
+                    <Grid>
+                        <TextBox x:Name="NewValueBox" Text="{Binding NewValue, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="New value">
+                            <TextBox.InputBindings>
+                                <!-- Enter adds the value rather than pressing Save lists -->
+                                <KeyBinding Key="Enter" Command="{Binding AddCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="New value" Style="{StaticResource Secondary}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0"
+                                   Visibility="{Binding Text, ElementName=NewValueBox, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                    </Grid>
+                </DockPanel>
+
+                <!-- Values: drag the grip (or Alt+Up / Alt+Down) to reorder -->
+                <ListBox x:Name="ItemsList" ItemsSource="{Binding Items}" AllowDrop="True" Drop="Items_Drop" DragOver="Items_DragOver"
+                         PreviewKeyDown="Items_PreviewKeyDown" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="Values">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="2" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:OptionItemRow}">
+                            <Grid Opacity="{Binding RowOpacity}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="Transparent" Cursor="SizeAll" Padding="4,0,6,0" VerticalAlignment="Stretch"
+                                        PreviewMouseLeftButtonDown="Grip_MouseDown" MouseMove="Grip_MouseMove"
+                                        ToolTip="{x:Static app:Tips.SettingsOptionReorderWindows}">
+                                    <TextBlock Text="&#xE76F;" Style="{StaticResource IconText}" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{StaticResource SteelBrush}" />
+                                </Border>
+                                <TextBox Grid.Column="1" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"
+                                         AutomationProperties.Name="Label" />
+                                <Grid Grid.Column="2" Margin="6,0,0,0">
+                                    <TextBox x:Name="AliasesBox" Text="{Binding AliasesText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"
+                                             ToolTip="{x:Static app:Tips.SettingsOptionAliases}" AutomationProperties.Name="Aliases" />
+                                    <TextBlock Text="aliases, comma separated" Style="{StaticResource Secondary}" IsHitTestVisible="False"
+                                               VerticalAlignment="Center" Margin="10,0,0,0"
+                                               Visibility="{Binding Text, ElementName=AliasesBox, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                                </Grid>
+                                <CheckBox Grid.Column="3" Content="Archived" IsChecked="{Binding Archived}" VerticalAlignment="Center" Margin="8,0,4,0"
+                                          ToolTip="{x:Static app:Tips.SettingsOptionArchived}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

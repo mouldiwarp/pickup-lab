@@ -396,7 +396,7 @@ struct OptionsEditor: View {
                             Text("Device values not in this list:").font(.caption).foregroundStyle(.orange)
                             ForEach(unmapped, id: \.self) { u in
                                 Button("+ \(u)") { edit { $0.lists[i].items.append(OptionItem(value: u.capitalized, aliases: [u])) } }.controlSize(.small)
-                                    .help(Tips.settingsAddDeviceValueMac)
+                                    .help(Tips.settingsAddDeviceValue)
                             }
                         }
                     }
@@ -409,10 +409,10 @@ struct OptionsEditor: View {
                                     get: { item.aliases.joined(separator: ", ") },
                                     set: { v in edit { $0.lists[i].items[j].aliases = v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } } }),
                                     prompt: Text("aliases, comma separated"))
-                                    .help(Tips.settingsOptionAliasesMac)
+                                    .help(Tips.settingsOptionAliases)
                                 Toggle("Archived", isOn: Binding(get: { item.archived == true }, set: { v in edit { $0.lists[i].items[j].archived = v ? true : nil } }))
                                     .toggleStyle(.checkbox)
-                                    .help(Tips.settingsOptionArchivedMac)
+                                    .help(Tips.settingsOptionArchived)
                             }
                             .opacity(item.archived == true ? 0.5 : 1)
                         }

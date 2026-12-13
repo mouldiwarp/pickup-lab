@@ -26,8 +26,31 @@
         <!-- Footer: status, Revert, Apply -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
             <DockPanel LastChildFill="True">
-                <Button DockPanel.Dock="Right" Content="Apply" Command="{Binding ApplyCommand}" IsDefault="True" MinWidth="80" Margin="8,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="Revert" Command="{Binding RevertCommand}" MinWidth="80" />
+                <!-- The Dropdowns tab has its own Discard / Save lists, as on the Mac, so Apply / Revert hide there. -->
+                <Button DockPanel.Dock="Right" Content="Apply" Command="{Binding ApplyCommand}" MinWidth="80" Margin="8,0,0,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="IsDefault" Value="True" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=DropdownsTab}" Value="True">
+                                    <Setter Property="IsDefault" Value="False" />
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button DockPanel.Dock="Right" Content="Revert" Command="{Binding RevertCommand}" MinWidth="80">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=DropdownsTab}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
                 <!-- Help for the tab that's showing -->
                 <Button DockPanel.Dock="Left" Click="Help_Click" ToolTip="{x:Static app:Tips.HelpSettingsButton}"
                         AutomationProperties.Name="Help" Padding="4,2" Margin="0,0,10,0" Background="Transparent" BorderThickness="0">
@@ -310,10 +333,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- Not built yet on Windows -->
-            <TabItem Header="Dropdowns">
-                <TextBlock Margin="16" Style="{StaticResource Secondary}" TextWrapping="Wrap"
-                           Text="Coming soon. Editing the dropdown lists is not in the Windows version yet. Lists edited on a Mac are read from the data folder's config/ as usual." />
+            <TabItem x:Name="DropdownsTab" Header="Dropdowns">
+                <views:DropdownsView DataContext="{Binding Dropdowns}" />
             </TabItem>
             <TabItem Header="Maintenance">
                 <views:MaintenanceView DataContext="{Binding Maintenance}" />
