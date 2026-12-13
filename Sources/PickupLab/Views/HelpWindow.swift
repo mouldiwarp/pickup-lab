@@ -4,8 +4,8 @@ import WebKit
 
 /// Help links that live outside the bundled help pages.
 enum HelpLinks {
-    static let onlineDocs = URL(string: "https://github.com/mouldiwarp/pickup-lab-mac/tree/main/docs")!
-    static let reportProblem = URL(string: "https://github.com/mouldiwarp/pickup-lab-mac/issues/new")!
+    static let onlineDocs = URL(string: "https://github.com/mouldiwarp/pickup-lab/tree/main/docs")!
+    static let reportProblem = URL(string: "https://github.com/mouldiwarp/pickup-lab/issues/new")!
 
     /// The online copy of a help topic ("user-guide.html#tone-map" → docs/user-guide.md#tone-map on GitHub),
     /// used when the bundled help folder can't be found.
@@ -18,7 +18,7 @@ enum HelpLinks {
         default: "docs/" + page.replacingOccurrences(of: ".html", with: ".md")
         }
         let anchor = parts.count > 1 ? "#" + parts[1] : ""
-        return URL(string: "https://github.com/mouldiwarp/pickup-lab-mac/blob/main/" + source + anchor) ?? onlineDocs
+        return URL(string: "https://github.com/mouldiwarp/pickup-lab/blob/main/" + source + anchor) ?? onlineDocs
     }
 }
 

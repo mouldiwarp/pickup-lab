@@ -8,8 +8,8 @@
 ## Build, test and run
 
 ```sh
-git clone https://github.com/mouldiwarp/pickup-lab-mac.git
-cd pickup-lab-mac
+git clone https://github.com/mouldiwarp/pickup-lab.git
+cd pickup-lab
 swift build            # debug build
 swift test             # unit tests, no analyser needed
 swift run PickupLab    # run without bundling (no app icon or notifications)

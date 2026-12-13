@@ -14,7 +14,7 @@
   ],
   "online": {
     "_comment": "Files linked from the docs that are not help pages open on GitHub.",
-    "base": "https://github.com/mouldiwarp/pickup-lab-mac/blob/main/"
+    "base": "https://github.com/mouldiwarp/pickup-lab/blob/main/"
   },
   "topics": {
     "contents": "index.html",

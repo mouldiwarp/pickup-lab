@@ -26,7 +26,7 @@ macOS remembers these permissions per app signature. Builds that are only signed
 
 ## "Pickup Lab can't be opened because Apple cannot check it for malicious software"
 
-Download the app from the [Releases page](https://github.com/mouldiwarp/pickup-lab-mac/releases), which is signed and notarised. Builds made on another Mac without notarisation are blocked by Gatekeeper. You can still open one by Control-clicking it and choosing **Open**, if you trust where it came from.
+Download the app from the [Releases page](https://github.com/mouldiwarp/pickup-lab/releases), which is signed and notarised. Builds made on another Mac without notarisation are blocked by Gatekeeper. You can still open one by Control-clicking it and choosing **Open**, if you trust where it came from.
 
 ## The capture count doesn't match the number of files on the analyser
 
@@ -55,4 +55,4 @@ Every change takes a backup first. Go to **Settings → Maintenance → Restore�
 
 ## Reporting a problem
 
-Open an issue at <https://github.com/mouldiwarp/pickup-lab-mac/issues>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (**Pickup Lab → About** on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.
+Open an issue at <https://github.com/mouldiwarp/pickup-lab/issues>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (**Pickup Lab → About** on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.

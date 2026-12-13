@@ -22,7 +22,7 @@ Full documentation is in [docs/](docs/README.md):
 
 ## Download
 
-Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab-mac/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
+Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
 
 ## Features
 

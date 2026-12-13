@@ -7,7 +7,7 @@
 
 ## Install
 
-1. Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab-mac/releases/latest).
+1. Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest).
 2. Double-click it to unzip, then drag **Pickup Lab.app** to your Applications folder.
 3. Open it. Release builds are signed with a Developer ID and notarised by Apple, so macOS opens them without a security warning.
 
