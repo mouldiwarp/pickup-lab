@@ -1,0 +1,134 @@
+<UserControl x:Class="PickupLab.App.Views.BulkEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels">
+    <UserControl.Resources>
+        <!-- Measured cells: read-only, with a lock (Mac: measured(_:_:)). -->
+        <DataTemplate x:Key="MeasuredResistance">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
+                        ToolTip="Measured by the analyser (read-only)">
+                <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
+                <TextBlock Text="{Binding Resistance}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="MeasuredInductance">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
+                        ToolTip="Measured by the analyser (read-only)">
+                <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
+                <TextBlock Text="{Binding Inductance}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="MeasuredPeak">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
+                        ToolTip="Measured by the analyser (read-only)">
+                <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
+                <TextBlock Text="{Binding LoadedPeak}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel Margin="20,16,20,12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Width="200" Margin="0,0,10,0"
+                         ToolTip="Filter pickups by name, maker, model, serial or guitar" />
+                <CheckBox Content="Include hidden &amp; archived" IsChecked="{Binding IncludeHidden}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button x:Name="ColumnsButton" Click="OnColumnsClick"
+                        ToolTip="Choose which columns to show. You can also right-click a column heading.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8A9;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                        <TextBlock x:Name="ColumnsLabel" Text="Columns" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Text="Bulk Edit" Style="{StaticResource PageTitle}" />
+        </DockPanel>
+
+        <!-- Set on selected -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="11" Foreground="{StaticResource SteelBrush}" Margin="0,0,4,0" />
+                <TextBlock Text="Measured values are locked" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding SetOnText}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox ItemsSource="{Binding ApplyFields}" SelectedItem="{Binding ApplyField}" DisplayMemberPath="Label"
+                          Width="170" Margin="0,0,8,0" />
+                <Grid Width="200" Margin="0,0,8,0">
+                    <ComboBox ItemsSource="{Binding ApplyChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding ApplyValue}"
+                              Visibility="{Binding ApplyIsChoice, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBox Text="{Binding ApplyValue, UpdateSourceTrigger=PropertyChanged}" ToolTip="Value (empty clears)"
+                             Visibility="{Binding ApplyIsText, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+                <Button Content="Apply" Command="{Binding ApplyCommand}" Click="OnCommitEdits" Margin="0,0,10,0" />
+                <TextBlock Text="{Binding LastApply}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis" MaxWidth="320" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Footer -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ChangedText}" Foreground="{StaticResource GoldBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Content="Discard" Command="{Binding DiscardCommand}" Click="OnCancelEdits" Margin="0,0,8,0" />
+                <Button Content="Save changes" Command="{Binding SaveCommand}" Click="OnCommitEdits" Style="{DynamicResource AccentButtonStyle}"
+                        ToolTip="Save changes (Ctrl+S)" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource Secondary}" Margin="0,0,6,0" />
+                <TextBlock Text="· Click a column title to sort; click again to reverse. Blanks go last. Rows re-sort when you save."
+                           Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" HeadersVisibility="Column"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="True" CanUserResizeColumns="True"
+                  SelectionMode="Extended" SelectionUnit="FullRow" GridLinesVisibility="Horizontal"
+                  EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                  FrozenColumnCount="1"
+                  SelectionChanged="OnSelectionChanged" Sorting="OnSorting" PreparingCellForEdit="OnPreparingCellForEdit"
+                  ColumnReordered="OnColumnReordered" PreviewMouseRightButtonUp="OnGridRightClick">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Name" SortMemberPath="name" Width="190" MinWidth="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <DockPanel VerticalAlignment="Center">
+                                <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Fill="{StaticResource GoldBrush}" Margin="0,0,5,0"
+                                         ToolTip="Unsaved changes" VerticalAlignment="Center"
+                                         Visibility="{Binding IsChanged, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+                <DataGridComboBoxColumn Header="Status" SortMemberPath="status" Width="100"
+                                        ItemsSource="{x:Static vm:BulkEditViewModel.StatusItems}"
+                                        SelectedItemBinding="{Binding Status, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTemplateColumn Header="DC R 20 °C" SortMemberPath="m.resistance20C" Width="90" IsReadOnly="True"
+                                        CellTemplate="{StaticResource MeasuredResistance}" />
+                <DataGridTemplateColumn Header="Inductance" SortMemberPath="m.inductanceH" Width="85" IsReadOnly="True"
+                                        CellTemplate="{StaticResource MeasuredInductance}" />
+                <DataGridTemplateColumn Header="Loaded peak" SortMemberPath="m.loadedResonantHz" Width="90" IsReadOnly="True"
+                                        CellTemplate="{StaticResource MeasuredPeak}" />
+                <DataGridTextColumn Header="Captured" SortMemberPath="captured" Binding="{Binding Captured, Mode=OneWay}" Width="95" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource SteelBrush}" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Maker" SortMemberPath="maker" Binding="{Binding Maker, UpdateSourceTrigger=PropertyChanged}" Width="110" MinWidth="80" />
+                <DataGridTextColumn Header="Model" SortMemberPath="model" Binding="{Binding Model, UpdateSourceTrigger=PropertyChanged}" Width="110" MinWidth="80" />
+                <DataGridTextColumn Header="Serial" SortMemberPath="serial" Binding="{Binding Serial, UpdateSourceTrigger=PropertyChanged}" Width="80" MinWidth="60" />
+                <DataGridTextColumn Header="Installed in" SortMemberPath="guitar" Binding="{Binding Guitar, UpdateSourceTrigger=PropertyChanged}" Width="110" MinWidth="80" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

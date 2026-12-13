@@ -1,0 +1,124 @@
+<UserControl x:Class="PickupLab.App.Views.UpdatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <DockPanel Margin="20,16,20,16">
+        <TextBlock DockPanel.Dock="Top" Text="Updates" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Command="{Binding FullCheckCommand}" Margin="0,0,8,0"
+                        ToolTip="Downloads every file on the device and compares checksums with your library. Only reads from the device.">
+                    <Grid>
+                        <TextBlock Text="Full check now"
+                                   Visibility="{Binding DataContext.App.FullChecking, ElementName=Root, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding DataContext.App.FullChecking, ElementName=Root, Converter={StaticResource BoolToVisibility}}">
+                            <ProgressBar IsIndeterminate="True" Width="30" Height="4" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Checking every file…" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding ShowBulk, Converter={StaticResource BoolToVisibility}}">
+                    <Button Content="Ignore all" Command="{Binding IgnoreAllCommand}" Margin="0,0,8,0" />
+                    <Button Content="Accept all" Command="{Binding AcceptAllCommand}" Style="{DynamicResource AccentButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Updates from the Tonefinder" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CheckSummary}" Style="{StaticResource Caption}" />
+            </StackPanel>
+        </DockPanel>
+        <Grid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="&#xE930;" Style="{StaticResource IconText}" FontSize="40" HorizontalAlignment="Center"
+                           Foreground="{StaticResource SteelBrush}" />
+                <TextBlock Text="No updates waiting" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                <TextBlock Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center"
+                           Text="When a file already in your library changes on the Tonefinder, it's held here for you to accept or ignore. Your library doesn't change until you choose." />
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <ItemsControl ItemsSource="{Binding Cards}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="Ignore" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.IgnoreCommand, ElementName=Root}" CommandParameter="{Binding Id}"
+                                                    ToolTip="Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder." />
+                                            <Button Content="Accept update" Style="{DynamicResource AccentButtonStyle}"
+                                                    Command="{Binding DataContext.AcceptCommand, ElementName=Root}" CommandParameter="{Binding Id}"
+                                                    ToolTip="Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history." />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0,4,0,8" />
+                                    <TextBlock Text="Only formatting changed; the values are the same." Style="{StaticResource Secondary}"
+                                               Visibility="{Binding FormattingOnly, Converter={StaticResource BoolToVisibility}}" />
+                                    <Grid Visibility="{Binding HasTable, Converter={StaticResource BoolToVisibility}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.ColumnSpan="3">
+                                            <Grid Margin="0,0,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="180" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Field" Style="{StaticResource Secondary}" />
+                                                <TextBlock Grid.Column="1" Text="In your library" Style="{StaticResource Secondary}" />
+                                                <TextBlock Grid.Column="2" Text="On the device" Style="{StaticResource Secondary}" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Changes}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,1">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="180" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Key}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock x:Name="Old" Grid.Column="1" Text="{Binding OldText}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                                            <TextBlock x:Name="New" Grid.Column="2" Text="{Binding NewText}" TextWrapping="Wrap"
+                                                                       Foreground="{StaticResource GoldBrush}" />
+                                                        </Grid>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding OldBlank}" Value="True">
+                                                                <Setter TargetName="Old" Property="Foreground" Value="{StaticResource SteelBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding NewBlank}" Value="True">
+                                                                <Setter TargetName="New" Property="Foreground" Value="{StaticResource SteelBrush}" />
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding More}" Style="{StaticResource Secondary}" Margin="0,2,0,0"
+                                                       Visibility="{Binding HasMore, Converter={StaticResource BoolToVisibility}}" />
+                                            <Grid Margin="0,2,0,0" Visibility="{Binding CurveChanged, Converter={StaticResource BoolToVisibility}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="180" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Response curve" FontWeight="SemiBold" />
+                                                <TextBlock Grid.Column="1" Text="Measured data points differ" Foreground="{StaticResource GoldBrush}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

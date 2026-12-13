@@ -136,6 +136,21 @@
                     <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
                         <views:PickupDetailView />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:BulkEditViewModel}">
+                        <views:BulkEditView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SyncLogViewModel}">
+                        <views:SyncLogView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:HiddenArchivedViewModel}">
+                        <views:HiddenArchivedView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:DeviceFilesViewModel}">
+                        <views:DeviceFilesView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:UpdatesViewModel}">
+                        <views:UpdatesView />
+                    </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
                         <views:PlaceholderView />
                     </DataTemplate>

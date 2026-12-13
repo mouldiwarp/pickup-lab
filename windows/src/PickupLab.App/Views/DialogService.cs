@@ -89,4 +89,14 @@ public sealed class DialogService(Window owner) : IDialogService
         try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
         catch (Exception ex) { ShowError("Could not open the folder", ex.Message); }
     }
+
+    public UpdatePromptChoice AskAboutUpdates(string title, string message, string acceptLabel) =>
+        PromptWindows.AskAboutUpdates(owner, title, message, acceptLabel);
+
+    public bool? ConfirmLibraryDelete(string title, string message, IReadOnlyList<string> lines) =>
+        PromptWindows.ConfirmLibraryDelete(owner, title, message, lines);
+
+    public int? ConfirmDeviceDelete(string title, string message, IReadOnlyList<PromptLine> lines,
+                                    IReadOnlyList<string> thenOptions, int thenIndex, bool canDelete) =>
+        PromptWindows.ConfirmDeviceDelete(owner, title, message, lines, thenOptions, thenIndex, canDelete);
 }

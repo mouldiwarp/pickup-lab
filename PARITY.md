@@ -33,7 +33,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | --- | --- | --- |
 | Library (cards, sorting, search) | ✅ | 🟡 needs a check on a real PC |
 | Pickup details, construction overrides, archive | ✅ | 🟡 needs a check on a real PC |
-| Bulk Edit (column chooser, saved layout) | ✅ | — |
+| Bulk Edit (column chooser, saved layout) | ✅ | 🟡 needs a check on a real PC |
 | Compare (↑ ↓ markers) | ✅ | — |
 | Tone Map (Output default X axis) | ✅ | — |
 | Find Similar | ✅ | — |
@@ -41,10 +41,10 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Load Simulator | ✅ | — |
 | Neck / Bridge Pairing | ✅ | — |
 | Reports (PDF) | ✅ | — |
-| Sync Log | ✅ | — |
-| Hidden & Archived | ✅ | — |
-| Device Files (delete with verified backup) | ✅ | — |
-| Updates (pending changed captures) | ✅ | — |
+| Sync Log | ✅ | 🟡 needs a check on a real PC |
+| Hidden & Archived | ✅ | 🟡 needs a check on a real PC |
+| Device Files (delete with verified backup) | ✅ | 🟡 needs a check on a real PC |
+| Updates (pending changed captures) | ✅ | 🟡 needs a check on a real PC |
 | Sidebar device status, editable address | ✅ | 🟡 needs a check on a real PC |
 | Settings (all of AppConfig) | ✅ | 🟡 needs a check on a real PC |
 | Backups and housekeeping | ✅ | — |

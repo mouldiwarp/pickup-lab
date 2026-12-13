@@ -189,6 +189,11 @@ public sealed partial class AppViewModel : ObservableObject
     PageViewModel CreatePage(AppSection s) => s switch
     {
         AppSection.Library => new LibraryViewModel(this),
+        AppSection.BulkEdit => new BulkEditViewModel(this),
+        AppSection.SyncLog => new SyncLogViewModel(this),
+        AppSection.Hidden => new HiddenArchivedViewModel(this),
+        AppSection.DeviceFiles => new DeviceFilesViewModel(this),
+        AppSection.Updates => new UpdatesViewModel(this),
         _ => new PlaceholderViewModel(this, s),
     };
 
@@ -309,6 +314,7 @@ public sealed partial class AppViewModel : ObservableObject
         if (!DeviceConfigured) { LastSyncMessage = "Set the device address in Settings > Device"; return; }
         Syncing = true;
         FullChecking = full;
+        List<PendingUpdate>? offer = null;
         try
         {
             SyncLogEntry r;
@@ -323,17 +329,16 @@ public sealed partial class AppViewModel : ObservableObject
             if (r.NewCaptures.Count > 0 && !background)
                 ShowToast($"{r.NewCaptures.Count} new capture{(r.NewCaptures.Count == 1 ? "" : "s")}");
             if (r.PendingUpdates is { Count: > 0 } names)
-            {
-                var files = names.Select(n => n.Replace(".txt", "")).ToList();
-                var list = files.Count <= 2 ? string.Join(" and ", files) : $"{files.Count} files";
-                ShowToast($"Data change detected on {list}. Review it on the Updates page when you're ready.");
-            }
+                offer = PendingUpdates.Where(u => names.Contains(u.FileName)).ToList();
         }
         finally
         {
             Syncing = false;
             FullChecking = false;
         }
+        if (CurrentPage is DeviceFilesViewModel files) await files.Refresh();
+        // "Data change detected" prompt, or a toast while Bulk Edit has unsaved changes.
+        if (offer is not null) OfferUpdates(offer);
     }
 
     CancellationTokenSource? _autoSync, _fullCheck;
@@ -366,6 +371,7 @@ public sealed partial class AppViewModel : ObservableObject
     void ScheduleFullCheck()
     {
         _fullCheck?.Cancel();
+        NextFullCheck = null;
         var hours = Config.FullCheckHours;
         if (hours <= 0) return;
         var cts = _fullCheck = new CancellationTokenSource();
@@ -380,6 +386,7 @@ public sealed partial class AppViewModel : ObservableObject
                     var last = Iso.Date(Updates.LastFullCheckAt)?.ToLocalTime();
                     var due = last?.AddHours(hours) ?? DateTime.Now;
                     if (_fullCheckRetryAt is { } retry && retry > due) due = retry;
+                    NextFullCheck = due > DateTime.Now ? due : DateTime.Now;
                     var wait = due - DateTime.Now;
                     if (wait > TimeSpan.Zero)
                     {
