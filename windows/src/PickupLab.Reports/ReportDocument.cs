@@ -60,6 +60,9 @@ public sealed class ReportDocument
     public bool IsEmpty => Sections().Count == 0;
 
     float FooterHeight => 0.5f + 16 + new Text("0", Small).Height(100) + 16;
+    /// The pickup page's response chart is shorter on Letter (50 pt shorter than A4), so the page keeps room to spare
+    /// with Segoe UI, whose lines are taller than the Mac's fonts.
+    float PickupChartHeight => _pageHeight < 800 ? 160 : 190;
     float BodyTop => HeaderHeight + ContentTop;
     float BodyBottom => _pageHeight - FooterHeight - ContentBottom;
 
@@ -266,7 +269,7 @@ public sealed class ReportDocument
 
         items.Add(new Column(6, SectionTitle("Key figures"), KeyFigures(v)));
         items.Add(new Column(6, SectionTitle("Frequency response"),
-            Picture.Png(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, 190, showLegend: true, yDomain: ResponseRange), 190)));
+            Picture.Png(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, PickupChartHeight, showLegend: true, yDomain: ResponseRange), PickupChartHeight)));
         items.Add(new Column(6, SectionTitle("Other measurements"), SpecTable(MeasurementRows(v), columns: 2)));
         if (v.Pickup.Notes.Length > 0) items.Add(new Text(v.Pickup.Notes, Sans(10)));
         return new Section(items, 14);

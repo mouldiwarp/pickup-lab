@@ -94,16 +94,21 @@ sealed class TextRun
         _paint = new SKPaint { Color = SKColor.Parse(style.Color), IsAntialias = true };
     }
 
-    public float LineHeight
+    /// Lines are 1.2 × the font size (times the style's own factor), not the font's own metrics, so a page lays out
+    /// the same with Segoe UI on Windows (whose metrics are much taller) as with Helvetica Neue on a Mac.
+    internal static float NormalLine = 1.2f;
+
+    public float LineHeight => _style.Size * NormalLine * _style.LineHeight;
+
+    /// Baseline offset that centres the face's ascent + descent in the line.
+    float Ascent
     {
         get
         {
             var m = _font.Metrics;
-            return (-m.Ascent + m.Descent + m.Leading) * _style.LineHeight;
+            return -m.Ascent + (LineHeight - (-m.Ascent + m.Descent)) / 2;
         }
     }
-
-    float Ascent => -_font.Metrics.Ascent + (LineHeight - (-_font.Metrics.Ascent + _font.Metrics.Descent + _font.Metrics.Leading)) / 2;
 
     /// The text split into pieces that one face can draw (the style's own, or a fallback for missing glyphs).
     IEnumerable<(string Text, SKFont Font)> Pieces(string text)
