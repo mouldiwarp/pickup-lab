@@ -4,7 +4,7 @@ What's planned after 0.3.0, roughly in order. Each item ships in both apps in th
 in-app help, PARITY.md and the changelog updated (see CLAUDE.md), and is tested on a Mac and a Windows PC before
 release.
 
-## Status (branch `roadmap-0.4`, not released)
+## Status (0.3.1)
 
 | Item | State |
 | --- | --- |
@@ -14,7 +14,7 @@ release.
 | 4. Save to Tonefinder | Not started: waiting on the Tonefinder team. |
 | 5. Windows signing | Step 1 done (QuestPDF replaced with SkiaSharp). Steps 2 and 3 need the SignPath application. |
 
-## 1. Find Similar: ring highlight (0.4)
+## 1. Find Similar: ring highlight (0.3.1)
 
 Idea from the Tonefinder team's Windows version. Their 0.2.9 build was checked
 ([notes](notes/tonefinder-windows-0.2.9.md)): its ring is only a score ring (gold arc with `82%` in the middle, tooltip
@@ -43,7 +43,7 @@ distances and a small chart of its curve over the reference.
 - New tooltips in `shared/help-source/tooltips/`, then run HelpGen.
 - Docs: the Find Similar section of `docs/user-guide.md`, and a new `docs/images/similar.png`.
 
-## 2. Sound Target: radar that updates live (0.4)
+## 2. Sound Target: radar that updates live (0.3.1)
 
 Idea from the Tonefinder team's Windows version. Their 0.2.9 build was checked
 ([notes](notes/tonefinder-windows-0.2.9.md)). Their "live radar" is the target radar redrawn on every slider move,
