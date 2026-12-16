@@ -67,6 +67,64 @@ final class ChartZoomState {
     }
 
     /// Zooms to the dragged-out band. A band narrower than a few points is a click, not a selection.
+    /// The plot area's width in points, for turning pointer movement into a share of the view.
+    @ObservationIgnored var plotWidth: Double = 600
+    /// Set while a middle-button drag moves a zoomed view along: where it started, and the view then.
+    @ObservationIgnored var middleDrag: (x: Double, range: ClosedRange<Double>)?
+    @ObservationIgnored private var monitor: Any?
+
+    /// Watches for what SwiftUI's gestures don't report, while the chart is on screen: ⌘-scroll zooms around the
+    /// pointer, a sideways scroll (two-finger swipe) moves a zoomed chart along, and so does a middle-button drag.
+    /// Only over the chart; other scrolling passes through, so the page scrolls as usual.
+    func startMonitoring() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .otherMouseDown, .otherMouseDragged, .otherMouseUp]) { [weak self] event in
+            // Local monitors run on the main thread.
+            nonisolated(unsafe) let e = event
+            return MainActor.assumeIsolated { self?.handles(e) ?? false } ? nil : event
+        }
+    }
+
+    func stopMonitoring() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        middleDrag = nil
+    }
+
+    /// True when the event was used here and shouldn't go on to the page.
+    private func handles(_ e: NSEvent) -> Bool {
+        switch e.type {
+        case .scrollWheel:
+            guard let at = pointer else { return false }
+            // Wheel mice report lines, trackpads and Magic Mice points.
+            let scale = e.hasPreciseScrollingDeltas ? 1.0 : 10.0
+            let dx = Double(e.scrollingDeltaX) * scale, dy = Double(e.scrollingDeltaY) * scale
+            if e.modifierFlags.contains(.command) {
+                if dy != 0 { zoom(by: pow(1.01, dy), at: at) }
+                return true
+            }
+            if range != nil, dx != 0, abs(dx) > abs(dy) {
+                range = ChartMath.pan(visible, by: -dx / max(plotWidth, 1), limits: limits)
+                return true
+            }
+            return false
+        case .otherMouseDown:
+            guard e.buttonNumber == 2, pointer != nil, range != nil else { return false }
+            middleDrag = (Double(e.locationInWindow.x), visible)
+            return true
+        case .otherMouseDragged:
+            guard let d = middleDrag else { return false }
+            range = ChartMath.pan(d.range, by: -(Double(e.locationInWindow.x) - d.x) / max(plotWidth, 1), limits: limits)
+            return true
+        case .otherMouseUp:
+            guard middleDrag != nil else { return false }
+            middleDrag = nil
+            return true
+        default:
+            return false
+        }
+    }
+
     func finishSelection(plotWidth: Double) {
         defer { selection = nil }
         guard let sel = selection, abs(sel.to - sel.from) * plotWidth >= 6 else { return }
@@ -256,6 +314,7 @@ struct BodePlot: View {
                                 switch phase {
                                 case .active(let p) where plot.contains(p):
                                     zoom.pointer = Double((p.x - plot.minX) / max(plot.width, 1))
+                                    zoom.plotWidth = Double(plot.width)
                                 default:
                                     zoom.pointer = nil
                                 }
@@ -307,7 +366,8 @@ struct BodePlot: View {
                     Button("Reset zoom") { zoom.range = nil }.disabled(!zoomed)
                 }
                 .help(Tips.chartZoomMac)
-                .onAppear { zoom.limits = fMin...fMax }
+                .onAppear { zoom.limits = fMin...fMax; zoom.startMonitoring() }
+                .onDisappear { zoom.stopMonitoring() }
                 .onChange(of: fMin...fMax) { _, r in zoom.limits = r; zoom.range = nil }
         } else {
             chart

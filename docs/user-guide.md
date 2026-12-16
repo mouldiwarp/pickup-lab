@@ -98,11 +98,14 @@ Every construction field can be edited, including turns, wire tension, fill fact
 Frequency response charts (pickup page, Compare, Load Simulator) zoom in on frequency:
 
 - **Drag across the chart** to highlight a frequency band; when you let go, the chart zooms to it. Drag again to zoom further in.
-- **Mac:** you can also pinch on a trackpad to zoom around the pointer. Scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.
+- **Mac:** you can also pinch on a trackpad, or hold **⌘** and scroll, to zoom around the pointer. Plain scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.
 - **Windows:** you can also turn the mouse wheel to zoom around the pointer.
-- **Shift-drag** moves a zoomed chart along. Double-click or **Reset zoom** goes back to the whole chart (100 Hz – 20 kHz on the pickup page, 20 Hz – 20 kHz elsewhere) (on Windows also right-click → **Reset zoom**).
+- **Shift-drag** moves a zoomed chart along.
+- **Mac:** swiping sideways with two fingers over a zoomed chart (trackpad or Magic Mouse) also moves it along, and so does dragging with the middle button of a three-button mouse.
+- **Windows:** dragging with the middle mouse button (press the wheel and drag) moves the chart in any direction: along the frequencies when zoomed in, and up or down the dB scale. Once you've moved it up or down, the dB scale stays where you put it until you reset the zoom.
+- Double-click or **Reset zoom** goes back to the whole chart (100 Hz – 20 kHz on the pickup page, 20 Hz – 20 kHz elsewhere) (on Windows also right-click → **Reset zoom**).
 
-While zoomed in, the dB scale fits the curves in view, so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the **Difference vs first** view of Compare, curves aren't labelled, because their highest point isn't a resonance.
+While zoomed in, the dB scale fits the curves in view (unless you've moved it up or down on Windows), so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the **Difference vs first** view of Compare, curves aren't labelled, because their highest point isn't a resonance.
 
 ## Bulk Edit
 

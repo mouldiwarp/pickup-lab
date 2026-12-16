@@ -8,6 +8,10 @@
   range: **−15 to +25 dB** (the new standard view, suggested by the Tonefinder's makers) or **Fit library** (the
   range used before, covering all your captures, so the whole treble roll-off shows). The choice is remembered, and
   report pickup pages follow it.
+- **Moving around a zoomed chart:** on Windows, drag with the middle mouse button (press the wheel) to move the
+  chart in any direction, including up and down the dB scale. On the Mac, swipe sideways with two fingers over a
+  zoomed chart to move it along, hold ⌘ and scroll to zoom, or drag with the middle button of a three-button mouse.
+  Shift-drag still works in both.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

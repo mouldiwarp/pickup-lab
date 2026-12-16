@@ -55,7 +55,8 @@ public sealed record PeakMarker(double Hz, double Db, string ColorHex, string? L
 /// area of the last render (ScottPlot measures it in WPF units, whatever the display scaling).
 ///
 /// Zoom (port of BodePlot in ChartViews.swift, rules in ChartMath): dragging across the plot zooms into that band,
-/// the mouse wheel zooms around the pointer, Shift-drag moves a zoomed view along, double-click / right-click > Reset zoom / the Reset zoom button go back to the whole range.
+/// the mouse wheel zooms around the pointer, Shift-drag moves a zoomed view along, a middle-button drag moves the chart
+/// in any direction (up/down fixes the level range until reset), double-click / right-click > Reset zoom / the Reset zoom button go back to the whole range.
 /// While zoomed the level range fits what's in view. Each curve gets a label at its highest point in view.
 public sealed class ResponseChart : ContentControl
 {
@@ -70,6 +71,12 @@ public sealed class ResponseChart : ContentControl
     /// The zoomed frequency range; null shows the whole FMin..FMax range.
     (double Lo, double Hi)? _zoom;
     (double X, (double Lo, double Hi) Range)? _dragStart;
+    /// The level range after a middle-button drag moved the chart up or down; null fits or uses YMin..YMax as usual.
+    (double Lo, double Hi)? _yView;
+    /// The level range last drawn, where a middle-button drag starts from.
+    (double Lo, double Hi) _shownY = (-30, 20);
+    /// A middle-button drag: where it started, and the frequency and level ranges then.
+    (System.Windows.Point P, (double Lo, double Hi)? X, (double Lo, double Hi) Y)? _middleStart;
     /// The band being dragged out to zoom into: where the drag started and where the pointer is (WPF units).
     (double From, double To)? _selection;
     readonly System.Windows.Shapes.Rectangle _band = new()
@@ -158,6 +165,7 @@ public sealed class ResponseChart : ContentControl
     void SetZoom((double Lo, double Hi)? range)
     {
         _zoom = Interactive ? range : null;
+        if (range is null) _yView = null;
         Draw();
     }
 
@@ -197,9 +205,41 @@ public sealed class ResponseChart : ContentControl
         e.Handled = true;
     }
 
+    /// A middle-button (wheel) drag moves the chart in any direction: along the frequencies when zoomed in, and up
+    /// or down the dB scale, which then stays where it is put until the zoom is reset.
+    protected override void OnMouseDown(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Middle || !Interactive || PlotFraction(e.GetPosition(this)) is null) return;
+        _middleStart = (e.GetPosition(this), _zoom, _shownY);
+        Cursor = System.Windows.Input.Cursors.SizeAll;
+        CaptureMouse();
+        e.Handled = true;
+    }
+
+    protected override void OnMouseUp(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Middle || _middleStart is null) return;
+        _middleStart = null;
+        ReleaseMouseCapture();
+        Draw();
+        e.Handled = true;
+    }
+
     protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_middleStart is { } m && e.MiddleButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            var rect = _model.RenderManager.LastRender.DataRect;
+            var p = e.GetPosition(this);
+            if (m.X is { } xr) _zoom = ChartMath.Pan(xr, -(p.X - m.P.X) / Math.Max(rect.Width, 1), Limits);
+            var dy = (p.Y - m.P.Y) / Math.Max(rect.Height, 1) * (m.Y.Hi - m.Y.Lo);
+            if (Math.Abs(p.Y - m.P.Y) >= 2 || _yView is not null) _yView = (m.Y.Lo + dy, m.Y.Hi + dy);
+            Draw();
+            return;
+        }
         if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
         var r = _model.RenderManager.LastRender.DataRect;
         var x = e.GetPosition(this).X;
@@ -245,6 +285,7 @@ public sealed class ResponseChart : ContentControl
         base.OnLostMouseCapture(e);
         _dragStart = null;
         _selection = null;
+        _middleStart = null;
         _band.Visibility = Visibility.Collapsed;
     }
 
@@ -253,6 +294,9 @@ public sealed class ResponseChart : ContentControl
         base.OnPropertyChanged(e);
         // A new frequency range starts unzoomed.
         if (e.Property == FMinProperty || e.Property == FMaxProperty || e.Property == CompactProperty) _zoom = null;
+        // A new frequency or level range drops a level range set by dragging.
+        if (e.Property == FMinProperty || e.Property == FMaxProperty || e.Property == CompactProperty
+            || e.Property == YMinProperty || e.Property == YMaxProperty) _yView = null;
     }
 
     static readonly double[] TickHz = [20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000];
@@ -290,7 +334,8 @@ public sealed class ResponseChart : ContentControl
         plot.Axes.Color(Color.FromHex(ThemeColors.Steel));
         plot.Grid.MajorLineColor = Color.FromHex("#FFFFFF").WithAlpha(0.08);
 
-        if (!Interactive) _zoom = null;
+        if (!Interactive) { _zoom = null; _yView = null; }
+        var moved = _yView is not null;
         var zoomed = _zoom is not null;
         var (fMin, fMax) = _zoom ?? Limits;
         var peaks = AllPeaks(fMin, fMax);
@@ -302,7 +347,7 @@ public sealed class ResponseChart : ContentControl
                 .Concat(peaks.Select(m => m.Db));
             fitted = ChartMath.FittedRange(values);
         }
-        var clamp = !zoomed && ClampY && !double.IsNaN(YMin) && !double.IsNaN(YMax) && YMax > YMin;
+        var clamp = !zoomed && !moved && ClampY && !double.IsNaN(YMin) && !double.IsNaN(YMax) && YMax > YMin;
         double Y(double db) => clamp ? Math.Clamp(db, YMin, YMax) : db;
         double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
         foreach (var s in Series ?? [])
@@ -332,21 +377,23 @@ public sealed class ResponseChart : ContentControl
         double yMin = double.IsNaN(YMin) ? (double.IsFinite(lo) ? Math.Floor(lo / 6) * 6 : -30) : YMin;
         double yMax = double.IsNaN(YMax) ? (double.IsFinite(hi) ? Math.Ceiling(hi + 3) : 20) : YMax;
         if (fitted is { } fr) (yMin, yMax) = fr;
+        if (_yView is { } yv) (yMin, yMax) = yv;
         if (yMax <= yMin) yMax = yMin + 6;
         var shown = peaks.Where(m => m.Hz >= fMin && m.Hz <= fMax && double.IsFinite(m.Hz) && double.IsFinite(m.Db)).OrderBy(m => m.Hz).ToList();
         var levels = PickupLab.Reports.PeakLabels.Levels(shown.Select(m => m.Hz).ToList(),
             ChartMath.LabelSpan(ActualWidth > 0 ? ActualWidth : 600, 115) * Math.Log10(fMax / fMin));
         var plotHeight = Math.Max((ActualHeight > 0 ? ActualHeight : 300) - 50, 40);
         static double Above(int level) => 6 + level * 20 + 19;
-        if (!Compact && (fitted is not null || (!clamp && double.IsNaN(YMax))))
+        if (!Compact && !moved && (fitted is not null || (!clamp && double.IsNaN(YMax))))
             yMax = PickupLab.Reports.PeakLabels.Top(shown.Select((m, i) => (Y(m.Db), Above(levels[i]))), yMin, yMax, plotHeight);
-        if (clamp || fitted is not null)
+        if (clamp || fitted is not null || moved)
         {
-            // Ticks on whole steps from the bottom; the top keeps its exact headroom.
+            // Ticks on whole steps from the bottom; the top keeps its exact headroom. A dragged range isn't on
+            // whole steps, so its ticks start at the first whole step in view.
             var span = yMax - yMin;
-            var step = fitted is not null ? (span > 36 ? 6 : 3) : ChartMath.FixedTickStep(yMin, yMax);
+            var step = moved ? (span > 36 ? 10 : 5) : fitted is not null ? (span > 36 ? 6 : 3) : ChartMath.FixedTickStep(yMin, yMax);
             var yTicks = new ScottPlot.TickGenerators.NumericManual();
-            for (var t = yMin; t <= yMax + 1e-9; t += step) yTicks.AddMajor(t, t.ToString("0", System.Globalization.CultureInfo.CurrentCulture));
+            for (var t = moved ? Math.Ceiling(yMin / step) * step : yMin; t <= yMax + 1e-9; t += step) yTicks.AddMajor(t, t.ToString("0", System.Globalization.CultureInfo.CurrentCulture));
             plot.Axes.Left.TickGenerator = yTicks;
         }
         else plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
@@ -381,10 +428,11 @@ public sealed class ResponseChart : ContentControl
         }
 
         plot.Axes.SetLimits(Math.Log10(fMin), Math.Log10(fMax), yMin, yMax);
-        _reset.Visibility = zoomed ? Visibility.Visible : Visibility.Collapsed;
-        ContextMenu = zoomed ? _menu : null;
+        _shownY = (yMin, yMax);
+        _reset.Visibility = zoomed || moved ? Visibility.Visible : Visibility.Collapsed;
+        ContextMenu = zoomed || moved ? _menu : null;
         ToolTip = Interactive ? Tips.ChartZoomWindows : null;
-        Cursor = zoomed ? System.Windows.Input.Cursors.SizeWE : null;
+        Cursor = _middleStart is not null ? System.Windows.Input.Cursors.SizeAll : zoomed ? System.Windows.Input.Cursors.SizeWE : null;
 
         if (Compact)
         {

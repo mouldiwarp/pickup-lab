@@ -46,9 +46,9 @@ public static class Tips
     /// <summary><c>bulkEdit.unsaved</c></summary>
     public const string BulkEditUnsaved = "Unsaved changes.";
     /// <summary><c>chart.zoomMac</c></summary>
-    public const string ChartZoomMac = "Zoom: drag across the chart to pick a frequency band, or pinch on a trackpad. Shift-drag to move along. Double-click to show the whole range.";
+    public const string ChartZoomMac = "Zoom: drag across the chart to pick a frequency band, pinch on a trackpad, or ⌘-scroll. Shift-drag or swipe sideways to move along. Double-click to show the whole range.";
     /// <summary><c>chart.zoomWindows</c></summary>
-    public const string ChartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along. Double-click, or right-click > Reset zoom, to show the whole range.";
+    public const string ChartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along, or middle-drag to move in any direction. Double-click, or right-click > Reset zoom, to show the whole range.";
     /// <summary><c>compare.addPickup</c></summary>
     public const string CompareAddPickup = "Add another pickup from the library to the comparison.";
     /// <summary><c>compare.clear</c></summary>

@@ -42,9 +42,9 @@ enum Tips {
     /// `bulkEdit.unsaved`
     static let bulkEditUnsaved = "Unsaved changes."
     /// `chart.zoomMac`
-    static let chartZoomMac = "Zoom: drag across the chart to pick a frequency band, or pinch on a trackpad. Shift-drag to move along. Double-click to show the whole range."
+    static let chartZoomMac = "Zoom: drag across the chart to pick a frequency band, pinch on a trackpad, or ⌘-scroll. Shift-drag or swipe sideways to move along. Double-click to show the whole range."
     /// `chart.zoomWindows`
-    static let chartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along. Double-click, or right-click > Reset zoom, to show the whole range."
+    static let chartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along, or middle-drag to move in any direction. Double-click, or right-click > Reset zoom, to show the whole range."
     /// `compare.addPickup`
     static let compareAddPickup = "Add another pickup from the library to the comparison."
     /// `compare.clear`
