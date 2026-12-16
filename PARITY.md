@@ -35,6 +35,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Library (cards, sorting, search) | ✅ | ✅ |
 | Pickup details, construction overrides | ✅ | ✅ |
 | Pickup page: archive / hide menu, Split off a capture | ✅ | ✅ |
+| Pickup page order: chart, measurements, then compact collapsible Tone DNA (remembered) | ✅ | ✅ built, to check on a PC |
 | Pickup chart: 100 Hz – 20 kHz, dB range menu (−15 to +25 dB / Fit library), reports follow it | ✅ | ✅ built, to check on a PC |
 | Library: "Possibly the same pickup" merge, Import files button | ✅ | ✅ |
 | Bulk Edit (column chooser, saved layout) | ✅ | ✅ |

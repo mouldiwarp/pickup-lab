@@ -7,46 +7,36 @@ struct PickupDetailView: View {
     @State private var draft: Pickup?
     @State private var showUnloaded = true
     @AppStorage(ResponseScale.storageKey) private var scale: ResponseScale = .standard
+    @AppStorage("pickup.toneDnaExpanded") private var dnaExpanded = true
     @State private var askingStatus = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                HStack(alignment: .top, spacing: 18) {
-                    GroupBox("Frequency response") {
-                        VStack(alignment: .leading) {
-                            BodePlot(series: BodeSeries.forView(view, color: Theme.gold, includeUnloaded: showUnloaded),
-                                     fMin: Library.pickupChartMinHz, yDomain: scale.range(model.library))
-                                .frame(height: 300)
-                            // On a wrapper so the tooltip still shows while the toggle is disabled.
-                            HStack {
-                                HStack { Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true) }
-                                    .contentShape(Rectangle())
-                                    .help(Tips.pickupShowUnloaded)
-                                Spacer()
-                                HStack(spacing: 6) {
-                                    Text("dB range").font(.system(size: NSFont.smallSystemFontSize))
-                                    Picker("dB range", selection: $scale) { ForEach(ResponseScale.allCases) { Text($0.label).tag($0) } }
-                                        .labelsHidden().pickerStyle(.menu).controlSize(.small).fixedSize()
-                                }
-                                .help(Tips.pickupDbRange)
+                // Measured data first; Tone DNA is a smaller, collapsible section after the measurements.
+                GroupBox("Frequency response") {
+                    VStack(alignment: .leading) {
+                        BodePlot(series: BodeSeries.forView(view, color: Theme.gold, includeUnloaded: showUnloaded),
+                                 fMin: Library.pickupChartMinHz, yDomain: scale.range(model.library))
+                            .frame(height: 300)
+                        // On a wrapper so the tooltip still shows while the toggle is disabled.
+                        HStack {
+                            HStack { Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true) }
+                                .contentShape(Rectangle())
+                                .help(Tips.pickupShowUnloaded)
+                            Spacer()
+                            HStack(spacing: 6) {
+                                Text("dB range").font(.system(size: NSFont.smallSystemFontSize))
+                                Picker("dB range", selection: $scale) { ForEach(ResponseScale.allCases) { Text($0.label).tag($0) } }
+                                    .labelsHidden().pickerStyle(.menu).controlSize(.small).fixedSize()
                             }
+                            .help(Tips.pickupDbRange)
                         }
                     }
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 10) {
-                            DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)])
-                                .frame(height: 190)
-                            DnaBars(dna: view.dna)
-                            DnaSourceNote(estimated: view.dnaSource == .estimated)
-                        }
-                    } label: {
-                        HStack { Text("Tone DNA"); DnaSourceBadge(source: view.dnaSource, showDevice: true) }
-                    }
-                    .frame(width: 280)
                 }
                 captureSections
+                toneDna
                 ConstructionEditor(view: view)
                 history
             }
@@ -112,6 +102,44 @@ struct PickupDetailView: View {
             } else {
                 Button { askingStatus = true } label: { Label(view.pickup.effectiveStatus.label + "…", systemImage: "eye.slash") }
                     .help(Tips.pickupStatusMenu)
+            }
+        }
+    }
+
+    /// Tone DNA, compact and collapsible: radar and bars side by side. Collapsed, it keeps a one-line summary.
+    var toneDna: some View {
+        // Not a GroupBox label: collapsed, the heading stands alone with no empty box under it.
+        VStack(alignment: .leading, spacing: 6) {
+            Button { withAnimation(.snappy(duration: 0.2)) { dnaExpanded.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(dnaExpanded ? 90 : 0))
+                    Text("Tone DNA").font(.headline)
+                    DnaSourceBadge(source: view.dnaSource, showDevice: true)
+                    if !dnaExpanded {
+                        Text(DnaAxis.allCases.map { "\($0.label) \(Int(view.dna[$0].rounded()))" }.joined(separator: " · "))
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Tips.pickupToneDnaToggle)
+            .padding(.leading, 4)
+            if dnaExpanded {
+                GroupBox {
+                    HStack(alignment: .center, spacing: 20) {
+                        DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)])
+                            .frame(width: 220, height: 170)
+                        VStack(alignment: .leading, spacing: 8) {
+                            DnaBars(dna: view.dna)
+                            DnaSourceNote(estimated: view.dnaSource == .estimated)
+                        }
+                        .frame(maxWidth: 340)
+                        Spacer(minLength: 0)
+                    }
+                }
             }
         }
     }

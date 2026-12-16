@@ -211,6 +211,8 @@ public static class Tips
     public const string PickupStatusMenu = "Bring this pickup back to the library, or change whether it's hidden or archived.";
     /// <summary><c>pickup.tags</c></summary>
     public const string PickupTags = "Comma-separated tags. Library search finds them.";
+    /// <summary><c>pickup.toneDnaToggle</c></summary>
+    public const string PickupToneDnaToggle = "Show or hide Tone DNA on pickup pages. Hidden, it keeps a one-line summary of the five ratings.";
     /// <summary><c>reports.add</c></summary>
     public const string ReportsAdd = "Add a pickup to the report (up to 3).";
     /// <summary><c>reports.build</c></summary>

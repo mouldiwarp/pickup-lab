@@ -13,6 +13,8 @@ public sealed class UiState
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
     /// Pickup page dB range: "standard" (−15 to +25 dB) or "library" (pickupChart.dbRange on the Mac).
     [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
+    /// Pickup page Tone DNA section open (pickup.toneDnaExpanded on the Mac).
+    [JsonPropertyName("pickupToneDnaExpanded")] public bool PickupToneDnaExpanded { get; set; } = true;
     /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
     [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
     [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";

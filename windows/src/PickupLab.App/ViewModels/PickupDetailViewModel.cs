@@ -149,12 +149,28 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         }
     }
     public PointCollection DnaRadar { get; private set; } = new();
-    public PointCollection DnaGrid { get; } = MiniGeometry.Radar(null, 160);
-    public PointCollection DnaGridMid { get; } = MiniGeometry.Radar(null, 160, 0.5);
+    public PointCollection DnaGrid { get; } = MiniGeometry.Radar(null, 120);
+    public PointCollection DnaGridMid { get; } = MiniGeometry.Radar(null, 120, 0.5);
     /// Every pickup has Tone DNA: the Tonefinder's rating, or Pickup Lab's estimate (drawn dashed, as on the Mac).
     public bool HasDna => true;
     public bool DnaEstimated => _view.DnaSource == DnaSource.Estimated;
     public System.Windows.Media.DoubleCollection? DnaDash => DnaEstimated ? new() { 3, 2 } : null;
+    public string DnaBadge => DnaEstimated ? "est. DNA" : "Tonefinder";
+    public string DnaBadgeHelp => DnaEstimated ? Tips.LibraryDnaEstimated : Tips.LibraryDnaDevice;
+    /// Shown in the header while Tone DNA is collapsed: "Brightness 79 · Clarity 82 · …".
+    public string DnaSummary => string.Join(" · ", DnaAxes.All.Select(a => $"{a.Label()} {Math.Round(_view.Dna[a]):0}"));
+    /// Tone DNA section open or collapsed, remembered for every pickup (pickup.toneDnaExpanded on the Mac).
+    public bool DnaExpanded
+    {
+        get => App.Ui.PickupToneDnaExpanded;
+        set
+        {
+            if (value == App.Ui.PickupToneDnaExpanded) return;
+            App.Ui.PickupToneDnaExpanded = value;
+            App.Ui.Save();
+            OnPropertyChanged();
+        }
+    }
     public string DnaNote => DnaEstimated
         ? "Estimated by Pickup Lab from the frequency response. The Tonefinder did not rate this capture."
         : "Rated by the Tonefinder.";
@@ -222,12 +238,12 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         Dna.Clear();
         foreach (var a in DnaAxes.All)
             Dna.Add(new DnaRow(a.Label(), HasDna ? Math.Round(_view.Dna[a]).ToString("0") : "—", a.Help(), HasDna ? Math.Clamp(_view.Dna[a] / 100, 0, 1) : 0));
-        DnaRadar = MiniGeometry.Radar(_view.Dna, 160);
+        DnaRadar = MiniGeometry.Radar(_view.Dna, 120);
         UpdateSeries();
         _loading = false;
         IsDirty = false;
         foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(HasInGuitar), nameof(CanShowUnloaded), nameof(YMin), nameof(YMax),
-                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
+                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(DnaBadge), nameof(DnaBadgeHelp), nameof(DnaSummary), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
             OnPropertyChanged(n);
     }
 

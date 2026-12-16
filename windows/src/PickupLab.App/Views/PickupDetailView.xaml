@@ -56,7 +56,7 @@
                     <ColumnDefinition Width="2*" MinWidth="300" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: chart, Tone DNA, captures, history -->
+                <!-- Left: chart, captures, Tone DNA, history -->
                 <StackPanel>
                     <Border Style="{StaticResource Card}" Padding="10">
                         <StackPanel>
@@ -71,40 +71,6 @@
                             </DockPanel>
                             <controls:ResponseChart Height="300" Series="{Binding Series}" YMin="{Binding YMin}" YMax="{Binding YMax}"
                                                     FMin="{Binding ChartMinHz}" ShowLegend="True" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Tone DNA -->
-                    <Border Style="{StaticResource Card}" Padding="12" Margin="0,12,0,0">
-                        <StackPanel>
-                            <TextBlock Text="Tone DNA" Style="{StaticResource SectionHeader}" />
-                            <TextBlock Text="{Binding DnaNote}" Style="{StaticResource Caption}" Margin="0,2,0,8" />
-                            <DockPanel>
-                                <Grid DockPanel.Dock="Left" Width="160" Height="160" Margin="0,0,16,0">
-                                    <Polygon Points="{Binding DnaGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
-                                    <Polygon Points="{Binding DnaGridMid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
-                                    <Polygon Points="{Binding DnaRadar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5"
-                                             StrokeDashArray="{Binding DnaDash}"
-                                             Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
-                                </Grid>
-                                <ItemsControl ItemsSource="{Binding Dna}" VerticalAlignment="Center">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type vm:DnaRow}">
-                                            <Grid Margin="0,2" ToolTip="{Binding Help}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="90" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="36" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Label}" Style="{StaticResource Secondary}" />
-                                                <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}" Height="6"
-                                                             Foreground="{StaticResource GoldBrush}" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="2" Text="{Binding Value}" FontFamily="{StaticResource MonoFont}" TextAlignment="Right" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </DockPanel>
                         </StackPanel>
                     </Border>
 
@@ -164,6 +130,52 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <!-- Tone DNA: after the measurements, compact and collapsible (one-line summary when collapsed) -->
+                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,12,0,0">
+                        <Expander IsExpanded="{Binding DnaExpanded}" ToolTip="{x:Static app:Tips.PickupToneDnaToggle}">
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Tone DNA" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                                    <Border Style="{StaticResource Chip}" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{Binding DnaBadgeHelp}">
+                                        <TextBlock Text="{Binding DnaBadge}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource SteelBrush}" />
+                                    </Border>
+                                    <TextBlock Text="{Binding DnaSummary}" Style="{StaticResource Caption}" FontFamily="{StaticResource MonoFont}"
+                                               Margin="10,0,0,0" VerticalAlignment="Center"
+                                               Visibility="{Binding DnaExpanded, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                </StackPanel>
+                            </Expander.Header>
+                            <DockPanel Margin="0,8,0,0">
+                                <Grid DockPanel.Dock="Left" Width="120" Height="120" Margin="0,0,20,0">
+                                    <Polygon Points="{Binding DnaGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
+                                    <Polygon Points="{Binding DnaGridMid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
+                                    <Polygon Points="{Binding DnaRadar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5"
+                                             StrokeDashArray="{Binding DnaDash}"
+                                             Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center" MaxWidth="380" HorizontalAlignment="Left">
+                                    <ItemsControl ItemsSource="{Binding Dna}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:DnaRow}">
+                                                <Grid Margin="0,2" ToolTip="{Binding Help}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="36" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Secondary}" />
+                                                    <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Fraction, Mode=OneWay}" Height="6"
+                                                                 Foreground="{StaticResource GoldBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Value}" FontFamily="{StaticResource MonoFont}" TextAlignment="Right" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding DnaNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander>
+                    </Border>
 
                     <!-- History -->
                     <Border Style="{StaticResource Card}" Padding="12" Margin="0,12,0,0">

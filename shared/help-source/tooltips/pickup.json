@@ -4,6 +4,7 @@
   "pickup.archiveMenu": "Archive or hide this pickup.",
   "pickup.statusMenu": "Bring this pickup back to the library, or change whether it's hidden or archived.",
   "pickup.dbRange": "The chart's level range. −15 to +25 dB is the standard view; Fit library uses one range covering all your captures, so the whole treble roll-off shows. Reports follow this choice.",
+  "pickup.toneDnaToggle": "Show or hide Tone DNA on pickup pages. Hidden, it keeps a one-line summary of the five ratings.",
   "pickup.showUnloaded": "Also draw the unloaded curve: the pickup alone, with no cable or controls. In-guitar captures don't have one.",
   "pickup.showRawFile": "Show the untouched capture file, as it came off the Tonefinder.",
   "pickup.split": "Unmerge: move this capture back out into its own pickup.",

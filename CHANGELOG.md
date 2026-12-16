@@ -14,6 +14,10 @@
   Shift-drag still works in both.
 - **Library in the sidebar** now always goes back to the library, including from an open pickup (before, it
   stayed on the pickup, and on Windows clicking it again did nothing). Suggested by the Tonefinder's makers.
+- **Pickup page layout:** the measured data now comes first. The frequency response chart and the measurements sit
+  at the top (on the Mac the chart now uses the full width), and **Tone DNA** follows them as a smaller section.
+  Click its heading to collapse it to one line of ratings; the choice is remembered. Suggested by the Tonefinder's
+  makers.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

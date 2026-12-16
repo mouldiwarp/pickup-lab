@@ -207,6 +207,8 @@ enum Tips {
     static let pickupStatusMenu = "Bring this pickup back to the library, or change whether it's hidden or archived."
     /// `pickup.tags`
     static let pickupTags = "Comma-separated tags. Library search finds them."
+    /// `pickup.toneDnaToggle`
+    static let pickupToneDnaToggle = "Show or hide Tone DNA on pickup pages. Hidden, it keeps a one-line summary of the five ratings."
     /// `reports.add`
     static let reportsAdd = "Add a pickup to the report (up to 3)."
     /// `reports.build`

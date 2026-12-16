@@ -78,9 +78,10 @@ pickup's name. Choosing **Library** in the sidebar (or **Go → Library**, ⌘1,
 
   Pickup Lab remembers the choice, and the pickup pages of reports use it too. Each curve's highest point is labelled
   with its frequency and level; labels of peaks close together stack. See [Zooming a chart](#zooming-a-chart)
-- **Tone DNA** radar
 - **All measurements** with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more
 - **Test integrity** chips from the analyser (green when OK, amber for warnings)
+- **Tone DNA:** a radar and the five ratings, after the measurements. Click its heading to collapse it to a single
+  line of ratings; Pickup Lab remembers this for every pickup. See [Tone DNA](#tone-dna)
 - **Details:** name, status, maker, model, serial, guitar and notes
 - **Construction:** type, position, magnet type and shape, wire gauge, insulation, turns, winding mode, coil material, cover, baseplate, potting and more. Choices come from the dropdown lists in **Settings → Dropdowns**.
 - **Capture history:** every capture linked to this pickup, including re-measurements
