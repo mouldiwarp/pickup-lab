@@ -52,6 +52,38 @@ public class ReportTests
     }
 
     [Fact]
+    public void QualityControlPagesExportAndTheirSettingsRoundTrip()
+    {
+        using var root = new TempRoot();
+        var (store, lib) = SampleLibrary(root);
+        var ids = lib.Views.Take(3).Select(v => v.Id).ToList();
+        var spec = ReportSpec.Create(ids);
+        spec.Sections.QualityControl = true;
+        spec.Sections.ToneDna = false;
+        spec.QcReferenceId = ids[0];
+        spec.QcTolerances = [new QcTolerance(MetricKey.InductanceH, QcToleranceKind.Percent, 5)];
+
+        var doc = ReportExporter.Build(spec, lib, new AppConfig());
+        Assert.NotNull(doc.QcReference);
+        var path = ReportExporter.Export(store, spec, lib, new AppConfig());
+        AssertPdf(path);
+
+        // Saved with the metric's id, and read back the same (on the Mac too: ReportSpec in Models.swift).
+        var json = JsonFile.Serialize(spec);
+        Assert.Contains("\"metric\": \"inductanceH\"", json);
+        var back = JsonFile.Deserialize<ReportSpec>(json)!;
+        Assert.Equal(spec.QcTolerances, back.QcTolerances);
+        Assert.Equal(ids[0], back.QcReferenceId);
+        Assert.False(back.Sections.ToneDna);
+        Assert.True(back.Sections.QualityControl);
+
+        // Specs saved before these options have Tone DNA on and no Quality Control.
+        var old = JsonFile.Deserialize<ReportSections>("""{"cover":true,"perPickup":true,"comparison":true,"loadModel":true,"glossary":true}""")!;
+        Assert.True(old.ToneDna);
+        Assert.False(old.QualityControl);
+    }
+
+    [Fact]
     public void SinglePickupLetterReportAndPreview()
     {
         using var root = new TempRoot();

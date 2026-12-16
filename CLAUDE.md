@@ -63,7 +63,7 @@ changes `releases/latest`. See docs/building.md.
   rebuilding. Launch your own copy and kill only its PID; screenshot it by PID (window capture), not by title.
 - **Never write to the user's library while testing.** Point a copy at a scratch library with
   `PICKUPLAB_CONFIG=<config.json>` (its `dataRoot` a scratch folder). Other launch hooks (environment variables,
-  AppModel.swift): `PICKUPLAB_SECTION=<Section rawValue>`, `PICKUPLAB_OPEN_PICKUP=<id>`, `PICKUPLAB_COMPARE=<ids>`,
+  AppModel.swift): `PICKUPLAB_SECTION=<Section rawValue>`, `PICKUPLAB_OPEN_PICKUP=<id>`, `PICKUPLAB_COMPARE=<ids>`, `PICKUPLAB_REPORT=<ids>`,
   `PICKUPLAB_OPEN_BACKUP=<file>`.
 - The bare `.build/release/PickupLab` binary uses the "PickupLab" defaults domain, separate from the bundled app's.
 - Public screenshots (README, website) must not show the owner's paths or anything else personal.

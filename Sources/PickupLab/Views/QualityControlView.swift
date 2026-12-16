@@ -3,8 +3,17 @@ import SwiftUI
 
 // MARK: - Quality Control
 //
-// Checks one pickup against a reference pickup with a ± tolerance per measurement. A first version, to be
-// matched to the Tonefinder's own Quality Control screen. Tolerances are saved on this Mac (not in the data folder).
+// Checks one pickup against a reference pickup with a ± tolerance per measurement, laid out like the Tonefinder's
+// own Quality Control screen (parameters, names, column order). Tolerances are saved on this Mac (not in the data folder).
+
+extension QualityControl {
+    /// The tolerances saved by the Quality Control page ("qc.tolerances"); empty or unreadable = the starting values.
+    static func saved(_ json: String) -> [QcTolerance] {
+        guard !json.isEmpty, let d = json.data(using: .utf8),
+              let t = try? JSONDecoder().decode([QcTolerance].self, from: d) else { return defaultTolerances }
+        return t
+    }
+}
 
 struct QualityControlView: View {
     @Environment(AppModel.self) private var model
@@ -13,11 +22,7 @@ struct QualityControlView: View {
     /// JSON array of QcTolerance. Empty = Pickup Lab's starting values.
     @AppStorage("qc.tolerances") private var tolerancesJson = ""
 
-    private var tolerances: [QcTolerance] {
-        guard !tolerancesJson.isEmpty, let d = tolerancesJson.data(using: .utf8),
-              let t = try? JSONDecoder().decode([QcTolerance].self, from: d) else { return QualityControl.defaultTolerances }
-        return t
-    }
+    private var tolerances: [QcTolerance] { QualityControl.saved(tolerancesJson) }
 
     private func save(_ t: [QcTolerance]) {
         tolerancesJson = (try? String(decoding: JSONEncoder().encode(t), as: UTF8.self)) ?? ""
@@ -40,7 +45,7 @@ struct QualityControlView: View {
                 PickupPicker(title: "Check", selection: binding($unitId)).frame(maxWidth: 280)
                     .help(Tips.qcUnit)
                 Spacer()
-                Button("Reset tolerances") { tolerancesJson = "" }
+                Button("Default tolerances") { tolerancesJson = "" }
                     .disabled(tolerancesJson.isEmpty)
                     .help(Tips.qcResetTolerances)
             }
@@ -69,15 +74,16 @@ struct QualityControlView: View {
 
     func verdict(_ r: QcResult, reference: PickupView, unit: PickupView) -> some View {
         let (label, icon, colour): (String, String, Color) = switch r.verdict {
-        case .pass: ("Pass", "checkmark.seal.fill", Theme.ok)
-        case .fail: ("Fail", "xmark.octagon.fill", .red)
-        case .incomplete: ("Incomplete", "questionmark.circle.fill", .orange)
+        case .pass: ("PASS", "checkmark.seal.fill", Theme.ok)
+        case .fail: ("FAIL", "xmark.octagon.fill", .red)
+        case .incomplete: ("INCOMPLETE", "questionmark.circle.fill", .orange)
         }
         return HStack(alignment: .center, spacing: 14) {
             Image(systemName: icon).font(.system(size: 34)).foregroundStyle(colour)
             VStack(alignment: .leading, spacing: 3) {
+                Text("Quality global result").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(label).font(.title2.weight(.semibold)).foregroundStyle(colour)
-                Text("\(unit.name) against \(reference.name): \(r.passed) of \(r.checked) checked measurements within tolerance")
+                Text("\(unit.name) against \(reference.name): \(r.passed) of \(r.checked) checked parameters within tolerance")
                     .font(.callout).foregroundStyle(.secondary)
                 if r.mixedSetups {
                     Label("One capture is on the bench and the other in a guitar: not like for like.", systemImage: "exclamationmark.triangle")
@@ -98,37 +104,27 @@ struct QualityControlView: View {
     func table(_ r: QcResult) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 8) {
             GridRow {
-                Text("Measurement"); Text("Reference"); Text("Measured"); Text("Deviation"); Text("Tolerance (±)"); Text("Result")
+                Text("Parameter"); Text("Reference"); Text("Tolerance (±)"); Text("Sample"); Text("Deviation"); Text("Acceptance")
             }
             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Divider()
             ForEach(r.rows) { row in
                 let def = Metric.def(row.metric)
                 GridRow {
-                    Text(def.label).help(def.help)
+                    Text(QualityControl.label(row.metric)).help(def.help)
                     Text(def.format(row.reference)).monospacedDigit()
-                    Text(def.format(row.measured)).monospacedDigit()
-                    Text(deviation(row, def)).monospacedDigit()
-                        .foregroundStyle(row.status == .fail ? Color.red : .primary)
                     toleranceEditor(def)
+                    Text(def.format(row.measured)).monospacedDigit()
+                    Text(QualityControl.deviationText(row)).monospacedDigit()
+                        .foregroundStyle(row.status == .fail ? Color.red : .primary)
                     status(row.status)
                 }
             }
         }
     }
 
-    func deviation(_ row: QcRow, _ def: MetricDef) -> String {
-        guard let d = row.deviation else { return "—" }
-        let sign = d > 0 ? "+" : d < 0 ? "−" : "±"
-        let amount = sign + def.format(abs(d)).replacingOccurrences(of: "+", with: "")
-        guard let p = row.deviationPercent else { return amount }
-        return amount + String(format: "  (%@%.1f %%)", p > 0 ? "+" : p < 0 ? "−" : "", abs(p))
-    }
-
     /// Display factor and unit for an absolute tolerance (resistance is entered in kΩ, the others in their own unit).
-    func absoluteUnit(_ def: MetricDef) -> (scale: Double, unit: String) {
-        def.key == .resistance20C || def.key == .resistance ? (1e-3, "kΩ") : (1, def.unit)
-    }
+    func absoluteUnit(_ def: MetricDef) -> (scale: Double, unit: String) { QualityControl.absoluteUnit(def.key) }
 
     @ViewBuilder func toleranceEditor(_ def: MetricDef) -> some View {
         let all = tolerances
@@ -155,7 +151,7 @@ struct QualityControlView: View {
                     save(all.map { $0.metric == def.key ? QcTolerance(metric: def.key, kind: k, value: current.value) : $0 })
                 })) {
                     Text("%").tag(QcToleranceKind.percent)
-                    Text(unit.isEmpty ? "abs" : unit).tag(QcToleranceKind.absolute)
+                    Text(unit).tag(QcToleranceKind.absolute)
                 }
                 .labelsHidden().fixedSize()
                 .help(Tips.qcToleranceKind)
@@ -169,8 +165,8 @@ struct QualityControlView: View {
     func status(_ s: QcStatus) -> some View {
         Group {
             switch s {
-            case .pass: Label("Pass", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.ok)
-            case .fail: Label("Fail", systemImage: "xmark.circle.fill").foregroundStyle(.red)
+            case .pass: Label("PASS", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.ok)
+            case .fail: Label("FAIL", systemImage: "xmark.circle.fill").foregroundStyle(.red)
             case .missing: Label("No data", systemImage: "questionmark.circle").foregroundStyle(.orange)
             case .info: Text("—").foregroundStyle(.tertiary)
             }

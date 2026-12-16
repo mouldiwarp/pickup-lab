@@ -3,8 +3,10 @@ using System.Text.Json.Serialization;
 namespace PickupLab.Core;
 
 // Quality control (QualityControl.swift): compares a pickup ("unit") with a reference pickup, metric by metric,
-// against tolerances. Scaffolding: the defaults and rules are placeholders until they are matched to the
-// Tonefinder's own Quality Control screen. Pinned for both apps by shared/golden/qc.json.
+// against tolerances. Follows the Tonefinder's own Quality Control (user manual rev 4, sections 19 and 25): the same
+// nine parameters, order and names, each checked against a ± percentage of the reference. Pickup Lab adds a deviation
+// column, fixed-amount tolerances, the other measurements (unchecked unless given a tolerance) and an "incomplete"
+// result when a checked value is missing. Pinned for both apps by shared/golden/qc.json.
 
 /// How a tolerance is measured: a percentage of the reference value, or an absolute amount in the metric's own unit.
 [JsonConverter(typeof(JsonStringEnumConverter<QcToleranceKind>))]
@@ -15,7 +17,19 @@ public enum QcToleranceKind
 }
 
 /// ± tolerance for one metric. Value is in percent, or in the metric's stored unit (ohms, H, pF, Hz, dB…).
-public sealed record QcTolerance(MetricKey Metric, QcToleranceKind Kind, double Value);
+public sealed record QcTolerance(
+    [property: JsonPropertyName("metric"), JsonConverter(typeof(MetricKeyIdConverter))] MetricKey Metric,
+    [property: JsonPropertyName("kind")] QcToleranceKind Kind,
+    [property: JsonPropertyName("value")] double Value);
+
+/// Writes a MetricKey as its Swift id ("inductanceH"), as in report specs saved by the Mac app.
+public sealed class MetricKeyIdConverter : JsonConverter<MetricKey>
+{
+    public override MetricKey Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options) =>
+        MetricKeys.FromId(reader.GetString() ?? "") ?? throw new System.Text.Json.JsonException("Unknown metric");
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, MetricKey value, System.Text.Json.JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.Id());
+}
 
 public enum QcStatus { Pass, Fail, Missing, Info }
 
@@ -44,21 +58,36 @@ public sealed record QcResult(string ReferenceCaptureId, string UnitCaptureId, b
 
 public static class QualityControl
 {
-    /// Placeholder tolerances until they are matched to the Tonefinder's defaults. Metrics left out are shown for information.
-    public static readonly IReadOnlyList<QcTolerance> DefaultTolerances =
+    /// The nine parameters the Tonefinder checks, in the order of its Quality Control screen.
+    public static readonly IReadOnlyList<MetricKey> DeviceParameters =
     [
-        new(MetricKey.Resistance20C, QcToleranceKind.Percent, 5),
-        new(MetricKey.InductanceH, QcToleranceKind.Percent, 5),
-        new(MetricKey.CapacitancePf, QcToleranceKind.Percent, 10),
-        new(MetricKey.SelfResonantHz, QcToleranceKind.Percent, 5),
-        new(MetricKey.SelfResonantPeakDb, QcToleranceKind.Absolute, 1),
-        new(MetricKey.LoadedResonantHz, QcToleranceKind.Percent, 5),
-        new(MetricKey.LoadedResonantPeakDb, QcToleranceKind.Absolute, 1),
-        new(MetricKey.QUnloaded, QcToleranceKind.Percent, 10),
-        new(MetricKey.QLoaded, QcToleranceKind.Percent, 10),
-        new(MetricKey.SeriesQ, QcToleranceKind.Percent, 10),
-        new(MetricKey.Gauss, QcToleranceKind.Percent, 10),
+        MetricKey.Resistance20C, MetricKey.InductanceH, MetricKey.CapacitancePf,
+        MetricKey.SelfResonantHz, MetricKey.SelfResonantPeakDb, MetricKey.QUnloaded,
+        MetricKey.LoadedResonantHz, MetricKey.LoadedResonantPeakDb, MetricKey.QLoaded,
     ];
+
+    /// Row order: the device's nine first, then Pickup Lab's other measurements.
+    public static readonly IReadOnlyList<MetricKey> RowOrder =
+        [.. DeviceParameters, .. Metric.All.Select(d => d.Key).Where(k => !DeviceParameters.Contains(k))];
+
+    /// The Tonefinder's tolerances as shown in the manual's Quality Control screen (figure 56): all ± % of the reference.
+    public static readonly IReadOnlyList<QcTolerance> DefaultTolerances =
+        DeviceParameters.Zip(new double[] { 5, 5, 10, 5, 10, 10, 5, 10, 10 }, (k, v) => new QcTolerance(k, QcToleranceKind.Percent, v)).ToList();
+
+    /// Row names as on the Tonefinder's Quality Control screen; Pickup Lab's own label for the other measurements.
+    public static string Label(MetricKey metric) => metric switch
+    {
+        MetricKey.Resistance20C => "Resistance",
+        MetricKey.InductanceH => "Inductance",
+        MetricKey.CapacitancePf => "Capacitance",
+        MetricKey.SelfResonantHz => "Unloaded res. freq.",
+        MetricKey.SelfResonantPeakDb => "Unloaded gain peak",
+        MetricKey.QUnloaded => "Unloaded Q factor",
+        MetricKey.LoadedResonantHz => "Loaded res. freq.",
+        MetricKey.LoadedResonantPeakDb => "Loaded gain peak",
+        MetricKey.QLoaded => "Loaded Q factor",
+        _ => Metric.Def(metric).Label,
+    };
 
     /// Small allowance so a value exactly on the limit passes despite floating-point noise.
     const double Epsilon = 1e-9;
@@ -81,17 +110,17 @@ public static class QualityControl
         return Math.Abs(d / r * 100) <= tolerance.Value + Epsilon ? QcStatus.Pass : QcStatus.Fail;
     }
 
-    /// Compares two captures. Rows follow Metric.All, leaving out unloaded-only metrics when either capture is in-guitar.
+    /// Compares two captures. Rows follow RowOrder, leaving out unloaded-only metrics when either capture is in-guitar.
     public static QcResult Compare(Capture reference, Capture unit, IReadOnlyList<QcTolerance> tolerances)
     {
         var inGuitar = reference.InGuitar || unit.InGuitar;
-        var rows = Metric.All.Where(d => !(inGuitar && d.UnloadedOnly)).Select(def =>
+        var rows = RowOrder.Select(Metric.Def).Where(d => !(inGuitar && d.UnloadedOnly)).Select(def =>
         {
             var r = reference.Metrics[def.Key];
             var m = unit.Metrics[def.Key];
             var t = tolerances.FirstOrDefault(x => x.Metric == def.Key);
             double? d = r is { } rv && m is { } mv && double.IsFinite(rv) && double.IsFinite(mv) ? mv - rv : null;
-            double? pct = d is { } dv && r is { } rr && rr != 0 ? dv / rr * 100 : null;
+            double? pct = d is { } dv && r is { } rr && rr != 0 ? dv / Math.Abs(rr) * 100 : null;
             return new QcRow(def.Key, r, m, d, pct, t, Status(r, m, t));
         }).ToList();
         var verdict = rows.Any(x => x.Status == QcStatus.Fail) ? QcVerdict.Fail
@@ -103,5 +132,38 @@ public static class QualityControl
     {
         var (r, u) = Captures(reference, unit);
         return Compare(r, u, tolerances);
+    }
+
+    // Text (pinned by qc.json, shared by the app pages and the PDF)
+
+    /// Unit and display factor of an absolute tolerance: the metric's own (resistance in kΩ); "abs" when it has none.
+    public static (double Scale, string Unit) AbsoluteUnit(MetricKey metric)
+    {
+        var d = Metric.Def(metric);
+        return (d.Scale, d.Unit.Length == 0 ? "abs" : d.Unit);
+    }
+
+    /// "±5 %", "±0.5 kΩ", "±1 dB"; up to 3 decimals, trailing zeros dropped.
+    public static string ToleranceText(QcTolerance t)
+    {
+        if (t.Kind == QcToleranceKind.Percent) return "±" + Trimmed(t.Value) + " %";
+        var (scale, unit) = AbsoluteUnit(t.Metric);
+        return "±" + Trimmed(t.Value * scale) + (unit == "abs" ? "" : " " + unit);
+    }
+
+    /// Signed deviation in the metric's format, with the percentage of the reference: "+0.12 H  (+3.1 %)".
+    public static string DeviationText(QcRow row)
+    {
+        if (row.Deviation is not { } d) return "—";
+        var sign = d > 0 ? "+" : d < 0 ? "−" : "±";
+        var amount = sign + Metric.Def(row.Metric).Format(Math.Abs(d)).Replace("+", "");
+        if (row.DeviationPercent is not { } p) return amount;
+        return $"{amount}  ({(p > 0 ? "+" : p < 0 ? "−" : "")}{Fmt.Fixed(Math.Abs(p), 1)} %)";
+    }
+
+    static string Trimmed(double v)
+    {
+        var s = Fmt.Fixed(v, 3).TrimEnd('0').TrimEnd('.');
+        return s == "-0" ? "0" : s;
     }
 }

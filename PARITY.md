@@ -40,13 +40,14 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Library: "Possibly the same pickup" merge, Import files button | ✅ | ✅ |
 | Bulk Edit (column chooser, saved layout) | ✅ | ✅ |
 | Compare (↑ ↓ markers) | ✅ | ✅ |
-| Quality Control (reference vs pickup, tolerances, Pass / Fail) | ✅ | ✅ built, to check on a PC |
+| Quality Control (reference vs pickup, the Tonefinder's nine parameters and tolerances, PASS / FAIL) | ✅ | ✅ built, to check on a PC |
 | Tone Map (Output default X axis) | ✅ | ✅ |
 | Find Similar (detail pane, highlighted ring) | ✅ | ✅ built, to check on a PC |
 | Sound Target (draggable radar, overlay, Reset) | ✅ | ✅ built, to check on a PC |
 | Load Simulator | ✅ | ✅ |
 | Neck / Bridge Pairing | ✅ | ✅ |
 | Reports (PDF) | ✅ | ✅ |
+| Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ built, to check on a PC |
 | Sync Log | ✅ | ✅ |
 | Hidden & Archived | ✅ | ✅ |
 | Device Files (delete with verified backup) | ✅ | ✅ |

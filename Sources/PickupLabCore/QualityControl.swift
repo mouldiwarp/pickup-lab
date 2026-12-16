@@ -3,8 +3,10 @@ import Foundation
 // MARK: - Quality control
 //
 // Compares a pickup ("unit") with a reference pickup, metric by metric, against tolerances.
-// Scaffolding: the tolerance defaults and the rules below are placeholders until they are matched to the
-// Tonefinder's own Quality Control screen. Pinned for both apps by shared/golden/qc.json.
+// Follows the Tonefinder's own Quality Control (user manual rev 4, sections 19 and 25): the same nine parameters,
+// in the same order and with the same names, each checked against a ± percentage of the reference.
+// Pickup Lab adds a deviation column, fixed-amount tolerances, the other measurements (unchecked unless given a
+// tolerance) and an "incomplete" result when a checked value is missing. Pinned for both apps by shared/golden/qc.json.
 
 /// How a tolerance is measured: a percentage of the reference value, or an absolute amount in the metric's own unit.
 public enum QcToleranceKind: String, Codable, Sendable, CaseIterable {
@@ -68,20 +70,36 @@ public struct QcResult: Sendable {
 }
 
 public enum QualityControl {
-    /// Placeholder tolerances until they are matched to the Tonefinder's defaults. Metrics left out are shown for information.
-    public static let defaultTolerances: [QcTolerance] = [
-        QcTolerance(metric: .resistance20C, kind: .percent, value: 5),
-        QcTolerance(metric: .inductanceH, kind: .percent, value: 5),
-        QcTolerance(metric: .capacitancePf, kind: .percent, value: 10),
-        QcTolerance(metric: .selfResonantHz, kind: .percent, value: 5),
-        QcTolerance(metric: .selfResonantPeakDb, kind: .absolute, value: 1),
-        QcTolerance(metric: .loadedResonantHz, kind: .percent, value: 5),
-        QcTolerance(metric: .loadedResonantPeakDb, kind: .absolute, value: 1),
-        QcTolerance(metric: .qUnloaded, kind: .percent, value: 10),
-        QcTolerance(metric: .qLoaded, kind: .percent, value: 10),
-        QcTolerance(metric: .seriesQ, kind: .percent, value: 10),
-        QcTolerance(metric: .gauss, kind: .percent, value: 10),
+    /// The nine parameters the Tonefinder checks, in the order of its Quality Control screen.
+    public static let deviceParameters: [MetricKey] = [
+        .resistance20C, .inductanceH, .capacitancePf,
+        .selfResonantHz, .selfResonantPeakDb, .qUnloaded,
+        .loadedResonantHz, .loadedResonantPeakDb, .qLoaded,
     ]
+
+    /// Row order: the device's nine first, then Pickup Lab's other measurements.
+    public static let rowOrder: [MetricKey] = deviceParameters + Metric.all.map(\.key).filter { !deviceParameters.contains($0) }
+
+    /// The Tonefinder's tolerances as shown in the manual's Quality Control screen (figure 56): all ± % of the reference.
+    public static let defaultTolerances: [QcTolerance] = zip(deviceParameters, [5.0, 5, 10, 5, 10, 10, 5, 10, 10]).map {
+        QcTolerance(metric: $0, kind: .percent, value: $1)
+    }
+
+    /// Row names as on the Tonefinder's Quality Control screen; Pickup Lab's own label for the other measurements.
+    public static func label(_ metric: MetricKey) -> String {
+        switch metric {
+        case .resistance20C: "Resistance"
+        case .inductanceH: "Inductance"
+        case .capacitancePf: "Capacitance"
+        case .selfResonantHz: "Unloaded res. freq."
+        case .selfResonantPeakDb: "Unloaded gain peak"
+        case .qUnloaded: "Unloaded Q factor"
+        case .loadedResonantHz: "Loaded res. freq."
+        case .loadedResonantPeakDb: "Loaded gain peak"
+        case .qLoaded: "Loaded Q factor"
+        default: Metric.def(metric).label
+        }
+    }
 
     /// Small allowance so a value exactly on the limit passes despite floating-point noise.
     static let epsilon = 1e-9
@@ -106,14 +124,14 @@ public enum QualityControl {
         }
     }
 
-    /// Compares two captures. Rows follow `Metric.all`, leaving out unloaded-only metrics when either capture is in-guitar.
+    /// Compares two captures. Rows follow `rowOrder`, leaving out unloaded-only metrics when either capture is in-guitar.
     public static func compare(reference: Capture, unit: Capture, tolerances: [QcTolerance]) -> QcResult {
         let inGuitar = reference.inGuitar || unit.inGuitar
-        let rows = Metric.all.filter { !(inGuitar && $0.unloadedOnly) }.map { def -> QcRow in
+        let rows = rowOrder.map(Metric.def).filter { !(inGuitar && $0.unloadedOnly) }.map { def -> QcRow in
             let r = reference.metrics[def.key], m = unit.metrics[def.key]
             let t = tolerances.first { $0.metric == def.key }
             let d: Double? = if let r, let m, r.isFinite, m.isFinite { m - r } else { nil }
-            let pct: Double? = if let d, let r, r != 0 { d / r * 100 } else { nil }
+            let pct: Double? = if let d, let r, r != 0 { d / abs(r) * 100 } else { nil }
             return QcRow(metric: def.key, reference: r, measured: m, deviation: d, deviationPercent: pct,
                          tolerance: t, status: status(reference: r, measured: m, tolerance: t))
         }
@@ -126,5 +144,36 @@ public enum QualityControl {
     public static func compare(reference: PickupView, unit: PickupView, tolerances: [QcTolerance]) -> QcResult {
         let c = captures(reference: reference, unit: unit)
         return compare(reference: c.reference, unit: c.unit, tolerances: tolerances)
+    }
+
+    // MARK: Text (pinned by qc.json, shared by the app pages and the PDF)
+
+    /// Unit and display factor of an absolute tolerance: the metric's own (resistance in kΩ); "abs" when it has none.
+    public static func absoluteUnit(_ metric: MetricKey) -> (scale: Double, unit: String) {
+        let d = Metric.def(metric)
+        return (d.scale, d.unit.isEmpty ? "abs" : d.unit)
+    }
+
+    /// "±5 %", "±0.5 kΩ", "±1 dB"; up to 3 decimals, trailing zeros dropped.
+    public static func toleranceText(_ t: QcTolerance) -> String {
+        if t.kind == .percent { return "±" + trimmed(t.value) + " %" }
+        let (scale, unit) = absoluteUnit(t.metric)
+        return "±" + trimmed(t.value * scale) + (unit == "abs" ? "" : " " + unit)
+    }
+
+    /// Signed deviation in the metric's format, with the percentage of the reference: "+0.12 H  (+3.1 %)".
+    public static func deviationText(_ row: QcRow) -> String {
+        guard let d = row.deviation else { return "—" }
+        let sign = d > 0 ? "+" : d < 0 ? "−" : "±"
+        let amount = sign + Metric.def(row.metric).format(abs(d)).replacingOccurrences(of: "+", with: "")
+        guard let p = row.deviationPercent else { return amount }
+        return amount + String(format: "  (%@%.1f %%)", p > 0 ? "+" : p < 0 ? "−" : "", abs(p))
+    }
+
+    static func trimmed(_ v: Double) -> String {
+        var s = String(format: "%.3f", v)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s == "-0" ? "0" : s
     }
 }

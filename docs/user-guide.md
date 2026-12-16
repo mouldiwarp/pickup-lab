@@ -142,23 +142,33 @@ Remove a pickup with the ✕ on its chip, or press **Clear**.
 ## Quality Control
 
 For pickup makers: check a pickup you have wound against a **reference** pickup (your approved master, or the first
-good unit of a model), measurement by measurement.
+good unit of a model). It works like the Tonefinder's own Quality Control screen: the same nine parameters, in the
+same order, each with a ± tolerance.
 
 - **Reference** and **Check:** choose the two pickups. The ⇄ button swaps them. Both choices are remembered.
-- **Result:** **Pass** when every checked measurement is within its tolerance, **Fail** when any is outside it, and
-  **Incomplete** when a checked measurement is missing from either capture.
-- **Table:** for each measurement, the reference value, the measured value, the deviation (as an amount and as a
-  percentage of the reference), the tolerance and the result.
-- **Tolerance (±):** tick a measurement to check it, then set how far it may be from the reference, as a percentage
-  or as an amount in the measurement's own unit (resistance in kΩ). Unticked measurements are shown for
-  information only. **Reset tolerances** goes back to Pickup Lab's starting values.
+- **Quality global result:** **PASS** when every checked parameter is within its tolerance, **FAIL** when any is
+  outside it, and **INCOMPLETE** when a checked parameter is missing from either capture.
+- **Table:** for each parameter, the reference value, the tolerance, the sample value (the pickup being checked),
+  the deviation (as an amount and as a percentage of the reference) and the acceptance result.
+- **Parameters checked:** resistance, inductance, capacitance, unloaded resonant frequency, unloaded gain peak,
+  unloaded Q factor, loaded resonant frequency, loaded gain peak and loaded Q factor, as on the Tonefinder. Pickup
+  Lab's other measurements (such as Series Q and the magnet reading) are listed after them for information.
+- **Tolerance (±):** tick a parameter to check it, then set how far it may be from the reference. Like the
+  Tonefinder, the starting tolerances are percentages of the reference value: ±5 % for resistance, inductance and
+  the two resonant frequencies, and ±10 % for the rest. You can also give a tolerance as an amount in the
+  parameter's own unit (resistance in kΩ). Unticked parameters are shown for information only.
+  **Default tolerances** puts back the starting values.
 
 Pickup Lab compares like with like: bench captures with bench captures, and in-guitar captures with in-guitar
 captures. If one pickup only has a bench capture and the other only an in-guitar one, the page warns you, because
-the guitar's load moves the resonance and its height.
+the guitar's load moves the resonance and its height. In-guitar captures have no unloaded values, so those rows are
+left out.
 
-This is a first version. The starting tolerances (mostly ±5 % or ±10 %) are only a starting point, so set them to
-suit your own production. Tolerances are kept on this computer, not in the data folder.
+Tolerances are kept on this computer, not in the data folder. Pickup Lab can't read the tolerances set on the
+Tonefinder itself, so if you have changed them there, set the same values here.
+
+To give a customer the result, turn on **Quality Control** on the [Reports](#reports) page: the PDF then has a
+Quality Control page for each pickup in it.
 
 ## Reports
 
@@ -173,14 +183,15 @@ Make a PDF for 1 to 3 pickups, for example to ship with a build.
 The PDF contains:
 
 - **Cover:** your logo and company name (from Settings), the build details and date
-- **One page per pickup:** a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), construction details, frequency response and Tone DNA
+- **One page per pickup:** the frequency response across the full width of the page, then a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), the other measurements and the construction details. A small Tone DNA radar sits beside the construction details; untick **Tone DNA on pickup pages** for pages of measured data only.
 - **Comparison** (2–3 pickups): overlaid curves, radar and a measurement table
 - **In a typical guitar:** the pickups modelled with the default guitar circuit from **Settings → Load model**
 - **Glossary** of the measurements, and your sign-off line
+- **Quality Control** (off unless you turn it on): one page for each pickup in the report, checked against the **Reference** you choose under the option (it starts as the reference on the [Quality Control](#quality-control) page and need not be in the report). Each page shows the quality global result (PASS, FAIL or INCOMPLETE), a table of reference and sample values with the tolerance, deviation and acceptance result for each parameter, and both responses overlaid. The tolerances are the ones set on the Quality Control page, and they are saved with the report.
 
 Every export gets its own date-and-time-stamped file in the reports folder, so earlier reports are never overwritten. **Previous reports** lists them.
 
-Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in **Settings → Reports**. New installs have no branding.
+Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in **Settings → Reports**. New installs have no branding. Until a logo is set, the Reports page shows a reminder with an **Open Settings** button that goes straight there.
 
 ## Hide, archive and delete
 

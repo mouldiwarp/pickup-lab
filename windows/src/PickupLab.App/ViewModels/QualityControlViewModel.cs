@@ -29,10 +29,9 @@ public sealed partial class QcRowViewModel : ObservableObject
         _owner = owner;
         Metric = metric;
         var def = Core.Metric.Def(metric);
-        Label = def.Label;
+        Label = QualityControl.Label(metric);
         Help = def.Help;
-        (_absScale, AbsoluteUnit) = metric is MetricKey.Resistance20C or MetricKey.Resistance ? (1e-3, "kΩ")
-            : (1, def.Unit.Length == 0 ? "abs" : def.Unit);
+        (_absScale, AbsoluteUnit) = QualityControl.AbsoluteUnit(metric);
     }
 
     QcTolerance? Tol => _owner.Tolerances.FirstOrDefault(t => t.Metric == Metric);
@@ -72,11 +71,11 @@ public sealed partial class QcRowViewModel : ObservableObject
         var def = Core.Metric.Def(Metric);
         Reference = def.Format(row.Reference);
         Measured = def.Format(row.Measured);
-        Deviation = Format(row, def);
+        Deviation = QualityControl.DeviationText(row);
         (StatusText, StatusColor) = row.Status switch
         {
-            QcStatus.Pass => ("✓ Pass", "#6FBF73"),
-            QcStatus.Fail => ("✗ Fail", "#E0736A"),
+            QcStatus.Pass => ("✓ PASS", "#6FBF73"),
+            QcStatus.Fail => ("✗ FAIL", "#E0736A"),
             QcStatus.Missing => ("? No data", "#F0A020"),
             _ => ("—", "#8E8E8E"),
         };
@@ -85,15 +84,6 @@ public sealed partial class QcRowViewModel : ObservableObject
         OnPropertyChanged(nameof(ToleranceValue));
         OnPropertyChanged(nameof(IsPercent));
         OnPropertyChanged(nameof(IsAbsolute));
-    }
-
-    static string Format(QcRow row, MetricDef def)
-    {
-        if (row.Deviation is not { } d) return "—";
-        var sign = d > 0 ? "+" : d < 0 ? "−" : "±";
-        var amount = sign + def.Format(Math.Abs(d)).Replace("+", "");
-        if (row.DeviationPercent is not { } p) return amount;
-        return $"{amount}  ({(p > 0 ? "+" : p < 0 ? "−" : "")}{Fmt.Fixed(Math.Abs(p), 1)} %)";
     }
 }
 
@@ -181,11 +171,11 @@ public sealed partial class QualityControlViewModel : PageViewModel
         foreach (var (vm, row) in Rows.Zip(r.Rows)) vm.Update(row);
         (Verdict, VerdictGlyph, VerdictColor) = r.Verdict switch
         {
-            QcVerdict.Pass => ("Pass", "", "#6FBF73"),
-            QcVerdict.Fail => ("Fail", "", "#E0736A"),
-            _ => ("Incomplete", "", "#F0A020"),
+            QcVerdict.Pass => ("PASS", "", "#6FBF73"),
+            QcVerdict.Fail => ("FAIL", "", "#E0736A"),
+            _ => ("INCOMPLETE", "", "#F0A020"),
         };
-        Summary = $"{unit.Name} against {reference.Name}: {r.Passed} of {r.Checked} checked measurements within tolerance";
+        Summary = $"{unit.Name} against {reference.Name}: {r.Passed} of {r.Checked} checked parameters within tolerance";
         MixedSetups = r.MixedSetups;
     }
 }

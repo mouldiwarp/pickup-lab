@@ -402,16 +402,18 @@ struct DnaRadar: View {
     var entries: [Entry]
     var showLabels = true
     var labelColor: Color = .secondary
+    /// Smaller labels, for the compact radar on report pickup pages.
+    var compact = false
 
     /// The radius of the outer ring for a radar drawn at `size`.
-    static func radius(_ size: CGSize, showLabels: Bool) -> CGFloat {
-        max(4, min(size.width, size.height) / 2 - (showLabels ? 34 : 4))
+    static func radius(_ size: CGSize, showLabels: Bool, compact: Bool = false) -> CGFloat {
+        max(4, min(size.width, size.height) / 2 - (showLabels ? (compact ? 26 : 34) : 4))
     }
 
     var body: some View {
         Canvas { ctx, size in
             let axes = DnaAxis.allCases
-            let r = Self.radius(size, showLabels: showLabels)
+            let r = Self.radius(size, showLabels: showLabels, compact: compact)
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             func pt(_ i: Int, _ v: Double) -> CGPoint {
                 let a = -Double.pi / 2 + Double(i) * 2 * .pi / Double(axes.count)
@@ -437,7 +439,7 @@ struct DnaRadar: View {
             if showLabels {
                 for (i, a) in axes.enumerated() {
                     let lp = pt(i, 122)
-                    ctx.draw(Text(a.label).font(.system(size: 10, weight: .medium)).foregroundStyle(labelColor), at: lp)
+                    ctx.draw(Text(a.label).font(.system(size: compact ? 7.5 : 10, weight: .medium)).foregroundStyle(labelColor), at: lp)
                 }
             }
         }

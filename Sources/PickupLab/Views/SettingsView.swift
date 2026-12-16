@@ -29,9 +29,15 @@ struct SettingsView: View {
             .padding(.top, 6)
         }
         // The Tonefinder serves one connection at a time, and Settings can test or change it: stop any running sync.
-        .onAppear { model.cancelSync() }
+        .onAppear { model.cancelSync(); takeTabRequest() }
+        .onChange(of: model.settingsTabRequest) { _, _ in takeTabRequest() }
         .frame(width: 720, height: 560)
         .scenePadding()
+    }
+
+    /// Opens on the tab another page asked for (the Reports page's "Open Settings").
+    func takeTabRequest() {
+        if let t = model.settingsTabRequest { tab = t; model.settingsTabRequest = nil }
     }
 }
 

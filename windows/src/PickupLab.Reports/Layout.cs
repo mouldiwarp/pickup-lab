@@ -395,6 +395,8 @@ public sealed class Frame(Block child) : Block
     public float CornerRadius;
     public float BackgroundOpacity = 1;
     public (float Width, string Color)? RuleTop, RuleBottom;
+    /// An outline round the whole frame (rounded by CornerRadius).
+    public (float Width, string Color)? Border;
     public float? FixedHeight, FixedWidth;
     public HAlign Align = HAlign.Left;
     public VAlign VAlign = VAlign.Top;
@@ -425,6 +427,12 @@ public sealed class Frame(Block child) : Block
         {
             using var paint = new SKPaint { Color = SKColor.Parse(bg).WithAlpha((byte)Math.Round(255 * BackgroundOpacity)), IsAntialias = true };
             var rect = SKRect.Create(bx, y, boxW, outer.Height);
+            if (CornerRadius > 0) canvas.DrawRoundRect(rect, CornerRadius, CornerRadius, paint); else canvas.DrawRect(rect, paint);
+        }
+        if (Border is { } bd)
+        {
+            using var paint = new SKPaint { Color = SKColor.Parse(bd.Color), StrokeWidth = bd.Width, IsAntialias = true, Style = SKPaintStyle.Stroke };
+            var rect = SKRect.Create(bx + bd.Width / 2, y + bd.Width / 2, boxW - bd.Width, outer.Height - bd.Width);
             if (CornerRadius > 0) canvas.DrawRoundRect(rect, CornerRadius, CornerRadius, paint); else canvas.DrawRect(rect, paint);
         }
         if (RuleTop is { } t) Rule(canvas, bx, y + t.Width / 2, boxW, t);

@@ -18,9 +18,17 @@
   at the top (on the Mac the chart now uses the full width), and **Tone DNA** follows them as a smaller section.
   Click its heading to collapse it to one line of ratings; the choice is remembered. Suggested by the Tonefinder's
   makers.
-- **Quality Control** (new section under Pickups, first version): for pickup makers, checks a pickup against a
-  reference pickup. It shows the deviation in every measurement, a tolerance you can set for each one (± % or ± an
-  amount) and a Pass / Fail result. Suggested by the Tonefinder's makers; the starting tolerances will be tuned.
+- **Quality Control** (new section under Pickups): for pickup makers, checks a pickup against a reference pickup,
+  like the Tonefinder's own Quality Control screen. It checks the same nine parameters in the same order and with
+  the same names, starting with the Tonefinder's tolerances (±5 % or ±10 % of the reference). It shows each
+  deviation and the quality global result (PASS / FAIL). Tolerances can be changed, given as an amount instead of a
+  percentage, or added to Pickup Lab's other measurements. Suggested by the Tonefinder's makers.
+- **PDF reports:** each pickup page now starts with the frequency response across the full page width, followed by
+  the key figures, the other measurements and the construction details, with a small Tone DNA radar beside them.
+  A new **Tone DNA on pickup pages** option leaves the radar out. A new optional **Quality Control** section adds a
+  page for each pickup, checked against a reference you choose, with the PASS / FAIL result, the deviations and
+  tolerances, and both responses. When no logo is set, the Reports page reminds you and opens Settings → Reports.
+  Suggested by the Tonefinder's makers.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

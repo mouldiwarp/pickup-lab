@@ -17,15 +17,17 @@ public sealed class DialogService(Window owner) : IDialogService
 
     SettingsWindow? _settings;
 
-    public void ShowSettings()
+    public void ShowSettings(string? tab = null)
     {
         if (App is null) return;
         if (_settings is { IsLoaded: true })
         {
+            if (tab is not null) _settings.SelectTab(tab);
             _settings.Activate();
             return;
         }
         _settings = new SettingsWindow { Owner = owner, DataContext = new SettingsViewModel(App) };
+        if (tab is not null) _settings.SelectTab(tab);
         _settings.Closed += (_, _) => _settings = null;
         _settings.Show();
     }

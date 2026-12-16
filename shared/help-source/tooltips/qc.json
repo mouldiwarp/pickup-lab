@@ -2,10 +2,10 @@
   "qc.reference": "The pickup every other pickup is checked against: usually your approved master or first good unit of a model.",
   "qc.unit": "The pickup to check against the reference.",
   "qc.swap": "Swap the reference and the pickup being checked.",
-  "qc.tolerance": "How far this measurement may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only.",
-  "qc.toleranceKind": "Measure the tolerance as a percentage of the reference value, or as an amount in the measurement's own unit.",
-  "qc.toleranceOn": "Check this measurement against its tolerance. Off, the difference is still shown, but it doesn't affect the result.",
-  "qc.resetTolerances": "Put every tolerance back to Pickup Lab's starting values.",
-  "qc.verdict": "Pass: every checked measurement is within tolerance. Fail: at least one is outside. Incomplete: nothing failed, but a checked measurement is missing from one of the captures.",
+  "qc.tolerance": "How far this parameter may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only.",
+  "qc.toleranceKind": "Give the tolerance as a percentage of the reference value, as the Tonefinder does, or as an amount in the parameter's own unit.",
+  "qc.toleranceOn": "Check this parameter against its tolerance. Off, the difference is still shown, but it doesn't affect the result.",
+  "qc.resetTolerances": "Put every tolerance back to the starting values, which match the Tonefinder's Quality Control screen.",
+  "qc.verdict": "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures.",
   "qc.mixedSetups": "One capture was measured on the bench and the other in a guitar, so their numbers aren't like for like. Capture both the same way for a fair check."
 }

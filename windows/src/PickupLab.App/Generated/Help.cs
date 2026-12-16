@@ -218,19 +218,19 @@ public static class Tips
     /// <summary><c>qc.reference</c></summary>
     public const string QcReference = "The pickup every other pickup is checked against: usually your approved master or first good unit of a model.";
     /// <summary><c>qc.resetTolerances</c></summary>
-    public const string QcResetTolerances = "Put every tolerance back to Pickup Lab's starting values.";
+    public const string QcResetTolerances = "Put every tolerance back to the starting values, which match the Tonefinder's Quality Control screen.";
     /// <summary><c>qc.swap</c></summary>
     public const string QcSwap = "Swap the reference and the pickup being checked.";
     /// <summary><c>qc.tolerance</c></summary>
-    public const string QcTolerance = "How far this measurement may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only.";
+    public const string QcTolerance = "How far this parameter may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only.";
     /// <summary><c>qc.toleranceKind</c></summary>
-    public const string QcToleranceKind = "Measure the tolerance as a percentage of the reference value, or as an amount in the measurement's own unit.";
+    public const string QcToleranceKind = "Give the tolerance as a percentage of the reference value, as the Tonefinder does, or as an amount in the parameter's own unit.";
     /// <summary><c>qc.toleranceOn</c></summary>
-    public const string QcToleranceOn = "Check this measurement against its tolerance. Off, the difference is still shown, but it doesn't affect the result.";
+    public const string QcToleranceOn = "Check this parameter against its tolerance. Off, the difference is still shown, but it doesn't affect the result.";
     /// <summary><c>qc.unit</c></summary>
     public const string QcUnit = "The pickup to check against the reference.";
     /// <summary><c>qc.verdict</c></summary>
-    public const string QcVerdict = "Pass: every checked measurement is within tolerance. Fail: at least one is outside. Incomplete: nothing failed, but a checked measurement is missing from one of the captures.";
+    public const string QcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures.";
     /// <summary><c>reports.add</c></summary>
     public const string ReportsAdd = "Add a pickup to the report (up to 3).";
     /// <summary><c>reports.build</c></summary>
@@ -253,8 +253,14 @@ public static class Tips
     public const string ReportsLoadModel = "The pickups modelled in the default guitar circuit from Settings → Load model.";
     /// <summary><c>reports.open</c></summary>
     public const string ReportsOpen = "Open the PDF made for this report.";
+    /// <summary><c>reports.openSettings</c></summary>
+    public const string ReportsOpenSettings = "Opens Settings → Reports, where you set your logo, company name, footer and sign-off.";
     /// <summary><c>reports.perPickup</c></summary>
     public const string ReportsPerPickup = "One page per pickup: key figures, construction details, frequency response and Tone DNA.";
+    /// <summary><c>reports.qcReference</c></summary>
+    public const string ReportsQcReference = "The pickup the others are checked against. It need not be in the report; if it is, it gets no Quality Control page of its own.";
+    /// <summary><c>reports.qualityControl</c></summary>
+    public const string ReportsQualityControl = "A Quality Control page for each pickup in the report, checked against the reference pickup with the tolerances set on the Quality Control page. Shows each deviation and the PASS / FAIL result.";
     /// <summary><c>reports.remove</c></summary>
     public const string ReportsRemove = "Remove from the report.";
     /// <summary><c>reports.serial</c></summary>
@@ -263,6 +269,8 @@ public static class Tips
     public const string ReportsShowFolder = "Open the folder where reports are saved.";
     /// <summary><c>reports.title</c></summary>
     public const string ReportsTitle = "Shown on the cover and used in the PDF's file name.";
+    /// <summary><c>reports.toneDna</c></summary>
+    public const string ReportsToneDna = "A small Tone DNA radar beside the construction details on each pickup page. Turn it off for a report of measured data only.";
     /// <summary><c>reports.voicing</c></summary>
     public const string ReportsVoicing = "A short note about the sound, shown on the cover.";
     /// <summary><c>settings.addDeviceValue</c></summary>

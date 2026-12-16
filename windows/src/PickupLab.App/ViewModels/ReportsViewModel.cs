@@ -61,6 +61,11 @@ public sealed partial class ReportsViewModel : PageViewModel
     [ObservableProperty] private bool _includeComparison = true;
     [ObservableProperty] private bool _includeLoadModel = true;
     [ObservableProperty] private bool _includeGlossary = true;
+    [ObservableProperty] private bool _includeToneDna = true;
+    [ObservableProperty] private bool _includeQualityControl;
+    /// Quality Control pages: the reference the others are checked against (defaults to the Quality Control page's).
+    [ObservableProperty] private string? _qcReferenceId;
+    [ObservableProperty] private List<ChoiceItem> _qcChoices = [];
     [ObservableProperty] private bool _exporting;
     [ObservableProperty] private bool _previewBusy;
     [ObservableProperty] private string? _previewError;
@@ -75,11 +80,26 @@ public sealed partial class ReportsViewModel : PageViewModel
     public bool CanAdd => Pickups.Count < AppViewModel.MaxReport;
     public bool CanCompare => Pickups.Count >= 2;
     public bool HasHistory => History.Count > 0;
+    /// No logo in Settings → Reports: the page shows a hint with a button to go there.
+    public bool NoLogo => App.Config.LogoPath.Length == 0;
+
+    public string QcNote
+    {
+        get
+        {
+            if (App.Library.View(QcReferenceId ?? "") is not { } r) return "Choose the reference pickup the others are checked against.";
+            var n = App.ReportIds.Count(id => id != r.Id);
+            return n == 0
+                ? "Add a pickup other than the reference to check it."
+                : $"{n} pickup{(n == 1 ? "" : "s")} checked against {r.Name}, with the tolerances from the Quality Control page.";
+        }
+    }
 
     public ReportsViewModel(AppViewModel app) : base(app, AppSection.Reports)
     {
         _previewTimer.Tick += (_, _) => { _previewTimer.Stop(); _ = RenderPreview(); };
-        app.ReportIds.CollectionChanged += (_, _) => { RebuildPickups(); SchedulePreview(); };
+        app.ReportIds.CollectionChanged += (_, _) => { RebuildPickups(); OnPropertyChanged(nameof(QcNote)); SchedulePreview(); };
+        _qcReferenceId = App.Ui.QcReference.Length > 0 ? App.Ui.QcReference : null;
         RebuildPickups();
         LoadHistory();
     }
@@ -92,6 +112,7 @@ public sealed partial class ReportsViewModel : PageViewModel
 
     public override void OnShown()
     {
+        OnPropertyChanged(nameof(NoLogo));
         LoadHistory();
         SchedulePreview();
     }
@@ -103,6 +124,8 @@ public sealed partial class ReportsViewModel : PageViewModel
         Pickups.Clear();
         var views = SelectedViews();
         for (var i = 0; i < views.Count; i++) Pickups.Add(new ReportPickupRow(views[i], i));
+        QcChoices = Explore.PickupChoices(App.Library);
+        OnPropertyChanged(nameof(QcNote));
         AddChoices = App.Library.Views.Where(v => !App.ReportIds.Contains(v.Id))
             .OrderBy(v => v.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(v => new ReportPickupChoice(v.Id, v.Name)).ToList();
@@ -148,6 +171,19 @@ public sealed partial class ReportsViewModel : PageViewModel
     partial void OnIncludeComparisonChanged(bool value) => SchedulePreview();
     partial void OnIncludeLoadModelChanged(bool value) => SchedulePreview();
     partial void OnIncludeGlossaryChanged(bool value) => SchedulePreview();
+    partial void OnIncludeToneDnaChanged(bool value) => SchedulePreview();
+    partial void OnIncludeQualityControlChanged(bool value) => SchedulePreview();
+    partial void OnQcReferenceIdChanged(string? value) { OnPropertyChanged(nameof(QcNote)); SchedulePreview(); }
+
+    /// The Quality Control page's tolerances, recorded with the report.
+    List<QcTolerance> QcTolerances() =>
+        App.Ui.QcTolerances is { } saved
+            ? saved.Select(s => MetricKeys.FromId(s.Metric) is { } k ? new QcTolerance(k, s.Kind, s.Value) : null)
+                   .OfType<QcTolerance>().ToList()
+            : [.. QualityControl.DefaultTolerances];
+
+    [RelayCommand]
+    void OpenReportSettings() => App.OpenSettingsCommand.Execute("Reports");
 
     /// The spec as currently edited (a fresh copy, so background work never sees later edits).
     ReportSpec CurrentSpec() => new()
@@ -165,7 +201,10 @@ public sealed partial class ReportsViewModel : PageViewModel
         {
             Cover = IncludeCover, PerPickup = IncludePerPickup, Comparison = IncludeComparison,
             LoadModel = IncludeLoadModel, Glossary = IncludeGlossary,
+            ToneDna = IncludeToneDna, QualityControl = IncludeQualityControl,
         },
+        QcReferenceId = IncludeQualityControl ? QcReferenceId : null,
+        QcTolerances = IncludeQualityControl ? QcTolerances() : null,
     };
 
     void SchedulePreview()
@@ -182,6 +221,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         var spec = CurrentSpec();
         var library = App.Library;
         var config = App.Config;
+        var range = ResponseScale.Range(App.Ui.PickupDbRange, library);
         if (spec.PickupIds.Count == 0)
         {
             PreviewPages.Clear();
@@ -193,7 +233,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         {
             var images = await Task.Run(() =>
             {
-                var doc = ReportExporter.Build(spec, library, config, responseRange: ResponseScale.Range(App.Ui.PickupDbRange, library));
+                var doc = ReportExporter.Build(spec, library, config, responseRange: range);
                 return ReportExporter.Preview(doc, dpi: 96).Select(ToImage).ToList();
             });
             if (generation != _previewGeneration) return;
@@ -231,9 +271,10 @@ public sealed partial class ReportsViewModel : PageViewModel
         var library = App.Library;
         var config = App.Config;
         var store = App.Service.Store;
+        var range = ResponseScale.Range(App.Ui.PickupDbRange, library);
         try
         {
-            var path = await Task.Run(() => ReportExporter.Export(store, spec, library, config, responseRange: ResponseScale.Range(App.Ui.PickupDbRange, library)));
+            var path = await Task.Run(() => ReportExporter.Export(store, spec, library, config, responseRange: range));
             LoadHistory();
             _spec = ReportSpec.Create([]);
             var name = Path.GetFileName(path);
@@ -277,6 +318,10 @@ public sealed partial class ReportsViewModel : PageViewModel
         IncludeComparison = h.Sections.Comparison;
         IncludeLoadModel = h.Sections.LoadModel;
         IncludeGlossary = h.Sections.Glossary;
+        IncludeToneDna = h.Sections.ToneDna;
+        IncludeQualityControl = h.Sections.QualityControl;
+        // The reference comes back; the tolerances are the Quality Control page's current ones.
+        if (h.QcReferenceId is { } r) QcReferenceId = r;
         App.ReportIds.Clear();
         foreach (var id in h.PickupIds.Where(id => App.Library.Views.Any(v => v.Id == id)).Take(AppViewModel.MaxReport))
             App.ReportIds.Add(id);

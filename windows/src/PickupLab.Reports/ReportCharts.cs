@@ -148,7 +148,7 @@ public static class ReportCharts
     }
 
     /// Tone DNA radar: rings at 25/50/75/100, spokes, one filled outline per entry (dashed when estimated), axis labels.
-    public static byte[] Radar(IReadOnlyList<RadarEntry> entries, float sizePt, bool showLabels = true)
+    public static byte[] Radar(IReadOnlyList<RadarEntry> entries, float sizePt, bool showLabels = true, bool compact = false)
     {
         var px = (int)Math.Ceiling(sizePt * Scale);
         using var surface = SKSurface.Create(new SKImageInfo(px, px, SKColorType.Rgba8888, SKAlphaType.Premul));
@@ -157,7 +157,7 @@ public static class ReportCharts
         canvas.Scale(Scale);
 
         var axes = DnaAxes.All;
-        float inset = showLabels ? 34 : 4;
+        float inset = showLabels ? (compact ? 26 : 34) : 4;
         var r = Math.Max(4, sizePt / 2 - inset);
         float cx = sizePt / 2, cy = sizePt / 2;
         SKPoint Pt(int i, double v)
@@ -205,7 +205,7 @@ public static class ReportCharts
         {
             using var typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
                                  ?? SKTypeface.Default;
-            using var font = new SKFont(typeface, 10);
+            using var font = new SKFont(typeface, compact ? 7.5f : 10);
             using var text = new SKPaint { IsAntialias = true, Color = SKColor.Parse(ReportStyle.Muted) };
             for (var i = 0; i < axes.Length; i++)
             {

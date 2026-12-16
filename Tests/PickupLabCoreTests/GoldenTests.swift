@@ -342,9 +342,10 @@ import Testing
                         "referenceCapture": q.referenceCaptureId, "unitCapture": q.unitCaptureId,
                         "mixedSetups": q.mixedSetups, "verdict": q.verdict.rawValue,
                         "rows": q.rows.map { row in
-                            ["metric": row.metric.rawValue, "reference": j(row.reference), "measured": j(row.measured),
+                            ["metric": row.metric.rawValue, "label": QualityControl.label(row.metric), "reference": j(row.reference), "measured": j(row.measured),
                              "deviation": j(row.deviation), "deviationPercent": j(row.deviationPercent),
-                             "status": row.status.rawValue] as [String: Any]
+                             "status": row.status.rawValue, "deviationText": QualityControl.deviationText(row),
+                             "toleranceText": row.tolerance.map(QualityControl.toleranceText) ?? ""] as [String: Any]
                         },
                     ])
                 }

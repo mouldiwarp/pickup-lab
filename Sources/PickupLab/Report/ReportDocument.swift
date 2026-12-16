@@ -10,6 +10,8 @@ struct ReportDocument {
     var logo: NSImage?
     /// dB scale for each pickup page's response: the pickup page's choice, so pages match the app.
     var responseRange: ClosedRange<Double>? = nil
+    /// Quality Control pages: the reference every other report pickup is checked against (spec.qcReferenceId).
+    var qcReference: PickupView? = nil
 
     static let ink = Color(hex: 0x1A1A1A)
     static let muted = Color(hex: 0x6B6B6B)
@@ -23,6 +25,9 @@ struct ReportDocument {
             for (i, v) in views.enumerated() { bodies.append(AnyView(pickupPage(v, i))) }
         }
         if spec.sections.comparison && views.count > 1 { bodies.append(AnyView(comparison)) }
+        if spec.sections.qualityControl {
+            for (reference, unit, i) in qcPairs { bodies.append(AnyView(qcPage(reference: reference, unit: unit, i))) }
+        }
         if spec.sections.loadModel { bodies.append(AnyView(loadPage)) }
         if spec.sections.glossary { bodies.append(AnyView(glossary)) }
         let total = bodies.count
@@ -102,35 +107,40 @@ struct ReportDocument {
             let sub = [v.field("pickupType"), v.field("position"), v.pickup.maker, v.pickup.model].filter { !$0.isEmpty }
             if !sub.isEmpty { Text(sub.joined(separator: " · ")).font(.system(size: 11)).foregroundStyle(Self.muted) }
 
-            HStack(alignment: .top, spacing: 18) {
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionTitle("Construction")
-                    SpecTable(rows: v.visibleFields.filter { !$0.value.isEmpty }.map { ($0.label, $0.value) }
-                        + (v.pickup.serial.isEmpty ? [] : [("Serial", v.pickup.serial)]))
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionTitle("Tone DNA" + (v.dnaSource == .estimated ? " (estimated)" : ""))
-                    DnaRadar(entries: [.init(id: v.id, dna: v.dna, color: color(i), dashed: v.dnaSource == .estimated)], labelColor: Self.muted)
-                        .frame(width: 190, height: 190)
-                    Text(v.dnaSource == .estimated
-                         ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
-                         : "Rated by the Tonefinder analyser.")
-                        .font(.system(size: 7.5)).foregroundStyle(Self.muted)
-                        .frame(width: 190, alignment: .leading).fixedSize(horizontal: false, vertical: true)
-                }
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle("Frequency response")
+                BodePlot(series: printSeries(v, i), fMin: Library.pickupChartMinHz, showLegend: true, yDomain: responseRange, zoomable: false)
+                    .frame(height: pickupChartHeight)
+                    .environment(\.colorScheme, .light)
             }
             VStack(alignment: .leading, spacing: 6) {
                 SectionTitle("Key figures")
                 KeyFiguresTable(view: v)
             }
             VStack(alignment: .leading, spacing: 6) {
-                SectionTitle("Frequency response")
-                BodePlot(series: printSeries(v, i), fMin: Library.pickupChartMinHz, showLegend: true, yDomain: responseRange, zoomable: false).frame(height: 190)
-                    .environment(\.colorScheme, .light)
-            }
-            VStack(alignment: .leading, spacing: 6) {
                 SectionTitle("Other measurements")
                 SpecTable(rows: measurementRows(v), columns: 2)
+            }
+            HStack(alignment: .top, spacing: 18) {
+                let construction = v.visibleFields.filter { !$0.value.isEmpty }.map { ($0.label, $0.value) }
+                    + (v.pickup.serial.isEmpty ? [] : [("Serial", v.pickup.serial)])
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionTitle("Construction")
+                    SpecTable(rows: construction, columns: spec.sections.toneDna ? 1 : 2)
+                }
+                if spec.sections.toneDna {
+                    VStack(alignment: .leading, spacing: 4) {
+                        SectionTitle("Tone DNA" + (v.dnaSource == .estimated ? " (estimated)" : ""))
+                        DnaRadar(entries: [.init(id: v.id, dna: v.dna, color: color(i), dashed: v.dnaSource == .estimated)],
+                                 labelColor: Self.muted, compact: true)
+                            .frame(width: Self.smallRadar, height: Self.smallRadar)
+                        Text(v.dnaSource == .estimated
+                             ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
+                             : "Rated by the Tonefinder analyser.")
+                            .font(.system(size: 7)).foregroundStyle(Self.muted)
+                            .frame(width: Self.smallRadar, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
             if !v.pickup.notes.isEmpty {
                 Text(v.pickup.notes).font(.system(size: 10)).foregroundStyle(Self.ink)
@@ -138,6 +148,11 @@ struct ReportDocument {
             Spacer(minLength: 0)
         }
     }
+
+    /// The response chart leads the pickup page; shorter on US Letter, which is 50 pt shorter than A4.
+    var pickupChartHeight: CGFloat { config.paper == .letter ? 220 : 260 }
+    /// Size of the compact Tone DNA radar on pickup pages.
+    static let smallRadar: CGFloat = 130
 
     func printSeries(_ v: PickupView, _ i: Int) -> [BodeSeries] {
         BodeSeries.forView(v, color: color(i)).map { s in
@@ -162,6 +177,113 @@ struct ReportDocument {
             }
         }
         return rows
+    }
+
+    // MARK: quality control
+
+    static let pass = Color(hex: 0x3F8F48)
+    static let fail = Color(hex: 0xC0574E)
+    static let warn = Color(hex: 0xB07A10)
+
+    /// Each report pickup other than the reference, checked against it.
+    var qcPairs: [(PickupView, PickupView, Int)] {
+        guard let r = qcReference else { return [] }
+        return views.enumerated().filter { $0.element.id != r.id }.map { (r, $0.element, $0.offset) }
+    }
+
+    var qcTolerances: [QcTolerance] { spec.qcTolerances ?? QualityControl.defaultTolerances }
+
+    func qcPage(reference: PickupView, unit: PickupView, _ i: Int) -> some View {
+        let caps = QualityControl.captures(reference: reference, unit: unit)
+        let r = QualityControl.compare(reference: caps.reference, unit: caps.unit, tolerances: qcTolerances)
+        let (word, tint): (String, Color) = switch r.verdict {
+        case .pass: ("PASS", Self.pass)
+        case .fail: ("FAIL", Self.fail)
+        case .incomplete: ("INCOMPLETE", Self.warn)
+        }
+        func setup(_ c: Capture) -> String { c.inGuitar ? "in guitar" : "bench" }
+        return VStack(alignment: .leading, spacing: 14) {
+            PageTitle("Quality Control")
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+                GridRow {
+                    Text("SAMPLE").font(.system(size: 8.5, weight: .semibold)).tracking(1).foregroundStyle(Self.muted)
+                    HStack(spacing: 6) { Circle().fill(color(i)).frame(width: 9); Text(unit.name).font(.system(size: 13, weight: .semibold)) }
+                    Text("\(setup(caps.unit)), measured \(Fmt.day(caps.unit.sortDate))").font(.system(size: 9.5)).foregroundStyle(Self.muted)
+                }
+                GridRow {
+                    Text("REFERENCE").font(.system(size: 8.5, weight: .semibold)).tracking(1).foregroundStyle(Self.muted)
+                    HStack(spacing: 6) { Circle().fill(Self.muted).frame(width: 9); Text(reference.name).font(.system(size: 13, weight: .semibold)) }
+                    Text("\(setup(caps.reference)), measured \(Fmt.day(caps.reference.sortDate))").font(.system(size: 9.5)).foregroundStyle(Self.muted)
+                }
+            }
+            .foregroundStyle(Self.ink)
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("QUALITY GLOBAL RESULT").font(.system(size: 7.5, weight: .semibold)).tracking(1).foregroundStyle(Self.muted)
+                    Text(word).font(.system(size: 24, weight: .bold)).tracking(2).foregroundStyle(tint)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("\(r.passed) of \(r.checked) checked parameters within tolerance").font(.system(size: 11)).foregroundStyle(Self.ink)
+                    if r.mixedSetups {
+                        Text("One capture is on the bench and the other in a guitar, so the two are not like for like.")
+                            .font(.system(size: 9)).foregroundStyle(Self.warn)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(tint, lineWidth: 1.2))
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle("Parameters")
+                qcTable(r)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle(caps.unit.inGuitar || caps.reference.inGuitar ? "Response (loaded / in guitar)" : "Loaded response")
+                BodePlot(series: [
+                    BodeSeries(id: "ref", label: reference.name + " (reference)", color: Self.muted, dashed: true,
+                               points: Curves.points(caps.reference.data, .loaded)),
+                    BodeSeries(id: "unit", label: unit.name, color: color(i), points: Curves.points(caps.unit.data, .loaded)),
+                ], fMin: Library.pickupChartMinHz, showLegend: true, yDomain: responseRange, zoomable: false)
+                .frame(height: config.paper == .letter ? 150 : 190)
+                .environment(\.colorScheme, .light)
+            }
+            Text("Deviation is the sample value minus the reference value, with its percentage of the reference. "
+                 + "Tolerances were set by \(config.companyName.isEmpty ? "the maker" : config.companyName); parameters without one are shown for information.")
+                .font(.system(size: 8)).foregroundStyle(Self.muted).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    func qcTable(_ r: QcResult) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 3) {
+            GridRow {
+                ForEach(["Parameter", "Reference", "Tolerance", "Sample", "Deviation", "Acceptance"], id: \.self) {
+                    Text($0.uppercased()).font(.system(size: 7.5, weight: .semibold)).tracking(0.8).foregroundStyle(Self.muted)
+                }
+            }
+            ForEach(r.rows) { row in
+                let d = Metric.def(row.metric)
+                let checked = row.tolerance != nil
+                let (word, tint): (String, Color) = switch row.status {
+                case .pass: ("PASS", Self.pass)
+                case .fail: ("FAIL", Self.fail)
+                case .missing: ("No data", Self.warn)
+                case .info: ("—", Self.muted)
+                }
+                Rectangle().fill(Self.rule).frame(height: 0.5).gridCellUnsizedAxes(.horizontal)
+                GridRow {
+                    Text(QualityControl.label(row.metric)).font(.system(size: 9)).foregroundStyle(checked ? Self.ink : Self.muted)
+                    Text(d.format(row.reference)).font(.system(size: 9.5).monospacedDigit())
+                    Text(row.tolerance.map(QualityControl.toleranceText) ?? "not checked")
+                        .font(.system(size: 9.5)).foregroundStyle(checked ? Self.ink : Self.muted)
+                    Text(d.format(row.measured)).font(.system(size: 9.5).monospacedDigit())
+                    Text(QualityControl.deviationText(row)).font(.system(size: 9.5).monospacedDigit())
+                        .foregroundStyle(row.status == .fail ? Self.fail : Self.ink)
+                    Text(word).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(tint)
+                }
+                .foregroundStyle(checked ? Self.ink : Self.muted)
+            }
+        }
     }
 
     // MARK: comparison

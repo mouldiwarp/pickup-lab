@@ -109,6 +109,8 @@ final class AppModel {
     }
     var nextCheck: Date?
     var toast: String?
+    /// A Settings tab to open on ("settingsReports"); taken and cleared by SettingsView.
+    var settingsTabRequest: String?
     /// A backup file opened for import, waiting for the user to review it.
     var backupImport: BackupImportSession?
     var backupBusy = false
@@ -156,6 +158,11 @@ final class AppModel {
         if let ids = ProcessInfo.processInfo.environment["PICKUPLAB_COMPARE"], !ids.isEmpty {
             compareIds = ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }
             section = .compare
+        }
+        // For testing: PICKUPLAB_REPORT=<id>,<id> opens Reports with those pickups.
+        if let ids = ProcessInfo.processInfo.environment["PICKUPLAB_REPORT"], !ids.isEmpty {
+            reportIds = Array(ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }.prefix(3))
+            section = .reports
         }
         // For documentation screenshots: PICKUPLAB_WINDOW_SIZE=1440x900 sizes the window on launch.
         let env = ProcessInfo.processInfo.environment

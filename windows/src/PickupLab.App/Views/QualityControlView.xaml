@@ -8,7 +8,7 @@
             <StackPanel>
                 <TextBlock Text="Quality Control" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Reset tolerances" Command="{Binding ResetTolerancesCommand}"
+                    <Button DockPanel.Dock="Right" Content="Default tolerances" Command="{Binding ResetTolerancesCommand}"
                             IsEnabled="{Binding CustomTolerances}" ToolTip="{x:Static app:Tips.QcResetTolerances}"
                             ToolTipService.ShowOnDisabled="True" />
                     <WrapPanel>
@@ -47,6 +47,7 @@
                             <TextBlock DockPanel.Dock="Left" Text="{Binding VerdictGlyph}" Style="{StaticResource IconText}" FontSize="30"
                                        Foreground="{Binding VerdictColor}" VerticalAlignment="Center" Margin="0,0,14,0" />
                             <StackPanel>
+                                <TextBlock Text="Quality global result" Style="{StaticResource Caption}" />
                                 <TextBlock Text="{Binding Verdict}" FontSize="20" FontWeight="SemiBold" Foreground="{Binding VerdictColor}" />
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
                                 <TextBlock Text="⚠ One capture is on the bench and the other in a guitar: not like for like."
@@ -62,17 +63,17 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition SharedSizeGroup="QcLabel" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="QcRef" Width="Auto" />
+                            <ColumnDefinition SharedSizeGroup="QcTol" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="QcMeas" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="QcDev" Width="Auto" />
-                            <ColumnDefinition SharedSizeGroup="QcTol" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="QcRes" Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Measurement" Style="{StaticResource Caption}" Margin="0,0,18,0" />
+                        <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource Caption}" Margin="0,0,18,0" />
                         <TextBlock Grid.Column="1" Text="Reference" Style="{StaticResource Caption}" Margin="0,0,18,0" />
-                        <TextBlock Grid.Column="2" Text="Measured" Style="{StaticResource Caption}" Margin="0,0,18,0" />
-                        <TextBlock Grid.Column="3" Text="Deviation" Style="{StaticResource Caption}" Margin="0,0,18,0" />
-                        <TextBlock Grid.Column="4" Text="Tolerance (±)" Style="{StaticResource Caption}" Margin="0,0,18,0" />
-                        <TextBlock Grid.Column="5" Text="Result" Style="{StaticResource Caption}" />
+                        <TextBlock Grid.Column="2" Text="Tolerance (±)" Style="{StaticResource Caption}" Margin="0,0,18,0" />
+                        <TextBlock Grid.Column="3" Text="Sample" Style="{StaticResource Caption}" Margin="0,0,18,0" />
+                        <TextBlock Grid.Column="4" Text="Deviation" Style="{StaticResource Caption}" Margin="0,0,18,0" />
+                        <TextBlock Grid.Column="5" Text="Acceptance" Style="{StaticResource Caption}" />
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Rows}">
@@ -83,20 +84,20 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition SharedSizeGroup="QcLabel" Width="Auto" />
                                             <ColumnDefinition SharedSizeGroup="QcRef" Width="Auto" />
+                                            <ColumnDefinition SharedSizeGroup="QcTol" Width="Auto" />
                                             <ColumnDefinition SharedSizeGroup="QcMeas" Width="Auto" />
                                             <ColumnDefinition SharedSizeGroup="QcDev" Width="Auto" />
-                                            <ColumnDefinition SharedSizeGroup="QcTol" Width="Auto" />
                                             <ColumnDefinition SharedSizeGroup="QcRes" Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding Label}" ToolTip="{Binding Help}" VerticalAlignment="Center"
                                                    Foreground="{StaticResource OffWhiteBrush}" Margin="0,0,18,0" />
                                         <TextBlock Grid.Column="1" Text="{Binding Reference}" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
                                                    Foreground="{StaticResource OffWhiteBrush}" Margin="0,0,18,0" />
-                                        <TextBlock Grid.Column="2" Text="{Binding Measured}" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="3" Text="{Binding Measured}" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
                                                    Foreground="{StaticResource OffWhiteBrush}" Margin="0,0,18,0" />
-                                        <TextBlock Grid.Column="3" Text="{Binding Deviation}" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="4" Text="{Binding Deviation}" FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
                                                    Foreground="{Binding DeviationColor}" Margin="0,0,18,0" />
-                                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
                                             <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0"
                                                       ToolTip="{x:Static app:Tips.QcToleranceOn}" />
                                             <StackPanel Orientation="Horizontal"

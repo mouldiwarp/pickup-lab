@@ -21,19 +21,9 @@
       "value" : 5
     },
     {
-      "kind" : "absolute",
-      "metric" : "selfResonantPeakDb",
-      "value" : 1
-    },
-    {
       "kind" : "percent",
-      "metric" : "loadedResonantHz",
-      "value" : 5
-    },
-    {
-      "kind" : "absolute",
-      "metric" : "loadedResonantPeakDb",
-      "value" : 1
+      "metric" : "selfResonantPeakDb",
+      "value" : 10
     },
     {
       "kind" : "percent",
@@ -42,17 +32,17 @@
     },
     {
       "kind" : "percent",
+      "metric" : "loadedResonantHz",
+      "value" : 5
+    },
+    {
+      "kind" : "percent",
+      "metric" : "loadedResonantPeakDb",
+      "value" : 10
+    },
+    {
+      "kind" : "percent",
       "metric" : "qLoaded",
-      "value" : 10
-    },
-    {
-      "kind" : "percent",
-      "metric" : "seriesQ",
-      "value" : 10
-    },
-    {
-      "kind" : "percent",
-      "metric" : "gauss",
       "value" : 10
     }
   ],
@@ -65,74 +55,101 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -148,74 +165,101 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -231,74 +275,101 @@
         {
           "deviation" : -576.44919212999957,
           "deviationPercent" : -6.8746048595594509,
+          "deviationText" : "−0.58 kΩ  (−6.9 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -1.7744020200000001,
           "deviationPercent" : -27.790463470557242,
+          "deviationText" : "−1.77 H  (−27.8 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -99.436046959999999,
           "deviationPercent" : -40.131827106995267,
+          "deviationText" : "−99 pF  (−40.1 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -1403.3646493000001,
           "deviationPercent" : -35.556821746059512,
+          "deviationText" : "−1.40 kHz  (−35.6 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 2543.4578741599998,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -3.5502681800000007,
           "deviationPercent" : -43.567014361014579,
+          "deviationText" : "−3.6 dB  (−43.6 %)",
+          "label" : "Loaded gain peak",
           "measured" : 4.5987138700000001,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.55519061999999997,
           "deviationPercent" : -37.919471778297819,
+          "deviationText" : "−0.56  (−37.9 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 3.4507517599999993,
           "deviationPercent" : 18.162294337220832,
+          "deviationText" : "+3.5  (+18.2 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.5,
           "deviationPercent" : -2.2792022792022792,
+          "deviationText" : "−0.5 °C  (−2.3 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -112,
           "deviationPercent" : -18.573797678275287,
+          "deviationText" : "−112  (−18.6 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -314,74 +385,101 @@
         {
           "deviation" : -576.44919212999957,
           "deviationPercent" : -6.8746048595594509,
+          "deviationText" : "−0.58 kΩ  (−6.9 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -1.7744020200000001,
           "deviationPercent" : -27.790463470557242,
+          "deviationText" : "−1.77 H  (−27.8 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -99.436046959999999,
           "deviationPercent" : -40.131827106995267,
+          "deviationText" : "−99 pF  (−40.1 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -1403.3646493000001,
           "deviationPercent" : -35.556821746059512,
+          "deviationText" : "−1.40 kHz  (−35.6 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 2543.4578741599998,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : -3.5502681800000007,
           "deviationPercent" : -43.567014361014579,
+          "deviationText" : "−3.6 dB  (−43.6 %)",
+          "label" : "Loaded gain peak",
           "measured" : 4.5987138700000001,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.55519061999999997,
           "deviationPercent" : -37.919471778297819,
+          "deviationText" : "−0.56  (−37.9 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.4507517599999993,
           "deviationPercent" : 18.162294337220832,
+          "deviationText" : "+3.5  (+18.2 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.5,
           "deviationPercent" : -2.2792022792022792,
+          "deviationText" : "−0.5 °C  (−2.3 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -112,
           "deviationPercent" : -18.573797678275287,
+          "deviationText" : "−112  (−18.6 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -397,74 +495,101 @@
         {
           "deviation" : -13.328936879999674,
           "deviationPercent" : -0.15895793679478776,
+          "deviationText" : "−0.01 kΩ  (−0.2 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -0.82637752000000031,
           "deviationPercent" : -12.942621809261517,
+          "deviationText" : "−0.83 H  (−12.9 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -21.842481109999994,
           "deviationPercent" : -8.8155020467270777,
+          "deviationText" : "−22 pF  (−8.8 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -1847.1156710099999,
           "deviationPercent" : -46.800069170344088,
+          "deviationText" : "−1.85 kHz  (−46.8 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 2099.70685245,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -3.9796423900000004,
           "deviationPercent" : -48.836067690196963,
+          "deviationText" : "−4.0 dB  (−48.8 %)",
+          "label" : "Loaded gain peak",
           "measured" : 4.1693396600000003,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.46927017999999998,
           "deviationPercent" : -32.051113087801696,
+          "deviationText" : "−0.47  (−32.1 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.40085883000000067,
           "deviationPercent" : -2.1098347735491645,
+          "deviationText" : "−0.4  (−2.1 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.0625,
           "deviationPercent" : -0.28490028490028491,
+          "deviationText" : "−0.1 °C  (−0.3 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -256,
           "deviationPercent" : -42.454394693200662,
+          "deviationText" : "−256  (−42.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -480,74 +605,101 @@
         {
           "deviation" : -13.328936879999674,
           "deviationPercent" : -0.15895793679478776,
+          "deviationText" : "−0.01 kΩ  (−0.2 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -0.82637752000000031,
           "deviationPercent" : -12.942621809261517,
+          "deviationText" : "−0.83 H  (−12.9 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -21.842481109999994,
           "deviationPercent" : -8.8155020467270777,
+          "deviationText" : "−22 pF  (−8.8 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -1847.1156710099999,
           "deviationPercent" : -46.800069170344088,
+          "deviationText" : "−1.85 kHz  (−46.8 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 2099.70685245,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : -3.9796423900000004,
           "deviationPercent" : -48.836067690196963,
+          "deviationText" : "−4.0 dB  (−48.8 %)",
+          "label" : "Loaded gain peak",
           "measured" : 4.1693396600000003,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.46927017999999998,
           "deviationPercent" : -32.051113087801696,
+          "deviationText" : "−0.47  (−32.1 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.40085883000000067,
           "deviationPercent" : -2.1098347735491645,
+          "deviationText" : "−0.4  (−2.1 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.0625,
           "deviationPercent" : -0.28490028490028491,
+          "deviationText" : "−0.1 °C  (−0.3 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -256,
           "deviationPercent" : -42.454394693200662,
+          "deviationText" : "−256  (−42.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -563,74 +715,101 @@
         {
           "deviation" : 8249.2696608200004,
           "deviationPercent" : 98.378955287529124,
+          "deviationText" : "+8.25 kΩ  (+98.4 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 2.1971068299999992,
           "deviationPercent" : 34.410813565252134,
+          "deviationText" : "+2.20 H  (+34.4 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -128.27292564999999,
           "deviationPercent" : -51.770228524521563,
+          "deviationText" : "−128 pF  (−51.8 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -2159.98926854,
           "deviationPercent" : -54.72729659621065,
+          "deviationText" : "−2.16 kHz  (−54.7 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 1786.8332549199999,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -4.8432445500000005,
           "deviationPercent" : -59.433736880056074,
+          "deviationText" : "−4.8 dB  (−59.4 %)",
+          "label" : "Loaded gain peak",
           "measured" : 3.3057375000000002,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.62619387000000004,
           "deviationPercent" : -42.768987669871109,
+          "deviationText" : "−0.63  (−42.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -2.7857790399999978,
           "deviationPercent" : -14.662352554430186,
+          "deviationText" : "−2.8  (−14.7 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.5625,
           "deviationPercent" : -16.239316239316238,
+          "deviationText" : "−3.6 °C  (−16.2 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 15,
           "deviationPercent" : 2.4875621890547266,
+          "deviationText" : "+15  (+2.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -646,74 +825,101 @@
         {
           "deviation" : 8249.2696608200004,
           "deviationPercent" : 98.378955287529124,
+          "deviationText" : "+8.25 kΩ  (+98.4 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 8385.19746089,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 2.1971068299999992,
           "deviationPercent" : 34.410813565252134,
+          "deviationText" : "+2.20 H  (+34.4 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 6.3849313700000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -128.27292564999999,
           "deviationPercent" : -51.770228524521563,
+          "deviationText" : "−128 pF  (−51.8 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 247.77353568999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -2159.98926854,
           "deviationPercent" : -54.72729659621065,
+          "deviationText" : "−2.16 kHz  (−54.7 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 1786.8332549199999,
           "metric" : "loadedResonantHz",
           "reference" : 3946.82252346,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : -4.8432445500000005,
           "deviationPercent" : -59.433736880056074,
+          "deviationText" : "−4.8 dB  (−59.4 %)",
+          "label" : "Loaded gain peak",
           "measured" : 3.3057375000000002,
           "metric" : "loadedResonantPeakDb",
           "reference" : 8.1489820500000008,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.62619387000000004,
           "deviationPercent" : -42.768987669871109,
+          "deviationText" : "−0.63  (−42.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 1.46413068,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -2.7857790399999978,
           "deviationPercent" : -14.662352554430186,
+          "deviationText" : "−2.8  (−14.7 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 18.999536599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.5625,
           "deviationPercent" : -16.239316239316238,
+          "deviationText" : "−3.6 °C  (−16.2 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.9375,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 15,
           "deviationPercent" : 2.4875621890547266,
+          "deviationText" : "+15  (+2.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 603,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -729,74 +935,101 @@
         {
           "deviation" : 576.44919212999957,
           "deviationPercent" : 7.3820947005830115,
+          "deviationText" : "+0.58 kΩ  (+7.4 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 1.7744020200000001,
           "deviationPercent" : 38.485863233903935,
+          "deviationText" : "+1.77 H  (+38.5 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 99.436046959999999,
           "deviationPercent" : 67.033659401495527,
+          "deviationText" : "+99 pF  (+67.0 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 1403.3646493000001,
           "deviationPercent" : 55.175462647026308,
+          "deviationText" : "+1.40 kHz  (+55.2 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 2543.4578741599998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 3.5502681800000007,
           "deviationPercent" : 77.201328031308904,
+          "deviationText" : "+3.6 dB  (+77.2 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 4.5987138700000001,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.55519061999999997,
           "deviationPercent" : 61.081103631850041,
+          "deviationText" : "+0.56  (+61.1 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -3.4507517599999993,
           "deviationPercent" : -15.370634464313845,
+          "deviationText" : "−3.5  (−15.4 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.5,
           "deviationPercent" : 2.3323615160349855,
+          "deviationText" : "+0.5 °C  (+2.3 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 112,
           "deviationPercent" : 22.810590631364562,
+          "deviationText" : "+112  (+22.8 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -812,74 +1045,101 @@
         {
           "deviation" : 576.44919212999957,
           "deviationPercent" : 7.3820947005830115,
+          "deviationText" : "+0.58 kΩ  (+7.4 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 1.7744020200000001,
           "deviationPercent" : 38.485863233903935,
+          "deviationText" : "+1.77 H  (+38.5 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 99.436046959999999,
           "deviationPercent" : 67.033659401495527,
+          "deviationText" : "+99 pF  (+67.0 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 1403.3646493000001,
           "deviationPercent" : 55.175462647026308,
+          "deviationText" : "+1.40 kHz  (+55.2 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 2543.4578741599998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : 3.5502681800000007,
           "deviationPercent" : 77.201328031308904,
+          "deviationText" : "+3.6 dB  (+77.2 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 4.5987138700000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.55519061999999997,
           "deviationPercent" : 61.081103631850041,
+          "deviationText" : "+0.56  (+61.1 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.4507517599999993,
           "deviationPercent" : -15.370634464313845,
+          "deviationText" : "−3.5  (−15.4 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.5,
           "deviationPercent" : 2.3323615160349855,
+          "deviationText" : "+0.5 °C  (+2.3 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 112,
           "deviationPercent" : 22.810590631364562,
+          "deviationText" : "+112  (+22.8 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -895,106 +1155,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "pass",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "pass",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -1010,106 +1309,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "info"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "pass",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -1125,106 +1463,145 @@
         {
           "deviation" : 563.1202552499999,
           "deviationPercent" : 7.2114023383599388,
+          "deviationText" : "+0.56 kΩ  (+7.2 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0.94802449999999983,
           "deviationPercent" : 20.562161696248605,
+          "deviationText" : "+0.95 H  (+20.6 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 77.593565850000005,
           "deviationPercent" : 52.308803738233543,
+          "deviationText" : "+78 pF  (+52.3 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -1340.8279376800001,
           "deviationPercent" : -25.208979509408273,
+          "deviationText" : "−1.34 kHz  (−25.2 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -0.90831374999999959,
           "deviationPercent" : -13.193935043672065,
+          "deviationText" : "−0.9 dB  (−13.2 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "pass"
-        },
-        {
-          "deviation" : -443.7510217099998,
-          "deviationPercent" : -17.446761207183453,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -0.42937420999999976,
-          "deviationPercent" : -9.3368324739890749,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "pass"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.048115020000000008,
           "deviationPercent" : -3.0894492760219103,
+          "deviationText" : "−0.05  (−3.1 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : -443.7510217099998,
+          "deviationPercent" : -17.446761207183453,
+          "deviationText" : "−444 Hz  (−17.4 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : -0.42937420999999976,
+          "deviationPercent" : -9.3368324739890749,
+          "deviationText" : "−0.4 dB  (−9.3 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.085920439999999987,
           "deviationPercent" : 9.452816943726738,
+          "deviationText" : "+0.09  (+9.5 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -3.8516105899999999,
           "deviationPercent" : -17.156174247019784,
+          "deviationText" : "−3.9  (−17.2 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.47893953000000011,
-          "deviationPercent" : -20.95452372555242,
+          "deviationPercent" : 20.95452372555242,
+          "deviationText" : "+0.5 dB  (+21.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.4375,
           "deviationPercent" : 2.0408163265306123,
+          "deviationText" : "+0.4 °C  (+2.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -144,
           "deviationPercent" : -29.327902240325866,
+          "deviationText" : "−144  (−29.3 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -1240,106 +1617,145 @@
         {
           "deviation" : 563.1202552499999,
           "deviationPercent" : 7.2114023383599388,
+          "deviationText" : "+0.56 kΩ  (+7.2 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0.94802449999999983,
           "deviationPercent" : 20.562161696248605,
+          "deviationText" : "+0.95 H  (+20.6 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 77.593565850000005,
           "deviationPercent" : 52.308803738233543,
+          "deviationText" : "+78 pF  (+52.3 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -1340.8279376800001,
           "deviationPercent" : -25.208979509408273,
+          "deviationText" : "−1.34 kHz  (−25.2 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.90831374999999959,
           "deviationPercent" : -13.193935043672065,
+          "deviationText" : "−0.9 dB  (−13.2 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "info"
-        },
-        {
-          "deviation" : -443.7510217099998,
-          "deviationPercent" : -17.446761207183453,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -0.42937420999999976,
-          "deviationPercent" : -9.3368324739890749,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.048115020000000008,
           "deviationPercent" : -3.0894492760219103,
+          "deviationText" : "−0.05  (−3.1 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : -443.7510217099998,
+          "deviationPercent" : -17.446761207183453,
+          "deviationText" : "−444 Hz  (−17.4 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : -0.42937420999999976,
+          "deviationPercent" : -9.3368324739890749,
+          "deviationText" : "−0.4 dB  (−9.3 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.085920439999999987,
           "deviationPercent" : 9.452816943726738,
+          "deviationText" : "+0.09  (+9.5 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.8516105899999999,
           "deviationPercent" : -17.156174247019784,
+          "deviationText" : "−3.9  (−17.2 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.47893953000000011,
-          "deviationPercent" : -20.95452372555242,
+          "deviationPercent" : 20.95452372555242,
+          "deviationText" : "+0.5 dB  (+21.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.4375,
           "deviationPercent" : 2.0408163265306123,
+          "deviationText" : "+0.4 °C  (+2.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -144,
           "deviationPercent" : -29.327902240325866,
+          "deviationText" : "−144  (−29.3 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -1355,106 +1771,145 @@
         {
           "deviation" : 8825.7188529499999,
           "deviationPercent" : 113.02347763288174,
+          "deviationText" : "+8.83 kΩ  (+113.0 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 3.9715088499999993,
           "deviationPercent" : 86.139975445552679,
+          "deviationText" : "+3.97 H  (+86.1 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -28.836878689999992,
           "deviationPercent" : -19.440047783529707,
+          "deviationText" : "−29 pF  (−19.4 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -495.92042880000008,
           "deviationPercent" : -9.3238271493264406,
+          "deviationText" : "−496 Hz  (−9.3 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 2.9005050600000004,
           "deviationPercent" : 42.132000484944946,
+          "deviationText" : "+2.9 dB  (+42.1 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -756.6246192399999,
-          "deviationPercent" : -29.747873040353856,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -1.2929763699999999,
-          "deviationPercent" : -28.116043018784293,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.93877677999999976,
           "deviationPercent" : 60.278541780034153,
+          "deviationText" : "+0.94  (+60.3 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : -756.6246192399999,
+          "deviationPercent" : -29.747873040353856,
+          "deviationText" : "−757 Hz  (−29.7 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : -1.2929763699999999,
+          "deviationPercent" : -28.116043018784293,
+          "deviationText" : "−1.3 dB  (−28.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.071003250000000073,
           "deviationPercent" : -7.8116537189482083,
+          "deviationText" : "−0.07  (−7.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -6.236530799999997,
           "deviationPercent" : -27.779290403733579,
+          "deviationText" : "−6.2  (−27.8 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -4.1934814500000002,
-          "deviationPercent" : 183.47286250664868,
+          "deviationPercent" : -183.47286250664868,
+          "deviationText" : "−4.2 dB  (−183.5 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.0625,
           "deviationPercent" : -14.285714285714285,
+          "deviationText" : "−3.1 °C  (−14.3 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 127,
           "deviationPercent" : 25.865580448065174,
+          "deviationText" : "+127  (+25.9 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -1470,106 +1925,145 @@
         {
           "deviation" : 8825.7188529499999,
           "deviationPercent" : 113.02347763288174,
+          "deviationText" : "+8.83 kΩ  (+113.0 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 7808.7482687600004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 3.9715088499999993,
           "deviationPercent" : 86.139975445552679,
+          "deviationText" : "+3.97 H  (+86.1 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 4.6105293500000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -28.836878689999992,
           "deviationPercent" : -19.440047783529707,
+          "deviationText" : "−29 pF  (−19.4 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 148.33748872999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -495.92042880000008,
           "deviationPercent" : -9.3238271493264406,
+          "deviationText" : "−496 Hz  (−9.3 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 5318.8505198299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 2.9005050600000004,
           "deviationPercent" : 42.132000484944946,
+          "deviationText" : "+2.9 dB  (+42.1 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 6.8843278899999998,
-          "status" : "info"
-        },
-        {
-          "deviation" : -756.6246192399999,
-          "deviationPercent" : -29.747873040353856,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 2543.4578741599998,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -1.2929763699999999,
-          "deviationPercent" : -28.116043018784293,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.5987138700000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.93877677999999976,
           "deviationPercent" : 60.278541780034153,
+          "deviationText" : "+0.94  (+60.3 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 1.5573979600000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : -756.6246192399999,
+          "deviationPercent" : -29.747873040353856,
+          "deviationText" : "−757 Hz  (−29.7 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : -1.2929763699999999,
+          "deviationPercent" : -28.116043018784293,
+          "deviationText" : "−1.3 dB  (−28.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.071003250000000073,
           "deviationPercent" : -7.8116537189482083,
+          "deviationText" : "−0.07  (−7.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.90894006000000005,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -6.236530799999997,
           "deviationPercent" : -27.779290403733579,
+          "deviationText" : "−6.2  (−27.8 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 22.450288359999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -4.1934814500000002,
-          "deviationPercent" : 183.47286250664868,
+          "deviationPercent" : -183.47286250664868,
+          "deviationText" : "−4.2 dB  (−183.5 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -2.2856140100000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.0625,
           "deviationPercent" : -14.285714285714285,
+          "deviationText" : "−3.1 °C  (−14.3 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.4375,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 127,
           "deviationPercent" : 25.865580448065174,
+          "deviationText" : "+127  (+25.9 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 491,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -1585,74 +2079,101 @@
         {
           "deviation" : 13.328936879999674,
           "deviationPercent" : 0.1592110153399221,
+          "deviationText" : "+0.01 kΩ  (+0.2 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0.82637752000000031,
           "deviationPercent" : 14.866771867290632,
+          "deviationText" : "+0.83 H  (+14.9 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 21.842481109999994,
           "deviationPercent" : 9.6677639780881837,
+          "deviationText" : "+22 pF  (+9.7 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 1847.1156710099999,
           "deviationPercent" : 87.970169209798527,
+          "deviationText" : "+1.85 kHz  (+88.0 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 2099.70685245,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 3.9796423900000004,
           "deviationPercent" : 95.450184310481433,
+          "deviationText" : "+4.0 dB  (+95.5 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 4.1693396600000003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.46927017999999998,
           "deviationPercent" : 47.169445364450588,
+          "deviationText" : "+0.47  (+47.2 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.40085883000000067,
           "deviationPercent" : 2.1553082157624837,
+          "deviationText" : "+0.4  (+2.2 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.0625,
           "deviationPercent" : 0.2857142857142857,
+          "deviationText" : "+0.1 °C  (+0.3 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 256,
           "deviationPercent" : 73.775216138328531,
+          "deviationText" : "+256  (+73.8 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -1668,74 +2189,101 @@
         {
           "deviation" : 13.328936879999674,
           "deviationPercent" : 0.1592110153399221,
+          "deviationText" : "+0.01 kΩ  (+0.2 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0.82637752000000031,
           "deviationPercent" : 14.866771867290632,
+          "deviationText" : "+0.83 H  (+14.9 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 21.842481109999994,
           "deviationPercent" : 9.6677639780881837,
+          "deviationText" : "+22 pF  (+9.7 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 1847.1156710099999,
           "deviationPercent" : 87.970169209798527,
+          "deviationText" : "+1.85 kHz  (+88.0 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 2099.70685245,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : 3.9796423900000004,
           "deviationPercent" : 95.450184310481433,
+          "deviationText" : "+4.0 dB  (+95.5 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 4.1693396600000003,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.46927017999999998,
           "deviationPercent" : 47.169445364450588,
+          "deviationText" : "+0.47  (+47.2 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.40085883000000067,
           "deviationPercent" : 2.1553082157624837,
+          "deviationText" : "+0.4  (+2.2 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.0625,
           "deviationPercent" : 0.2857142857142857,
+          "deviationText" : "+0.1 °C  (+0.3 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 256,
           "deviationPercent" : 73.775216138328531,
+          "deviationText" : "+256  (+73.8 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -1751,106 +2299,145 @@
         {
           "deviation" : -563.1202552499999,
           "deviationPercent" : -6.7263389724170395,
+          "deviationText" : "−0.56 kΩ  (−6.7 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -0.94802449999999983,
           "deviationPercent" : -17.055236408297095,
+          "deviationText" : "−0.95 H  (−17.1 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -77.593565850000005,
           "deviationPercent" : -34.343913453705795,
+          "deviationText" : "−78 pF  (−34.3 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 1340.8279376800001,
           "deviationPercent" : 33.705890552167844,
+          "deviationText" : "+1.34 kHz  (+33.7 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0.90831374999999959,
           "deviationPercent" : 15.19932397616448,
+          "deviationText" : "+0.9 dB  (+15.2 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 443.7510217099998,
-          "deviationPercent" : 21.133951208104026,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 0.42937420999999976,
-          "deviationPercent" : 10.298374443304525,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "pass"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.048115020000000008,
           "deviationPercent" : 3.1879390354733625,
+          "deviationText" : "+0.05  (+3.2 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 443.7510217099998,
+          "deviationPercent" : 21.133951208104026,
+          "deviationText" : "+444 Hz  (+21.1 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 0.42937420999999976,
+          "deviationPercent" : 10.298374443304525,
+          "deviationText" : "+0.4 dB  (+10.3 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.085920439999999987,
           "deviationPercent" : -8.6364309367996803,
+          "deviationText" : "−0.09  (−8.6 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 3.8516105899999999,
           "deviationPercent" : 20.7090559750044,
+          "deviationText" : "+3.9  (+20.7 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.47893953000000011,
-          "deviationPercent" : 26.509453435131274,
+          "deviationPercent" : -26.509453435131274,
+          "deviationText" : "−0.5 dB  (−26.5 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.4375,
           "deviationPercent" : -2,
+          "deviationText" : "−0.4 °C  (−2.0 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 144,
           "deviationPercent" : 41.498559077809801,
+          "deviationText" : "+144  (+41.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -1866,106 +2453,145 @@
         {
           "deviation" : -563.1202552499999,
           "deviationPercent" : -6.7263389724170395,
+          "deviationText" : "−0.56 kΩ  (−6.7 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -0.94802449999999983,
           "deviationPercent" : -17.055236408297095,
+          "deviationText" : "−0.95 H  (−17.1 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -77.593565850000005,
           "deviationPercent" : -34.343913453705795,
+          "deviationText" : "−78 pF  (−34.3 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 1340.8279376800001,
           "deviationPercent" : 33.705890552167844,
+          "deviationText" : "+1.34 kHz  (+33.7 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.90831374999999959,
           "deviationPercent" : 15.19932397616448,
+          "deviationText" : "+0.9 dB  (+15.2 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "info"
-        },
-        {
-          "deviation" : 443.7510217099998,
-          "deviationPercent" : 21.133951208104026,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 0.42937420999999976,
-          "deviationPercent" : 10.298374443304525,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.048115020000000008,
           "deviationPercent" : 3.1879390354733625,
+          "deviationText" : "+0.05  (+3.2 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 443.7510217099998,
+          "deviationPercent" : 21.133951208104026,
+          "deviationText" : "+444 Hz  (+21.1 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 0.42937420999999976,
+          "deviationPercent" : 10.298374443304525,
+          "deviationText" : "+0.4 dB  (+10.3 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.085920439999999987,
           "deviationPercent" : -8.6364309367996803,
+          "deviationText" : "−0.09  (−8.6 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.8516105899999999,
           "deviationPercent" : 20.7090559750044,
+          "deviationText" : "+3.9  (+20.7 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.47893953000000011,
-          "deviationPercent" : 26.509453435131274,
+          "deviationPercent" : -26.509453435131274,
+          "deviationText" : "−0.5 dB  (−26.5 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.4375,
           "deviationPercent" : -2,
+          "deviationText" : "−0.4 °C  (−2.0 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 144,
           "deviationPercent" : 41.498559077809801,
+          "deviationText" : "+144  (+41.5 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -1981,106 +2607,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "pass",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "pass",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -2096,106 +2761,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "info"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "pass",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -2211,106 +2915,145 @@
         {
           "deviation" : 8262.5985977,
           "deviationPercent" : 98.694796436463122,
+          "deviationText" : "+8.26 kΩ  (+98.7 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 3.0234843499999995,
           "deviationPercent" : 54.393362582967498,
+          "deviationText" : "+3.02 H  (+54.4 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -106.43044454,
           "deviationPercent" : -47.107488051101008,
+          "deviationText" : "−106 pF  (−47.1 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 844.90750888000002,
           "deviationPercent" : 21.23938442861612,
+          "deviationText" : "+845 Hz  (+21.2 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 3.80881881,
           "deviationPercent" : 63.735103712455398,
+          "deviationText" : "+3.8 dB  (+63.7 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -312.8735975300001,
-          "deviationPercent" : -14.900822806046946,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -0.86360216000000012,
-          "deviationPercent" : -20.713163964194752,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "pass"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.98689179999999976,
           "deviationPercent" : 65.388123978927354,
+          "deviationText" : "+0.99  (+65.4 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : -312.8735975300001,
+          "deviationPercent" : -14.900822806046946,
+          "deviationText" : "−313 Hz  (−14.9 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : -0.86360216000000012,
+          "deviationPercent" : -20.713163964194752,
+          "deviationText" : "−0.9 dB  (−20.7 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.15692369000000006,
           "deviationPercent" : -15.773436577288983,
+          "deviationText" : "−0.16  (−15.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -2.3849202099999971,
           "deviationPercent" : -12.823063227897396,
+          "deviationText" : "−2.4  (−12.8 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -4.6724209800000001,
-          "deviationPercent" : 258.6199689940824,
+          "deviationPercent" : -258.6199689940824,
+          "deviationText" : "−4.7 dB  (−258.6 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.5,
           "deviationPercent" : -16,
+          "deviationText" : "−3.5 °C  (−16.0 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 271,
           "deviationPercent" : 78.097982708933728,
+          "deviationText" : "+271  (+78.1 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -2326,106 +3069,145 @@
         {
           "deviation" : 8262.5985977,
           "deviationPercent" : 98.694796436463122,
+          "deviationText" : "+8.26 kΩ  (+98.7 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 8371.8685240100003,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 3.0234843499999995,
           "deviationPercent" : 54.393362582967498,
+          "deviationText" : "+3.02 H  (+54.4 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 5.55855385,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : -106.43044454,
           "deviationPercent" : -47.107488051101008,
+          "deviationText" : "−106 pF  (−47.1 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 225.93105457999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 844.90750888000002,
           "deviationPercent" : 21.23938442861612,
+          "deviationText" : "+845 Hz  (+21.2 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 3978.0225821499998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.80881881,
           "deviationPercent" : 63.735103712455398,
+          "deviationText" : "+3.8 dB  (+63.7 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 5.9760141400000002,
-          "status" : "info"
-        },
-        {
-          "deviation" : -312.8735975300001,
-          "deviationPercent" : -14.900822806046946,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 2099.70685245,
-          "status" : "fail"
-        },
-        {
-          "deviation" : -0.86360216000000012,
-          "deviationPercent" : -20.713163964194752,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 4.1693396600000003,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.98689179999999976,
           "deviationPercent" : 65.388123978927354,
+          "deviationText" : "+0.99  (+65.4 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 1.5092829400000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : -312.8735975300001,
+          "deviationPercent" : -14.900822806046946,
+          "deviationText" : "−313 Hz  (−14.9 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : -0.86360216000000012,
+          "deviationPercent" : -20.713163964194752,
+          "deviationText" : "−0.9 dB  (−20.7 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.15692369000000006,
           "deviationPercent" : -15.773436577288983,
+          "deviationText" : "−0.16  (−15.8 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.99486050000000004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -2.3849202099999971,
           "deviationPercent" : -12.823063227897396,
+          "deviationText" : "−2.4  (−12.8 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 18.598677769999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -4.6724209800000001,
-          "deviationPercent" : 258.6199689940824,
+          "deviationPercent" : -258.6199689940824,
+          "deviationText" : "−4.7 dB  (−258.6 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -1.8066744800000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.5,
           "deviationPercent" : -16,
+          "deviationText" : "−3.5 °C  (−16.0 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 21.875,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 271,
           "deviationPercent" : 78.097982708933728,
+          "deviationText" : "+271  (+78.1 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 347,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -2441,74 +3223,101 @@
         {
           "deviation" : -8249.2696608200004,
           "deviationPercent" : -49.591427248388989,
+          "deviationText" : "−8.25 kΩ  (−49.6 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -2.1971068299999992,
           "deviationPercent" : -25.601224077515749,
+          "deviationText" : "−2.20 H  (−25.6 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 128.27292564999999,
           "deviationPercent" : 107.34081240845856,
+          "deviationText" : "+128 pF  (+107.3 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 2159.98926854,
           "deviationPercent" : 120.88365059204737,
+          "deviationText" : "+2.16 kHz  (+120.9 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 1786.8332549199999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 4.8432445500000005,
           "deviationPercent" : 146.51025830090865,
+          "deviationText" : "+4.8 dB  (+146.5 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 3.3057375000000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.62619387000000004,
           "deviationPercent" : 74.730440592531096,
+          "deviationText" : "+0.63  (+74.7 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 2.7857790399999978,
           "deviationPercent" : 17.181575767930735,
+          "deviationText" : "+2.8  (+17.2 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.5625,
           "deviationPercent" : 19.387755102040817,
+          "deviationText" : "+3.6 °C  (+19.4 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -15,
           "deviationPercent" : -2.4271844660194173,
+          "deviationText" : "−15  (−2.4 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -2524,74 +3333,101 @@
         {
           "deviation" : -8249.2696608200004,
           "deviationPercent" : -49.591427248388989,
+          "deviationText" : "−8.25 kΩ  (−49.6 %)",
+          "label" : "Resistance",
           "measured" : 8385.19746089,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -2.1971068299999992,
           "deviationPercent" : -25.601224077515749,
+          "deviationText" : "−2.20 H  (−25.6 %)",
+          "label" : "Inductance",
           "measured" : 6.3849313700000003,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 128.27292564999999,
           "deviationPercent" : 107.34081240845856,
+          "deviationText" : "+128 pF  (+107.3 %)",
+          "label" : "Capacitance",
           "measured" : 247.77353568999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 2159.98926854,
           "deviationPercent" : 120.88365059204737,
+          "deviationText" : "+2.16 kHz  (+120.9 %)",
+          "label" : "Loaded res. freq.",
           "measured" : 3946.82252346,
           "metric" : "loadedResonantHz",
           "reference" : 1786.8332549199999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
         },
         {
           "deviation" : 4.8432445500000005,
           "deviationPercent" : 146.51025830090865,
+          "deviationText" : "+4.8 dB  (+146.5 %)",
+          "label" : "Loaded gain peak",
           "measured" : 8.1489820500000008,
           "metric" : "loadedResonantPeakDb",
           "reference" : 3.3057375000000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.62619387000000004,
           "deviationPercent" : 74.730440592531096,
+          "deviationText" : "+0.63  (+74.7 %)",
+          "label" : "Loaded Q factor",
           "measured" : 1.46413068,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 2.7857790399999978,
           "deviationPercent" : 17.181575767930735,
+          "deviationText" : "+2.8  (+17.2 %)",
+          "label" : "Series Q",
           "measured" : 18.999536599999999,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.5625,
           "deviationPercent" : 19.387755102040817,
+          "deviationText" : "+3.6 °C  (+19.4 %)",
+          "label" : "Temperature",
           "measured" : 21.9375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -15,
           "deviationPercent" : -2.4271844660194173,
+          "deviationText" : "−15  (−2.4 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 603,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -2607,106 +3443,145 @@
         {
           "deviation" : -8825.7188529499999,
           "deviationPercent" : -53.056817440405801,
+          "deviationText" : "−8.83 kΩ  (−53.1 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -3.9715088499999993,
           "deviationPercent" : -46.276988722795473,
+          "deviationText" : "−3.97 H  (−46.3 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 28.836878689999992,
           "deviationPercent" : 24.131156050456585,
+          "deviationText" : "+29 pF  (+24.1 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 495.92042880000008,
           "deviationPercent" : 10.282554783913316,
+          "deviationText" : "+496 Hz  (+10.3 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -2.9005050600000004,
           "deviationPercent" : -29.642867433929982,
+          "deviationText" : "−2.9 dB  (−29.6 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 756.6246192399999,
-          "deviationPercent" : 42.344444684844163,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 1.2929763699999999,
-          "deviationPercent" : 39.113098665577645,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.93877677999999976,
           "deviationPercent" : -37.608616294226252,
+          "deviationText" : "−0.94  (−37.6 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 756.6246192399999,
+          "deviationPercent" : 42.344444684844163,
+          "deviationText" : "+757 Hz  (+42.3 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 1.2929763699999999,
+          "deviationPercent" : 39.113098665577645,
+          "deviationText" : "+1.3 dB  (+39.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.071003250000000073,
           "deviationPercent" : 8.4735804839508209,
+          "deviationText" : "+0.07  (+8.5 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 6.236530799999997,
           "deviationPercent" : 38.464438467895754,
+          "deviationText" : "+6.2  (+38.5 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 4.1934814500000002,
-          "deviationPercent" : -64.723254594554163,
+          "deviationPercent" : 64.723254594554163,
+          "deviationText" : "+4.2 dB  (+64.7 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.0625,
           "deviationPercent" : 16.666666666666664,
+          "deviationText" : "+3.1 °C  (+16.7 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -127,
           "deviationPercent" : -20.550161812297734,
+          "deviationText" : "−127  (−20.6 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -2722,106 +3597,145 @@
         {
           "deviation" : -8825.7188529499999,
           "deviationPercent" : -53.056817440405801,
+          "deviationText" : "−8.83 kΩ  (−53.1 %)",
+          "label" : "Resistance",
           "measured" : 7808.7482687600004,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -3.9715088499999993,
           "deviationPercent" : -46.276988722795473,
+          "deviationText" : "−3.97 H  (−46.3 %)",
+          "label" : "Inductance",
           "measured" : 4.6105293500000002,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 28.836878689999992,
           "deviationPercent" : 24.131156050456585,
+          "deviationText" : "+29 pF  (+24.1 %)",
+          "label" : "Capacitance",
           "measured" : 148.33748872999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 495.92042880000008,
           "deviationPercent" : 10.282554783913316,
+          "deviationText" : "+496 Hz  (+10.3 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 5318.8505198299999,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -2.9005050600000004,
           "deviationPercent" : -29.642867433929982,
+          "deviationText" : "−2.9 dB  (−29.6 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 6.8843278899999998,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "info"
-        },
-        {
-          "deviation" : 756.6246192399999,
-          "deviationPercent" : 42.344444684844163,
-          "measured" : 2543.4578741599998,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 1.2929763699999999,
-          "deviationPercent" : 39.113098665577645,
-          "measured" : 4.5987138700000001,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.93877677999999976,
           "deviationPercent" : -37.608616294226252,
+          "deviationText" : "−0.94  (−37.6 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5573979600000001,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 756.6246192399999,
+          "deviationPercent" : 42.344444684844163,
+          "deviationText" : "+757 Hz  (+42.3 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 1.2929763699999999,
+          "deviationPercent" : 39.113098665577645,
+          "deviationText" : "+1.3 dB  (+39.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.071003250000000073,
           "deviationPercent" : 8.4735804839508209,
+          "deviationText" : "+0.07  (+8.5 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.90894006000000005,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 6.236530799999997,
           "deviationPercent" : 38.464438467895754,
+          "deviationText" : "+6.2  (+38.5 %)",
+          "label" : "Series Q",
           "measured" : 22.450288359999998,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 4.1934814500000002,
-          "deviationPercent" : -64.723254594554163,
+          "deviationPercent" : 64.723254594554163,
+          "deviationText" : "+4.2 dB  (+64.7 %)",
+          "label" : "Peak loss under load",
           "measured" : -2.2856140100000002,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.0625,
           "deviationPercent" : 16.666666666666664,
+          "deviationText" : "+3.1 °C  (+16.7 %)",
+          "label" : "Temperature",
           "measured" : 21.4375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -127,
           "deviationPercent" : -20.550161812297734,
+          "deviationText" : "−127  (−20.6 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 491,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -2837,106 +3751,145 @@
         {
           "deviation" : -8262.5985977,
           "deviationPercent" : -49.671555675602647,
+          "deviationText" : "−8.26 kΩ  (−49.7 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -3.0234843499999995,
           "deviationPercent" : -35.230376275882804,
+          "deviationText" : "−3.02 H  (−35.2 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 106.43044454,
           "deviationPercent" : 89.062678846890336,
+          "deviationText" : "+106 pF  (+89.1 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -844.90750888000002,
           "deviationPercent" : -17.518551854015346,
+          "deviationText" : "−845 Hz  (−17.5 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : -3.80881881,
           "deviationPercent" : -38.925741803287508,
+          "deviationText" : "−3.8 dB  (−38.9 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 312.8735975300001,
-          "deviationPercent" : 17.509949328988064,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 0.86360216000000012,
-          "deviationPercent" : 26.124341693797525,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "pass"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : -0.98689179999999976,
           "deviationPercent" : -39.536166446424332,
+          "deviationText" : "−0.99  (−39.5 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 312.8735975300001,
+          "deviationPercent" : 17.509949328988064,
+          "deviationText" : "+313 Hz  (+17.5 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 0.86360216000000012,
+          "deviationPercent" : 26.124341693797525,
+          "deviationText" : "+0.9 dB  (+26.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0.15692369000000006,
           "deviationPercent" : 18.727389479404785,
+          "deviationText" : "+0.16  (+18.7 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 2.3849202099999971,
           "deviationPercent" : 14.709238134186069,
+          "deviationText" : "+2.4  (+14.7 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 4.6724209800000001,
-          "deviationPercent" : -72.115328580141039,
+          "deviationPercent" : 72.115328580141039,
+          "deviationText" : "+4.7 dB  (+72.1 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.5,
           "deviationPercent" : 19.047619047619047,
+          "deviationText" : "+3.5 °C  (+19.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -271,
           "deviationPercent" : -43.851132686084142,
+          "deviationText" : "−271  (−43.9 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "fail"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -2952,106 +3905,145 @@
         {
           "deviation" : -8262.5985977,
           "deviationPercent" : -49.671555675602647,
+          "deviationText" : "−8.26 kΩ  (−49.7 %)",
+          "label" : "Resistance",
           "measured" : 8371.8685240100003,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : -3.0234843499999995,
           "deviationPercent" : -35.230376275882804,
+          "deviationText" : "−3.02 H  (−35.2 %)",
+          "label" : "Inductance",
           "measured" : 5.55855385,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 106.43044454,
           "deviationPercent" : 89.062678846890336,
+          "deviationText" : "+106 pF  (+89.1 %)",
+          "label" : "Capacitance",
           "measured" : 225.93105457999999,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -844.90750888000002,
           "deviationPercent" : -17.518551854015346,
+          "deviationText" : "−845 Hz  (−17.5 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 3978.0225821499998,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -3.80881881,
           "deviationPercent" : -38.925741803287508,
+          "deviationText" : "−3.8 dB  (−38.9 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 5.9760141400000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "info"
-        },
-        {
-          "deviation" : 312.8735975300001,
-          "deviationPercent" : 17.509949328988064,
-          "measured" : 2099.70685245,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "fail"
-        },
-        {
-          "deviation" : 0.86360216000000012,
-          "deviationPercent" : 26.124341693797525,
-          "measured" : 4.1693396600000003,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : -0.98689179999999976,
           "deviationPercent" : -39.536166446424332,
+          "deviationText" : "−0.99  (−39.5 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 1.5092829400000001,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 312.8735975300001,
+          "deviationPercent" : 17.509949328988064,
+          "deviationText" : "+313 Hz  (+17.5 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 0.86360216000000012,
+          "deviationPercent" : 26.124341693797525,
+          "deviationText" : "+0.9 dB  (+26.1 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0.15692369000000006,
           "deviationPercent" : 18.727389479404785,
+          "deviationText" : "+0.16  (+18.7 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.99486050000000004,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 2.3849202099999971,
           "deviationPercent" : 14.709238134186069,
+          "deviationText" : "+2.4  (+14.7 %)",
+          "label" : "Series Q",
           "measured" : 18.598677769999998,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 4.6724209800000001,
-          "deviationPercent" : -72.115328580141039,
+          "deviationPercent" : 72.115328580141039,
+          "deviationText" : "+4.7 dB  (+72.1 %)",
+          "label" : "Peak loss under load",
           "measured" : -1.8066744800000001,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 3.5,
           "deviationPercent" : 19.047619047619047,
+          "deviationText" : "+3.5 °C  (+19.0 %)",
+          "label" : "Temperature",
           "measured" : 21.875,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "fail"
+          "status" : "fail",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : -271,
           "deviationPercent" : -43.851132686084142,
+          "deviationText" : "−271  (−43.9 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 347,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",
@@ -3067,106 +4059,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±5 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "pass",
+          "toleranceText" : "±5 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "pass",
+          "toleranceText" : "±10 %"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±10 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "pass"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "default",
@@ -3182,106 +4213,145 @@
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 kΩ  (0.0 %)",
+          "label" : "Resistance",
           "measured" : 16634.46712171,
           "metric" : "resistance20C",
           "reference" : 16634.46712171,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±0.05 kΩ"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.00 H  (0.0 %)",
+          "label" : "Inductance",
           "measured" : 8.5820381999999995,
           "metric" : "inductanceH",
           "reference" : 8.5820381999999995,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±1 %"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 pF  (0.0 %)",
+          "label" : "Capacitance",
           "measured" : 119.50061004,
           "metric" : "capacitancePf",
           "reference" : 119.50061004,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Unloaded res. freq.",
           "measured" : 4822.9300910299999,
           "metric" : "selfResonantHz",
           "reference" : 4822.9300910299999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Unloaded gain peak",
           "measured" : 9.7848329500000002,
           "metric" : "selfResonantPeakDb",
           "reference" : 9.7848329500000002,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
-          "measured" : 1786.8332549199999,
-          "metric" : "loadedResonantHz",
-          "reference" : 1786.8332549199999,
-          "status" : "pass"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
-          "measured" : 3.3057375000000002,
-          "metric" : "loadedResonantPeakDb",
-          "reference" : 3.3057375000000002,
-          "status" : "info"
-        },
-        {
-          "deviation" : 0,
-          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Unloaded Q factor",
           "measured" : 2.4961747399999998,
           "metric" : "qUnloaded",
           "reference" : 2.4961747399999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0 Hz  (0.0 %)",
+          "label" : "Loaded res. freq.",
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "pass",
+          "toleranceText" : "±0 Hz"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Loaded gain peak",
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info",
+          "toleranceText" : ""
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.00  (0.0 %)",
+          "label" : "Loaded Q factor",
           "measured" : 0.83793680999999998,
           "metric" : "qLoaded",
           "reference" : 0.83793680999999998,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0  (0.0 %)",
+          "label" : "Series Q",
           "measured" : 16.213757560000001,
           "metric" : "seriesQ",
           "reference" : 16.213757560000001,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
-          "deviationPercent" : -0,
+          "deviationPercent" : 0,
+          "deviationText" : "±0.0 dB  (0.0 %)",
+          "label" : "Peak loss under load",
           "measured" : -6.4790954599999999,
           "metric" : "loadedPeakLossDb",
           "reference" : -6.4790954599999999,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0.0 °C  (0.0 %)",
+          "label" : "Temperature",
           "measured" : 18.375,
           "metric" : "temperatureC",
           "reference" : 18.375,
-          "status" : "pass"
+          "status" : "pass",
+          "toleranceText" : "±2 °C"
         },
         {
           "deviation" : 0,
           "deviationPercent" : 0,
+          "deviationText" : "±0  (0.0 %)",
+          "label" : "Magnet (loadGS)",
           "measured" : 618,
           "metric" : "gauss",
           "reference" : 618,
-          "status" : "info"
+          "status" : "info",
+          "toleranceText" : ""
         }
       ],
       "tolerances" : "tight",

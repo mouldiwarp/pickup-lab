@@ -391,6 +391,10 @@ public sealed class ReportSections
     [JsonPropertyName("comparison")] public bool Comparison { get; set; } = true;
     [JsonPropertyName("loadModel")] public bool LoadModel { get; set; } = true;
     [JsonPropertyName("glossary")] public bool Glossary { get; set; } = true;
+    /// Tone DNA radar on each pickup page.
+    [JsonPropertyName("toneDna")] public bool ToneDna { get; set; } = true;
+    /// Quality Control page: each other pickup checked against ReportSpec.QcReferenceId.
+    [JsonPropertyName("qualityControl")] public bool QualityControl { get; set; }
 }
 
 public sealed class ReportSpec
@@ -405,6 +409,9 @@ public sealed class ReportSpec
     [JsonPropertyName("guitar")] public string Guitar { get; set; } = "";
     [JsonPropertyName("voicing")] public string Voicing { get; set; } = "";
     [JsonPropertyName("sections")] public ReportSections Sections { get; set; } = new();
+    /// Quality Control page: the reference pickup, and the tolerances used (recorded at export).
+    [JsonPropertyName("qcReferenceId")] public string? QcReferenceId { get; set; }
+    [JsonPropertyName("qcTolerances")] public List<QcTolerance>? QcTolerances { get; set; }
     [JsonPropertyName("pdf")] public string? Pdf { get; set; }
 
     public ReportSpec() { }

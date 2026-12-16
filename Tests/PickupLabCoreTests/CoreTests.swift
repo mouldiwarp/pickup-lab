@@ -559,6 +559,19 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         #expect(sc.first { $0.id == "polarity" }?.label == "Polarity")
     }
 
+    @Test func reportSpecsSavedBeforeQualityControlStillLoad() throws {
+        let old = #"{"cover":true,"perPickup":false,"comparison":true,"loadModel":true,"glossary":false}"#
+        let s = try JSONDecoder().decode(ReportSections.self, from: Data(old.utf8))
+        #expect(s.toneDna && !s.qualityControl && !s.perPickup && !s.glossary)
+        var spec = ReportSpec(pickupIds: ["a", "b"])
+        spec.qcReferenceId = "a"
+        spec.qcTolerances = [QcTolerance(metric: .inductanceH, kind: .percent, value: 5)]
+        let data = try JSONEncoder().encode(spec)
+        #expect(String(decoding: data, as: UTF8.self).contains(#""metric":"inductanceH""#))
+        let back = try JSONDecoder().decode(ReportSpec.self, from: data)
+        #expect(back.qcReferenceId == "a" && back.qcTolerances == spec.qcTolerances)
+    }
+
     @Test func reportNamesIncludeTime() {
         var s = ReportSpec(pickupIds: [])
         s.title = "Pickup report"

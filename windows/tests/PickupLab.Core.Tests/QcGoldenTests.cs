@@ -39,8 +39,9 @@ public class QcGoldenTests
                 ["mixedSetups"] = q.MixedSetups, ["verdict"] = q.Verdict.Id(),
                 ["rows"] = new JsonArray(q.Rows.Select(row => (JsonNode)new JsonObject
                 {
-                    ["metric"] = row.Metric.Id(), ["reference"] = J(row.Reference), ["measured"] = J(row.Measured),
-                    ["deviation"] = J(row.Deviation), ["deviationPercent"] = J(row.DeviationPercent), ["status"] = row.Status.Id(),
+                    ["metric"] = row.Metric.Id(), ["label"] = QualityControl.Label(row.Metric), ["reference"] = J(row.Reference), ["measured"] = J(row.Measured),
+                    ["deviation"] = J(row.Deviation), ["deviationPercent"] = J(row.DeviationPercent), ["status"] = row.Status.Id(), ["deviationText"] = QualityControl.DeviationText(row),
+                    ["toleranceText"] = row.Tolerance is { } tt ? QualityControl.ToleranceText(tt) : "",
                 }).ToArray()),
             });
         }

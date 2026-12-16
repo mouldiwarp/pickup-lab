@@ -11,6 +11,10 @@ struct ReportsView: View {
     @State private var history: [ReportSpec] = []
     /// The pickup page's dB range choice, so printed pickup pages look like the app.
     @AppStorage(ResponseScale.storageKey) private var scale: ResponseScale = .standard
+    /// Quality Control page settings, shared with the Quality Control section.
+    @AppStorage("qc.reference") private var qcReferenceSaved = ""
+    @AppStorage("qc.tolerances") private var qcTolerancesJson = ""
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         let views = model.reportIds.compactMap { model.library.view($0) }
@@ -47,9 +51,33 @@ struct ReportsView: View {
                 SwiftUI.Section("Include") {
                     Toggle("Cover page", isOn: $spec.sections.cover).help(Tips.reportsCover)
                     Toggle("Page per pickup", isOn: $spec.sections.perPickup).help(Tips.reportsPerPickup)
+                    Toggle("Tone DNA on pickup pages", isOn: $spec.sections.toneDna).disabled(!spec.sections.perPickup)
+                        .padding(.leading, 18).help(Tips.reportsToneDna)
                     Toggle("Comparison", isOn: $spec.sections.comparison).disabled(views.count < 2).help(Tips.reportsComparison)
                     Toggle("In a typical guitar (modelled)", isOn: $spec.sections.loadModel).help(Tips.reportsLoadModel)
                     Toggle("Glossary", isOn: $spec.sections.glossary).help(Tips.reportsGlossary)
+                    Toggle("Quality Control", isOn: $spec.sections.qualityControl).help(Tips.reportsQualityControl)
+                    if spec.sections.qualityControl {
+                        PickupPicker(title: "Reference", selection: qcReferenceBinding)
+                            .padding(.leading, 18).help(Tips.reportsQcReference)
+                        Text(qcNote(views))
+                            .font(.caption).foregroundStyle(.secondary).padding(.leading, 18)
+                    }
+                }
+                if model.logo == nil {
+                    SwiftUI.Section {
+                        HStack(alignment: .firstTextBaseline) {
+                            Image(systemName: "photo").foregroundStyle(.secondary)
+                            Text("No logo set. Add your company logo in Settings → Reports to show it on the cover.")
+                                .font(.callout).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Open Settings") {
+                                model.settingsTabRequest = "settingsReports"
+                                openSettings()
+                            }
+                            .controlSize(.small).help(Tips.reportsOpenSettings)
+                        }
+                    }
                 }
                 SwiftUI.Section {
                     Button {
@@ -92,7 +120,7 @@ struct ReportsView: View {
                     EmptyHint(title: "No pickups chosen", message: "Add up to three pickups to build a report.", icon: "doc.richtext")
                         .frame(minHeight: 400)
                 } else {
-                    ReportPreview(pages: ReportDocument(spec: spec, views: views, config: model.config, logo: model.logo, responseRange: scale.range(model.library)).pages,
+                    ReportPreview(pages: document(spec, views).pages,
                                   size: model.config.paper.size)
                 }
             }
@@ -102,13 +130,48 @@ struct ReportsView: View {
         .task { history = await model.store.loadReportSpecs() }
     }
 
+    /// The Quality Control reference: this report's choice, else the Quality Control page's.
+    var qcReferenceBinding: Binding<String?> {
+        Binding(get: { spec.qcReferenceId ?? (qcReferenceSaved.isEmpty ? nil : qcReferenceSaved) },
+                set: { spec.qcReferenceId = $0 })
+    }
+
+    func qcNote(_ views: [PickupView]) -> String {
+        guard let ref = qcReferenceBinding.wrappedValue.flatMap({ model.library.view($0) }) else {
+            return "Choose the reference pickup the others are checked against."
+        }
+        let n = views.filter { $0.id != ref.id }.count
+        if n == 0 { return "Add a pickup other than the reference to check it." }
+        return "\(n) pickup\(n == 1 ? "" : "s") checked against \(ref.name), with the tolerances from the Quality Control page."
+    }
+
+    /// The spec with the Quality Control reference and the current tolerances filled in (recorded with the export).
+    func prepared(_ s: ReportSpec) -> ReportSpec {
+        var s = s
+        if s.sections.qualityControl {
+            s.qcReferenceId = qcReferenceBinding.wrappedValue
+            s.qcTolerances = QualityControl.saved(qcTolerancesJson)
+        } else {
+            s.qcReferenceId = nil
+            s.qcTolerances = nil
+        }
+        return s
+    }
+
+    func document(_ s: ReportSpec, _ views: [PickupView]) -> ReportDocument {
+        let s = prepared(s)
+        return ReportDocument(spec: s, views: views, config: model.config, logo: model.logo, responseRange: scale.range(model.library),
+                              qcReference: s.qcReferenceId.flatMap { model.library.view($0) })
+    }
+
     func export(_ views: [PickupView]) async {
         exporting = true
         defer { exporting = false }
         var s = spec
         s.pickupIds = views.map(\.id)
         s.createdAt = ISO.now()
-        let doc = ReportDocument(spec: s, views: views, config: model.config, logo: model.logo, responseRange: scale.range(model.library))
+        s = prepared(s)
+        let doc = document(s, views)
         // Never overwrite an earlier report: add -2, -3… if the name is taken.
         var name = s.fileSlug + ".pdf"
         var n = 2

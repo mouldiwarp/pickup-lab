@@ -24,7 +24,8 @@ public static class ReportExporter
     /// `responseRange` is the pickup pages' dB range (the app's pickup page choice); null = the library's range.
     public static ReportDocument Build(ReportSpec spec, Library library, AppConfig config, byte[]? logo = null,
                                        (double Lower, double Upper)? responseRange = null) =>
-        new(spec, ViewsFor(spec, library), config, logo ?? LoadLogo(config), responseRange ?? library.ResponseRange);
+        new(spec, ViewsFor(spec, library), config, logo ?? LoadLogo(config), responseRange ?? library.ResponseRange,
+            spec.Sections.QualityControl && spec.QcReferenceId is { } r ? library.View(r) : null);
 
     /// "<slug>.pdf", or "<slug>-2.pdf", "-3"… if that name is taken.
     public static string UniqueFileName(string folder, string slug)

@@ -197,22 +197,31 @@ line of ratings; Pickup Lab remembers this for every pickup. See <a href="#tone-
 <p>Remove a pickup with the ✕ on its chip, or press <strong>Clear</strong>.</p>
 <h2 id="quality-control">Quality Control</h2>
 <p>For pickup makers: check a pickup you have wound against a <strong>reference</strong> pickup (your approved master, or the first
-good unit of a model), measurement by measurement.</p>
+good unit of a model). It works like the Tonefinder's own Quality Control screen: the same nine parameters, in the
+same order, each with a ± tolerance.</p>
 <ul>
 <li><strong>Reference</strong> and <strong>Check:</strong> choose the two pickups. The ⇄ button swaps them. Both choices are remembered.</li>
-<li><strong>Result:</strong> <strong>Pass</strong> when every checked measurement is within its tolerance, <strong>Fail</strong> when any is outside it, and
-<strong>Incomplete</strong> when a checked measurement is missing from either capture.</li>
-<li><strong>Table:</strong> for each measurement, the reference value, the measured value, the deviation (as an amount and as a
-percentage of the reference), the tolerance and the result.</li>
-<li><strong>Tolerance (±):</strong> tick a measurement to check it, then set how far it may be from the reference, as a percentage
-or as an amount in the measurement's own unit (resistance in kΩ). Unticked measurements are shown for
-information only. <strong>Reset tolerances</strong> goes back to Pickup Lab's starting values.</li>
+<li><strong>Quality global result:</strong> <strong>PASS</strong> when every checked parameter is within its tolerance, <strong>FAIL</strong> when any is
+outside it, and <strong>INCOMPLETE</strong> when a checked parameter is missing from either capture.</li>
+<li><strong>Table:</strong> for each parameter, the reference value, the tolerance, the sample value (the pickup being checked),
+the deviation (as an amount and as a percentage of the reference) and the acceptance result.</li>
+<li><strong>Parameters checked:</strong> resistance, inductance, capacitance, unloaded resonant frequency, unloaded gain peak,
+unloaded Q factor, loaded resonant frequency, loaded gain peak and loaded Q factor, as on the Tonefinder. Pickup
+Lab's other measurements (such as Series Q and the magnet reading) are listed after them for information.</li>
+<li><strong>Tolerance (±):</strong> tick a parameter to check it, then set how far it may be from the reference. Like the
+Tonefinder, the starting tolerances are percentages of the reference value: ±5 % for resistance, inductance and
+the two resonant frequencies, and ±10 % for the rest. You can also give a tolerance as an amount in the
+parameter's own unit (resistance in kΩ). Unticked parameters are shown for information only.
+<strong>Default tolerances</strong> puts back the starting values.</li>
 </ul>
 <p>Pickup Lab compares like with like: bench captures with bench captures, and in-guitar captures with in-guitar
 captures. If one pickup only has a bench capture and the other only an in-guitar one, the page warns you, because
-the guitar's load moves the resonance and its height.</p>
-<p>This is a first version. The starting tolerances (mostly ±5 % or ±10 %) are only a starting point, so set them to
-suit your own production. Tolerances are kept on this computer, not in the data folder.</p>
+the guitar's load moves the resonance and its height. In-guitar captures have no unloaded values, so those rows are
+left out.</p>
+<p>Tolerances are kept on this computer, not in the data folder. Pickup Lab can't read the tolerances set on the
+Tonefinder itself, so if you have changed them there, set the same values here.</p>
+<p>To give a customer the result, turn on <strong>Quality Control</strong> on the <a href="#reports">Reports</a> page: the PDF then has a
+Quality Control page for each pickup in it.</p>
 <h2 id="reports">Reports</h2>
 <p><img src="images/reports.png" alt="Reports" /></p>
 <p>Make a PDF for 1 to 3 pickups, for example to ship with a build.</p>
@@ -224,13 +233,14 @@ suit your own production. Tolerances are kept on this computer, not in the data 
 <p>The PDF contains:</p>
 <ul>
 <li><strong>Cover:</strong> your logo and company name (from Settings), the build details and date</li>
-<li><strong>One page per pickup:</strong> a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), construction details, frequency response and Tone DNA</li>
+<li><strong>One page per pickup:</strong> the frequency response across the full width of the page, then a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), the other measurements and the construction details. A small Tone DNA radar sits beside the construction details; untick <strong>Tone DNA on pickup pages</strong> for pages of measured data only.</li>
 <li><strong>Comparison</strong> (2–3 pickups): overlaid curves, radar and a measurement table</li>
 <li><strong>In a typical guitar:</strong> the pickups modelled with the default guitar circuit from <strong>Settings → Load model</strong></li>
 <li><strong>Glossary</strong> of the measurements, and your sign-off line</li>
+<li><strong>Quality Control</strong> (off unless you turn it on): one page for each pickup in the report, checked against the <strong>Reference</strong> you choose under the option (it starts as the reference on the <a href="#quality-control">Quality Control</a> page and need not be in the report). Each page shows the quality global result (PASS, FAIL or INCOMPLETE), a table of reference and sample values with the tolerance, deviation and acceptance result for each parameter, and both responses overlaid. The tolerances are the ones set on the Quality Control page, and they are saved with the report.</li>
 </ul>
 <p>Every export gets its own date-and-time-stamped file in the reports folder, so earlier reports are never overwritten. <strong>Previous reports</strong> lists them.</p>
-<p>Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in <strong>Settings → Reports</strong>. New installs have no branding.</p>
+<p>Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in <strong>Settings → Reports</strong>. New installs have no branding. Until a logo is set, the Reports page shows a reminder with an <strong>Open Settings</strong> button that goes straight there.</p>
 <h2 id="hide-archive-and-delete">Hide, archive and delete</h2>
 <table>
 <thead>

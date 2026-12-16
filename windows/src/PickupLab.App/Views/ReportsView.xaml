@@ -80,10 +80,30 @@
                         <TextBlock Text="Include" Style="{StaticResource SectionHeader}" />
                         <CheckBox Content="Cover page" IsChecked="{Binding IncludeCover}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsCover}" />
                         <CheckBox Content="Page per pickup" IsChecked="{Binding IncludePerPickup}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsPerPickup}" />
+                        <CheckBox Content="Tone DNA on pickup pages" IsChecked="{Binding IncludeToneDna}" IsEnabled="{Binding IncludePerPickup}"
+                                  Margin="20,2,0,2" ToolTip="{x:Static app:Tips.ReportsToneDna}" ToolTipService.ShowOnDisabled="True" />
                         <CheckBox Content="Comparison" IsChecked="{Binding IncludeComparison}" IsEnabled="{Binding CanCompare}" Margin="0,2"
                                   ToolTip="{x:Static app:Tips.ReportsComparison}" ToolTipService.ShowOnDisabled="True" />
                         <CheckBox Content="In a typical guitar (modelled)" IsChecked="{Binding IncludeLoadModel}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsLoadModel}" />
                         <CheckBox Content="Glossary" IsChecked="{Binding IncludeGlossary}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsGlossary}" />
+                        <CheckBox Content="Quality Control" IsChecked="{Binding IncludeQualityControl}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsQualityControl}" />
+                        <StackPanel Margin="20,2,0,2" Visibility="{Binding IncludeQualityControl, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <TextBlock Text="Reference" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox ItemsSource="{Binding QcChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          SelectedValue="{Binding QcReferenceId}" ToolTip="{x:Static app:Tips.ReportsQcReference}" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding QcNote}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.7" FontSize="11" />
+                        </StackPanel>
+                        <Border Margin="0,10,0,0" Padding="8" CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource CardBorderBrush}"
+                                Visibility="{Binding NoLogo, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Open Settings" Padding="8,2" VerticalAlignment="Center" Margin="8,0,0,0"
+                                        Command="{Binding OpenReportSettingsCommand}" ToolTip="{x:Static app:Tips.ReportsOpenSettings}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.75" VerticalAlignment="Center"
+                                           Text="No logo set. Add your company logo in Settings → Reports to show it on the cover." />
+                            </DockPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 

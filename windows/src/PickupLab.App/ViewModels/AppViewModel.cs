@@ -234,11 +234,11 @@ public sealed partial class AppViewModel : ObservableObject
     void BackToLibrary() => SelectedPickupId = null;
 
     [RelayCommand]
-    void OpenSettings()
+    void OpenSettings(string? tab = null)
     {
         // Settings may change the device address or folders under a running sync, so stop it first (as on the Mac).
         CancelSync();
-        _dialogs.ShowSettings();
+        _dialogs.ShowSettings(tab);
     }
 
     [RelayCommand]

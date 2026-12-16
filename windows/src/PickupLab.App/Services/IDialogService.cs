@@ -3,7 +3,8 @@ namespace PickupLab.App.Services;
 /// Windows the view models open. Implemented by Views/DialogService; keeps view models free of WPF windows.
 public interface IDialogService
 {
-    void ShowSettings();
+    /// tab: the header of the tab to open on ("Reports"), or null for the last one shown.
+    void ShowSettings(string? tab = null);
     /// Opens a help topic ("user-guide.html#tone-map") in the Help window; focusSearch puts the cursor in its search box.
     void ShowHelp(string topic, bool focusSearch = false);
     void EditDeviceAddress();

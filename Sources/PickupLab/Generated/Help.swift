@@ -214,19 +214,19 @@ enum Tips {
     /// `qc.reference`
     static let qcReference = "The pickup every other pickup is checked against: usually your approved master or first good unit of a model."
     /// `qc.resetTolerances`
-    static let qcResetTolerances = "Put every tolerance back to Pickup Lab's starting values."
+    static let qcResetTolerances = "Put every tolerance back to the starting values, which match the Tonefinder's Quality Control screen."
     /// `qc.swap`
     static let qcSwap = "Swap the reference and the pickup being checked."
     /// `qc.tolerance`
-    static let qcTolerance = "How far this measurement may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only."
+    static let qcTolerance = "How far this parameter may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only."
     /// `qc.toleranceKind`
-    static let qcToleranceKind = "Measure the tolerance as a percentage of the reference value, or as an amount in the measurement's own unit."
+    static let qcToleranceKind = "Give the tolerance as a percentage of the reference value, as the Tonefinder does, or as an amount in the parameter's own unit."
     /// `qc.toleranceOn`
-    static let qcToleranceOn = "Check this measurement against its tolerance. Off, the difference is still shown, but it doesn't affect the result."
+    static let qcToleranceOn = "Check this parameter against its tolerance. Off, the difference is still shown, but it doesn't affect the result."
     /// `qc.unit`
     static let qcUnit = "The pickup to check against the reference."
     /// `qc.verdict`
-    static let qcVerdict = "Pass: every checked measurement is within tolerance. Fail: at least one is outside. Incomplete: nothing failed, but a checked measurement is missing from one of the captures."
+    static let qcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures."
     /// `reports.add`
     static let reportsAdd = "Add a pickup to the report (up to 3)."
     /// `reports.build`
@@ -249,8 +249,14 @@ enum Tips {
     static let reportsLoadModel = "The pickups modelled in the default guitar circuit from Settings → Load model."
     /// `reports.open`
     static let reportsOpen = "Open the PDF made for this report."
+    /// `reports.openSettings`
+    static let reportsOpenSettings = "Opens Settings → Reports, where you set your logo, company name, footer and sign-off."
     /// `reports.perPickup`
     static let reportsPerPickup = "One page per pickup: key figures, construction details, frequency response and Tone DNA."
+    /// `reports.qcReference`
+    static let reportsQcReference = "The pickup the others are checked against. It need not be in the report; if it is, it gets no Quality Control page of its own."
+    /// `reports.qualityControl`
+    static let reportsQualityControl = "A Quality Control page for each pickup in the report, checked against the reference pickup with the tolerances set on the Quality Control page. Shows each deviation and the PASS / FAIL result."
     /// `reports.remove`
     static let reportsRemove = "Remove from the report."
     /// `reports.serial`
@@ -259,6 +265,8 @@ enum Tips {
     static let reportsShowFolder = "Open the folder where reports are saved."
     /// `reports.title`
     static let reportsTitle = "Shown on the cover and used in the PDF's file name."
+    /// `reports.toneDna`
+    static let reportsToneDna = "A small Tone DNA radar beside the construction details on each pickup page. Turn it off for a report of measured data only."
     /// `reports.voicing`
     static let reportsVoicing = "A short note about the sound, shown on the cover."
     /// `settings.addDeviceValue`

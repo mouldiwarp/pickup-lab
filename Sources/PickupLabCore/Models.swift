@@ -351,7 +351,26 @@ public struct ReportSections: Codable, Sendable, Hashable {
     public var comparison = true
     public var loadModel = true
     public var glossary = true
+    /// Tone DNA radar on each pickup page.
+    public var toneDna = true
+    /// Quality Control page: each other pickup checked against `ReportSpec.qcReferenceId`.
+    public var qualityControl = false
     public init() {}
+
+    enum CodingKeys: String, CodingKey { case cover, perPickup, comparison, loadModel, glossary, toneDna, qualityControl }
+
+    /// Reports saved before a section existed get its default.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = ReportSections()
+        cover = try c.decodeIfPresent(Bool.self, forKey: .cover) ?? d.cover
+        perPickup = try c.decodeIfPresent(Bool.self, forKey: .perPickup) ?? d.perPickup
+        comparison = try c.decodeIfPresent(Bool.self, forKey: .comparison) ?? d.comparison
+        loadModel = try c.decodeIfPresent(Bool.self, forKey: .loadModel) ?? d.loadModel
+        glossary = try c.decodeIfPresent(Bool.self, forKey: .glossary) ?? d.glossary
+        toneDna = try c.decodeIfPresent(Bool.self, forKey: .toneDna) ?? d.toneDna
+        qualityControl = try c.decodeIfPresent(Bool.self, forKey: .qualityControl) ?? d.qualityControl
+    }
 }
 
 public struct ReportSpec: Codable, Sendable, Hashable, Identifiable {
@@ -365,6 +384,9 @@ public struct ReportSpec: Codable, Sendable, Hashable, Identifiable {
     public var guitar: String
     public var voicing: String
     public var sections: ReportSections
+    /// Quality Control page: the reference pickup, and the tolerances used (recorded at export).
+    public var qcReferenceId: String?
+    public var qcTolerances: [QcTolerance]?
     public var pdf: String?
 
     public init(pickupIds: [String], title: String = "Pickup measurement report") {
