@@ -269,7 +269,8 @@ public sealed class ReportDocument
 
         items.Add(new Column(6, SectionTitle("Key figures"), KeyFigures(v)));
         items.Add(new Column(6, SectionTitle("Frequency response"),
-            Picture.Png(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, PickupChartHeight, showLegend: true, yDomain: ResponseRange), PickupChartHeight)));
+            Picture.Png(ReportCharts.Bode(PrintSeries(v, color), ContentWidth, PickupChartHeight, showLegend: true, yDomain: ResponseRange,
+                fMin: Library.PickupChartMinHz), PickupChartHeight)));
         items.Add(new Column(6, SectionTitle("Other measurements"), SpecTable(MeasurementRows(v), columns: 2)));
         if (v.Pickup.Notes.Length > 0) items.Add(new Text(v.Pickup.Notes, Sans(10)));
         return new Section(items, 14);

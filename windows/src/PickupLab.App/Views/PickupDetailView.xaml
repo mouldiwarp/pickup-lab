@@ -61,12 +61,16 @@
                     <Border Style="{StaticResource Card}" Padding="10">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,6">
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DbRangeChoices}" DisplayMemberPath="Label"
+                                          SelectedValuePath="Value" SelectedValue="{Binding DbRange}" Margin="12,0,0,0"
+                                          AutomationProperties.Name="dB range" ToolTip="{x:Static app:Tips.PickupDbRange}" />
                                 <CheckBox DockPanel.Dock="Right" Content="Show unloaded" IsChecked="{Binding ShowUnloaded}"
-                                          IsEnabled="{Binding CanShowUnloaded}"
+                                          IsEnabled="{Binding CanShowUnloaded}" VerticalAlignment="Center"
                                           ToolTip="{x:Static app:Tips.PickupShowUnloaded}" ToolTipService.ShowOnDisabled="True" />
                                 <TextBlock Text="Frequency response" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                             </DockPanel>
-                            <controls:ResponseChart Height="300" Series="{Binding Series}" YMin="{Binding YMin}" YMax="{Binding YMax}" ShowLegend="True" />
+                            <controls:ResponseChart Height="300" Series="{Binding Series}" YMin="{Binding YMin}" YMax="{Binding YMax}"
+                                                    FMin="{Binding ChartMinHz}" ShowLegend="True" />
                         </StackPanel>
                     </Border>
 

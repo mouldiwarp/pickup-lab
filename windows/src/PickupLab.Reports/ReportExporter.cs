@@ -21,8 +21,10 @@ public static class ReportExporter
     public static List<PickupView> ViewsFor(ReportSpec spec, Library library) =>
         spec.PickupIds.Select(library.View).OfType<PickupView>().Take(3).ToList();
 
-    public static ReportDocument Build(ReportSpec spec, Library library, AppConfig config, byte[]? logo = null) =>
-        new(spec, ViewsFor(spec, library), config, logo ?? LoadLogo(config), library.ResponseRange);
+    /// `responseRange` is the pickup pages' dB range (the app's pickup page choice); null = the library's range.
+    public static ReportDocument Build(ReportSpec spec, Library library, AppConfig config, byte[]? logo = null,
+                                       (double Lower, double Upper)? responseRange = null) =>
+        new(spec, ViewsFor(spec, library), config, logo ?? LoadLogo(config), responseRange ?? library.ResponseRange);
 
     /// "<slug>.pdf", or "<slug>-2.pdf", "-3"… if that name is taken.
     public static string UniqueFileName(string folder, string slug)
@@ -35,10 +37,11 @@ public static class ReportExporter
 
     /// Writes the PDF to the reports folder, records it on the spec (`Pdf`) and saves the spec, as the Mac does.
     /// Returns the full path of the PDF. `spec.CreatedAt` is set to now first.
-    public static string Export(Store store, ReportSpec spec, Library library, AppConfig config, byte[]? logo = null)
+    public static string Export(Store store, ReportSpec spec, Library library, AppConfig config, byte[]? logo = null,
+                                (double Lower, double Upper)? responseRange = null)
     {
         spec.CreatedAt = Iso.Now();
-        var doc = Build(spec, library, config, logo);
+        var doc = Build(spec, library, config, logo, responseRange);
         if (doc.IsEmpty) throw new InvalidOperationException("Choose at least one section to include.");
         var folder = store.Paths.Reports;
         Directory.CreateDirectory(folder);

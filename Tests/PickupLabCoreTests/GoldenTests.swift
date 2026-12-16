@@ -357,6 +357,9 @@ import Testing
             "fitted": [[], [3.0], [-12.5, 4.2], [-40, -2, 7.9], [0.5, 0.6]].map { ["values": $0, "result": r(ChartMath.fittedRange($0))] },
             "select": selects.map { ["range": r($0.0), "from": $0.1, "to": $0.2, "result": r(ChartMath.select($0.0, from: $0.1, to: $0.2, limits: limits))] },
             "labelSpan": [0.0, 120, 260, 660, 1200].map { ["width": $0, "result": ChartMath.labelSpan(width: $0)] },
+            "fixedTickStep": [(-15.0, 25.0), (-48, 12), (-72, 24), (-30, 20), (-24, 24), (-20, 40), (-60, 25)].map {
+                ["lower": $0.0, "upper": $0.1, "result": ChartMath.fixedTickStep($0.0...$0.1)]
+            },
         ] as [String: Any])
     }
 

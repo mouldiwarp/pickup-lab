@@ -191,6 +191,8 @@ public static class Tips
     public const string PickupBack = "Back to the Library.";
     /// <summary><c>pickup.clearOverride</c></summary>
     public const string PickupClearOverride = "Clear your value and go back to the analyser's value, or to Not set if it didn't record one.";
+    /// <summary><c>pickup.dbRange</c></summary>
+    public const string PickupDbRange = "The chart's level range. −15 to +25 dB is the standard view; Fit library uses one range covering all your captures, so the whole treble roll-off shows. Reports follow this choice.";
     /// <summary><c>pickup.deviceValue</c></summary>
     public const string PickupDeviceValue = "From the analyser. Pick or type a value to override it.";
     /// <summary><c>pickup.findSimilar</c></summary>

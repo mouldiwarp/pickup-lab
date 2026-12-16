@@ -4,6 +4,10 @@
 
 - **Windows:** the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
   `PickupLab.exe`, its window and its taskbar button have the Pickup Lab icon instead of the generic one.
+- **Pickup page chart:** now runs from 100 Hz to 20 kHz, and a new **dB range** menu under it chooses the level
+  range: **−15 to +25 dB** (the new standard view, suggested by the Tonefinder's makers) or **Fit library** (the
+  range used before, covering all your captures, so the whole treble roll-off shows). The choice is remembered, and
+  report pickup pages follow it.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

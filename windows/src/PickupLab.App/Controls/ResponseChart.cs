@@ -344,7 +344,7 @@ public sealed class ResponseChart : ContentControl
         {
             // Ticks on whole steps from the bottom; the top keeps its exact headroom.
             var span = yMax - yMin;
-            var step = fitted is not null ? (span > 36 ? 6 : 3) : (span > 50 ? 12 : 6);
+            var step = fitted is not null ? (span > 36 ? 6 : 3) : ChartMath.FixedTickStep(yMin, yMax);
             var yTicks = new ScottPlot.TickGenerators.NumericManual();
             for (var t = yMin; t <= yMax + 1e-9; t += step) yTicks.AddMajor(t, t.ToString("0", System.Globalization.CultureInfo.CurrentCulture));
             plot.Axes.Left.TickGenerator = yTicks;

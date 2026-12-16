@@ -77,6 +77,16 @@ public enum ChartMath {
         return bottom...max(top, bottom + 3)
     }
 
+    /// dB between ticks on a fixed (not zoomed) range, counted from its bottom. Ranges starting on a whole 5 dB that
+    /// isn't a 6 dB step (the standard −15 to +25 dB) count in 5s, so 0 dB gets a tick; others in 6s.
+    /// Steps double for ranges over 50 dB. Pinned by shared/golden/chart.json.
+    public static func fixedTickStep(_ range: ClosedRange<Double>) -> Double {
+        let lo = range.lowerBound
+        let fives = lo.truncatingRemainder(dividingBy: 5) == 0 && lo.truncatingRemainder(dividingBy: 6) != 0
+        let step: Double = fives ? 5 : 6
+        return range.upperBound - lo > 50 ? step * 2 : step
+    }
+
     /// The share of the plot's width a peak label takes (labels are about `label` wide, the axes about 60), so
     /// peaks closer than that stack their labels. Times the decades in view, it's the stacking distance.
     public static func labelSpan(width: Double, label: Double = 100) -> Double {

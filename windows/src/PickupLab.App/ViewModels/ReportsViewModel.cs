@@ -193,7 +193,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         {
             var images = await Task.Run(() =>
             {
-                var doc = ReportExporter.Build(spec, library, config);
+                var doc = ReportExporter.Build(spec, library, config, responseRange: ResponseScale.Range(App.Ui.PickupDbRange, library));
                 return ReportExporter.Preview(doc, dpi: 96).Select(ToImage).ToList();
             });
             if (generation != _previewGeneration) return;
@@ -233,7 +233,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         var store = App.Service.Store;
         try
         {
-            var path = await Task.Run(() => ReportExporter.Export(store, spec, library, config));
+            var path = await Task.Run(() => ReportExporter.Export(store, spec, library, config, responseRange: ResponseScale.Range(App.Ui.PickupDbRange, library)));
             LoadHistory();
             _spec = ReportSpec.Create([]);
             var name = Path.GetFileName(path);

@@ -6,6 +6,7 @@ struct PickupDetailView: View {
     var view: PickupView
     @State private var draft: Pickup?
     @State private var showUnloaded = true
+    @AppStorage(ResponseScale.storageKey) private var scale: ResponseScale = .standard
     @State private var askingStatus = false
 
     var body: some View {
@@ -16,12 +17,21 @@ struct PickupDetailView: View {
                     GroupBox("Frequency response") {
                         VStack(alignment: .leading) {
                             BodePlot(series: BodeSeries.forView(view, color: Theme.gold, includeUnloaded: showUnloaded),
-                                     yDomain: model.library.responseRange)
+                                     fMin: Library.pickupChartMinHz, yDomain: scale.range(model.library))
                                 .frame(height: 300)
                             // On a wrapper so the tooltip still shows while the toggle is disabled.
-                            HStack { Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true) }
-                                .contentShape(Rectangle())
-                                .help(Tips.pickupShowUnloaded)
+                            HStack {
+                                HStack { Toggle("Show unloaded", isOn: $showUnloaded).controlSize(.small).disabled(view.bench?.hasUnloaded != true) }
+                                    .contentShape(Rectangle())
+                                    .help(Tips.pickupShowUnloaded)
+                                Spacer()
+                                HStack(spacing: 6) {
+                                    Text("dB range").font(.system(size: NSFont.smallSystemFontSize))
+                                    Picker("dB range", selection: $scale) { ForEach(ResponseScale.allCases) { Text($0.label).tag($0) } }
+                                        .labelsHidden().pickerStyle(.menu).controlSize(.small).fixedSize()
+                                }
+                                .help(Tips.pickupDbRange)
+                            }
                         }
                     }
                     GroupBox {

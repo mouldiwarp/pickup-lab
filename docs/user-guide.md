@@ -71,7 +71,12 @@ When two pickups look like the same physical pickup (for example `G_PAF` and `PA
 
 Click a library card to open a pickup. The page shows:
 
-- **Frequency response:** unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 20 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye. Each curve's highest point is labelled with its frequency and level; labels of peaks close together stack. See [Zooming a chart](#zooming-a-chart)
+- **Frequency response:** unloaded and loaded curves, plus the in-guitar curve if there is one. The chart runs from 100 Hz to 20 kHz (below 100 Hz every pickup is flat). The **dB range** menu under it sets the level range, the same for every pickup so you can compare them by eye:
+  - **−15 to +25 dB** (the standard view): the resonant peak at a good size. Curves that fall below −15 dB in the top octaves run along the bottom edge.
+  - **Fit library:** one range covering all your captures (the lowest level to the largest peak plus 25%), so the whole treble roll-off shows.
+
+  Pickup Lab remembers the choice, and the pickup pages of reports use it too. Each curve's highest point is labelled
+  with its frequency and level; labels of peaks close together stack. See [Zooming a chart](#zooming-a-chart)
 - **Tone DNA** radar
 - **All measurements** with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more
 - **Test integrity** chips from the analyser (green when OK, amber for warnings)
@@ -95,7 +100,7 @@ Frequency response charts (pickup page, Compare, Load Simulator) zoom in on freq
 - **Drag across the chart** to highlight a frequency band; when you let go, the chart zooms to it. Drag again to zoom further in.
 - **Mac:** you can also pinch on a trackpad to zoom around the pointer. Scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.
 - **Windows:** you can also turn the mouse wheel to zoom around the pointer.
-- **Shift-drag** moves a zoomed chart along. Double-click or **Reset zoom** goes back to 20 Hz – 20 kHz (on Windows also right-click → **Reset zoom**).
+- **Shift-drag** moves a zoomed chart along. Double-click or **Reset zoom** goes back to the whole chart (100 Hz – 20 kHz on the pickup page, 20 Hz – 20 kHz elsewhere) (on Windows also right-click → **Reset zoom**).
 
 While zoomed in, the dB scale fits the curves in view, so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the **Difference vs first** view of Compare, curves aren't labelled, because their highest point isn't a resonance.
 

@@ -3,6 +3,7 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PickupLab.App.Controls;
+using PickupLab.App.Services;
 using PickupLab.App.Themes;
 using PickupLab.Core;
 
@@ -128,8 +129,25 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     public string Subtitle { get; private set; } = "";
     public bool HasInGuitar => _view.HasInGuitar;
     public bool CanShowUnloaded => _view.Bench?.HasUnloaded == true;
-    public double YMin => App.Library.ResponseRange.Lower;
-    public double YMax => App.Library.ResponseRange.Upper;
+    public double YMin => ResponseScale.Range(DbRange, App.Library).Lower;
+    public double YMax => ResponseScale.Range(DbRange, App.Library).Upper;
+    public double ChartMinHz => Library.PickupChartMinHz;
+    public IReadOnlyList<ChoiceItem> DbRangeChoices => ResponseScale.Choices;
+
+    /// The chart's dB range choice, saved for next time.
+    public string DbRange
+    {
+        get => App.Ui.PickupDbRange;
+        set
+        {
+            if (value is null || value == App.Ui.PickupDbRange) return;
+            App.Ui.PickupDbRange = value;
+            App.Ui.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(YMin));
+            OnPropertyChanged(nameof(YMax));
+        }
+    }
     public PointCollection DnaRadar { get; private set; } = new();
     public PointCollection DnaGrid { get; } = MiniGeometry.Radar(null, 160);
     public PointCollection DnaGridMid { get; } = MiniGeometry.Radar(null, 160, 0.5);

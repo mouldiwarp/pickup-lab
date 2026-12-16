@@ -151,7 +151,7 @@ struct BodePlot: View {
     private var yTicks: [Double]? {
         guard let d = domain else { return nil }
         let span = d.upperBound - d.lowerBound
-        let step: Double = zoomed ? (span > 36 ? 6 : 3) : (span > 50 ? 12 : 6)
+        let step: Double = zoomed ? (span > 36 ? 6 : 3) : ChartMath.fixedTickStep(d)
         // Ticks on whole steps from the bottom; the top keeps its exact headroom.
         return Array(stride(from: d.lowerBound, through: d.upperBound, by: step))
     }
@@ -425,5 +425,25 @@ private struct FixedYDomain: ViewModifier {
     var domain: ClosedRange<Double>?
     func body(content: Content) -> some View {
         if let domain { content.chartYScale(domain: domain) } else { content }
+    }
+}
+
+/// The pickup page's dB range, saved as @AppStorage(ResponseScale.storageKey). Its report page follows it.
+enum ResponseScale: String, CaseIterable, Identifiable {
+    /// −15 to +25 dB, as the Tonefinder's makers suggested.
+    case standard
+    /// One range covering every capture in the library, so the whole roll-off shows.
+    case library
+
+    static let storageKey = "pickupChart.dbRange"
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .standard: "−15 to +25 dB"  // Library.standardResponseRange
+        case .library: "Fit library"
+        }
+    }
+    func range(_ library: Library) -> ClosedRange<Double> {
+        self == .standard ? Library.standardResponseRange : library.responseRange
     }
 }

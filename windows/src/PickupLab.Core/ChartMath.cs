@@ -86,6 +86,15 @@ public static class ChartMath
 
     /// The share of the plot's width a peak label takes (labels are about `label` wide, the axes about 60), so
     /// peaks closer than that stack their labels. Times the decades in view, it's the stacking distance.
+    /// dB between ticks on a fixed (not zoomed) range, counted from its bottom. Ranges starting on a whole 5 dB that
+    /// isn't a 6 dB step (the standard −15 to +25 dB) count in 5s, so 0 dB gets a tick; others in 6s.
+    /// Steps double for ranges over 50 dB. Pinned by shared/golden/chart.json.
+    public static double FixedTickStep(double lower, double upper)
+    {
+        var step = lower % 5 == 0 && lower % 6 != 0 ? 5.0 : 6.0;
+        return upper - lower > 50 ? step * 2 : step;
+    }
+
     public static double LabelSpan(double width, double label = 100) => Math.Min(0.5, label / Math.Max(width - 60, 1));
 }
 

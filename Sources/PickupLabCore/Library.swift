@@ -77,6 +77,12 @@ public struct Library: Sendable {
     /// audio band, and only where there is data. (Find Similar and Tone DNA still work up to 10 kHz.)
     public static let chartMaxHz: Double = 20_000
 
+    /// The pickup page's chart (and its report page) starts here: below 100 Hz every pickup is flat at about 0 dB.
+    public static let pickupChartMinHz: Double = 100
+    /// The pickup chart's standard dB range, suggested by the Tonefinder's makers. Curves that fall below it run
+    /// along the bottom edge; the "Fit library" choice shows them in full.
+    public static let standardResponseRange: ClosedRange<Double> = -15...25
+
     /// dB range covering every capture (loaded and unloaded, hidden ones too) up to the chart's top frequency.
     /// Top = largest peak + 25%; bottom = lowest level, rounded down to a 6 dB step.
     public static func responseRange(_ captures: [Capture], fMin: Double = 20, fMax: Double = chartMaxHz) -> ClosedRange<Double> {

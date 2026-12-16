@@ -69,7 +69,7 @@ public static class ReportCharts
         {
             (yMin, yMax) = (d.Lower, d.Upper);
             // Ticks on whole steps from the bottom; the top keeps its exact headroom.
-            var step = d.Upper - d.Lower > 50 ? 12 : 6;
+            var step = ChartMath.FixedTickStep(d.Lower, d.Upper);
             var yt = new ScottPlot.TickGenerators.NumericManual();
             for (var v = d.Lower; v <= d.Upper + 1e-9; v += step) yt.AddMajor(v, Fmt.Fixed(v, 0));
             plot.Axes.Left.TickGenerator = yt;

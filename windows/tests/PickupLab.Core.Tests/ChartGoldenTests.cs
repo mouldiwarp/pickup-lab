@@ -81,4 +81,14 @@ public class ChartGoldenTests
         foreach (var z in G["labelSpan"]!.AsArray())
             Assert.Equal(z!["result"]!.GetValue<double>(), ChartMath.LabelSpan(z["width"]!.GetValue<double>()), 12);
     }
+
+    [Fact]
+    public void FixedTickStep()
+    {
+        var cases = G["fixedTickStep"]!.AsArray();
+        Assert.NotEmpty(cases);
+        foreach (var z in cases)
+            Assert.Equal(z!["result"]!.GetValue<double>(),
+                ChartMath.FixedTickStep(z["lower"]!.GetValue<double>(), z["upper"]!.GetValue<double>()));
+    }
 }

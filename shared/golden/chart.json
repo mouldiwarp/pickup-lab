@@ -47,6 +47,43 @@
       ]
     }
   ],
+  "fixedTickStep" : [
+    {
+      "lower" : -15,
+      "result" : 5,
+      "upper" : 25
+    },
+    {
+      "lower" : -48,
+      "result" : 12,
+      "upper" : 12
+    },
+    {
+      "lower" : -72,
+      "result" : 12,
+      "upper" : 24
+    },
+    {
+      "lower" : -30,
+      "result" : 6,
+      "upper" : 20
+    },
+    {
+      "lower" : -24,
+      "result" : 6,
+      "upper" : 24
+    },
+    {
+      "lower" : -20,
+      "result" : 10,
+      "upper" : 40
+    },
+    {
+      "lower" : -60,
+      "result" : 12,
+      "upper" : 25
+    }
+  ],
   "labelSpan" : [
     {
       "result" : 0.5,

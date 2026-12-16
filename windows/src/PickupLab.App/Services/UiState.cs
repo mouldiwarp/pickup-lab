@@ -11,6 +11,8 @@ public sealed class UiState
     [JsonPropertyName("librarySort")] public string LibrarySort { get; set; } = "captured";
     [JsonPropertyName("librarySortAscending")] public bool LibrarySortAscending { get; set; }
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
+    /// Pickup page dB range: "standard" (−15 to +25 dB) or "library" (pickupChart.dbRange on the Mac).
+    [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
     /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
     [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
     [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";
@@ -54,4 +56,18 @@ public sealed class WindowBounds
     [JsonPropertyName("width")] public double Width { get; set; }
     [JsonPropertyName("height")] public double Height { get; set; }
     [JsonPropertyName("maximized")] public bool Maximized { get; set; }
+}
+
+/// The pickup page's dB range choices (ResponseScale on the Mac). Its report pages follow the same choice.
+public static class ResponseScale
+{
+    public const string Standard = "standard";
+    public const string Library = "library";
+
+    public static IReadOnlyList<PickupLab.App.ViewModels.ChoiceItem> Choices { get; } =
+        [new(Standard, "−15 to +25 dB"), new(Library, "Fit library")];
+
+    /// Library.StandardResponseRange, or one range covering every capture in the library.
+    public static (double Lower, double Upper) Range(string? choice, PickupLab.Core.Library library) =>
+        choice == Library ? library.ResponseRange : PickupLab.Core.Library.StandardResponseRange;
 }

@@ -130,14 +130,28 @@
 <h2 id="pickup-details">Pickup details</h2>
 <p>Click a library card to open a pickup. The page shows:</p>
 <ul>
-<li><strong>Frequency response:</strong> unloaded and loaded curves, plus the in-guitar curve if there is one. Measured charts run from 20 Hz to 20 kHz and every pickup shares one dB scale (your library's largest peak plus 25% at the top), so you can compare pickups by eye. Each curve's highest point is labelled with its frequency and level; labels of peaks close together stack. See <a href="#zooming-a-chart">Zooming a chart</a></li>
-<li><strong>Tone DNA</strong> radar</li>
-<li><strong>All measurements</strong> with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more</li>
-<li><strong>Test integrity</strong> chips from the analyser (green when OK, amber for warnings)</li>
-<li><strong>Details:</strong> name, status, maker, model, serial, guitar and notes</li>
-<li><strong>Construction:</strong> type, position, magnet type and shape, wire gauge, insulation, turns, winding mode, coil material, cover, baseplate, potting and more. Choices come from the dropdown lists in <strong>Settings → Dropdowns</strong>.</li>
-<li><strong>Capture history:</strong> every capture linked to this pickup, including re-measurements</li>
-<li>A <strong>Hide or archive…</strong> button that asks whether to archive or hide the pickup. If it's already hidden or archived, the button shows its status and offers <strong>Unhide</strong> or <strong>Unarchive (back to library)</strong>, and a menu to add it to Compare or a report</li>
+<li><p><strong>Frequency response:</strong> unloaded and loaded curves, plus the in-guitar curve if there is one. The chart runs from 100 Hz to 20 kHz (below 100 Hz every pickup is flat). The <strong>dB range</strong> menu under it sets the level range, the same for every pickup so you can compare them by eye:</p>
+<ul>
+<li><strong>−15 to +25 dB</strong> (the standard view): the resonant peak at a good size. Curves that fall below −15 dB in the top octaves run along the bottom edge.</li>
+<li><strong>Fit library:</strong> one range covering all your captures (the lowest level to the largest peak plus 25%), so the whole treble roll-off shows.</li>
+</ul>
+<p>Pickup Lab remembers the choice, and the pickup pages of reports use it too. Each curve's highest point is labelled
+with its frequency and level; labels of peaks close together stack. See <a href="#zooming-a-chart">Zooming a chart</a></p>
+</li>
+<li><p><strong>Tone DNA</strong> radar</p>
+</li>
+<li><p><strong>All measurements</strong> with units: DC resistance (measured and at 20 °C), inductance, self capacitance, unloaded and loaded resonance, peak levels, Q values, peak loss under load, temperature and more</p>
+</li>
+<li><p><strong>Test integrity</strong> chips from the analyser (green when OK, amber for warnings)</p>
+</li>
+<li><p><strong>Details:</strong> name, status, maker, model, serial, guitar and notes</p>
+</li>
+<li><p><strong>Construction:</strong> type, position, magnet type and shape, wire gauge, insulation, turns, winding mode, coil material, cover, baseplate, potting and more. Choices come from the dropdown lists in <strong>Settings → Dropdowns</strong>.</p>
+</li>
+<li><p><strong>Capture history:</strong> every capture linked to this pickup, including re-measurements</p>
+</li>
+<li><p>A <strong>Hide or archive…</strong> button that asks whether to archive or hide the pickup. If it's already hidden or archived, the button shows its status and offers <strong>Unhide</strong> or <strong>Unarchive (back to library)</strong>, and a menu to add it to Compare or a report</p>
+</li>
 </ul>
 <p>Polarity, guitar model and tags aren't shown. Pickup Lab still stores them, including what the analyser recorded, so nothing is lost and they still travel in backups.</p>
 <h3 id="what-you-can-and-cant-edit">What you can and can't edit</h3>
@@ -149,7 +163,7 @@
 <li><strong>Drag across the chart</strong> to highlight a frequency band; when you let go, the chart zooms to it. Drag again to zoom further in.</li>
 <li><strong>Mac:</strong> you can also pinch on a trackpad to zoom around the pointer. Scrolling doesn't zoom, so a Magic Mouse or trackpad scrolls the page as usual.</li>
 <li><strong>Windows:</strong> you can also turn the mouse wheel to zoom around the pointer.</li>
-<li><strong>Shift-drag</strong> moves a zoomed chart along. Double-click or <strong>Reset zoom</strong> goes back to 20 Hz – 20 kHz (on Windows also right-click → <strong>Reset zoom</strong>).</li>
+<li><strong>Shift-drag</strong> moves a zoomed chart along. Double-click or <strong>Reset zoom</strong> goes back to the whole chart (100 Hz – 20 kHz on the pickup page, 20 Hz – 20 kHz elsewhere) (on Windows also right-click → <strong>Reset zoom</strong>).</li>
 </ul>
 <p>While zoomed in, the dB scale fits the curves in view, so small differences are easier to see, and the peak labels show the highest point in view. Printed reports always show the whole range. On the <strong>Difference vs first</strong> view of Compare, curves aren't labelled, because their highest point isn't a resonance.</p>
 <h2 id="bulk-edit">Bulk Edit</h2>

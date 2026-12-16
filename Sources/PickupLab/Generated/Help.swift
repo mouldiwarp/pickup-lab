@@ -187,6 +187,8 @@ enum Tips {
     static let pickupBack = "Back to the Library."
     /// `pickup.clearOverride`
     static let pickupClearOverride = "Clear your value and go back to the analyser's value, or to Not set if it didn't record one."
+    /// `pickup.dbRange`
+    static let pickupDbRange = "The chart's level range. −15 to +25 dB is the standard view; Fit library uses one range covering all your captures, so the whole treble roll-off shows. Reports follow this choice."
     /// `pickup.deviceValue`
     static let pickupDeviceValue = "From the analyser. Pick or type a value to override it."
     /// `pickup.findSimilar`
