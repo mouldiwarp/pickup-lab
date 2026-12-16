@@ -10,7 +10,9 @@
         windows/publish/PickupLab-Windows-arm64.zip
 
     The version comes from windows/Directory.Build.props unless -Version is given (the release workflow
-    passes the tag, e.g. 0.2.0 for v0.2.0). Runs on Windows with the .NET 10 SDK; nothing is signed.
+    passes the tag, e.g. 0.2.0 for v0.2.0, or 0.3.2-preview.1 for a preview build's v0.3.2-preview.1).
+    A preview label shows in the app's sidebar; Windows' file version keeps only x.y.z.
+    Runs on Windows with the .NET 10 SDK; nothing is signed.
 
 .EXAMPLE
     pwsh windows/build/build-windows.ps1
@@ -37,7 +39,7 @@ if (-not $Version) {
     if (-not $Version) { throw 'No <Version> in windows/Directory.Build.props; pass -Version.' }
 }
 $Version = $Version.TrimStart('v')
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version '$Version' is not x.y.z." }
+if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Version '$Version' is not x.y.z or x.y.z-label." }
 Write-Host "Pickup Lab for Windows $Version"
 
 if (-not $SkipTests) {

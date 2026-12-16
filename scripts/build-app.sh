@@ -10,7 +10,8 @@
 #                                              ... same, with an App Store Connect API key
 #   NOTARIZE=0                                 skip notarization for a quick local build
 #
-# Optional: BUNDLE_ID, VERSION, BUILD_NUMBER, ICON (path to a 1024x1024 PNG).
+# Optional: BUNDLE_ID, VERSION, BUILD_NUMBER, ICON (path to a 1024x1024 PNG), DIST (output folder, default dist;
+# scripts/preview.sh uses dist/preview so it never replaces the copy in dist/ that may be running).
 #
 # Any of these can also go in scripts/local.env (git-ignored), e.g. SIGN_IDENTITY=..., so every
 # build is signed the same way without typing it. Values set on the command line win.
@@ -27,7 +28,8 @@ fi
 APP_NAME="Pickup Lab"
 EXEC="PickupLab"
 BUNDLE_ID="${BUNDLE_ID:-io.github.pickuplab.PickupLab}"
-VERSION="${VERSION:-$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)}"
+# The latest release tag; preview tags (v0.3.2-preview.1) are skipped.
+VERSION="${VERSION:-$(git describe --tags --abbrev=0 --exclude '*-*' 2>/dev/null | sed 's/^v//' || true)}"
 VERSION="${VERSION:-0.1.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
 ICON="${ICON:-Resources/AppIcon.png}"
@@ -39,7 +41,9 @@ BIN="$(swift build -c release --show-bin-path 2>/dev/null)/$EXEC"
 [[ -x "$BIN" ]] || BIN="$(find .build -path '*Release*' -name "$EXEC" -type f -perm -111 | head -1)"
 [[ -x "$BIN" ]] || { echo "Could not find built binary"; exit 1; }
 
-APP="dist/$APP_NAME.app"
+DIST="${DIST:-dist}"
+APP="$DIST/$APP_NAME.app"
+mkdir -p "$DIST"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$EXEC"
@@ -107,7 +111,7 @@ fi
 if [[ ${#NOTARY_AUTH[@]} -gt 0 && "${NOTARIZE:-1}" != 0 ]]; then
   [[ -n "${SIGN_IDENTITY:-}" ]] || { echo "Notarization needs SIGN_IDENTITY"; exit 1; }
   echo "==> Notarizing"
-  ZIP="dist/PickupLab-$VERSION.zip"
+  ZIP="$DIST/PickupLab-$VERSION.zip"
   ditto -c -k --keepParent "$APP" "$ZIP"
   xcrun notarytool submit "$ZIP" "${NOTARY_AUTH[@]}" --wait --timeout 30m
   xcrun stapler staple "$APP"

@@ -66,8 +66,17 @@ public sealed partial class AppViewModel : ObservableObject
     [RelayCommand] Task ExportBackup() => Backups.ExportBackup();
     [RelayCommand] Task ImportCaptureFiles() => Backups.ImportFiles();
 
-    public string AppVersion { get; } = "Version " +
-        (Assembly.GetEntryAssembly()?.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "dev");
+    /// "Version 0.3.2", or "Version 0.3.2-preview.1" for a preview build: the informational version keeps the
+    /// pre-release label, which the numeric assembly version drops. The SDK's "+commit" suffix is left off.
+    public string AppVersion { get; } = "Version " + EntryVersion();
+
+    static string EntryVersion()
+    {
+        var asm = Assembly.GetEntryAssembly();
+        var info = asm?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(info)) return info.Split('+')[0];
+        return asm?.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "dev";
+    }
 
     public AppViewModel(AppConfig config, IDialogService dialogs)
     {

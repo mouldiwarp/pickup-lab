@@ -3,6 +3,8 @@ name: Release (Windows)
 # Adds the Windows zips to the GitHub release made for a v* tag. The Mac release is still made by hand
 # (scripts/build-app.sh, then `gh release create`, see CLAUDE.md); this workflow waits for that release to exist
 # and uploads only PickupLab-Windows-x64.zip and PickupLab-Windows-arm64.zip. It never touches PickupLab.zip.
+# Preview tags (v0.3.2-preview.1, made by scripts/preview.sh) go the same way: their Windows zips are added to the
+# pre-release that the script creates, and the version shown in the app keeps the preview label.
 
 on:
   push:

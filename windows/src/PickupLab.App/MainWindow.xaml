@@ -5,7 +5,7 @@
         xmlns:views="clr-namespace:PickupLab.App.Views"
         xmlns:app="clr-namespace:PickupLab.App"
         xmlns:services="clr-namespace:PickupLab.App.Services"
-        Title="Pickup Lab" Width="1280" Height="820" MinWidth="900" MinHeight="560"
+        Title="Pickup Lab" Icon="/Assets/PickupLab.ico" Width="1280" Height="820" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource ObsidianBrush}">
     <Window.InputBindings>
@@ -37,11 +37,15 @@
         <!-- Sidebar -->
         <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
             <DockPanel>
-                <!-- App name -->
-                <StackPanel DockPanel.Dock="Top" Margin="16,16,16,10">
-                    <TextBlock Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
-                    <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
-                </StackPanel>
+                <!-- App logo and name, as on the Mac -->
+                <DockPanel DockPanel.Dock="Top" Margin="14,14,16,10">
+                    <Image DockPanel.Dock="Left" Source="/Assets/Logo.png" Width="38" Height="38" Margin="0,0,10,0"
+                           VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Pickup Lab logo" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                        <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
 
                 <!-- Status panel and settings -->
                 <Border DockPanel.Dock="Bottom" Margin="10" Padding="10" Background="{StaticResource PanelBrush}" CornerRadius="6">

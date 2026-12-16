@@ -13,6 +13,8 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <!-- Keep the packages' API docs (.xml) out of the published folder. -->
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <!-- PickupLab.exe's icon (Explorer, taskbar, Start). Made by scripts/make-windows-icon.sh. -->
+    <ApplicationIcon>Assets\PickupLab.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PickupLab.Core/PickupLab.Core.csproj" />
@@ -22,6 +24,11 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="ScottPlot" Version="5.1.59" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The window icon and the sidebar logo, made by scripts/make-windows-icon.sh from the Mac icon's drawing. -->
+    <Resource Include="Assets\PickupLab.ico" />
+    <Resource Include="Assets\Logo.png" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Help window's pages (built from docs/ by tools/HelpGen), in a Help folder next to PickupLab.exe,

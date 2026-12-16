@@ -73,6 +73,24 @@ gh release create v0.1.1 dist/PickupLab-0.1.1.zip dist/PickupLab.zip --title "Pi
 
 Attaching a copy named `PickupLab.zip` keeps the link `releases/latest/download/PickupLab.zip` working for every release.
 
+## Preview builds
+
+To let people try work before it's released, publish a preview from any branch:
+
+```sh
+scripts/preview.sh 0.3.2              # v0.3.2-preview.1, then .2, .3 … each time
+DRY_RUN=1 scripts/preview.sh 0.3.2    # build the Mac zip only, to check it first
+```
+
+The argument is the version the preview leads up to. The script builds the Mac app as `0.3.2-preview.N` into
+`dist/preview/` (signed and notarised as `scripts/local.env` says), tags the commit, pushes the tag and creates a
+GitHub **pre-release** with the Mac zip. The release workflow then adds the two Windows zips to it, about 10 minutes
+later. The notes are the changelog's `## Unreleased` section, under a short warning that it's a preview.
+
+A pre-release is never the latest release, so the website's Download button keeps giving the last real one. Both apps
+show the preview's version (for example `Version 0.3.2-preview.1`) in the sidebar, so testers can say which build they
+mean. Share the link the script prints. Remove an old preview with `gh release delete v0.3.2-preview.1 --cleanup-tag`.
+
 ## App icon
 
 The icon is drawn in code:
@@ -80,6 +98,7 @@ The icon is drawn in code:
 ```sh
 swift scripts/make-icon.swift                  # writes Resources/AppIcon.png (1024 px)
 swift scripts/make-icon.swift preview.png 256  # any size, for previews
+scripts/make-windows-icon.sh                   # the Windows app's PickupLab.ico and sidebar logo
 ```
 
 ## Live tests

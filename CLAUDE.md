@@ -52,6 +52,9 @@ Pushing the tag also starts `.github/workflows/release.yml`, which adds `PickupL
 `PickupLab-Windows-arm64.zip` to that release once it exists (it waits up to an hour). Keep `<Version>` in
 `windows/Directory.Build.props` in step with the release.
 Unreleased work goes under `## Unreleased` in CHANGELOG.md.
+Preview builds for partners (only when the user asks): `scripts/preview.sh x.y.z` publishes a GitHub pre-release
+`vx.y.z-preview.N` from the current commit (Mac zip from `dist/preview/`, Windows zips added by release.yml). It never
+changes `releases/latest`. See docs/building.md.
 
 ## Running it during development
 

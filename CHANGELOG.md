@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Windows:** the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
+  `PickupLab.exe`, its window and its taskbar button have the Pickup Lab icon instead of the generic one.
+- **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
+  version in full (for example `Version 0.3.2-preview.1`) in both apps.
+
 ## 0.3.1
 
 - **Find Similar** has a detail pane. Click a result, or use the arrow keys, to see the parts of its score, both frequency responses and both Tone DNA profiles, with **Open** and **Compare**. The selected result's ring is outlined. Rings show a percentage and are fainter for weaker matches. Screen readers read them as "n percent match".
