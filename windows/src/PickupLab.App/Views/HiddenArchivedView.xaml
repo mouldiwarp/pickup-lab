@@ -17,6 +17,11 @@
                     <Setter Property="Background" Value="#268E8E8E" />
                     <Setter Property="TextElement.Foreground" Value="{StaticResource SteelBrush}" />
                 </DataTrigger>
+                <!-- On the gold selection, a dark chip with white text (UAT HA-01). Last, so it wins. -->
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                    <Setter Property="Background" Value="#59000000" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource DataGridRowSelectedForegroundThemeBrush}" />
+                </DataTrigger>
             </Style.Triggers>
         </Style>
     </UserControl.Resources>

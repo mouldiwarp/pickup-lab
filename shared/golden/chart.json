@@ -425,6 +425,345 @@
       "lo" : 20
     }
   ],
+  "pointLabels" : [
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 100,
+          "y" : 100
+        }
+      ],
+      "name" : "alone",
+      "result" : [
+        {
+          "id" : "a",
+          "side" : "above",
+          "x" : 100,
+          "y" : 86.5
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 100,
+          "y" : 8
+        }
+      ],
+      "name" : "top edge",
+      "result" : [
+        {
+          "id" : "a",
+          "side" : "below",
+          "x" : 100,
+          "y" : 21.5
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 395,
+          "y" : 150
+        }
+      ],
+      "name" : "right edge",
+      "result" : [
+        {
+          "id" : "a",
+          "side" : "left",
+          "x" : 357.5,
+          "y" : 150
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 100,
+          "y" : 100
+        },
+        {
+          "height" : 12,
+          "id" : "b",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 100,
+          "y" : 90
+        }
+      ],
+      "name" : "stacked",
+      "result" : [
+        {
+          "id" : "a",
+          "side" : "below",
+          "x" : 100,
+          "y" : 113.5
+        },
+        {
+          "id" : "b",
+          "side" : "above",
+          "x" : 100,
+          "y" : 76.5
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 200,
+          "y" : 150
+        },
+        {
+          "height" : 12,
+          "id" : "b",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 206,
+          "y" : 146
+        },
+        {
+          "height" : 12,
+          "id" : "c",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 196,
+          "y" : 160
+        },
+        {
+          "height" : 12,
+          "id" : "d",
+          "radius" : 4.5,
+          "width" : 90,
+          "x" : 212,
+          "y" : 156
+        },
+        {
+          "height" : 12,
+          "id" : "e",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 200,
+          "y" : 136
+        },
+        {
+          "height" : 12,
+          "id" : "f",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 230,
+          "y" : 150
+        }
+      ],
+      "name" : "crowd",
+      "result" : [
+        {
+          "id" : "c",
+          "side" : "below",
+          "x" : 196,
+          "y" : 173.5
+        },
+        {
+          "id" : "e",
+          "side" : "above",
+          "x" : 200,
+          "y" : 122.5
+        },
+        {
+          "id" : "f",
+          "side" : "right",
+          "x" : 267.5,
+          "y" : 150
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        400,
+        300
+      ],
+      "first" : "f",
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 200,
+          "y" : 150
+        },
+        {
+          "height" : 12,
+          "id" : "b",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 206,
+          "y" : 146
+        },
+        {
+          "height" : 12,
+          "id" : "c",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 196,
+          "y" : 160
+        },
+        {
+          "height" : 12,
+          "id" : "d",
+          "radius" : 4.5,
+          "width" : 90,
+          "x" : 212,
+          "y" : 156
+        },
+        {
+          "height" : 12,
+          "id" : "e",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 200,
+          "y" : 136
+        },
+        {
+          "height" : 12,
+          "id" : "f",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 230,
+          "y" : 150
+        }
+      ],
+      "name" : "crowd, hovering f",
+      "result" : [
+        {
+          "id" : "f",
+          "side" : "right",
+          "x" : 267.5,
+          "y" : 150
+        },
+        {
+          "id" : "c",
+          "side" : "below",
+          "x" : 196,
+          "y" : 173.5
+        },
+        {
+          "id" : "e",
+          "side" : "above",
+          "x" : 200,
+          "y" : 122.5
+        }
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        20,
+        20
+      ],
+      "first" : null,
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 10,
+          "y" : 10
+        }
+      ],
+      "name" : "no room",
+      "result" : [
+
+      ]
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        20,
+        20
+      ],
+      "first" : "a",
+      "items" : [
+        {
+          "height" : 12,
+          "id" : "a",
+          "radius" : 4.5,
+          "width" : 60,
+          "x" : 10,
+          "y" : 10
+        }
+      ],
+      "name" : "no room, hovered",
+      "result" : [
+        {
+          "id" : "a",
+          "side" : "above",
+          "x" : 10,
+          "y" : -3.5
+        }
+      ]
+    }
+  ],
   "select" : [
     {
       "from" : 0.20000000000000001,

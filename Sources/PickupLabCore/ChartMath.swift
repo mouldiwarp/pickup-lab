@@ -141,3 +141,70 @@ public enum ScoreRingStyle {
     /// What screen readers say for a ring.
     public static func spoken(_ score: Int) -> String { "\(score) percent match" }
 }
+
+/// Where the Tone Map puts its point names (UAT IN-04). Each name goes above its point if there's room, else below,
+/// right or left. A name never covers another point or another name and stays inside the plot. Names that can't be
+/// placed are left out; the point's name still shows on hover. Screen units, origin top left, y down. The Windows
+/// port is `PointLabels` in ChartMath.cs; both are pinned by `shared/golden/chart.json`.
+public enum PointLabels {
+    /// A point to label: its centre, the radius of its marker and the size of its name.
+    public struct Item: Sendable, Equatable {
+        public var id: String, x: Double, y: Double, radius: Double, width: Double, height: Double
+        public init(id: String, x: Double, y: Double, radius: Double, width: Double, height: Double) {
+            self.id = id; self.x = x; self.y = y; self.radius = radius; self.width = width; self.height = height
+        }
+    }
+
+    public enum Side: String, Sendable, CaseIterable { case above, below, right, left }
+
+    /// A placed name: the centre of its text.
+    public struct Placed: Sendable, Equatable {
+        public var id: String, side: Side, x: Double, y: Double
+    }
+
+    /// Space between a marker and its name.
+    public static let gap = 3.0
+
+    /// Places names in order, with `first` (the hovered point) placed before the rest. `first` always gets a name,
+    /// above its point if nothing fits. `bounds` is the plot area: (left, top, right, bottom).
+    public static func place(_ items: [Item], bounds: (left: Double, top: Double, right: Double, bottom: Double),
+                             first: String? = nil) -> [Placed] {
+        typealias Box = (l: Double, t: Double, r: Double, b: Double)
+        func overlaps(_ a: Box, _ b: Box) -> Bool { a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b }
+        let markers: [(id: String, box: Box)] = items.map {
+            let s = $0.radius + 1
+            return ($0.id, (l: $0.x - s, t: $0.y - s, r: $0.x + s, b: $0.y + s))
+        }
+        let ordered = items.filter { $0.id == first } + items.filter { $0.id != first }
+        var placed: [Box] = [], out: [Placed] = []
+        for p in ordered {
+            var chosen: (Side, Double, Double)?
+            for side in Side.allCases {
+                let (cx, cy) = centre(p, side)
+                let box: Box = (l: cx - p.width / 2, t: cy - p.height / 2, r: cx + p.width / 2, b: cy + p.height / 2)
+                guard box.l >= bounds.left, box.r <= bounds.right, box.t >= bounds.top, box.b <= bounds.bottom else { continue }
+                if placed.contains(where: { overlaps($0, box) }) { continue }
+                if markers.contains(where: { $0.id != p.id && overlaps($0.box, box) }) { continue }
+                chosen = (side, cx, cy)
+                break
+            }
+            if chosen == nil, p.id == first {
+                let (cx, cy) = centre(p, .above)
+                chosen = (.above, cx, cy)
+            }
+            guard let (side, cx, cy) = chosen else { continue }
+            placed.append((l: cx - p.width / 2, t: cy - p.height / 2, r: cx + p.width / 2, b: cy + p.height / 2))
+            out.append(Placed(id: p.id, side: side, x: cx, y: cy))
+        }
+        return out
+    }
+
+    static func centre(_ p: Item, _ side: Side) -> (Double, Double) {
+        switch side {
+        case .above: (p.x, p.y - p.radius - gap - p.height / 2)
+        case .below: (p.x, p.y + p.radius + gap + p.height / 2)
+        case .right: (p.x + p.radius + gap + p.width / 2, p.y)
+        case .left: (p.x - p.radius - gap - p.width / 2, p.y)
+        }
+    }
+}

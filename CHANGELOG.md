@@ -4,6 +4,14 @@
 
 - **Windows:** the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
   `PickupLab.exe`, its window and its taskbar button have the Pickup Lab icon instead of the generic one.
+- **Windows:** selected rows in Bulk Edit, Hidden & Archived, Device Files and Sync Log are now easy to read. They
+  are highlighted in gold with white text, including the greyed measured values and status labels. Before, the
+  text was white on a pale blue.
+- **Tone Map names:** each pickup's name now sits above, below, beside or to the left of its point, wherever it
+  fits without covering another point or name, and never past the edge of the chart. Far more names show where
+  points are crowded. A name with no room is left off; hover over its point to see it.
+- **Windows:** the main window now fits on the screen when it opens on a small screen or with large display
+  scaling (150% and up). Before, its title bar could start above the top of the screen.
 - **Pickup page chart:** now runs from 100 Hz to 20 kHz, and a new **dB range** menu under it chooses the level
   range: **−15 to +25 dB** (the new standard view, suggested by the Tonefinder's makers) or **Fit library** (the
   range used before, covering all your captures, so the whole treble roll-off shows). The choice is remembered, and

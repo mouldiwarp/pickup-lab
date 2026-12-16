@@ -49,6 +49,23 @@ public class ChartGoldenTests
     }
 
     [Fact]
+    public void PointLabelPlacement()
+    {
+        foreach (var c in G["pointLabels"]!.AsArray())
+        {
+            var b = c!["bounds"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
+            var items = c["items"]!.AsArray().Select(i => new PointLabels.Item(i!["id"]!.GetValue<string>(),
+                i["x"]!.GetValue<double>(), i["y"]!.GetValue<double>(), i["radius"]!.GetValue<double>(),
+                i["width"]!.GetValue<double>(), i["height"]!.GetValue<double>())).ToList();
+            var got = PointLabels.Place(items, (b[0], b[1], b[2], b[3]), c["first"]?.GetValue<string>());
+            var arr = new JsonArray();
+            foreach (var p in got)
+                arr.Add(new JsonObject { ["id"] = p.Id, ["side"] = p.Side.ToString().ToLowerInvariant(), ["x"] = p.X, ["y"] = p.Y });
+            Shared.AssertJsonEqual(c["result"], arr, c["name"]!.GetValue<string>());
+        }
+    }
+
+    [Fact]
     public void Pan()
     {
         foreach (var z in G["pan"]!.AsArray())

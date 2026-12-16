@@ -9,21 +9,21 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
                         ToolTip="{x:Static app:Tips.BulkEditMeasuredCell}">
                 <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
-                <TextBlock Text="{Binding Resistance}" Style="{StaticResource Secondary}" />
+                <TextBlock Text="{Binding Resistance}" Style="{StaticResource TableSecondary}" />
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="MeasuredInductance">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
                         ToolTip="{x:Static app:Tips.BulkEditMeasuredCell}">
                 <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
-                <TextBlock Text="{Binding Inductance}" Style="{StaticResource Secondary}" />
+                <TextBlock Text="{Binding Inductance}" Style="{StaticResource TableSecondary}" />
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="MeasuredPeak">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
                         ToolTip="{x:Static app:Tips.BulkEditMeasuredCell}">
                 <TextBlock Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="9" Opacity="0.5" Margin="0,0,4,0" />
-                <TextBlock Text="{Binding LoadedPeak}" Style="{StaticResource Secondary}" />
+                <TextBlock Text="{Binding LoadedPeak}" Style="{StaticResource TableSecondary}" />
             </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
@@ -135,8 +135,7 @@
                                         CellTemplate="{StaticResource MeasuredPeak}" />
                 <DataGridTextColumn Header="Captured" SortMemberPath="captured" Binding="{Binding Captured, Mode=OneWay}" Width="95" IsReadOnly="True">
                     <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource SteelBrush}" />
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource TableSecondary}">
                             <Setter Property="VerticalAlignment" Value="Center" />
                         </Style>
                     </DataGridTextColumn.ElementStyle>

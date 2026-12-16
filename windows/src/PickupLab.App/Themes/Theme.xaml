@@ -27,6 +27,12 @@
     <SolidColorBrush x:Key="SidebarBrush" Color="#E6161616" />
     <SolidColorBrush x:Key="PanelBrush" Color="#991E1E1E" />
 
+    <!-- Selected table rows (Bulk Edit, Hidden & Archived, Device Files, Sync Log). Fluent's default is a pale accent
+         under white text, which was hard to read (UAT HA-01). These keys replace only its brushes, not the row style,
+         which keeps the Fluent theme. Gold at 45% over the dark panels, with white text: about 7:1 contrast. -->
+    <SolidColorBrush x:Key="DataGridRowSelectedBackgroundThemeBrush" Color="#73C5A059" />
+    <SolidColorBrush x:Key="DataGridRowSelectedForegroundThemeBrush" Color="#FFFFFF" />
+
     <!-- Series colours for charts (dark UI). -->
     <SolidColorBrush x:Key="Series0Brush" Color="#C5A059" />
     <SolidColorBrush x:Key="Series1Brush" Color="#4FB3BF" />
@@ -56,6 +62,15 @@
     </Style>
     <Style x:Key="Secondary" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{StaticResource SteelBrush}" />
+    </Style>
+    <!-- Secondary text in a table cell: grey, but white while its row is selected, so it stays readable on the
+         gold selection (UAT HA-01). -->
+    <Style x:Key="TableSecondary" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource DataGridRowSelectedForegroundThemeBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />

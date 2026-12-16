@@ -92,14 +92,15 @@ public sealed class ScatterChart : ContentControl
         }
 
         // Domain from the data, not including zero, with a little room for labels.
+        AxisLimits? lim = null;
         if (pts.Count > 0)
         {
             double x0 = pts.Min(p => Tx(p.X)), x1 = pts.Max(p => Tx(p.X));
             double y0 = pts.Min(p => Ty(p.Y)), y1 = pts.Max(p => Ty(p.Y));
             double dx = x1 > x0 ? (x1 - x0) * 0.08 : Math.Max(Math.Abs(x0) * 0.1, 0.1);
             double dy = y1 > y0 ? (y1 - y0) * 0.1 : Math.Max(Math.Abs(y0) * 0.1, 0.1);
-            plot.Axes.SetLimits(x0 - dx, x1 + dx, y0 - dy, y1 + dy * 1.6);
-            AddLabels(plot, pts, new AxisLimits(x0 - dx, x1 + dx, y0 - dy, y1 + dy * 1.6), steel);
+            lim = new AxisLimits(x0 - dx, x1 + dx, y0 - dy, y1 + dy * 1.6);
+            plot.Axes.SetLimits(lim.Value);
         }
         plot.Axes.Bottom.TickGenerator = XLog ? LogTicks() : new ScottPlot.TickGenerators.NumericAutomatic();
         plot.Axes.Left.TickGenerator = YLog ? LogTicks() : new ScottPlot.TickGenerators.NumericAutomatic();
@@ -116,41 +117,46 @@ public sealed class ScatterChart : ContentControl
             plot.Legend.OutlineColor = steel.WithAlpha(0.4);
         }
         else plot.HideLegend();
+        if (lim is { } l) AddLabels(plot, pts, l, steel);
         Render();
     }
 
-    /// Names above the points, leaving out any that would overlap one already placed, so close points don't
-    /// turn into an unreadable smear (UAT IN-04). The hovered point's name always shows, and it goes first.
+    /// Point names, placed by PointLabels (shared with the Mac): above, below, right or left of each point, never over
+    /// another point or name, inside the plot; names with no room are left out (UAT IN-04). The hovered point's name
+    /// always shows. Positions need the data area, so the plot is laid out at the current size first.
     void AddLabels(Plot plot, List<ScatterPoint> pts, AxisLimits lim, Color colour)
     {
         if (ActualWidth < 4 || ActualHeight < 4) return;
-        // Data area in WPF units: from the last render's margins if there is one, else a fair guess.
-        double left = 60, top = 10, right = 15, bottom = 50;
-        if (_plot.RenderManager.LastRender is { } last && last.FigureRect.Width > 0)
+        var dpi = VisualTreeHelper.GetDpi(this);
+        plot.ScaleFactor = (float)dpi.DpiScaleX;
+        plot.RenderInMemory((int)Math.Ceiling(ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(ActualHeight * dpi.DpiScaleY));
+        var last = plot.RenderManager.LastRender;
+        if (last.DataRect.Width <= 0) return;
+        var data = last.DataRect; // unscaled units, the same as WPF's
+        var typeface = new System.Windows.Media.Typeface(ScottPlot.Fonts.Default);
+        var items = pts.Select(p =>
         {
-            var figW = last.FigureRect.Width / _plot.ScaleFactor;
-            var figH = last.FigureRect.Height / _plot.ScaleFactor;
-            left = last.DataRect.Left; top = last.DataRect.Top;
-            right = figW - last.DataRect.Right; bottom = figH - last.DataRect.Bottom;
-        }
-        double w = Math.Max(ActualWidth - left - right, 1), h = Math.Max(ActualHeight - top - bottom, 1);
-        var placed = new List<Rect>();
-        foreach (var p in pts.OrderBy(p => p.Id == _hovered ? 0 : 1))
+            var text = new System.Windows.Media.FormattedText(p.Name, System.Globalization.CultureInfo.CurrentUICulture,
+                FlowDirection.LeftToRight, typeface, LabelFontSize, System.Windows.Media.Brushes.White, dpi.PixelsPerDip);
+            return new PointLabels.Item(p.Id,
+                data.Left + (Tx(p.X) - lim.Left) / (lim.Right - lim.Left) * data.Width,
+                data.Bottom - (Ty(p.Y) - lim.Bottom) / (lim.Top - lim.Bottom) * data.Height,
+                (p.Id == _hovered ? 14 : 9) / 2.0, text.WidthIncludingTrailingWhitespace + 2, text.Height);
+        }).ToList();
+        foreach (var l in PointLabels.Place(items, (data.Left, data.Top, data.Right, data.Bottom), _hovered))
         {
-            var size = p.Id == _hovered ? 14 : 9;
-            var px = left + (Tx(p.X) - lim.Left) / (lim.Right - lim.Left) * w;
-            var py = top + h - (Ty(p.Y) - lim.Bottom) / (lim.Top - lim.Bottom) * h;
-            var tw = p.Name.Length * 5.6 + 4; // 9 pt text, a little generous
-            var box = new Rect(px - tw / 2, py - size / 2.0 - 3 - 13, tw, 13);
-            if (p.Id != _hovered && placed.Any(r => r.IntersectsWith(box))) continue;
-            placed.Add(box);
-            var label = plot.Add.Text(p.Name, Tx(p.X), Ty(p.Y));
-            label.LabelFontSize = 9;
+            var name = pts.First(p => p.Id == l.Id).Name;
+            // Back from screen to plot coordinates, centred there.
+            var x = lim.Left + (l.X - data.Left) / data.Width * (lim.Right - lim.Left);
+            var y = lim.Bottom + (data.Bottom - l.Y) / data.Height * (lim.Top - lim.Bottom);
+            var label = plot.Add.Text(name, x, y);
+            label.LabelFontSize = LabelFontSize;
             label.LabelFontColor = colour;
-            label.LabelAlignment = Alignment.LowerCenter;
-            label.LabelOffsetY = -(size / 2 + 3);
+            label.LabelAlignment = Alignment.MiddleCenter;
         }
     }
+
+    const float LabelFontSize = 9;
 
     /// Ticks for a log10 axis: 1, 2, 5 steps labelled in real units (Hz values read as 2k, 5k...).
     static ScottPlot.TickGenerators.NumericManual LogTicks()

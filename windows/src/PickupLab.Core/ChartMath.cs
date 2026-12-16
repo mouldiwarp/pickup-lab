@@ -148,3 +148,67 @@ public static class ScoreRingStyle
     /// What screen readers say for a ring.
     public static string Spoken(int score) => $"{score.ToString(System.Globalization.CultureInfo.InvariantCulture)} percent match";
 }
+
+/// Where the Tone Map puts its point names (UAT IN-04): C# counterpart of `PointLabels` in ChartMath.swift, pinned
+/// by shared/golden/chart.json. Each name goes above its point if there's room, else below, right or left. A name
+/// never covers another point or another name and stays inside the plot. Names that can't be placed are left out;
+/// the point's name still shows on hover. Screen units, origin top left, y down.
+public static class PointLabels
+{
+    /// A point to label: its centre, the radius of its marker and the size of its name.
+    public sealed record Item(string Id, double X, double Y, double Radius, double Width, double Height);
+
+    public enum Side { Above, Below, Right, Left }
+
+    /// A placed name: the centre of its text.
+    public sealed record Placed(string Id, Side Side, double X, double Y);
+
+    /// Space between a marker and its name.
+    public const double Gap = 3;
+
+    readonly record struct Box(double L, double T, double R, double B)
+    {
+        public bool Overlaps(Box o) => L < o.R && o.L < R && T < o.B && o.T < B;
+    }
+
+    /// Places names in order, with `first` (the hovered point) placed before the rest. `first` always gets a name,
+    /// above its point if nothing fits. `bounds` is the plot area.
+    public static List<Placed> Place(IReadOnlyList<Item> items, (double Left, double Top, double Right, double Bottom) bounds, string? first = null)
+    {
+        var markers = items.Select(p => (p.Id, Box: new Box(p.X - p.Radius - 1, p.Y - p.Radius - 1, p.X + p.Radius + 1, p.Y + p.Radius + 1))).ToList();
+        var ordered = items.Where(p => p.Id == first).Concat(items.Where(p => p.Id != first));
+        var placed = new List<Box>();
+        var output = new List<Placed>();
+        foreach (var p in ordered)
+        {
+            (Side Side, double X, double Y)? chosen = null;
+            foreach (var side in new[] { Side.Above, Side.Below, Side.Right, Side.Left })
+            {
+                var (cx, cy) = Centre(p, side);
+                var box = new Box(cx - p.Width / 2, cy - p.Height / 2, cx + p.Width / 2, cy + p.Height / 2);
+                if (box.L < bounds.Left || box.R > bounds.Right || box.T < bounds.Top || box.B > bounds.Bottom) continue;
+                if (placed.Any(b => b.Overlaps(box))) continue;
+                if (markers.Any(m => m.Id != p.Id && m.Box.Overlaps(box))) continue;
+                chosen = (side, cx, cy);
+                break;
+            }
+            if (chosen is null && p.Id == first)
+            {
+                var (cx, cy) = Centre(p, Side.Above);
+                chosen = (Side.Above, cx, cy);
+            }
+            if (chosen is not { } c) continue;
+            placed.Add(new Box(c.X - p.Width / 2, c.Y - p.Height / 2, c.X + p.Width / 2, c.Y + p.Height / 2));
+            output.Add(new Placed(p.Id, c.Side, c.X, c.Y));
+        }
+        return output;
+    }
+
+    static (double X, double Y) Centre(Item p, Side side) => side switch
+    {
+        Side.Above => (p.X, p.Y - p.Radius - Gap - p.Height / 2),
+        Side.Below => (p.X, p.Y + p.Radius + Gap + p.Height / 2),
+        Side.Right => (p.X + p.Radius + Gap + p.Width / 2, p.Y),
+        _ => (p.X - p.Radius - Gap - p.Width / 2, p.Y),
+    };
+}

@@ -224,11 +224,10 @@ struct ToneMapView: View {
             .chartYScale(type: [.loadedResonantHz, .selfResonantHz, .inductanceResonanceHz].contains(yKey) ? .log : .linear)
             .chartOverlay { proxy in
                 GeometryReader { geo in
-                    // Names above the points, leaving out any that would overlap one already placed; the hovered
-                    // point goes first so its name always shows (UAT IN-04).
+                    // Point names placed by PointLabels (shared with Windows): above, below, right or left of each
+                    // point, never over another point or name; the hovered point's name always shows (UAT IN-04).
                     if let frame = proxy.plotFrame {
-                        let o = geo[frame].origin
-                        ForEach(labelPlacements(pts, proxy, origin: o), id: \.id) { l in
+                        ForEach(labelPlacements(pts, proxy, plot: geo[frame]), id: \.id) { l in
                             Text(l.name).font(.system(size: 9)).foregroundStyle(l.id == hovered ? .primary : .secondary)
                                 .fixedSize().position(l.center).allowsHitTesting(false)
                         }
@@ -252,18 +251,20 @@ struct ToneMapView: View {
 
     struct LabelPlacement { var id: String; var name: String; var center: CGPoint }
 
-    func labelPlacements(_ pts: [Pt], _ proxy: ChartProxy, origin o: CGPoint) -> [LabelPlacement] {
-        var placed: [CGRect] = [], out: [LabelPlacement] = []
-        for p in pts.sorted(by: { a, _ in a.id == hovered }) {
-            guard let pos = proxy.position(for: (x: p.x, y: p.y)) else { continue }
-            let w = CGFloat(p.name.count) * 5.2 + 4, h: CGFloat = 12
-            let center = CGPoint(x: pos.x + o.x, y: pos.y + o.y - 13)
-            let r = CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h)
-            if p.id != hovered && placed.contains(where: { $0.intersects(r) }) { continue }
-            placed.append(r)
-            out.append(LabelPlacement(id: p.id, name: p.name, center: center))
+    func labelPlacements(_ pts: [Pt], _ proxy: ChartProxy, plot: CGRect) -> [LabelPlacement] {
+        let font = NSFont.systemFont(ofSize: 9)
+        var names: [String: String] = [:]
+        let items: [PointLabels.Item] = pts.compactMap { p in
+            guard let pos = proxy.position(for: (x: p.x, y: p.y)) else { return nil }
+            names[p.id] = p.name
+            let size = (p.name as NSString).size(withAttributes: [.font: font])
+            // symbolSize is the marker's area in points²: 80 is about 9 pt across, 160 (hovered) about 13.
+            let radius = (hovered == p.id ? 160.0 : 80.0).squareRoot() / 2
+            return .init(id: p.id, x: pos.x + plot.minX, y: pos.y + plot.minY, radius: radius,
+                         width: size.width + 2, height: size.height)
         }
-        return out
+        return PointLabels.place(items, bounds: (plot.minX, plot.minY, plot.maxX, plot.maxY), first: hovered)
+            .map { LabelPlacement(id: $0.id, name: names[$0.id] ?? "", center: CGPoint(x: $0.x, y: $0.y)) }
     }
 
     func dist(_ proxy: ChartProxy, _ p: Pt, _ loc: CGPoint, _ o: CGPoint) -> CGFloat {

@@ -7,7 +7,24 @@ namespace PickupLab.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        FitToWorkArea();
+    }
+
+    /// The 1280 × 820 design size doesn't fit small screens or large display scaling (at 1920 × 1080 and 150 % the
+    /// title bar was off the top of the screen). Shrink the window, and its minimum size, to the work area;
+    /// CenterScreen then keeps it all on screen.
+    void FitToWorkArea()
+    {
+        var area = SystemParameters.WorkArea;
+        if (area.Width <= 0 || area.Height <= 0) return;
+        MinWidth = Math.Min(MinWidth, area.Width);
+        MinHeight = Math.Min(MinHeight, area.Height);
+        Width = Math.Min(Width, area.Width);
+        Height = Math.Min(Height, area.Height);
+    }
 
     /// The sidebar's Help button opens its menu on a normal click, above the button.
     /// Clicking Library in the sidebar always shows the library itself, not a pickup left open there. Done before

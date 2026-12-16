@@ -375,6 +375,25 @@ import Testing
         ] as [String: Any])
     }
 
+    /// Tone Map name placement cases (PointLabels): free space, plot edges, close points, a crowd, hover.
+    var pointLabelCases: [(name: String, bounds: (Double, Double, Double, Double), first: String?, items: [PointLabels.Item])] {
+        func it(_ id: String, _ x: Double, _ y: Double, w: Double = 60) -> PointLabels.Item {
+            .init(id: id, x: x, y: y, radius: 4.5, width: w, height: 12)
+        }
+        let plot = (0.0, 0.0, 400.0, 300.0)
+        let crowd = [it("a", 200, 150), it("b", 206, 146), it("c", 196, 160), it("d", 212, 156, w: 90), it("e", 200, 136), it("f", 230, 150)]
+        return [
+            ("alone", plot, nil, [it("a", 100, 100)]),
+            ("top edge", plot, nil, [it("a", 100, 8)]),
+            ("right edge", plot, nil, [it("a", 395, 150)]),
+            ("stacked", plot, nil, [it("a", 100, 100), it("b", 100, 90)]),
+            ("crowd", plot, nil, crowd),
+            ("crowd, hovering f", plot, "f", crowd),
+            ("no room", (0, 0, 20, 20), nil, [it("a", 10, 10)]),
+            ("no room, hovered", (0, 0, 20, 20), "a", [it("a", 10, 10)]),
+        ]
+    }
+
     /// Chart zoom, pan, peak labels and zoomed level ranges (ChartMath).
     @Test func chart() throws {
         let b = try build()
@@ -410,6 +429,14 @@ import Testing
             "labelSpan": [0.0, 120, 260, 660, 1200].map { ["width": $0, "result": ChartMath.labelSpan(width: $0)] },
             "fixedTickStep": [(-15.0, 25.0), (-48, 12), (-72, 24), (-30, 20), (-24, 24), (-20, 40), (-60, 25)].map {
                 ["lower": $0.0, "upper": $0.1, "result": ChartMath.fixedTickStep($0.0...$0.1)]
+            },
+            "pointLabels": pointLabelCases.map { c in
+                [
+                    "name": c.name, "bounds": [c.bounds.0, c.bounds.1, c.bounds.2, c.bounds.3], "first": c.first as Any,
+                    "items": c.items.map { ["id": $0.id, "x": $0.x, "y": $0.y, "radius": $0.radius, "width": $0.width, "height": $0.height] },
+                    "result": PointLabels.place(c.items, bounds: c.bounds, first: c.first)
+                        .map { ["id": $0.id, "side": $0.side.rawValue, "x": $0.x, "y": $0.y] },
+                ] as [String: Any]
             },
         ] as [String: Any])
     }
