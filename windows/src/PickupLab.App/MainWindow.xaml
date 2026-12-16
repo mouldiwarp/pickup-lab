@@ -117,6 +117,7 @@
 
                 <!-- Sections -->
                 <ListBox ItemsSource="{Binding SidebarItems}" SelectedItem="{Binding SelectedSidebarItem}"
+                         PreviewMouseLeftButtonDown="Sidebar_PreviewMouseLeftButtonDown"
                          Background="Transparent" BorderThickness="0" Margin="6,0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemContainerStyle>

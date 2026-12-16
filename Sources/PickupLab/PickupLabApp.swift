@@ -31,7 +31,7 @@ struct PickupLabApp: App {
             }
             CommandMenu("Go") {
                 ForEach(Array(Section.allCases.enumerated()), id: \.element) { i, s in
-                    Button(s.title) { model.section = s }
+                    Button(s.title) { model.goTo(s) }
                         .keyboardShortcut(KeyEquivalent(Character("\(min(i + 1, 9))")), modifiers: .command)
                 }
             }
@@ -74,13 +74,19 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
-            List(selection: $model.section) {
+            // Choosing Library in the sidebar always shows the library, not the pickup left open there.
+            List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.goTo(s) } })) {
                 SwiftUI.Section("Pickups") {
                     ForEach([Section.library, .bulkEdit, .compare, .reports, .hidden]) { s in
                         // .tag must be the outermost modifier or List selection ignores the row.
                         Label(s.title, systemImage: s.icon)
                             .badge(s == .compare ? model.compareIds.count : s == .reports ? model.reportIds.count
                                    : s == .hidden ? model.library.allViews.count - model.library.views.count : 0)
+                            // Clicking Library while it's already selected doesn't change the selection, so the
+                            // row catches the click itself. Only that row: on the others the gesture would
+                            // swallow the click and stop them being selected.
+                            .simultaneousGesture(TapGesture().onEnded { model.goTo(.library) },
+                                                 including: s == .library ? .all : .subviews)
                             .tag(s)
                     }
                 }

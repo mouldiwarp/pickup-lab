@@ -548,6 +548,12 @@ final class AppModel {
         return HelpTopics.byKey[s.rawValue]
     }
 
+    /// The sidebar and the Go menu: Library always shows the library itself, not a pickup left open there.
+    func goTo(_ s: Section) {
+        if s == .library { selectedPickup = nil }
+        section = s
+    }
+
     func open(_ pickupId: String) {
         section = .library
         selectedPickup = pickupId

@@ -57,6 +57,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | App update check | ✅ | — |
 | Chart zoom (drag a band, pinch / wheel) and Shift-drag pan, fitted dB range while zoomed | ✅ | ✅ |
 | Chart navigation extras (differ on purpose): Mac ⌘-scroll zoom, sideways swipe and middle-drag move along; Windows middle-drag moves in any direction (up/down fixes the dB range until reset) | ✅ | ✅ built, to check on a PC |
+| Sidebar Library (and Mac Go → Library) always returns to the library from an open pickup | ✅ | ✅ built, to check on a PC |
 | Peak labels on response charts (screen and PDF), charts to 20 kHz | ✅ | ✅ |
 | Sync progress (time, checked, new) and Cancel; Settings / address change cancels | ✅ | ✅ |
 | Help window (bundled docs, search) | ✅ | ✅ |

@@ -10,6 +10,18 @@ public partial class MainWindow : Window
     public MainWindow() => InitializeComponent();
 
     /// The sidebar's Help button opens its menu on a normal click, above the button.
+    /// Clicking Library in the sidebar always shows the library itself, not a pickup left open there. Done before
+    /// the click selects the row, so there's no flash of the old pickup, and it works when Library is already selected
+    /// (which doesn't change the selection).
+    void Sidebar_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var d = e.OriginalSource as DependencyObject;
+        while (d is not null and not System.Windows.Controls.ListBoxItem)
+            d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+        if (DataContext is AppViewModel vm && (d as FrameworkElement)?.DataContext is SidebarItem { Section: AppSection.Library })
+            vm.SelectedPickupId = null;
+    }
+
     void HelpMenu_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { ContextMenu: { } menu } button) return;

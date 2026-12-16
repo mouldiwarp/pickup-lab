@@ -12,6 +12,8 @@
   chart in any direction, including up and down the dB scale. On the Mac, swipe sideways with two fingers over a
   zoomed chart to move it along, hold ⌘ and scroll to zoom, or drag with the middle button of a three-button mouse.
   Shift-drag still works in both.
+- **Library in the sidebar** now always goes back to the library, including from an open pickup (before, it
+  stayed on the pickup, and on Windows clicking it again did nothing). Suggested by the Tonefinder's makers.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

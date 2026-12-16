@@ -69,7 +69,8 @@ When two pickups look like the same physical pickup (for example `G_PAF` and `PA
 
 ## Pickup details
 
-Click a library card to open a pickup. The page shows:
+Click a library card to open a pickup. To go back, click **Library** in the sidebar or the back arrow beside the
+pickup's name. Choosing **Library** in the sidebar (or **Go → Library**, ⌘1, on the Mac) always shows the library itself. The page shows:
 
 - **Frequency response:** unloaded and loaded curves, plus the in-guitar curve if there is one. The chart runs from 100 Hz to 20 kHz (below 100 Hz every pickup is flat). The **dB range** menu under it sets the level range, the same for every pickup so you can compare them by eye:
   - **−15 to +25 dB** (the standard view): the resonant peak at a good size. Curves that fall below −15 dB in the top octaves run along the bottom edge.
