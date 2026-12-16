@@ -35,6 +35,7 @@
 <li><a href="#pickup-details">Pickup details</a></li>
 <li><a href="#bulk-edit">Bulk Edit</a></li>
 <li><a href="#compare">Compare</a></li>
+<li><a href="#quality-control">Quality Control</a></li>
 <li><a href="#reports">Reports</a></li>
 <li><a href="#hide-archive-and-delete">Hide, archive and delete</a></li>
 <li><a href="#explore-tools">Explore tools</a></li>
@@ -194,6 +195,24 @@ line of ratings; Pickup Lab remembers this for every pickup. See <a href="#tone-
 <li><strong>Measurements:</strong> a side-by-side table. Column headings use each pickup's chart colour. In each row the highest value has ↑ and the lowest ↓.</li>
 </ul>
 <p>Remove a pickup with the ✕ on its chip, or press <strong>Clear</strong>.</p>
+<h2 id="quality-control">Quality Control</h2>
+<p>For pickup makers: check a pickup you have wound against a <strong>reference</strong> pickup (your approved master, or the first
+good unit of a model), measurement by measurement.</p>
+<ul>
+<li><strong>Reference</strong> and <strong>Check:</strong> choose the two pickups. The ⇄ button swaps them. Both choices are remembered.</li>
+<li><strong>Result:</strong> <strong>Pass</strong> when every checked measurement is within its tolerance, <strong>Fail</strong> when any is outside it, and
+<strong>Incomplete</strong> when a checked measurement is missing from either capture.</li>
+<li><strong>Table:</strong> for each measurement, the reference value, the measured value, the deviation (as an amount and as a
+percentage of the reference), the tolerance and the result.</li>
+<li><strong>Tolerance (±):</strong> tick a measurement to check it, then set how far it may be from the reference, as a percentage
+or as an amount in the measurement's own unit (resistance in kΩ). Unticked measurements are shown for
+information only. <strong>Reset tolerances</strong> goes back to Pickup Lab's starting values.</li>
+</ul>
+<p>Pickup Lab compares like with like: bench captures with bench captures, and in-guitar captures with in-guitar
+captures. If one pickup only has a bench capture and the other only an in-guitar one, the page warns you, because
+the guitar's load moves the resonance and its height.</p>
+<p>This is a first version. The starting tolerances (mostly ±5 % or ±10 %) are only a starting point, so set them to
+suit your own production. Tolerances are kept on this computer, not in the data folder.</p>
 <h2 id="reports">Reports</h2>
 <p><img src="images/reports.png" alt="Reports" /></p>
 <p>Make a PDF for 1 to 3 pickups, for example to ship with a build.</p>

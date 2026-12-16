@@ -15,6 +15,11 @@ public sealed class UiState
     [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
     /// Pickup page Tone DNA section open (pickup.toneDnaExpanded on the Mac).
     [JsonPropertyName("pickupToneDnaExpanded")] public bool PickupToneDnaExpanded { get; set; } = true;
+    /// Quality Control reference and checked pickup ids (qc.reference / qc.unit on the Mac).
+    [JsonPropertyName("qcReference")] public string QcReference { get; set; } = "";
+    [JsonPropertyName("qcUnit")] public string QcUnit { get; set; } = "";
+    /// Quality Control tolerances (qc.tolerances on the Mac). Null = Pickup Lab's starting values.
+    [JsonPropertyName("qcTolerances")] public List<QcToleranceState>? QcTolerances { get; set; }
     /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
     [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
     [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";
@@ -72,4 +77,12 @@ public static class ResponseScale
     /// Library.StandardResponseRange, or one range covering every capture in the library.
     public static (double Lower, double Upper) Range(string? choice, PickupLab.Core.Library library) =>
         choice == Library ? library.ResponseRange : PickupLab.Core.Library.StandardResponseRange;
+}
+
+/// One saved Quality Control tolerance: metric id ("inductanceH"), "percent" or "absolute", and the ± value.
+public sealed class QcToleranceState
+{
+    [JsonPropertyName("metric")] public string Metric { get; set; } = "";
+    [JsonPropertyName("kind")] public QcToleranceKind Kind { get; set; }
+    [JsonPropertyName("value")] public double Value { get; set; }
 }

@@ -1,0 +1,3413 @@
+{
+  "defaults" : [
+    {
+      "kind" : "percent",
+      "metric" : "resistance20C",
+      "value" : 5
+    },
+    {
+      "kind" : "percent",
+      "metric" : "inductanceH",
+      "value" : 5
+    },
+    {
+      "kind" : "percent",
+      "metric" : "capacitancePf",
+      "value" : 10
+    },
+    {
+      "kind" : "percent",
+      "metric" : "selfResonantHz",
+      "value" : 5
+    },
+    {
+      "kind" : "absolute",
+      "metric" : "selfResonantPeakDb",
+      "value" : 1
+    },
+    {
+      "kind" : "percent",
+      "metric" : "loadedResonantHz",
+      "value" : 5
+    },
+    {
+      "kind" : "absolute",
+      "metric" : "loadedResonantPeakDb",
+      "value" : 1
+    },
+    {
+      "kind" : "percent",
+      "metric" : "qUnloaded",
+      "value" : 10
+    },
+    {
+      "kind" : "percent",
+      "metric" : "qLoaded",
+      "value" : 10
+    },
+    {
+      "kind" : "percent",
+      "metric" : "seriesQ",
+      "value" : 10
+    },
+    {
+      "kind" : "percent",
+      "metric" : "gauss",
+      "value" : 10
+    }
+  ],
+  "pairs" : [
+    {
+      "mixedSetups" : false,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : -576.44919212999957,
+          "deviationPercent" : -6.8746048595594509,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1.7744020200000001,
+          "deviationPercent" : -27.790463470557242,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -99.436046959999999,
+          "deviationPercent" : -40.131827106995267,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1403.3646493000001,
+          "deviationPercent" : -35.556821746059512,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.5502681800000007,
+          "deviationPercent" : -43.567014361014579,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.55519061999999997,
+          "deviationPercent" : -37.919471778297819,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.4507517599999993,
+          "deviationPercent" : 18.162294337220832,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.5,
+          "deviationPercent" : -2.2792022792022792,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -112,
+          "deviationPercent" : -18.573797678275287,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : -576.44919212999957,
+          "deviationPercent" : -6.8746048595594509,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1.7744020200000001,
+          "deviationPercent" : -27.790463470557242,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -99.436046959999999,
+          "deviationPercent" : -40.131827106995267,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -1403.3646493000001,
+          "deviationPercent" : -35.556821746059512,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.5502681800000007,
+          "deviationPercent" : -43.567014361014579,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.55519061999999997,
+          "deviationPercent" : -37.919471778297819,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.4507517599999993,
+          "deviationPercent" : 18.162294337220832,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.5,
+          "deviationPercent" : -2.2792022792022792,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -112,
+          "deviationPercent" : -18.573797678275287,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : -13.328936879999674,
+          "deviationPercent" : -0.15895793679478776,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.82637752000000031,
+          "deviationPercent" : -12.942621809261517,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -21.842481109999994,
+          "deviationPercent" : -8.8155020467270777,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -1847.1156710099999,
+          "deviationPercent" : -46.800069170344088,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.9796423900000004,
+          "deviationPercent" : -48.836067690196963,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.46927017999999998,
+          "deviationPercent" : -32.051113087801696,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.40085883000000067,
+          "deviationPercent" : -2.1098347735491645,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.0625,
+          "deviationPercent" : -0.28490028490028491,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -256,
+          "deviationPercent" : -42.454394693200662,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : -13.328936879999674,
+          "deviationPercent" : -0.15895793679478776,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.82637752000000031,
+          "deviationPercent" : -12.942621809261517,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -21.842481109999994,
+          "deviationPercent" : -8.8155020467270777,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -1847.1156710099999,
+          "deviationPercent" : -46.800069170344088,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.9796423900000004,
+          "deviationPercent" : -48.836067690196963,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.46927017999999998,
+          "deviationPercent" : -32.051113087801696,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.40085883000000067,
+          "deviationPercent" : -2.1098347735491645,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.0625,
+          "deviationPercent" : -0.28490028490028491,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -256,
+          "deviationPercent" : -42.454394693200662,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : 8249.2696608200004,
+          "deviationPercent" : 98.378955287529124,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2.1971068299999992,
+          "deviationPercent" : 34.410813565252134,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -128.27292564999999,
+          "deviationPercent" : -51.770228524521563,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2159.98926854,
+          "deviationPercent" : -54.72729659621065,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -4.8432445500000005,
+          "deviationPercent" : -59.433736880056074,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.62619387000000004,
+          "deviationPercent" : -42.768987669871109,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2.7857790399999978,
+          "deviationPercent" : -14.662352554430186,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.5625,
+          "deviationPercent" : -16.239316239316238,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 15,
+          "deviationPercent" : 2.4875621890547266,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "g-paf",
+      "referenceCapture" : "6837916ddc708675",
+      "rows" : [
+        {
+          "deviation" : 8249.2696608200004,
+          "deviationPercent" : 98.378955287529124,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 8385.19746089,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2.1971068299999992,
+          "deviationPercent" : 34.410813565252134,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 6.3849313700000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -128.27292564999999,
+          "deviationPercent" : -51.770228524521563,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 247.77353568999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -2159.98926854,
+          "deviationPercent" : -54.72729659621065,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 3946.82252346,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -4.8432445500000005,
+          "deviationPercent" : -59.433736880056074,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 8.1489820500000008,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.62619387000000004,
+          "deviationPercent" : -42.768987669871109,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 1.46413068,
+          "status" : "info"
+        },
+        {
+          "deviation" : -2.7857790399999978,
+          "deviationPercent" : -14.662352554430186,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 18.999536599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.5625,
+          "deviationPercent" : -16.239316239316238,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.9375,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 15,
+          "deviationPercent" : 2.4875621890547266,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 603,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 576.44919212999957,
+          "deviationPercent" : 7.3820947005830115,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1.7744020200000001,
+          "deviationPercent" : 38.485863233903935,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 99.436046959999999,
+          "deviationPercent" : 67.033659401495527,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1403.3646493000001,
+          "deviationPercent" : 55.175462647026308,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.5502681800000007,
+          "deviationPercent" : 77.201328031308904,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.55519061999999997,
+          "deviationPercent" : 61.081103631850041,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.4507517599999993,
+          "deviationPercent" : -15.370634464313845,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.5,
+          "deviationPercent" : 2.3323615160349855,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 112,
+          "deviationPercent" : 22.810590631364562,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 576.44919212999957,
+          "deviationPercent" : 7.3820947005830115,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1.7744020200000001,
+          "deviationPercent" : 38.485863233903935,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 99.436046959999999,
+          "deviationPercent" : 67.033659401495527,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 1403.3646493000001,
+          "deviationPercent" : 55.175462647026308,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.5502681800000007,
+          "deviationPercent" : 77.201328031308904,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.55519061999999997,
+          "deviationPercent" : 61.081103631850041,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.4507517599999993,
+          "deviationPercent" : -15.370634464313845,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.5,
+          "deviationPercent" : 2.3323615160349855,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 112,
+          "deviationPercent" : 22.810590631364562,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 563.1202552499999,
+          "deviationPercent" : 7.2114023383599388,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.94802449999999983,
+          "deviationPercent" : 20.562161696248605,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 77.593565850000005,
+          "deviationPercent" : 52.308803738233543,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1340.8279376800001,
+          "deviationPercent" : -25.208979509408273,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.90831374999999959,
+          "deviationPercent" : -13.193935043672065,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -443.7510217099998,
+          "deviationPercent" : -17.446761207183453,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.42937420999999976,
+          "deviationPercent" : -9.3368324739890749,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.048115020000000008,
+          "deviationPercent" : -3.0894492760219103,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.085920439999999987,
+          "deviationPercent" : 9.452816943726738,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -3.8516105899999999,
+          "deviationPercent" : -17.156174247019784,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.47893953000000011,
+          "deviationPercent" : -20.95452372555242,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.4375,
+          "deviationPercent" : 2.0408163265306123,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -144,
+          "deviationPercent" : -29.327902240325866,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 563.1202552499999,
+          "deviationPercent" : 7.2114023383599388,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.94802449999999983,
+          "deviationPercent" : 20.562161696248605,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 77.593565850000005,
+          "deviationPercent" : 52.308803738233543,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -1340.8279376800001,
+          "deviationPercent" : -25.208979509408273,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.90831374999999959,
+          "deviationPercent" : -13.193935043672065,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : -443.7510217099998,
+          "deviationPercent" : -17.446761207183453,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.42937420999999976,
+          "deviationPercent" : -9.3368324739890749,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.048115020000000008,
+          "deviationPercent" : -3.0894492760219103,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.085920439999999987,
+          "deviationPercent" : 9.452816943726738,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.8516105899999999,
+          "deviationPercent" : -17.156174247019784,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.47893953000000011,
+          "deviationPercent" : -20.95452372555242,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.4375,
+          "deviationPercent" : 2.0408163265306123,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -144,
+          "deviationPercent" : -29.327902240325866,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 8825.7188529499999,
+          "deviationPercent" : 113.02347763288174,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.9715088499999993,
+          "deviationPercent" : 86.139975445552679,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -28.836878689999992,
+          "deviationPercent" : -19.440047783529707,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -495.92042880000008,
+          "deviationPercent" : -9.3238271493264406,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2.9005050600000004,
+          "deviationPercent" : 42.132000484944946,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -756.6246192399999,
+          "deviationPercent" : -29.747873040353856,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1.2929763699999999,
+          "deviationPercent" : -28.116043018784293,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.93877677999999976,
+          "deviationPercent" : 60.278541780034153,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.071003250000000073,
+          "deviationPercent" : -7.8116537189482083,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -6.236530799999997,
+          "deviationPercent" : -27.779290403733579,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -4.1934814500000002,
+          "deviationPercent" : 183.47286250664868,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.0625,
+          "deviationPercent" : -14.285714285714285,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 127,
+          "deviationPercent" : 25.865580448065174,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "gibson-burst2-1",
+      "referenceCapture" : "a2f869caea7e78d1",
+      "rows" : [
+        {
+          "deviation" : 8825.7188529499999,
+          "deviationPercent" : 113.02347763288174,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 7808.7482687600004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.9715088499999993,
+          "deviationPercent" : 86.139975445552679,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 4.6105293500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -28.836878689999992,
+          "deviationPercent" : -19.440047783529707,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 148.33748872999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -495.92042880000008,
+          "deviationPercent" : -9.3238271493264406,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 5318.8505198299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 2.9005050600000004,
+          "deviationPercent" : 42.132000484944946,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 6.8843278899999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : -756.6246192399999,
+          "deviationPercent" : -29.747873040353856,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2543.4578741599998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -1.2929763699999999,
+          "deviationPercent" : -28.116043018784293,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.5987138700000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.93877677999999976,
+          "deviationPercent" : 60.278541780034153,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 1.5573979600000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.071003250000000073,
+          "deviationPercent" : -7.8116537189482083,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.90894006000000005,
+          "status" : "info"
+        },
+        {
+          "deviation" : -6.236530799999997,
+          "deviationPercent" : -27.779290403733579,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 22.450288359999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : -4.1934814500000002,
+          "deviationPercent" : 183.47286250664868,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -2.2856140100000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.0625,
+          "deviationPercent" : -14.285714285714285,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.4375,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 127,
+          "deviationPercent" : 25.865580448065174,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 491,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 13.328936879999674,
+          "deviationPercent" : 0.1592110153399221,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.82637752000000031,
+          "deviationPercent" : 14.866771867290632,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 21.842481109999994,
+          "deviationPercent" : 9.6677639780881837,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 1847.1156710099999,
+          "deviationPercent" : 87.970169209798527,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.9796423900000004,
+          "deviationPercent" : 95.450184310481433,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.46927017999999998,
+          "deviationPercent" : 47.169445364450588,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.40085883000000067,
+          "deviationPercent" : 2.1553082157624837,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.0625,
+          "deviationPercent" : 0.2857142857142857,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "info"
+        },
+        {
+          "deviation" : 256,
+          "deviationPercent" : 73.775216138328531,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 13.328936879999674,
+          "deviationPercent" : 0.1592110153399221,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.82637752000000031,
+          "deviationPercent" : 14.866771867290632,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 21.842481109999994,
+          "deviationPercent" : 9.6677639780881837,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 1847.1156710099999,
+          "deviationPercent" : 87.970169209798527,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.9796423900000004,
+          "deviationPercent" : 95.450184310481433,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.46927017999999998,
+          "deviationPercent" : 47.169445364450588,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.40085883000000067,
+          "deviationPercent" : 2.1553082157624837,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.0625,
+          "deviationPercent" : 0.2857142857142857,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 256,
+          "deviationPercent" : 73.775216138328531,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : -563.1202552499999,
+          "deviationPercent" : -6.7263389724170395,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.94802449999999983,
+          "deviationPercent" : -17.055236408297095,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -77.593565850000005,
+          "deviationPercent" : -34.343913453705795,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1340.8279376800001,
+          "deviationPercent" : 33.705890552167844,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.90831374999999959,
+          "deviationPercent" : 15.19932397616448,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 443.7510217099998,
+          "deviationPercent" : 21.133951208104026,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.42937420999999976,
+          "deviationPercent" : 10.298374443304525,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.048115020000000008,
+          "deviationPercent" : 3.1879390354733625,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.085920439999999987,
+          "deviationPercent" : -8.6364309367996803,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 3.8516105899999999,
+          "deviationPercent" : 20.7090559750044,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.47893953000000011,
+          "deviationPercent" : 26.509453435131274,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.4375,
+          "deviationPercent" : -2,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "info"
+        },
+        {
+          "deviation" : 144,
+          "deviationPercent" : 41.498559077809801,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : -563.1202552499999,
+          "deviationPercent" : -6.7263389724170395,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.94802449999999983,
+          "deviationPercent" : -17.055236408297095,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -77.593565850000005,
+          "deviationPercent" : -34.343913453705795,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 1340.8279376800001,
+          "deviationPercent" : 33.705890552167844,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.90831374999999959,
+          "deviationPercent" : 15.19932397616448,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 443.7510217099998,
+          "deviationPercent" : 21.133951208104026,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.42937420999999976,
+          "deviationPercent" : 10.298374443304525,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.048115020000000008,
+          "deviationPercent" : 3.1879390354733625,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.085920439999999987,
+          "deviationPercent" : -8.6364309367996803,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.8516105899999999,
+          "deviationPercent" : 20.7090559750044,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.47893953000000011,
+          "deviationPercent" : 26.509453435131274,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.4375,
+          "deviationPercent" : -2,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 144,
+          "deviationPercent" : 41.498559077809801,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 8262.5985977,
+          "deviationPercent" : 98.694796436463122,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.0234843499999995,
+          "deviationPercent" : 54.393362582967498,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -106.43044454,
+          "deviationPercent" : -47.107488051101008,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 844.90750888000002,
+          "deviationPercent" : 21.23938442861612,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.80881881,
+          "deviationPercent" : 63.735103712455398,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -312.8735975300001,
+          "deviationPercent" : -14.900822806046946,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.86360216000000012,
+          "deviationPercent" : -20.713163964194752,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0.98689179999999976,
+          "deviationPercent" : 65.388123978927354,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.15692369000000006,
+          "deviationPercent" : -15.773436577288983,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2.3849202099999971,
+          "deviationPercent" : -12.823063227897396,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -4.6724209800000001,
+          "deviationPercent" : 258.6199689940824,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.5,
+          "deviationPercent" : -16,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "info"
+        },
+        {
+          "deviation" : 271,
+          "deviationPercent" : 78.097982708933728,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "paf-bridge",
+      "referenceCapture" : "6e35e8882e734bdf",
+      "rows" : [
+        {
+          "deviation" : 8262.5985977,
+          "deviationPercent" : 98.694796436463122,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 8371.8685240100003,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.0234843499999995,
+          "deviationPercent" : 54.393362582967498,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 5.55855385,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -106.43044454,
+          "deviationPercent" : -47.107488051101008,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 225.93105457999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 844.90750888000002,
+          "deviationPercent" : 21.23938442861612,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 3978.0225821499998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.80881881,
+          "deviationPercent" : 63.735103712455398,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 5.9760141400000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : -312.8735975300001,
+          "deviationPercent" : -14.900822806046946,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 2099.70685245,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.86360216000000012,
+          "deviationPercent" : -20.713163964194752,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 4.1693396600000003,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.98689179999999976,
+          "deviationPercent" : 65.388123978927354,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 1.5092829400000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.15692369000000006,
+          "deviationPercent" : -15.773436577288983,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.99486050000000004,
+          "status" : "info"
+        },
+        {
+          "deviation" : -2.3849202099999971,
+          "deviationPercent" : -12.823063227897396,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 18.598677769999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : -4.6724209800000001,
+          "deviationPercent" : 258.6199689940824,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -1.8066744800000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.5,
+          "deviationPercent" : -16,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 21.875,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 271,
+          "deviationPercent" : 78.097982708933728,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 347,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8249.2696608200004,
+          "deviationPercent" : -49.591427248388989,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2.1971068299999992,
+          "deviationPercent" : -25.601224077515749,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 128.27292564999999,
+          "deviationPercent" : 107.34081240845856,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2159.98926854,
+          "deviationPercent" : 120.88365059204737,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 4.8432445500000005,
+          "deviationPercent" : 146.51025830090865,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.62619387000000004,
+          "deviationPercent" : 74.730440592531096,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2.7857790399999978,
+          "deviationPercent" : 17.181575767930735,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 3.5625,
+          "deviationPercent" : 19.387755102040817,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -15,
+          "deviationPercent" : -2.4271844660194173,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : true,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8249.2696608200004,
+          "deviationPercent" : -49.591427248388989,
+          "measured" : 8385.19746089,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2.1971068299999992,
+          "deviationPercent" : -25.601224077515749,
+          "measured" : 6.3849313700000003,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 128.27292564999999,
+          "deviationPercent" : 107.34081240845856,
+          "measured" : 247.77353568999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 2159.98926854,
+          "deviationPercent" : 120.88365059204737,
+          "measured" : 3946.82252346,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 4.8432445500000005,
+          "deviationPercent" : 146.51025830090865,
+          "measured" : 8.1489820500000008,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.62619387000000004,
+          "deviationPercent" : 74.730440592531096,
+          "measured" : 1.46413068,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 2.7857790399999978,
+          "deviationPercent" : 17.181575767930735,
+          "measured" : 18.999536599999999,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.5625,
+          "deviationPercent" : 19.387755102040817,
+          "measured" : 21.9375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -15,
+          "deviationPercent" : -2.4271844660194173,
+          "measured" : 603,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "g-paf",
+      "unitCapture" : "6837916ddc708675",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8825.7188529499999,
+          "deviationPercent" : -53.056817440405801,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.9715088499999993,
+          "deviationPercent" : -46.276988722795473,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 28.836878689999992,
+          "deviationPercent" : 24.131156050456585,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 495.92042880000008,
+          "deviationPercent" : 10.282554783913316,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -2.9005050600000004,
+          "deviationPercent" : -29.642867433929982,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 756.6246192399999,
+          "deviationPercent" : 42.344444684844163,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1.2929763699999999,
+          "deviationPercent" : 39.113098665577645,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -0.93877677999999976,
+          "deviationPercent" : -37.608616294226252,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.071003250000000073,
+          "deviationPercent" : 8.4735804839508209,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 6.236530799999997,
+          "deviationPercent" : 38.464438467895754,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 4.1934814500000002,
+          "deviationPercent" : -64.723254594554163,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.0625,
+          "deviationPercent" : 16.666666666666664,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -127,
+          "deviationPercent" : -20.550161812297734,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8825.7188529499999,
+          "deviationPercent" : -53.056817440405801,
+          "measured" : 7808.7482687600004,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.9715088499999993,
+          "deviationPercent" : -46.276988722795473,
+          "measured" : 4.6105293500000002,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 28.836878689999992,
+          "deviationPercent" : 24.131156050456585,
+          "measured" : 148.33748872999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 495.92042880000008,
+          "deviationPercent" : 10.282554783913316,
+          "measured" : 5318.8505198299999,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -2.9005050600000004,
+          "deviationPercent" : -29.642867433929982,
+          "measured" : 6.8843278899999998,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 756.6246192399999,
+          "deviationPercent" : 42.344444684844163,
+          "measured" : 2543.4578741599998,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 1.2929763699999999,
+          "deviationPercent" : 39.113098665577645,
+          "measured" : 4.5987138700000001,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.93877677999999976,
+          "deviationPercent" : -37.608616294226252,
+          "measured" : 1.5573979600000001,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.071003250000000073,
+          "deviationPercent" : 8.4735804839508209,
+          "measured" : 0.90894006000000005,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 6.236530799999997,
+          "deviationPercent" : 38.464438467895754,
+          "measured" : 22.450288359999998,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 4.1934814500000002,
+          "deviationPercent" : -64.723254594554163,
+          "measured" : -2.2856140100000002,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.0625,
+          "deviationPercent" : 16.666666666666664,
+          "measured" : 21.4375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -127,
+          "deviationPercent" : -20.550161812297734,
+          "measured" : 491,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "gibson-burst2-1",
+      "unitCapture" : "a2f869caea7e78d1",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8262.5985977,
+          "deviationPercent" : -49.671555675602647,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.0234843499999995,
+          "deviationPercent" : -35.230376275882804,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 106.43044454,
+          "deviationPercent" : 89.062678846890336,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -844.90750888000002,
+          "deviationPercent" : -17.518551854015346,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.80881881,
+          "deviationPercent" : -38.925741803287508,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 312.8735975300001,
+          "deviationPercent" : 17.509949328988064,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.86360216000000012,
+          "deviationPercent" : 26.124341693797525,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : -0.98689179999999976,
+          "deviationPercent" : -39.536166446424332,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.15692369000000006,
+          "deviationPercent" : 18.727389479404785,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 2.3849202099999971,
+          "deviationPercent" : 14.709238134186069,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 4.6724209800000001,
+          "deviationPercent" : -72.115328580141039,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.5,
+          "deviationPercent" : 19.047619047619047,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "info"
+        },
+        {
+          "deviation" : -271,
+          "deviationPercent" : -43.851132686084142,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "fail"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : -8262.5985977,
+          "deviationPercent" : -49.671555675602647,
+          "measured" : 8371.8685240100003,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -3.0234843499999995,
+          "deviationPercent" : -35.230376275882804,
+          "measured" : 5.55855385,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 106.43044454,
+          "deviationPercent" : 89.062678846890336,
+          "measured" : 225.93105457999999,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "info"
+        },
+        {
+          "deviation" : -844.90750888000002,
+          "deviationPercent" : -17.518551854015346,
+          "measured" : 3978.0225821499998,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : -3.80881881,
+          "deviationPercent" : -38.925741803287508,
+          "measured" : 5.9760141400000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 312.8735975300001,
+          "deviationPercent" : 17.509949328988064,
+          "measured" : 2099.70685245,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "fail"
+        },
+        {
+          "deviation" : 0.86360216000000012,
+          "deviationPercent" : 26.124341693797525,
+          "measured" : 4.1693396600000003,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : -0.98689179999999976,
+          "deviationPercent" : -39.536166446424332,
+          "measured" : 1.5092829400000001,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0.15692369000000006,
+          "deviationPercent" : 18.727389479404785,
+          "measured" : 0.99486050000000004,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 2.3849202099999971,
+          "deviationPercent" : 14.709238134186069,
+          "measured" : 18.598677769999998,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 4.6724209800000001,
+          "deviationPercent" : -72.115328580141039,
+          "measured" : -1.8066744800000001,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 3.5,
+          "deviationPercent" : 19.047619047619047,
+          "measured" : 21.875,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "fail"
+        },
+        {
+          "deviation" : -271,
+          "deviationPercent" : -43.851132686084142,
+          "measured" : 347,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "paf-bridge",
+      "unitCapture" : "6e35e8882e734bdf",
+      "verdict" : "fail"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "pass"
+        }
+      ],
+      "tolerances" : "default",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "pass"
+    },
+    {
+      "mixedSetups" : false,
+      "reference" : "seymour-jb",
+      "referenceCapture" : "bfede4cddf474170",
+      "rows" : [
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 16634.46712171,
+          "metric" : "resistance20C",
+          "reference" : 16634.46712171,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 8.5820381999999995,
+          "metric" : "inductanceH",
+          "reference" : 8.5820381999999995,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 119.50061004,
+          "metric" : "capacitancePf",
+          "reference" : 119.50061004,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 4822.9300910299999,
+          "metric" : "selfResonantHz",
+          "reference" : 4822.9300910299999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 9.7848329500000002,
+          "metric" : "selfResonantPeakDb",
+          "reference" : 9.7848329500000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 1786.8332549199999,
+          "metric" : "loadedResonantHz",
+          "reference" : 1786.8332549199999,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 3.3057375000000002,
+          "metric" : "loadedResonantPeakDb",
+          "reference" : 3.3057375000000002,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 2.4961747399999998,
+          "metric" : "qUnloaded",
+          "reference" : 2.4961747399999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 0.83793680999999998,
+          "metric" : "qLoaded",
+          "reference" : 0.83793680999999998,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 16.213757560000001,
+          "metric" : "seriesQ",
+          "reference" : 16.213757560000001,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : -0,
+          "measured" : -6.4790954599999999,
+          "metric" : "loadedPeakLossDb",
+          "reference" : -6.4790954599999999,
+          "status" : "info"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 18.375,
+          "metric" : "temperatureC",
+          "reference" : 18.375,
+          "status" : "pass"
+        },
+        {
+          "deviation" : 0,
+          "deviationPercent" : 0,
+          "measured" : 618,
+          "metric" : "gauss",
+          "reference" : 618,
+          "status" : "info"
+        }
+      ],
+      "tolerances" : "tight",
+      "unit" : "seymour-jb",
+      "unitCapture" : "bfede4cddf474170",
+      "verdict" : "pass"
+    }
+  ],
+  "status" : [
+    {
+      "measured" : 105,
+      "reference" : 100,
+      "status" : "pass",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "inductanceH",
+        "value" : 5
+      }
+    },
+    {
+      "measured" : 105.0001,
+      "reference" : 100,
+      "status" : "fail",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "inductanceH",
+        "value" : 5
+      }
+    },
+    {
+      "measured" : 95,
+      "reference" : 100,
+      "status" : "pass",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "inductanceH",
+        "value" : 5
+      }
+    },
+    {
+      "measured" : 4.2000000000000002,
+      "reference" : 3.2000000000000002,
+      "status" : "pass",
+      "tolerance" : {
+        "kind" : "absolute",
+        "metric" : "loadedResonantPeakDb",
+        "value" : 1
+      }
+    },
+    {
+      "measured" : 2.1000000000000001,
+      "reference" : 3.2000000000000002,
+      "status" : "fail",
+      "tolerance" : {
+        "kind" : "absolute",
+        "metric" : "loadedResonantPeakDb",
+        "value" : 1
+      }
+    },
+    {
+      "measured" : 0,
+      "reference" : 0,
+      "status" : "pass",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "gauss",
+        "value" : 10
+      }
+    },
+    {
+      "measured" : 1,
+      "reference" : 0,
+      "status" : "fail",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "gauss",
+        "value" : 10
+      }
+    },
+    {
+      "measured" : 1,
+      "reference" : null,
+      "status" : "missing",
+      "tolerance" : {
+        "kind" : "percent",
+        "metric" : "gauss",
+        "value" : 10
+      }
+    },
+    {
+      "measured" : null,
+      "reference" : 1,
+      "status" : "missing",
+      "tolerance" : {
+        "kind" : "absolute",
+        "metric" : "gauss",
+        "value" : 10
+      }
+    },
+    {
+      "measured" : 2,
+      "reference" : 1,
+      "status" : "info",
+      "tolerance" : null
+    }
+  ],
+  "tight" : [
+    {
+      "kind" : "absolute",
+      "metric" : "resistance20C",
+      "value" : 50
+    },
+    {
+      "kind" : "percent",
+      "metric" : "inductanceH",
+      "value" : 1
+    },
+    {
+      "kind" : "absolute",
+      "metric" : "loadedResonantHz",
+      "value" : 0
+    },
+    {
+      "kind" : "absolute",
+      "metric" : "temperatureC",
+      "value" : 2
+    }
+  ]
+}

@@ -77,7 +77,7 @@ struct RootView: View {
             // Choosing Library in the sidebar always shows the library, not the pickup left open there.
             List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.goTo(s) } })) {
                 SwiftUI.Section("Pickups") {
-                    ForEach([Section.library, .bulkEdit, .compare, .reports, .hidden]) { s in
+                    ForEach([Section.library, .bulkEdit, .compare, .qualityControl, .reports, .hidden]) { s in
                         // .tag must be the outermost modifier or List selection ignores the row.
                         Label(s.title, systemImage: s.icon)
                             .badge(s == .compare ? model.compareIds.count : s == .reports ? model.reportIds.count
@@ -118,6 +118,7 @@ struct RootView: View {
                     switch model.section ?? .library {
                     case .library: LibraryView()
                     case .compare: CompareView()
+                    case .qualityControl: QualityControlView()
                     case .toneMap: ToneMapView()
                     case .similar: SimilarView()
                     case .soundTarget: SoundTargetView()

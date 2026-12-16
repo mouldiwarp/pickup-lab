@@ -5,13 +5,14 @@ import SwiftUI
 import UserNotifications
 
 enum Section: String, CaseIterable, Identifiable, Hashable {
-    case library, bulkEdit, compare, toneMap, similar, soundTarget, loadSim, pairing, reports, syncLog, hidden, deviceFiles, updates
+    case library, bulkEdit, compare, qualityControl, toneMap, similar, soundTarget, loadSim, pairing, reports, syncLog, hidden, deviceFiles, updates
     var id: String { rawValue }
     var title: String {
         switch self {
         case .library: "Library"
         case .bulkEdit: "Bulk Edit"
         case .compare: "Compare"
+        case .qualityControl: "Quality Control"
         case .toneMap: "Tone Map"
         case .similar: "Find Similar"
         case .soundTarget: "Sound Target"
@@ -29,6 +30,7 @@ enum Section: String, CaseIterable, Identifiable, Hashable {
         case .library: "square.grid.2x2"
         case .bulkEdit: "tablecells"
         case .compare: "chart.xyaxis.line"
+        case .qualityControl: "checkmark.seal"
         case .toneMap: "circle.grid.cross"
         case .similar: "point.3.connected.trianglepath.dotted"
         case .soundTarget: "slider.horizontal.3"

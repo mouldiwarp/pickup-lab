@@ -4,6 +4,7 @@
 - [Pickup details](#pickup-details)
 - [Bulk Edit](#bulk-edit)
 - [Compare](#compare)
+- [Quality Control](#quality-control)
 - [Reports](#reports)
 - [Hide, archive and delete](#hide-archive-and-delete)
 - [Explore tools](#explore-tools)
@@ -137,6 +138,27 @@ Compare up to 6 pickups. Add them with **Add pickup**, or with the **Compare** b
 - **Measurements:** a side-by-side table. Column headings use each pickup's chart colour. In each row the highest value has ↑ and the lowest ↓.
 
 Remove a pickup with the ✕ on its chip, or press **Clear**.
+
+## Quality Control
+
+For pickup makers: check a pickup you have wound against a **reference** pickup (your approved master, or the first
+good unit of a model), measurement by measurement.
+
+- **Reference** and **Check:** choose the two pickups. The ⇄ button swaps them. Both choices are remembered.
+- **Result:** **Pass** when every checked measurement is within its tolerance, **Fail** when any is outside it, and
+  **Incomplete** when a checked measurement is missing from either capture.
+- **Table:** for each measurement, the reference value, the measured value, the deviation (as an amount and as a
+  percentage of the reference), the tolerance and the result.
+- **Tolerance (±):** tick a measurement to check it, then set how far it may be from the reference, as a percentage
+  or as an amount in the measurement's own unit (resistance in kΩ). Unticked measurements are shown for
+  information only. **Reset tolerances** goes back to Pickup Lab's starting values.
+
+Pickup Lab compares like with like: bench captures with bench captures, and in-guitar captures with in-guitar
+captures. If one pickup only has a bench capture and the other only an in-guitar one, the page warns you, because
+the guitar's load moves the resonance and its height.
+
+This is a first version. The starting tolerances (mostly ±5 % or ±10 %) are only a starting point, so set them to
+suit your own production. Tolerances are kept on this computer, not in the data folder.
 
 ## Reports
 

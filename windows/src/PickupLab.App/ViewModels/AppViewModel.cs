@@ -207,6 +207,7 @@ public sealed partial class AppViewModel : ObservableObject
     {
         AppSection.Library => new LibraryViewModel(this),
         AppSection.Compare => new CompareViewModel(this),
+        AppSection.QualityControl => new QualityControlViewModel(this),
         AppSection.ToneMap => new ToneMapViewModel(this),
         AppSection.Similar => new SimilarViewModel(this),
         AppSection.SoundTarget => new SoundTargetViewModel(this),

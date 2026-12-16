@@ -324,6 +324,56 @@ import Testing
         ] as [String: Any])
     }
 
+    /// Quality Control: every fixture pickup against every other as reference, with default and tight tolerances.
+    @Test func qc() throws {
+        let lib = try build().library
+        func tol(_ t: QcTolerance) -> [String: Any] { ["metric": t.metric.rawValue, "kind": t.kind.rawValue, "value": t.value] }
+        let tight = [QcTolerance(metric: .resistance20C, kind: .absolute, value: 50),
+                     QcTolerance(metric: .inductanceH, kind: .percent, value: 1),
+                     QcTolerance(metric: .loadedResonantHz, kind: .absolute, value: 0),
+                     QcTolerance(metric: .temperatureC, kind: .absolute, value: 2)]
+        var pairs: [[String: Any]] = []
+        for r in lib.views.sorted(by: { $0.id < $1.id }) {
+            for u in lib.views.sorted(by: { $0.id < $1.id }) {
+                for (name, set) in [("default", QualityControl.defaultTolerances), ("tight", tight)] {
+                    let q = QualityControl.compare(reference: r, unit: u, tolerances: set)
+                    pairs.append([
+                        "reference": r.id, "unit": u.id, "tolerances": name,
+                        "referenceCapture": q.referenceCaptureId, "unitCapture": q.unitCaptureId,
+                        "mixedSetups": q.mixedSetups, "verdict": q.verdict.rawValue,
+                        "rows": q.rows.map { row in
+                            ["metric": row.metric.rawValue, "reference": j(row.reference), "measured": j(row.measured),
+                             "deviation": j(row.deviation), "deviationPercent": j(row.deviationPercent),
+                             "status": row.status.rawValue] as [String: Any]
+                        },
+                    ])
+                }
+            }
+        }
+        // Edge cases for a single value: limits, zero reference, missing values.
+        let edges: [(Double?, Double?, QcTolerance?)] = [
+            (100, 105, QcTolerance(metric: .inductanceH, kind: .percent, value: 5)),
+            (100, 105.0001, QcTolerance(metric: .inductanceH, kind: .percent, value: 5)),
+            (100, 95, QcTolerance(metric: .inductanceH, kind: .percent, value: 5)),
+            (3.2, 4.2, QcTolerance(metric: .loadedResonantPeakDb, kind: .absolute, value: 1)),
+            (3.2, 2.1, QcTolerance(metric: .loadedResonantPeakDb, kind: .absolute, value: 1)),
+            (0, 0, QcTolerance(metric: .gauss, kind: .percent, value: 10)),
+            (0, 1, QcTolerance(metric: .gauss, kind: .percent, value: 10)),
+            (nil, 1, QcTolerance(metric: .gauss, kind: .percent, value: 10)),
+            (1, nil, QcTolerance(metric: .gauss, kind: .absolute, value: 10)),
+            (1, 2, nil),
+        ]
+        try golden("qc.json", [
+            "defaults": QualityControl.defaultTolerances.map(tol),
+            "tight": tight.map(tol),
+            "pairs": pairs,
+            "status": edges.map { e in
+                ["reference": j(e.0), "measured": j(e.1), "tolerance": e.2.map(tol) as Any? ?? NSNull(),
+                 "status": QualityControl.status(reference: e.0, measured: e.1, tolerance: e.2).rawValue] as [String: Any]
+            },
+        ] as [String: Any])
+    }
+
     /// Chart zoom, pan, peak labels and zoomed level ranges (ChartMath).
     @Test func chart() throws {
         let b = try build()

@@ -40,6 +40,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Library: "Possibly the same pickup" merge, Import files button | ✅ | ✅ |
 | Bulk Edit (column chooser, saved layout) | ✅ | ✅ |
 | Compare (↑ ↓ markers) | ✅ | ✅ |
+| Quality Control (reference vs pickup, tolerances, Pass / Fail) | ✅ | ✅ built, to check on a PC |
 | Tone Map (Output default X axis) | ✅ | ✅ |
 | Find Similar (detail pane, highlighted ring) | ✅ | ✅ built, to check on a PC |
 | Sound Target (draggable radar, overlay, Reset) | ✅ | ✅ built, to check on a PC |

@@ -209,6 +209,24 @@ enum Tips {
     static let pickupTags = "Comma-separated tags. Library search finds them."
     /// `pickup.toneDnaToggle`
     static let pickupToneDnaToggle = "Show or hide Tone DNA on pickup pages. Hidden, it keeps a one-line summary of the five ratings."
+    /// `qc.mixedSetups`
+    static let qcMixedSetups = "One capture was measured on the bench and the other in a guitar, so their numbers aren't like for like. Capture both the same way for a fair check."
+    /// `qc.reference`
+    static let qcReference = "The pickup every other pickup is checked against: usually your approved master or first good unit of a model."
+    /// `qc.resetTolerances`
+    static let qcResetTolerances = "Put every tolerance back to Pickup Lab's starting values."
+    /// `qc.swap`
+    static let qcSwap = "Swap the reference and the pickup being checked."
+    /// `qc.tolerance`
+    static let qcTolerance = "How far this measurement may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only."
+    /// `qc.toleranceKind`
+    static let qcToleranceKind = "Measure the tolerance as a percentage of the reference value, or as an amount in the measurement's own unit."
+    /// `qc.toleranceOn`
+    static let qcToleranceOn = "Check this measurement against its tolerance. Off, the difference is still shown, but it doesn't affect the result."
+    /// `qc.unit`
+    static let qcUnit = "The pickup to check against the reference."
+    /// `qc.verdict`
+    static let qcVerdict = "Pass: every checked measurement is within tolerance. Fail: at least one is outside. Incomplete: nothing failed, but a checked measurement is missing from one of the captures."
     /// `reports.add`
     static let reportsAdd = "Add a pickup to the report (up to 3)."
     /// `reports.build`

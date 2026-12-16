@@ -4,7 +4,7 @@ namespace PickupLab.App;
 /// (AppModel.swift). The raw value (camelCase) is what PICKUPLAB_SECTION takes.
 public enum AppSection
 {
-    Library, BulkEdit, Compare, ToneMap, Similar, SoundTarget, LoadSim, Pairing, Reports, SyncLog, Hidden, DeviceFiles, Updates,
+    Library, BulkEdit, Compare, QualityControl, ToneMap, Similar, SoundTarget, LoadSim, Pairing, Reports, SyncLog, Hidden, DeviceFiles, Updates,
 }
 
 public static class AppSections
@@ -21,6 +21,7 @@ public static class AppSections
         AppSection.Library => "Library",
         AppSection.BulkEdit => "Bulk Edit",
         AppSection.Compare => "Compare",
+        AppSection.QualityControl => "Quality Control",
         AppSection.ToneMap => "Tone Map",
         AppSection.Similar => "Find Similar",
         AppSection.SoundTarget => "Sound Target",
@@ -40,6 +41,7 @@ public static class AppSections
         AppSection.Library => "",     // GridView
         AppSection.BulkEdit => "",    // Table-like (ViewAll)
         AppSection.Compare => "",     // AreaChart
+        AppSection.QualityControl => "\uE73E", // CheckMark
         AppSection.ToneMap => "",     // World / map
         AppSection.Similar => "",     // Search
         AppSection.SoundTarget => "", // Equalizer
@@ -56,7 +58,7 @@ public static class AppSections
     /// Sidebar groups, as in the Mac sidebar.
     public static readonly (string Title, AppSection[] Sections)[] Groups =
     [
-        ("Pickups", [AppSection.Library, AppSection.BulkEdit, AppSection.Compare, AppSection.Reports, AppSection.Hidden]),
+        ("Pickups", [AppSection.Library, AppSection.BulkEdit, AppSection.Compare, AppSection.QualityControl, AppSection.Reports, AppSection.Hidden]),
         ("Explore", [AppSection.ToneMap, AppSection.Similar, AppSection.SoundTarget, AppSection.LoadSim, AppSection.Pairing]),
         ("Device", [AppSection.Updates, AppSection.DeviceFiles, AppSection.SyncLog]),
     ];

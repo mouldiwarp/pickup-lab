@@ -186,6 +186,9 @@
                     <DataTemplate DataType="{x:Type vm:CompareViewModel}">
                         <views:CompareView />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:QualityControlViewModel}">
+                        <views:QualityControlView />
+                    </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:ToneMapViewModel}">
                         <views:ToneMapView />
                     </DataTemplate>

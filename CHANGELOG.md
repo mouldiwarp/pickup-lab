@@ -18,6 +18,9 @@
   at the top (on the Mac the chart now uses the full width), and **Tone DNA** follows them as a smaller section.
   Click its heading to collapse it to one line of ratings; the choice is remembered. Suggested by the Tonefinder's
   makers.
+- **Quality Control** (new section under Pickups, first version): for pickup makers, checks a pickup against a
+  reference pickup. It shows the deviation in every measurement, a tolerance you can set for each one (± % or ± an
+  amount) and a Pass / Fail result. Suggested by the Tonefinder's makers; the starting tolerances will be tuned.
 - **Preview builds:** pre-release versions can be shared for testing before a release. The sidebar shows their
   version in full (for example `Version 0.3.2-preview.1`) in both apps.
 

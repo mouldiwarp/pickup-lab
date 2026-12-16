@@ -213,6 +213,24 @@ public static class Tips
     public const string PickupTags = "Comma-separated tags. Library search finds them.";
     /// <summary><c>pickup.toneDnaToggle</c></summary>
     public const string PickupToneDnaToggle = "Show or hide Tone DNA on pickup pages. Hidden, it keeps a one-line summary of the five ratings.";
+    /// <summary><c>qc.mixedSetups</c></summary>
+    public const string QcMixedSetups = "One capture was measured on the bench and the other in a guitar, so their numbers aren't like for like. Capture both the same way for a fair check.";
+    /// <summary><c>qc.reference</c></summary>
+    public const string QcReference = "The pickup every other pickup is checked against: usually your approved master or first good unit of a model.";
+    /// <summary><c>qc.resetTolerances</c></summary>
+    public const string QcResetTolerances = "Put every tolerance back to Pickup Lab's starting values.";
+    /// <summary><c>qc.swap</c></summary>
+    public const string QcSwap = "Swap the reference and the pickup being checked.";
+    /// <summary><c>qc.tolerance</c></summary>
+    public const string QcTolerance = "How far this measurement may be from the reference and still pass (±). Set it to 0 to require an exact match; turn the check off to show the difference for information only.";
+    /// <summary><c>qc.toleranceKind</c></summary>
+    public const string QcToleranceKind = "Measure the tolerance as a percentage of the reference value, or as an amount in the measurement's own unit.";
+    /// <summary><c>qc.toleranceOn</c></summary>
+    public const string QcToleranceOn = "Check this measurement against its tolerance. Off, the difference is still shown, but it doesn't affect the result.";
+    /// <summary><c>qc.unit</c></summary>
+    public const string QcUnit = "The pickup to check against the reference.";
+    /// <summary><c>qc.verdict</c></summary>
+    public const string QcVerdict = "Pass: every checked measurement is within tolerance. Fail: at least one is outside. Incomplete: nothing failed, but a checked measurement is missing from one of the captures.";
     /// <summary><c>reports.add</c></summary>
     public const string ReportsAdd = "Add a pickup to the report (up to 3).";
     /// <summary><c>reports.build</c></summary>
