@@ -51,14 +51,15 @@ NOTES="$DIST/notes.md"
   echo "**Preview build for testing, not a release.** It may change or have problems that the next release fixes."
   echo "Keep a backup of your library (File → Export Backup on the Mac, Ctrl+Shift+B on Windows) before trying it."
   echo
-  echo "- **Mac:** \`$(basename "$MAC_ZIP")\`. Unzip and open Pickup Lab. It replaces the installed version."
+  echo "- **Mac:** \`$(basename "$MAC_ZIP")\`. Unzip it, then drag Pickup Lab into Applications to replace the installed copy."
   echo "- **Windows:** \`PickupLab-Windows-x64.zip\` (most PCs) or \`PickupLab-Windows-arm64.zip\` (Arm PCs), added"
   echo "  about 10 minutes after this page appears. Unzip and run PickupLab.exe; if Windows says it protected your PC,"
   echo "  click More info, then Run anyway."
   echo
   echo "## Changes since $(git describe --tags --abbrev=0 --exclude '*-*')"
   echo
-  awk '/^## Unreleased/{on=1; next} /^## /{if (on) exit} on' CHANGELOG.md
+  # The "## Unreleased" section, without the blank line under its heading.
+  awk '/^## Unreleased/{on=1; next} /^## /{if (on) exit} on && (started || NF) {started=1; print}' CHANGELOG.md
 } > "$NOTES"
 
 if [[ "${DRY_RUN:-0}" != 0 ]]; then
