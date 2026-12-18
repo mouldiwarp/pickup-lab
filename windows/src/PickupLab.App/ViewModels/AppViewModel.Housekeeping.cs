@@ -54,6 +54,7 @@ public sealed partial class AppViewModel
     /// Recycle Bin only when `trashRaw` is set. Nothing on the device is touched.
     public async Task DeleteFromLibrary(IReadOnlyCollection<string> ids, bool trashRaw)
     {
+        ids = ids.Where(id => !SampleLibrary.IsSample(id)).ToList(); // built-in samples can be archived, never deleted
         if (ids.Count == 0) return;
         try
         {

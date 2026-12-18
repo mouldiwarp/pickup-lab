@@ -1,0 +1,107 @@
+# META
+fileName1,4_TELE_50'S_BRIDGE.TXT
+date,01/01/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,6720
+ParasiticCapacitanceFromScan_pF,124
+InductancefromScan,3.169
+Temperature,22
+SelfResonantFreq,7720
+SelfResonantPeak_dB,12
+LoadedResonantFreq,3470
+LoadedResonantPeak_dB,3.5
+Q_natural_unloaded,3.83
+Q_natural_loaded,0.95
+ResonanceFreqForInductance,8040
+LoadedPeakLoss_dB,-8.5
+SeriesQ,22.89
+CalculatedLoadedResonantFreq,3671
+TestIntegrity,Info from www.echoesofmars.com
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1100
+polarity,North
+magnetType,Alnico 5
+magnetShape,Staggered rods 0.187"
+pickup_class,single
+turns,8800
+wireAWG,42
+insulation,Heavy Formvar
+wireTension,15 grams
+windingMode,Scatter Mode
+fillingFactor,by hand
+heightCoil,12700
+materialCoil,Steel baseplate
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0014,0.0040
+300,0.0123,0.0359
+500,0.0342,0.0999
+700,0.0671,0.1960
+900,0.1113,0.3242
+1100,0.1667,0.4848
+1300,0.2337,0.6774
+1500,0.3124,0.9016
+1700,0.4032,1.1562
+1900,0.5064,1.4390
+2100,0.6224,1.7463
+2300,0.7517,2.0718
+2500,0.8948,2.4058
+2700,1.0523,2.7342
+2900,1.2249,3.0365
+3100,1.4133,3.2861
+3300,1.6185,3.4511
+3470,1.8067,3.5000
+3500,1.8413,3.4984
+3700,2.0830,3.4002
+3900,2.3447,3.1425
+4100,2.6279,2.7288
+4300,2.9342,2.1795
+4500,3.2653,1.5251
+4700,3.6232,0.7983
+4900,4.0102,0.0287
+5100,4.4288,-0.7606
+5300,4.8817,-1.5524
+5500,5.3717,-2.3353
+5700,5.9018,-3.1018
+5900,6.4748,-3.8475
+6100,7.0928,-4.5702
+6300,7.7562,
+6500,8.4624,
+6700,9.2024,
+6900,9.9566,
+7100,10.6872,
+7300,11.3316,
+7500,11.8011,
+7700,11.9983,
+7720,12.0000,
+7900,11.8588,
+8100,11.3889,
+8300,10.6617,
+8500,9.7751,
+8700,8.8142,
+8900,7.8371,
+9100,6.8780,
+9300,5.9543,
+9500,5.0736,
+9700,4.2378,
+9900,3.4460,
+10100,2.6958,
+10300,1.9844,
+10500,1.3087,
+10700,0.6658,
+10900,0.0530,
+11100,-0.5324,
+11300,-1.0926,
+11500,-1.6297,
+11700,-2.1454,
+11900,-2.6415,
+12100,-3.1195,
+12300,-3.5807,
+12500,-4.0263,
+12700,-4.4573,
+12900,-4.8747,

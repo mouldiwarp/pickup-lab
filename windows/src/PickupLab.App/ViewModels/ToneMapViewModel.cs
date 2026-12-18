@@ -84,8 +84,7 @@ public sealed partial class ToneMapViewModel : PageViewModel
         var views = App.Library.Views;
         // Output: open-circuit voltage scales with turns and L ∝ turns², so √L tracks output
         // (the same proxy Neck / Bridge Pairing uses). Shown as % of the library's median pickup.
-        var roots = views.Select(v => v.Primary.Metrics.InductanceH).OfType<double>().Where(l => l > 0).Select(Math.Sqrt).Order().ToList();
-        var median = roots.Count == 0 ? 1 : roots[roots.Count / 2];
+        var median = App.Library.OutputMedian;
         MetricKey? xKey = XAxis.StartsWith("metric:", StringComparison.Ordinal) ? MetricKeys.FromId(XAxis[7..]) : null;
         DnaAxis? dnaX = XAxis.StartsWith("dna:", StringComparison.Ordinal) ? DnaAxes.FromId(XAxis[4..]) : null;
         var yKey = MetricKeys.FromId(YKey) ?? MetricKey.LoadedResonantHz;

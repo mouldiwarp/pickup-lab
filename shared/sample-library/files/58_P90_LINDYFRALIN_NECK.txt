@@ -1,0 +1,91 @@
+# META
+fileName1,58_P90_LINDYFRALIN_NECK
+date,01/01/2026
+hour,0
+comments,Info from www
+RfinalMetadata,8200
+ParasiticCapacitanceFromScan_pF,105
+InductancefromScan,6.61
+Temperature,22
+SelfResonantFreq,5870
+SelfResonantPeak_dB,9.1
+LoadedResonantFreq,2300
+LoadedResonantPeak_dB,2.2
+Q_natural_unloaded,3.84
+Q_natural_loaded,1.25
+ResonanceFreqForInductance,6042
+LoadedPeakLoss_dB,6.9
+SeriesQ,29.72
+CalculatedLoadedResonantFreq,2583
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,350
+polarity,North
+magnetType,ALNICO 4
+magnetShape,BARx2
+pickup_class,single
+turns,10100
+wireAWG,42
+insulation,Plain Enamel
+wireTension,18
+windingMode,Constant Mode
+fillingFactor,65
+heightCoil,6000
+materialCoil,Plastic cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0022,-0.0894
+300,0.0199,-0.2044
+500,0.0554,-0.2334
+700,0.1089,-0.1744
+900,0.1807,-0.0251
+1100,0.2711,0.2159
+1300,0.3806,0.5468
+1500,0.5100,0.9574
+1700,0.6598,1.4192
+1900,0.8309,1.8687
+2100,1.0244,2.1868
+2300,1.2413,2.2000
+2500,1.4831,1.7474
+2700,1.7511,0.7966
+2900,2.0471,-0.5286
+3100,2.3729,-2.0492
+3300,2.7305,-3.6255
+3500,3.1222,
+3700,3.5499,
+3900,4.0159,
+4100,4.5216,
+4300,5.0677,
+4500,5.6525,
+4700,6.2710,
+4900,6.9113,
+5100,7.5516,
+5300,8.1539,
+5500,8.6614,
+5700,9.0003,
+5870,9.1000,
+5900,9.0967,
+6100,8.9067,
+6300,8.4389,
+6500,7.7498,
+6700,6.9159,
+6900,6.0065,
+7100,5.0722,
+7300,4.1452,
+7500,3.2437,
+7700,2.3767,
+7900,1.5479,
+8100,0.7578,
+8300,0.0053,
+8500,-0.7116,
+8700,-1.3951,
+8900,-2.0477,
+9100,-2.6717,
+9300,-3.2692,
+9500,-3.8423,
+9700,-4.3929,
+9900,-4.9226,

@@ -1,0 +1,2 @@
+# The built-in sample library is embedded byte for byte (tools/HelpGen): never convert its line endings.
+shared/sample-library/files/*.txt -text

@@ -82,10 +82,31 @@ public actor Store {
 
     // MARK: Pickup edits
 
+    public func loadSampleState() throws -> SampleState { try JSONFile.read(SampleState.self, from: paths.samples) ?? SampleState() }
+
+    /// The library as the app shows it: the data folder plus the built-in samples (never written back).
+    public func loadWithSamples() throws -> (captures: CapturesDb, pickups: PickupsDb) {
+        var caps = try loadCaptures()
+        var picks = try loadPickups()
+        let m = SampleLibrary.merged(captures: caps.captures, pickups: picks.pickups, state: try loadSampleState())
+        caps.captures = m.captures
+        picks.pickups = m.pickups
+        return (caps, picks)
+    }
+
     /// Hide, archive or restore pickups. Captures and raw files are untouched.
+    /// Built-in samples can only be archived or restored: hiding one archives it.
     public func setStatus(_ status: PickupStatus, for ids: [String]) throws {
+        let sampleIds = ids.filter(SampleLibrary.isSample)
+        if !sampleIds.isEmpty {
+            var st = try loadSampleState()
+            var set = Set(st.archived)
+            if status == .active { set.subtract(sampleIds) } else { set.formUnion(sampleIds) }
+            let next = SampleState(archived: set.sorted())
+            if next != st { st = next; try JSONFile.write(st, to: paths.samples) }
+        }
         var db = try loadPickups()
-        let set = Set(ids)
+        let set = Set(ids.filter { !SampleLibrary.isSample($0) })
         guard db.pickups.contains(where: { set.contains($0.id) }) else { return }
         try snapshot(reason: "before marking \(ids.count) pickup(s) \(status.rawValue)")
         let now = ISO.now()

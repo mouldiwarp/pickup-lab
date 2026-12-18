@@ -81,7 +81,7 @@ struct RootView: View {
                         // .tag must be the outermost modifier or List selection ignores the row.
                         Label(s.title, systemImage: s.icon)
                             .badge(s == .compare ? model.compareIds.count : s == .reports ? model.reportIds.count
-                                   : s == .hidden ? model.library.allViews.count - model.library.views.count : 0)
+                                   : s == .hidden ? model.library.hiddenOrArchivedCount : 0)
                             // Clicking Library while it's already selected doesn't change the selection, so the
                             // row catches the click itself. Only that row: on the others the gesture would
                             // swallow the click and stop them being selected.
@@ -276,7 +276,7 @@ struct SyncStatusPanel: View {
                         .help(Tips.sidebarSetUpDevice)
                 }
                 Spacer()
-                Text("\(model.library.captures.count) captures").font(.caption2).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                Text("\(model.library.ownCaptures.count) captures").font(.caption2).foregroundStyle(.secondary).lineLimit(1).fixedSize()
             }
             .controlSize(.small)
         }

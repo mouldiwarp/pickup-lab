@@ -464,7 +464,8 @@ struct OptionsEditor: View {
 
     func unmappedValues(_ list: OptionList) -> [String] {
         guard let key = list.deviceKey else { return [] }
-        let raws = Set(model.library.captures.compactMap { $0.deviceConstruction[key]?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        // The user's own captures: values in the built-in samples aren't theirs to map.
+        let raws = Set(model.library.ownCaptures.compactMap { $0.deviceConstruction[key]?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
         return raws.filter { Options.match(list, $0) == nil }.sorted()
     }
 }

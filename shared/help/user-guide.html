@@ -55,6 +55,17 @@
 </ul>
 <p>In-guitar pickups have an amber <strong>IN GUITAR</strong> badge, and pickups with only in-guitar captures get an amber outline.</p>
 <p>Click a card to open the <a href="#pickup-details">pickup details</a>. Right-click a card to hide or archive it.</p>
+<h3 id="sample-pickups">Sample pickups</h3>
+<p>Pickup Lab comes with 59 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple <strong>SAMPLE</strong> badge on their card and pickup page, and tagged <strong>Sample</strong>.</p>
+<ul>
+<li><strong>They're read-only.</strong> Their name, construction, notes and tags can't be edited, and they're left out of Bulk Edit. They have no raw file, can't be split, merged or re-synced, and don't change your settings' dropdown lists.</li>
+<li><strong>Use them like any other pickup:</strong> in Compare, Find Similar, Sound Target, Pairing and reports. Their Tone DNA is Pickup Lab's estimate (dashed), and they don't change how Pickup Lab estimates your own pickups.</li>
+<li><strong>Archive them when you don't need them</strong>, one at a time from the pickup page, or all at once from the <strong>Samples</strong> menu on the <strong>Hidden &amp; Archived</strong> page (<strong>Archive all samples</strong>; <strong>Restore samples</strong> brings them back). They can't be hidden or deleted.</li>
+<li><strong>Archived samples aren't counted</strong> in the sidebar's Hidden &amp; Archived number, which counts only your own pickups.</li>
+<li>Once you have pickups of your own, the Tone Map's Output scale uses only yours, so the samples don't move it.</li>
+<li>If you import a file that's identical to a sample, your copy replaces the sample.</li>
+</ul>
+<p>Samples are built into the app and are never written to your data folder: backups, exports and Pickup Designer only see your own pickups. Only the list of archived samples is saved (<code>db/samples.json</code>).</p>
 <h3 id="sorting">Sorting</h3>
 <p>The <strong>Sort</strong> menu in the toolbar orders the cards by:</p>
 <ul>
@@ -277,6 +288,7 @@ Quality Control page for each pickup in it.</p>
 </tr>
 </tbody>
 </table>
+<p><a href="#sample-pickups">Sample pickups</a> can only be archived and brought back: never hidden, edited or deleted.</p>
 <p>Click a column title on the <strong>Hidden &amp; Archived</strong> page to sort by it.</p>
 <p>A later sync never brings back a hidden, archived or deleted pickup.</p>
 <p><strong>Delete from library</strong> is only available for pickups that are already hidden or archived, so nothing is deleted from the main library by accident. Before deleting:</p>

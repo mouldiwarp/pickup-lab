@@ -51,8 +51,9 @@ public struct Library: Sendable {
         for c in captures { d[c.id] = model.effective(c) }
         dna = d
         responseRange = Library.responseRange(captures)
-        let visibleIds = Set(pickups.filter(\.isVisible).map(\.id))
-        suggestions = Grouping.suggest(pickups, captures).filter { visibleIds.contains($0.a) && visibleIds.contains($0.b) }
+        // Built-in samples are never suggested for merging (they can't be merged).
+        let visibleIds = Set(pickups.filter { $0.isVisible && !$0.isSample }.map(\.id))
+        suggestions = Grouping.suggest(pickups.filter { !$0.isSample }, captures).filter { visibleIds.contains($0.a) && visibleIds.contains($0.b) }
 
         let byId = Dictionary(captures.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var out: [PickupView] = []
@@ -107,12 +108,31 @@ public struct Library: Sendable {
         return x != y ? x > y : a.version > b.version
     }
 
+    /// The user's own hidden and archived pickups, for the sidebar's count. Archived built-in samples aren't counted.
+    public var hiddenOrArchivedCount: Int { allViews.filter { !$0.pickup.isVisible && !$0.isSample }.count }
+    /// Captures from the data folder (not the built-in samples).
+    public var ownCaptures: [Capture] { captures.filter { !SampleLibrary.isSample($0.pickupId) } }
+    /// True when the library holds any of the user's own pickups (not only built-in samples).
+    public var hasOwnPickups: Bool { allViews.contains { !$0.isSample } }
+
+    /// Median √L (inductance) of the library's pickups: the 100% mark of the Tone Map's Output axis. Uses the user's
+    /// own pickups when any have an inductance, so adding or archiving built-in samples doesn't move it; otherwise
+    /// the samples. 1 when nothing has one.
+    public var outputMedian: Double {
+        func roots(_ vs: [PickupView]) -> [Double] {
+            vs.compactMap(\.primary.metrics.inductanceH).filter { $0 > 0 }.map { $0.squareRoot() }.sorted()
+        }
+        let own = roots(views.filter { !$0.isSample })
+        let r = own.isEmpty ? roots(views) : own
+        return r.isEmpty ? 1 : r[r.count / 2]
+    }
+
     public var lastSync: SyncLogEntry? { syncLog.first }
     public func view(_ id: String) -> PickupView? { allViews.first { $0.id == id } }
     /// The pickup that holds the latest capture of a device file name, if any.
     public func viewForDeviceFile(_ name: String, index: [String: IndexEntry]) -> PickupView? {
         if let id = index[name]?.captureId, let v = viewForCapture(id) { return v }
-        return allViews.first { v in v.captures.contains { $0.name + ".txt" == name || $0.fileName == name } }
+        return allViews.first { v in !v.isSample && v.captures.contains { $0.name + ".txt" == name || $0.fileName == name } }
     }
     public func capture(_ id: String) -> Capture? { captures.first { $0.id == id } }
     public func viewForCapture(_ id: String) -> PickupView? { allViews.first { v in v.captures.contains { $0.id == id } } }

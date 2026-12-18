@@ -258,7 +258,8 @@ public sealed partial class BulkEditViewModel : PageViewModel
     {
         var lib = App.Library;
         var q = Search.Trim();
-        var source = IncludeHidden ? lib.AllViews : lib.Views;
+        // Built-in samples are read-only, so they are never offered for editing.
+        var source = (IncludeHidden ? lib.AllViews : lib.Views).Where(v => !v.IsSample);
         Rows = source
             .Where(v => q.Length == 0 || new[] { v.Name, v.Pickup.Maker, v.Pickup.Model, v.Pickup.Serial, v.Pickup.Guitar }
                 .Any(s => s.Contains(q, StringComparison.CurrentCultureIgnoreCase)))

@@ -1,0 +1,99 @@
+# META
+fileName1,2_TELE_51_NOCASTER_BRIDGE.TXT
+date,01/01/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,6480
+ParasiticCapacitanceFromScan_pF,133
+InductancefromScan,3.821
+Temperature,22
+SelfResonantFreq,6810
+SelfResonantPeak_dB,11
+LoadedResonantFreq,3130
+LoadedResonantPeak_dB,4
+Q_natural_unloaded,3.37
+Q_natural_loaded,1.1
+ResonanceFreqForInductance,7060
+LoadedPeakLoss_dB,-7
+SeriesQ,25.2
+CalculatedLoadedResonantFreq,3317
+TestIntegrity,0
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,560
+polarity,North
+magnetType,Alnico 3
+magnetShape,Flat rods 0.187"
+pickup_class,Single
+turns,8800
+wireAWG,42
+insulation,Heavy Formvar
+wireTension,15
+windingMode,Scatter mode
+fillingFactor,by hand
+heightCoil,12700
+materialCoil,Steel baseplate
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0017,0.0053
+300,0.0155,0.0481
+500,0.0432,0.1337
+700,0.0849,0.2627
+900,0.1407,0.4355
+1100,0.2109,0.6525
+1300,0.2959,0.9138
+1500,0.3960,1.2189
+1700,0.5118,1.5660
+1900,0.6436,1.9508
+2100,0.7923,2.3651
+2300,0.9584,2.7944
+2500,1.1430,3.2148
+2700,1.3470,3.5900
+2900,1.5714,3.8704
+3100,1.8177,3.9976
+3130,1.8566,4.0000
+3300,2.0871,3.9190
+3500,2.3814,3.6067
+3700,2.7025,3.0702
+3900,3.0523,2.3518
+4100,3.4334,1.5086
+4300,3.8481,0.5948
+4500,4.2994,-0.3476
+4700,4.7901,-1.2898
+4900,5.3232,-2.2140
+5100,5.9012,-3.1102
+5300,6.5256,-3.9736
+5500,7.1956,-4.8022
+5700,7.9058,
+5900,8.6426,
+6100,9.3782,
+6300,10.0627,
+6500,10.6188,
+6700,10.9486,
+6810,11.0000,
+6900,10.9645,
+7100,10.6350,
+7300,10.0046,
+7500,9.1663,
+7700,8.2156,
+7900,7.2246,
+8100,6.2383,
+8300,5.2814,
+8500,4.3655,
+8700,3.4946,
+8900,2.6691,
+9100,1.8869,
+9300,1.1454,
+9500,0.4415,
+9700,-0.2279,
+9900,-0.8656,
+10100,-1.4744,
+10300,-2.0565,
+10500,-2.6143,
+10700,-3.1497,
+10900,-3.6645,
+11100,-4.1602,
+11300,-4.6382,

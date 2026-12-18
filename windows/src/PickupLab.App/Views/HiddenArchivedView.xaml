@@ -31,11 +31,11 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Back to library" Command="{Binding UnhideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
                         ToolTip="{x:Static app:Tips.HiddenUnhide}" ToolTipService.ShowOnDisabled="True" />
-                <Button Content="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
+                <Button Content="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasOwnSelection}" Margin="0,0,8,0"
                         ToolTip="{x:Static app:Tips.HiddenHide}" ToolTipService.ShowOnDisabled="True" />
                 <Button Content="Archive" Command="{Binding ArchiveSelectedCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,8,0"
                         ToolTip="{x:Static app:Tips.HiddenArchive}" ToolTipService.ShowOnDisabled="True" />
-                <Button Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}"
+                <Button Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasOwnSelection}"
                         ToolTip="{x:Static app:Tips.HiddenDelete}" ToolTipService.ShowOnDisabled="True">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Margin="0,0,6,0" Foreground="{StaticResource ErrorBrush}" />
@@ -59,9 +59,19 @@
                     </Style>
                 </ListBox.ItemContainerStyle>
             </ListBox>
+            <!-- Built-in samples, all at once (Mac: samplesMenu) -->
+            <Menu Background="Transparent" VerticalAlignment="Center" Margin="12,0,0,0"
+                  Visibility="{Binding HasSamples, Converter={StaticResource BoolToVisibility}}">
+                <MenuItem Header="Samples ▾" Padding="10,3" ToolTip="{x:Static app:Tips.HiddenArchiveSamples}">
+                    <MenuItem Header="{Binding ArchiveSamplesLabel}" Command="{Binding ArchiveSamplesCommand}"
+                              IsEnabled="{Binding CanArchiveSamples}" ToolTip="{x:Static app:Tips.HiddenArchiveSamples}" />
+                    <MenuItem Header="{Binding RestoreSamplesLabel}" Command="{Binding RestoreSamplesCommand}"
+                              IsEnabled="{Binding CanRestoreSamples}" ToolTip="{x:Static app:Tips.HiddenRestoreSamples}" />
+                </MenuItem>
+            </Menu>
         </DockPanel>
         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="0,10,0,0"
-                   Text="Hidden and archived pickups are left out of the library, compare, explore tools and reports. Their captures and raw backups are kept, and a later sync will not bring them back. To remove a pickup for good, hide it first, then use Delete from library." />
+                   Text="Hidden and archived pickups are left out of the library, compare, explore tools and reports. Their captures and raw backups are kept, and a later sync will not bring them back. To remove a pickup for good, hide it first, then use Delete from library. Built-in samples can be archived and brought back, but not deleted, and archived samples aren't counted on the sidebar." />
         <Grid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
@@ -79,10 +89,10 @@
                 <DataGrid.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Back to library" Command="{Binding UnhideSelectedCommand}" />
-                        <MenuItem Header="Hide" Command="{Binding HideSelectedCommand}" />
+                        <MenuItem Header="Hide" Command="{Binding HideSelectedCommand}" IsEnabled="{Binding HasOwnSelection}" />
                         <MenuItem Header="Archive" Command="{Binding ArchiveSelectedCommand}" />
                         <Separator />
-                        <MenuItem Header="Delete from library…" Command="{Binding DeleteSelectedCommand}" />
+                        <MenuItem Header="Delete from library…" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasOwnSelection}" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Columns>
@@ -91,6 +101,10 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <Border Style="{StaticResource SampleBadge}" Margin="6,0,0,0" ToolTip="{x:Static app:Tips.HiddenSampleRow}"
+                                            Visibility="{Binding IsSample, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="SAMPLE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource SampleBrush}" />
+                                    </Border>
                                     <Border Style="{StaticResource InGuitarBadge}" Margin="6,0,0,0"
                                             Visibility="{Binding HasInGuitar, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="IN GUITAR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource InGuitarBrush}" />
@@ -127,11 +141,14 @@
                                         <MenuItem Header="Set ▾" Padding="8,1" ToolTip="{x:Static app:Tips.HiddenSet}">
                                             <MenuItem Header="{Binding UnhideLabel}" Command="{Binding UnhideCommand}" />
                                             <MenuItem Header="Hide" Command="{Binding HideCommand}"
+                                                      Visibility="{Binding IsOwn, Converter={StaticResource BoolToVisibility}}"
                                                       IsEnabled="{Binding IsHidden, Converter={StaticResource InverseBool}}" />
                                             <MenuItem Header="Archive" Command="{Binding ArchiveCommand}"
+                                                      Visibility="{Binding IsOwn, Converter={StaticResource BoolToVisibility}}"
                                                       IsEnabled="{Binding IsArchived, Converter={StaticResource InverseBool}}" />
-                                            <Separator />
-                                            <MenuItem Header="Delete from library…" Command="{Binding DeleteCommand}" />
+                                            <Separator Visibility="{Binding IsOwn, Converter={StaticResource BoolToVisibility}}" />
+                                            <MenuItem Header="Delete from library…" Command="{Binding DeleteCommand}"
+                                                      Visibility="{Binding IsOwn, Converter={StaticResource BoolToVisibility}}" />
                                         </MenuItem>
                                     </Menu>
                                 </StackPanel>

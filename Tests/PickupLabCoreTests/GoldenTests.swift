@@ -275,6 +275,25 @@ import Testing
 
     /// `shared/library-sample/`: a small data folder as the Mac app writes it, for the Windows app's format
     /// round-trip tests. Written only with PICKUPLAB_WRITE_GOLDEN=1 (it holds import times, so it isn't compared).
+    /// shared/golden/samples.json: the built-in sample library exactly as each app builds it (curve data left out,
+    /// its point count kept), plus each sample's Tone DNA as shown.
+    @Test func samples() throws {
+        let enc = JSONEncoder()
+        func obj<T: Encodable>(_ v: T) throws -> [String: Any] {
+            try JSONSerialization.jsonObject(with: try enc.encode(v)) as? [String: Any] ?? [:]
+        }
+        let lib = Library(captures: SampleLibrary.items.map(\.capture), pickups: SampleLibrary.items.map(\.pickup),
+                          options: Options.defaults, syncLog: [])
+        let rows: [Any] = try SampleLibrary.items.map { it in
+            var c = try obj(it.capture)
+            c["data"] = nil
+            c["points"] = it.capture.data.freq.count
+            let v = try #require(lib.view(it.pickup.id))
+            return ["pickup": try obj(it.pickup), "capture": c, "dna": j(v.dna), "dnaSource": v.dnaSource.rawValue] as [String: Any]
+        }
+        try golden("samples.json", ["count": SampleLibrary.items.count, "outputMedian": lib.outputMedian, "samples": rows])
+    }
+
     @Test func librarySample() throws {
         guard ProcessInfo.processInfo.environment["PICKUPLAB_WRITE_GOLDEN"] == "1" else { return }
         let root = Self.goldenDir.deletingLastPathComponent().appending(path: "library-sample")

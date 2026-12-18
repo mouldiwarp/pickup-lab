@@ -80,7 +80,8 @@ public sealed partial class ConstructionFieldViewModel : ObservableObject
 }
 
 /// Bench or in-guitar capture block on the detail page.
-public sealed class CaptureSectionViewModel(Capture c, Action<Capture> showRaw)
+/// `showRaw` is null for a built-in sample (it has no raw file), which hides the button.
+public sealed class CaptureSectionViewModel(Capture c, Action<Capture>? showRaw)
 {
     public string Title { get; } = c.InGuitar ? "In-guitar capture" : "Bench capture";
     public string FileLine { get; } = $"{c.FileName} · {Fmt.Date(c.SortDate)}";
@@ -97,7 +98,8 @@ public sealed class CaptureSectionViewModel(Capture c, Action<Capture> showRaw)
         return new ChipItem(f, warn ? "warn" : good ? "good" : "neutral");
     }).ToList();
     public string Comments { get; } = c.Comments.Trim();
-    public IRelayCommand ShowRawCommand { get; } = new RelayCommand(() => showRaw(c));
+    public bool CanShowRaw { get; } = showRaw is not null;
+    public IRelayCommand ShowRawCommand { get; } = new RelayCommand(() => showRaw?.Invoke(c));
 }
 
 /// A row of "Captures and versions". `CanSplit` when the pickup has more than one capture ("Split off").
@@ -179,9 +181,19 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         ? "Estimated by Pickup Lab from the frequency response. The Tonefinder did not rate this capture."
         : "Rated by the Tonefinder.";
 
+    /// A built-in sample: read-only, can only be archived or brought back (Mac: PickupView.isSample).
+    public bool IsSample => _view.IsSample;
+    public bool IsEditable => !IsSample;
+    /// The banner reads "Sample data" (bold) and then this.
+    public const string SampleBannerTail = " from the Tonefinder reference library, built into Pickup Lab. It's read-only: compare against "
+        + "it, find similar pickups and add it to reports, or archive it to take it out of your library.";
+
     /// The archive / hide button: "Hide or archive…" for a pickup in the library, "Hidden…" or "Archived…" otherwise.
-    public string StatusButtonLabel => _view.Pickup.IsVisible ? "Hide or archive…" : $"{_view.Pickup.EffectiveStatus}…";
-    public string StatusButtonHelp => _view.Pickup.IsVisible ? Tips.PickupArchiveMenu : Tips.PickupStatusMenu;
+    /// A sample's button archives or unarchives it straight away.
+    public string StatusButtonLabel => IsSample ? (_view.Pickup.IsVisible ? "Archive" : "Unarchive (back to library)")
+        : _view.Pickup.IsVisible ? "Hide or archive…" : $"{_view.Pickup.EffectiveStatus}…";
+    public string StatusButtonHelp => IsSample ? (_view.Pickup.IsVisible ? Tips.PickupSampleArchive : Tips.PickupSampleUnarchive)
+        : _view.Pickup.IsVisible ? Tips.PickupArchiveMenu : Tips.PickupStatusMenu;
 
     public bool InCompare => App.InCompare(PickupId);
     public bool InReport => App.InReport(PickupId);
@@ -236,18 +248,18 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         }
 
         CaptureSections.Clear();
-        if (_view.Bench is { } b) CaptureSections.Add(new CaptureSectionViewModel(b, ShowRaw));
-        if (_view.InGuitar is { } g) CaptureSections.Add(new CaptureSectionViewModel(g, ShowRaw));
+        if (_view.Bench is { } b) CaptureSections.Add(new CaptureSectionViewModel(b, _view.IsSample ? null : ShowRaw));
+        if (_view.InGuitar is { } g) CaptureSections.Add(new CaptureSectionViewModel(g, _view.IsSample ? null : ShowRaw));
         History.Clear();
         foreach (var c in _view.Captures)
         {
             var id = c.Id;
             History.Add(new HistoryRow(c.FileName, c.Version > 1 ? $"v{c.Version}" : "", Fmt.Date(c.SortDate), c.Id, c.InGuitar,
-                _view.Captures.Count > 1, new AsyncRelayCommand(async () => { if (ConfirmDiscardEdits()) await App.Split(id); })));
+                _view.Captures.Count > 1 && !_view.IsSample, new AsyncRelayCommand(async () => { if (ConfirmDiscardEdits()) await App.Split(id); })));
         }
 
         MergeBack.Clear();
-        foreach (var link in Grouping.SameFile(PickupId, App.Library.Pickups, App.Library.Captures))
+        foreach (var link in _view.IsSample ? [] : Grouping.SameFile(PickupId, App.Library.Pickups, App.Library.Captures))
         {
             var other = link.PickupId;
             var files = string.Join(", ", link.FileNames.Select(f => f.Replace(".txt", "")));
@@ -264,7 +276,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         _loading = false;
         IsDirty = false;
         foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(HasInGuitar), nameof(CanShowUnloaded), nameof(YMin), nameof(YMax),
-                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(DnaBadge), nameof(DnaBadgeHelp), nameof(DnaSummary), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
+                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(DnaBadge), nameof(DnaBadgeHelp), nameof(DnaSummary), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(IsSample), nameof(IsEditable), nameof(CanResync), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
             OnPropertyChanged(n);
     }
 
@@ -311,7 +323,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     [RelayCommand]
     void Save()
     {
-        if (!IsDirty) return;
+        if (!IsDirty || IsSample) return;
         App.SavePickups([Draft()]); // reloads, which calls OnLibraryChanged → Load
     }
 
@@ -334,7 +346,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         App.Section = AppSection.Similar;
     }
 
-    public bool CanResync => App.DeviceConfigured && !App.Syncing && App.ResyncingPickup is null;
+    public bool CanResync => !IsSample && App.DeviceConfigured && !App.Syncing && App.ResyncingPickup is null;
     public bool Resyncing => App.ResyncingPickup == PickupId;
 
     /// Re-sync from Analyser…: says what will be replaced, then downloads the file again (Mac: the history confirmationDialog).
@@ -366,6 +378,11 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     [RelayCommand]
     async Task ChangeStatus()
     {
+        if (IsSample)
+        {
+            await App.SetStatus(_view.Pickup.IsVisible ? PickupStatus.Archived : PickupStatus.Active, [PickupId]);
+            return;
+        }
         if (!ConfirmDiscardEdits()) return;
         var s = _view.Pickup.EffectiveStatus;
         var title = _view.Pickup.IsVisible ? $"Archive or hide {_view.Name}?" : $"{_view.Name} is {s.ToString().ToLowerInvariant()}";

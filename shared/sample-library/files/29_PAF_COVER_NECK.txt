@@ -1,0 +1,88 @@
+# META
+fileName1,29_PAF_COVER_NECK
+date,01/01/2026
+hour,0
+comments,Info from www
+RfinalMetadata,7640
+ParasiticCapacitanceFromScan_pF,165
+InductancefromScan,4.452
+Temperature,22
+SelfResonantFreq,5180
+SelfResonantPeak_dB,4
+LoadedResonantFreq,2550
+LoadedResonantPeak_dB,1.5
+Q_natural_unloaded,3.79
+Q_natural_loaded,1.04
+ResonanceFreqForInductance,5867
+LoadedPeakLoss_dB,1.3
+SeriesQ,18.98
+CalculatedLoadedResonantFreq,2994
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,245
+polarity,South
+magnetType,ALNICO 2
+magnetShape,BAR
+pickup_class,HUMBUCKER
+turns,5500 x 2 COILS
+wireAWG,42
+insulation,Plain Enamel
+wireTension,18
+windingMode,Constant Mode
+fillingFactor,65
+heightCoil,6350
+materialCoil,Brushed nickel cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0019,-0.0919
+300,0.0175,-0.2270
+500,0.0488,-0.2967
+700,0.0956,-0.3002
+900,0.1583,-0.2365
+1100,0.2368,-0.1053
+1300,0.3312,0.0922
+1500,0.4417,0.3514
+1700,0.5684,0.6603
+1900,0.7112,0.9942
+2100,0.8703,1.3070
+2300,1.0454,1.5233
+2500,1.2363,1.5399
+2550,1.2865,1.5000
+2700,1.4425,1.2529
+2900,1.6632,0.6092
+3100,1.8972,-0.3595
+3300,2.1426,-1.5585
+3500,2.3967,-2.8819
+3700,2.6560,-4.2481
+3900,2.9155,
+4100,3.1688,
+4300,3.4076,
+4500,3.6218,
+4700,3.7996,
+4900,3.9279,
+5100,3.9938,
+5180,4.0000,
+5300,3.9856,
+5500,3.8948,
+5700,3.7175,
+5900,3.4552,
+6100,3.1146,
+6300,2.7058,
+6500,2.2415,
+6700,1.7347,
+6900,1.1975,
+7100,0.6407,
+7300,0.0731,
+7500,-0.4983,
+7700,-1.0681,
+7900,-1.6324,
+8100,-2.1885,
+8300,-2.7343,
+8500,-3.2686,
+8700,-3.7906,
+8900,-4.3001,
+9100,-4.7967,

@@ -176,8 +176,7 @@ struct ToneMapView: View {
     var body: some View {
         // Output: open-circuit voltage scales with turns and L ∝ turns², so √L tracks output
         // (the same proxy Neck / Bridge Pairing uses). Shown as % of the library's median pickup.
-        let roots = model.library.views.compactMap { $0.primary.metrics.inductanceH }.filter { $0 > 0 }.map { $0.squareRoot() }.sorted()
-        let median = roots.isEmpty ? 1 : roots[roots.count / 2]
+        let median = model.library.outputMedian
         let xKey = xAxis.hasPrefix("metric:") ? MetricKey(rawValue: String(xAxis.dropFirst(7))) : nil
         let dnaAxisX = xAxis.hasPrefix("dna:") ? DnaAxis(rawValue: String(xAxis.dropFirst(4))) : nil
         let pts = model.library.views.compactMap { v -> Pt? in

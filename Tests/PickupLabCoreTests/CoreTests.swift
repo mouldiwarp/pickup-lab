@@ -958,3 +958,74 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         #expect(RawHTTP.completeLength(d("HTTP/1.0 200 OK\r\nServer: x\r\n\r\nabc")) == nil)
     }
 }
+
+@Suite struct SampleLibraryTests {
+    /// Every bundled file parses and its bytes match the recorded checksum.
+    @Test func allSamplesLoad() {
+        #expect(SampleLibrary.entries.count == 59)
+        #expect(SampleLibrary.items.count == SampleLibrary.entries.count)
+        #expect(Set(SampleLibrary.ids).count == SampleLibrary.ids.count)
+        for it in SampleLibrary.items {
+            #expect(it.pickup.isSample)
+            #expect(it.pickup.tags.contains(SampleLibrary.tag))
+            #expect(it.capture.pickupId == it.pickup.id)
+            #expect(!it.capture.inGuitar)
+        }
+    }
+
+    /// A fresh data folder shows the samples, and nothing about them is written to it.
+    @Test func mergedNotWritten() async throws {
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let paths = DataPaths(root: root)
+        let store = Store(paths: paths)
+        let (caps, picks) = try await store.loadWithSamples()
+        #expect(picks.pickups.count == 59 && caps.captures.count == 59)
+        #expect(!FileManager.default.fileExists(atPath: paths.pickups.path))
+        #expect(!FileManager.default.fileExists(atPath: paths.samples.path))
+    }
+
+    /// Archiving a sample goes to samples.json only; it isn't counted as the user's archived pickup.
+    @Test func archiveRoundTrip() async throws {
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let paths = DataPaths(root: root)
+        let store = Store(paths: paths)
+        let id = try #require(SampleLibrary.ids.first)
+        try await store.setStatus(.archived, for: [id])
+        #expect(try await store.loadSampleState().archived == [id])
+        #expect(!FileManager.default.fileExists(atPath: paths.pickups.path))
+        var (caps, picks) = try await store.loadWithSamples()
+        #expect(picks.pickups.first { $0.id == id }?.effectiveStatus == .archived)
+        let lib = Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: [])
+        #expect(lib.views.count == 58)
+        #expect(lib.hiddenOrArchivedCount == 0)
+        #expect(!lib.hasOwnPickups)
+        // Hiding a sample archives it; restoring clears the state.
+        try await store.setStatus(.hidden, for: [SampleLibrary.ids[1]])
+        #expect(try await store.loadSampleState().archived.count == 2)
+        try await store.setStatus(.active, for: Array(SampleLibrary.ids.prefix(2)))
+        #expect(try await store.loadSampleState().archived.isEmpty)
+        (caps, picks) = try await store.loadWithSamples()
+        #expect(Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: []).views.count == 59)
+    }
+
+    /// A user capture with the same file contents replaces the sample.
+    @Test func userCopyWins() throws {
+        let s = try #require(SampleLibrary.items.first)
+        var cap = s.capture
+        cap.pickupId = "my-pickup"
+        let m = SampleLibrary.merged(captures: [cap], pickups: [], state: SampleState())
+        #expect(m.pickups.count == 58)
+        #expect(!m.pickups.contains { $0.id == s.pickup.id })
+    }
+
+    /// Delete never removes a sample.
+    @Test func deleteIgnoresSamples() async throws {
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = Store(paths: DataPaths(root: root))
+        _ = try? await store.deleteFromLibrary(Array(SampleLibrary.ids.prefix(3)), trashRaw: false)
+        #expect(try await store.loadWithSamples().pickups.pickups.count == 59)
+    }
+}

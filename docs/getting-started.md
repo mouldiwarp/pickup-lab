@@ -20,6 +20,8 @@ On Windows, follow [Install on Windows](windows.md#install) instead. To build it
 3. Press **Test connection**. You should see the number of files on the device.
 4. Close Settings and press **Sync now** at the bottom of the sidebar.
 
+Until then the library shows the built-in [sample pickups](user-guide.md#sample-pickups) from the Tonefinder reference library, marked **SAMPLE**. Archive them from **Hidden & Archived** whenever you like.
+
 The first sync downloads every capture on the analyser. After that, only new or changed files are fetched.
 
 By default your data goes to `~/Documents/Pickup Lab` (`Documents\Pickup Lab` on Windows). You can change this in **Settings → Storage** before or after the first sync.

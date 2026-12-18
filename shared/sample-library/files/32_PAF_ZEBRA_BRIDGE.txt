@@ -1,0 +1,95 @@
+# META
+fileName1,32_PAF_ZEBRA_BRIDGE
+date,01/01/2026
+hour,0
+comments,Info from www
+RfinalMetadata,8460
+ParasiticCapacitanceFromScan_pF,115
+InductancefromScan,5.06
+Temperature,22
+SelfResonantFreq,6320
+SelfResonantPeak_dB,6.4
+LoadedResonantFreq,2900
+LoadedResonantPeak_dB,2.4
+Q_natural_unloaded,4.34
+Q_natural_loaded,1.21
+ResonanceFreqForInductance,6619
+LoadedPeakLoss_dB,4
+SeriesQ,23.77
+CalculatedLoadedResonantFreq,2926
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,260
+polarity,South
+magnetType,ALNICO 2
+magnetShape,BAR
+pickup_class,HUMBUCKER
+turns,5500 x 2 COILS
+wireAWG,42
+insulation,Plain Enamel
+wireTension,18
+windingMode,Constant Mode
+fillingFactor,0.65
+heightCoil,6350
+materialCoil,No cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0000,0.0000
+300,0.0000,0.0000
+500,0.0050,0.0100
+700,0.0200,0.0300
+900,0.0500,0.0700
+1100,0.1000,0.1200
+1300,0.1600,0.2000
+1500,0.2400,0.3200
+1700,0.3400,0.5000
+1900,0.4700,0.7200
+2100,0.6200,0.9800
+2300,0.8000,1.2800
+2500,1.0000,1.6200
+2700,1.2400,1.9500
+2900,1.5000,2.3500
+3100,1.7900,2.3400
+3300,2.1100,2.1000
+3500,2.4500,1.7000
+3700,2.8100,1.1000
+3900,3.1800,0.2500
+4100,3.5500,-0.8500
+4300,3.9500,-2.0000
+4500,4.3600,-3.0500
+4700,4.7700,-3.9000
+4900,5.1600,-4.5500
+5100,5.5200,-5.0000
+5300,5.8500,-5.2500
+5500,6.1000,-5.4500
+5700,6.2800,
+5900,6.4000,
+6100,6.4400,
+6300,6.4490,
+6500,6.4300,
+6700,6.3000,
+6900,6.0500,
+7100,5.7000,
+7300,5.2000,
+7500,4.5500,
+7700,3.7500,
+7900,2.9000,
+8100,2.0500,
+8300,1.2500,
+8500,0.5000,
+8700,-0.3000,
+8900,-1.0500,
+9100,-1.7500,
+9300,-2.3500,
+9500,-2.9200,
+9700,-3.4300,
+9900,-3.9000,
+10100,-4.3000,
+10300,-4.6000,
+10500,-4.8500,
+10700,-4.9080,
+10900,-5.0000,

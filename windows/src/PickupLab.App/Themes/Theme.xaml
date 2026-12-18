@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:app="clr-namespace:PickupLab.App">
     <!-- Colours from Theme.swift. Gold and teal are the pickups' own colours (series 0 and 1). -->
     <Color x:Key="GoldColor">#C5A059</Color>
     <Color x:Key="ObsidianColor">#121212</Color>
@@ -21,6 +22,10 @@
     <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource WarnColor}" />
     <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
     <SolidColorBrush x:Key="InGuitarBadgeBackground" Color="#33F0A020" />
+    <!-- Built-in sample pickups (Mac: SampleBadge, Color.purple). -->
+    <SolidColorBrush x:Key="SampleBrush" Color="#A55EEA" />
+    <SolidColorBrush x:Key="SampleBadgeBackground" Color="#2EA55EEA" />
+    <SolidColorBrush x:Key="SampleBannerBackground" Color="#14A55EEA" />
     <SolidColorBrush x:Key="GoldTintBrush" Color="#26C5A059" />
     <SolidColorBrush x:Key="CardBrush" Color="#CC1E1E1E" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="#33FFFFFF" />
@@ -85,6 +90,13 @@
         <Setter Property="Padding" Value="5,1" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="ToolTip" Value="Captured with the pickup installed in a guitar: always loaded, no unloaded sweep" />
+    </Style>
+    <Style x:Key="SampleBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SampleBadgeBackground}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="5,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ToolTip" Value="{x:Static app:Tips.LibrarySampleBadge}" />
     </Style>
     <Style x:Key="Chip" TargetType="Border">
         <Setter Property="BorderBrush" Value="{StaticResource SteelBrush}" />

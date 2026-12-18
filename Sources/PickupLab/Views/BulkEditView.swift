@@ -38,7 +38,8 @@ struct BulkEditView: View {
     }
 
     var rows: [Row] {
-        let base = includeHidden ? model.library.allViews : model.library.views
+        // Built-in samples are read-only, so they're never offered for editing.
+        let base = (includeHidden ? model.library.allViews : model.library.views).filter { !$0.isSample }
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         return base
             .filter { v in

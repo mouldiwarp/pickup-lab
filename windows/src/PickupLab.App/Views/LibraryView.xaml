@@ -77,6 +77,15 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                 <StackPanel>
+                    <!-- Only the built-in samples so far -->
+                    <Border Background="{StaticResource SampleBannerBackground}" CornerRadius="8" Padding="10" Margin="0,0,12,12"
+                            Visibility="{Binding ShowSamplesHint, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <TextBlock Text="&#xE8F1;" Style="{StaticResource IconText}" Foreground="{StaticResource SampleBrush}"
+                                       Margin="0,1,8,0" VerticalAlignment="Top" />
+                            <TextBlock TextWrapping="Wrap"><Run Text="These are " /><Run Text="sample" FontWeight="SemiBold" /><Run Text="{Binding SamplesHintTail, Mode=OneWay}" /></TextBlock>
+                        </DockPanel>
+                    </Border>
                     <!-- Possibly the same pickup: pairs that look like one pickup measured twice -->
                     <Border Background="{StaticResource GoldTintBrush}" CornerRadius="8" Padding="10" Margin="0,0,12,12"
                             Visibility="{Binding HasSuggestions, Converter={StaticResource BoolToVisibility}}">
@@ -124,6 +133,10 @@
                                                     ToolTip="{x:Static app:Tips.LibraryInGuitarBadge}"
                                                     Visibility="{Binding HasInGuitar, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="IN GUITAR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource InGuitarBrush}" />
+                                            </Border>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SampleBadge}" VerticalAlignment="Top" Margin="0,0,4,0"
+                                                    Visibility="{Binding IsSample, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="SAMPLE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource SampleBrush}" />
                                             </Border>
                                             <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                        Foreground="{StaticResource OffWhiteBrush}" ToolTip="{Binding Name}" />

@@ -134,7 +134,7 @@ public sealed partial class DropdownsViewModel : ObservableObject
     {
         Unmapped.Clear();
         if (CurrentList is { } list)
-            foreach (var u in OptionsEditing.UnmappedDeviceValues(list, _app.Library.Captures)) Unmapped.Add(u);
+            foreach (var u in OptionsEditing.UnmappedDeviceValues(list, _app.Library.OwnCaptures.ToList())) Unmapped.Add(u);
         OnPropertyChanged(nameof(HasUnmapped));
     }
 

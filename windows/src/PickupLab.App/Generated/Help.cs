@@ -97,12 +97,18 @@ public static class Tips
     public const string HelpSettingsButton = "Open the help for these settings";
     /// <summary><c>hidden.archive</c></summary>
     public const string HiddenArchive = "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately.";
+    /// <summary><c>hidden.archiveSamples</c></summary>
+    public const string HiddenArchiveSamples = "Archive all the built-in samples, leaving only your own pickups in the library. You can bring them back here at any time.";
     /// <summary><c>hidden.delete</c></summary>
     public const string HiddenDelete = "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first.";
     /// <summary><c>hidden.hide</c></summary>
     public const string HiddenHide = "Hide the selected pickups. They're left out of the library, Compare, Explore tools and reports, but kept on disk.";
     /// <summary><c>hidden.removeRawFiles</c></summary>
     public const string HiddenRemoveRawFiles = "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later.";
+    /// <summary><c>hidden.restoreSamples</c></summary>
+    public const string HiddenRestoreSamples = "Bring all the archived built-in samples back to the library.";
+    /// <summary><c>hidden.sampleRow</c></summary>
+    public const string HiddenSampleRow = "A built-in sample. Samples can be archived or brought back, but not hidden or deleted, and they don't count towards the number on the sidebar.";
     /// <summary><c>hidden.set</c></summary>
     public const string HiddenSet = "Change this pickup's status, or delete it from the library.";
     /// <summary><c>hidden.unhide</c></summary>
@@ -129,6 +135,8 @@ public static class Tips
     public const string LibraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once.";
     /// <summary><c>library.reportToggle</c></summary>
     public const string LibraryReportToggle = "Add this pickup to the report, or take it out again.";
+    /// <summary><c>library.sampleBadge</c></summary>
+    public const string LibrarySampleBadge = "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted. Archive it to take it out of the library.";
     /// <summary><c>library.searchSyntax</c></summary>
     public const string LibrarySearchSyntax = "Show the search syntax: measurement comparisons such as L>5 and the fields you can use.";
     /// <summary><c>library.sort</c></summary>
@@ -203,6 +211,10 @@ public static class Tips
     public const string PickupResync = "Download this pickup's file from the analyser again and make the pickup match it: values you've edited go back to the analyser's, and a changed copy is added as the newest version. Asks first.";
     /// <summary><c>pickup.revert</c></summary>
     public const string PickupRevert = "Throw away the changes you haven't saved.";
+    /// <summary><c>pickup.sampleArchive</c></summary>
+    public const string PickupSampleArchive = "Archive this sample to take it out of the library. You can bring it back from Hidden & Archived.";
+    /// <summary><c>pickup.sampleUnarchive</c></summary>
+    public const string PickupSampleUnarchive = "Bring this sample back to the library.";
     /// <summary><c>pickup.save</c></summary>
     public const string PickupSave = "Save your changes. The analyser's own values are kept, so clearing a field goes back to them.";
     /// <summary><c>pickup.showRawFile</c></summary>

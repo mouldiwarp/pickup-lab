@@ -304,7 +304,7 @@ public sealed partial class AppViewModel : ObservableObject
             {
                 AppSection.Compare => CompareIds.Count > 0 ? CompareIds.Count.ToString() : null,
                 AppSection.Reports => ReportIds.Count > 0 ? ReportIds.Count.ToString() : null,
-                AppSection.Hidden => Library.AllViews.Count - Library.Views.Count is > 0 and var n ? n.ToString() : null,
+                AppSection.Hidden => Library.HiddenOrArchivedCount is > 0 and var n ? n.ToString() : null,
                 AppSection.Updates => Updates.Pending.Count > 0 ? Updates.Pending.Count.ToString() : null,
                 _ => null,
             };
@@ -316,6 +316,8 @@ public sealed partial class AppViewModel : ObservableObject
     /// Saves edited pickups (snapshot first) and reloads. Returns false and shows the error if it fails.
     public bool SavePickups(IReadOnlyList<Pickup> edits)
     {
+        edits = edits.Where(p => !p.IsSample).ToList(); // built-in samples are read-only
+        if (edits.Count == 0) return true;
         try
         {
             var n = Service.UpdatePickups(edits);
@@ -351,7 +353,7 @@ public sealed partial class AppViewModel : ObservableObject
         var n => $"{n} updates waiting",
     };
 
-    public string CaptureCountText => $"{Library.Captures.Count} captures";
+    public string CaptureCountText => $"{Library.OwnCaptures.Count()} captures";
 
     partial void OnSyncingChanged(bool value)
     {

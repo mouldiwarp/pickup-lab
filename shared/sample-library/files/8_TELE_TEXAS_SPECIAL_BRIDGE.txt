@@ -1,0 +1,97 @@
+# META
+fileName1,8_TELE_TEXAS_SPECIAL_BRIDGE.TXT
+date,1/1/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,10260
+ParasiticCapacitanceFromScan_pF,149
+InductancefromScan,3.668
+Temperature,22
+SelfResonantFreq,6580
+SelfResonantPeak_dB,12.5
+LoadedResonantFreq,3240
+LoadedResonantPeak_dB,4
+Q_natural_unloaded,4.08
+Q_natural_loaded,1.15
+ResonanceFreqForInductance,6807
+LoadedPeakLoss_dB,-8.5
+SeriesQ,14.81
+CalculatedLoadedResonantFreq,3340
+TestIntegrity,Info from www.echoesofmars.com
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1100
+polarity,South
+magnetType,Alnico 5
+magnetShape,Staggered rods 0.187"
+pickup_class,single
+turns,12920
+wireAWG,43
+insulation,Plain Enamel
+wireTension,12
+windingMode,Constant Mode
+fillingFactor,0.6
+heightCoil,12700
+materialCoil,Steel Baseplate
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0019,0.0050
+300,0.0171,0.0449
+500,0.0475,0.1248
+700,0.0932,0.2451
+900,0.1546,0.4063
+1100,0.2320,0.6086
+1300,0.3256,0.8523
+1500,0.4361,1.1371
+1700,0.5640,1.4617
+1900,0.7100,1.8229
+2100,0.8749,2.2147
+2300,1.0598,2.6263
+2500,1.2657,3.0395
+2700,1.4939,3.4265
+2900,1.7459,3.7478
+3100,2.0236,3.9533
+3240,2.2342,4.0000
+3300,2.3288,3.9908
+3500,2.6640,3.8208
+3700,3.0318,3.4316
+3900,3.4354,2.8450
+4100,3.8783,2.1060
+4300,4.3647,1.2668
+4500,4.8994,0.3736
+4700,5.4876,-0.5388
+4900,6.1350,-1.4469
+5100,6.8471,-2.3361
+5300,7.6283,-3.1984
+5500,8.4794,-4.0296
+5700,9.3920,-4.8285
+5900,10.3389,
+6100,11.2561,
+6300,12.0216,
+6500,12.4576,
+6580,12.5000,
+6700,12.4024,
+6900,11.8308,
+7100,10.8772,
+7300,9.7259,
+7500,8.5167,
+7700,7.3279,
+7900,6.1950,
+8100,5.1300,
+8300,4.1340,
+8500,3.2031,
+8700,2.3319,
+8900,1.5145,
+9100,0.7454,
+9300,0.0195,
+9500,-0.6676,
+9700,-1.3199,
+9900,-1.9406,
+10100,-2.5329,
+10300,-3.0992,
+10500,-3.6420,
+10700,-4.1631,
+10900,-4.6644,

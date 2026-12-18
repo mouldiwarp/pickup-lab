@@ -36,6 +36,18 @@ struct InGuitarBadge: View {
     }
 }
 
+/// Marks a built-in sample pickup (read-only reference data).
+struct SampleBadge: View {
+    var body: some View {
+        Text("SAMPLE")
+            .font(.system(size: 9, weight: .bold))
+            .padding(.horizontal, 5).padding(.vertical, 2)
+            .background(Color.purple.opacity(0.18), in: RoundedRectangle(cornerRadius: 3))
+            .foregroundStyle(Color.purple)
+            .help(Tips.librarySampleBadge)
+    }
+}
+
 struct DnaSourceBadge: View {
     var source: DnaSource
     /// Also label ratings that came from the Tonefinder (used where there is room).

@@ -1,0 +1,107 @@
+# META
+fileName1,56_TELE_TWANG_KING_DM_NECK
+date,01/01/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,6460
+ParasiticCapacitanceFromScan_pF,197
+InductancefromScan,2.202
+Temperature,22
+SelfResonantFreq,7460
+SelfResonantPeak_dB,5
+LoadedResonantFreq,3720
+LoadedResonantPeak_dB,3.5
+Q_natural_unloaded,3.79
+Q_natural_loaded,0.95
+ResonanceFreqForInductance,7648
+LoadedPeakLoss_dB,1.5
+SeriesQ,15.03
+CalculatedLoadedResonantFreq,4156
+TestIntegrity,Info from www.echoesofmars.com
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1000
+polarity,North
+magnetType,Alnico 5
+magnetShape,Flat rods 0.187"
+pickup_class,single
+turns,10020
+wireAWG,43
+insulation,Plain Enamel
+wireTension,12
+windingMode,Constant Mode
+fillingFactor,0.6
+heightCoil,12000
+materialCoil,Nickel Silver Cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0011,0.0035
+300,0.0096,0.0313
+500,0.0267,0.0869
+700,0.0524,0.1705
+900,0.0867,0.2820
+1100,0.1296,0.4217
+1300,0.1814,0.5893
+1500,0.2419,0.7847
+1700,0.3113,1.0071
+1900,0.3897,1.2554
+2100,0.4773,1.5272
+2300,0.5740,1.8189
+2500,0.6801,2.1249
+2700,0.7957,2.4368
+2900,0.9208,2.7423
+3100,1.0555,3.0247
+3300,1.2000,3.2624
+3500,1.3543,3.4297
+3700,1.5183,3.4994
+3720,1.5352,3.5000
+3900,1.6921,3.4475
+4100,1.8755,3.2588
+4300,2.0682,2.9311
+4500,2.2700,2.4760
+4700,2.4802,1.9151
+4900,2.6981,1.2748
+5100,2.9225,0.5812
+5300,3.1521,-0.1433
+5500,3.3849,-0.8810
+5700,3.6184,-1.6192
+5900,3.8497,-2.3488
+6100,4.0748,-3.0641
+6300,4.2890,-3.7615
+6500,4.4870,-4.4389
+6700,4.6623,
+6900,4.8082,
+7100,4.9175,
+7300,4.9831,
+7460,5.0000,
+7500,4.9989,
+7700,4.9600,
+7900,4.8637,
+8100,4.7093,
+8300,4.4987,
+8500,4.2360,
+8700,3.9268,
+8900,3.5777,
+9100,3.1960,
+9300,2.7886,
+9500,2.3619,
+9700,1.9217,
+9900,1.4730,
+10100,1.0199,
+10300,0.5656,
+10500,0.1128,
+10700,-0.3365,
+10900,-0.7806,
+11100,-1.2185,
+11300,-1.6494,
+11500,-2.0726,
+11700,-2.4878,
+11900,-2.8948,
+12100,-3.2936,
+12300,-3.6840,
+12500,-4.0663,
+12700,-4.4404,
+12900,-4.8067,

@@ -220,6 +220,8 @@ public sealed record DataPaths
     public string Pickups => System.IO.Path.Combine(Db, "pickups.json");
     public string SyncLog => System.IO.Path.Combine(Db, "sync-log.json");
     public string Updates => System.IO.Path.Combine(Db, "updates.json");
+    /// Which built-in samples are archived (SampleState).
+    public string Samples => System.IO.Path.Combine(Db, "samples.json");
     /// Changed files from the device waiting to be accepted (kept out of raw/ so a rebuild never applies them).
     public string Incoming => System.IO.Path.Combine(Root, "incoming");
     public string Options => System.IO.Path.Combine(Config, "options.json");

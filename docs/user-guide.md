@@ -28,6 +28,19 @@ In-guitar pickups have an amber **IN GUITAR** badge, and pickups with only in-gu
 
 Click a card to open the [pickup details](#pickup-details). Right-click a card to hide or archive it.
 
+### Sample pickups
+
+Pickup Lab comes with 59 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple **SAMPLE** badge on their card and pickup page, and tagged **Sample**.
+
+- **They're read-only.** Their name, construction, notes and tags can't be edited, and they're left out of Bulk Edit. They have no raw file, can't be split, merged or re-synced, and don't change your settings' dropdown lists.
+- **Use them like any other pickup:** in Compare, Find Similar, Sound Target, Pairing and reports. Their Tone DNA is Pickup Lab's estimate (dashed), and they don't change how Pickup Lab estimates your own pickups.
+- **Archive them when you don't need them**, one at a time from the pickup page, or all at once from the **Samples** menu on the **Hidden & Archived** page (**Archive all samples**; **Restore samples** brings them back). They can't be hidden or deleted.
+- **Archived samples aren't counted** in the sidebar's Hidden & Archived number, which counts only your own pickups.
+- Once you have pickups of your own, the Tone Map's Output scale uses only yours, so the samples don't move it.
+- If you import a file that's identical to a sample, your copy replaces the sample.
+
+Samples are built into the app and are never written to your data folder: backups, exports and Pickup Designer only see your own pickups. Only the list of archived samples is saved (`db/samples.json`).
+
 ### Sorting
 
 The **Sort** menu in the toolbar orders the cards by:
@@ -205,6 +218,8 @@ Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in
 | **Archive** | Same places | Same as hide, but listed separately, for pickups you've sold or retired |
 | **Back to library** (unhide / unarchive) | **Hidden & Archived** page, or the pickup page's status button | Brings the pickup back |
 | **Delete from library** | **Hidden & Archived** page only | Permanently removes the pickup and its captures from the library |
+
+[Sample pickups](#sample-pickups) can only be archived and brought back: never hidden, edited or deleted.
 
 Click a column title on the **Hidden & Archived** page to sort by it.
 

@@ -1,0 +1,99 @@
+# META
+fileName1,7_TELE_TEXAS_SPECIAL_NECK.TXT
+date,01/01/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,9350
+ParasiticCapacitanceFromScan_pF,191
+InductancefromScan,2.917
+Temperature,22
+SelfResonantFreq,6660
+SelfResonantPeak_dB,7.5
+LoadedResonantFreq,3430
+LoadedResonantPeak_dB,4
+Q_natural_unloaded,2.09
+Q_natural_loaded,1.1
+ResonanceFreqForInductance,6743
+LoadedPeakLoss_dB,-3.5
+SeriesQ,13.06
+CalculatedLoadedResonantFreq,3623
+TestIntegrity,Info from www.echoesofmars.com
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1100
+polarity,North
+magnetType,Alnico 5
+magnetShape,Flat rods 0.187"
+pickup_class,single
+turns,10020
+wireAWG,43
+insulation,Plain Enamel
+wireTension,12
+windingMode,Constant Mode
+fillingFactor,0.6
+heightCoil,12000
+materialCoil,Nickel Silver Cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0016,0.0044
+300,0.0145,0.0400
+500,0.0403,0.1113
+700,0.0792,0.2186
+900,0.1312,0.3622
+1100,0.1965,0.5426
+1300,0.2755,0.7598
+1500,0.3682,1.0139
+1700,0.4752,1.3041
+1900,0.5967,1.6286
+2100,0.7333,1.9836
+2300,0.8853,2.3626
+2500,1.0534,2.7543
+2700,1.2381,3.1409
+2900,1.4401,3.4964
+3100,1.6600,3.7851
+3300,1.8987,3.9638
+3430,2.0642,4.0000
+3500,2.1568,3.9888
+3700,2.4351,3.8277
+3900,2.7342,3.4706
+4100,3.0547,2.9346
+4300,3.3969,2.2564
+4500,3.7607,1.4802
+4700,4.1454,0.6465
+4900,4.5492,-0.2125
+5100,4.9692,-1.0739
+5300,5.4002,-1.9230
+5500,5.8340,-2.7508
+5700,6.2587,-3.5525
+5900,6.6574,-4.3257
+6100,7.0079,-3.4957
+6300,7.2833,-4.2192
+6500,7.4550,-4.9176
+6660,7.5000,
+6700,7.4971,
+6900,7.3932,
+7100,7.1411,
+7300,6.7534,
+7500,6.2534,
+7700,5.6698,
+7900,5.0301,
+8100,4.3579,
+8300,3.6716,
+8500,2.9844,
+8700,2.3052,
+8900,1.6399,
+9100,0.9920,
+9300,0.3635,
+9500,-0.2450,
+9700,-0.8332,
+9900,-1.4015,
+10100,-1.9505,
+10300,-2.4809,
+10500,-2.9937,
+10700,-3.4896,
+10900,-3.9697,
+11100,-4.4347,
+11300,-4.8854,

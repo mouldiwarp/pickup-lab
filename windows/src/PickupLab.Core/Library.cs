@@ -67,8 +67,9 @@ public sealed class Library
         foreach (var c in captures) d[c.Id] = Model.Effective(c);
         Dna = d;
         ResponseRange = ComputeResponseRange(captures);
-        var visibleIds = pickups.Where(p => p.IsVisible).Select(p => p.Id).ToHashSet();
-        Suggestions = Grouping.Suggest(pickups, captures).Where(s => visibleIds.Contains(s.A) && visibleIds.Contains(s.B)).ToList();
+        // Built-in samples are never suggested for merging (they can't be merged).
+        var visibleIds = pickups.Where(p => p.IsVisible && !p.IsSample).Select(p => p.Id).ToHashSet();
+        Suggestions = Grouping.Suggest(pickups.Where(p => !p.IsSample).ToList(), captures).Where(s => visibleIds.Contains(s.A) && visibleIds.Contains(s.B)).ToList();
 
         var byId = new Dictionary<string, Capture>();
         foreach (var c in captures) byId.TryAdd(c.Id, c);
@@ -142,10 +143,32 @@ public sealed class Library
     public PickupView? View(string id) => AllViews.FirstOrDefault(v => v.Id == id);
 
     /// The pickup that holds the latest capture of a device file name, if any.
+    /// The user's own hidden and archived pickups, for the sidebar's count. Archived built-in samples aren't counted.
+    public int HiddenOrArchivedCount => AllViews.Count(v => !v.Pickup.IsVisible && !v.IsSample);
+    /// Captures from the data folder (not the built-in samples).
+    public IEnumerable<Capture> OwnCaptures => Captures.Where(c => !SampleLibrary.IsSample(c.PickupId));
+    /// True when the library holds any of the user's own pickups (not only built-in samples).
+    public bool HasOwnPickups => AllViews.Any(v => !v.IsSample);
+
+    /// Median √L (inductance) of the library's pickups: the 100% mark of the Tone Map's Output axis. Uses the user's
+    /// own pickups when any have an inductance, so adding or archiving built-in samples doesn't move it; otherwise
+    /// the samples. 1 when nothing has one.
+    public double OutputMedian
+    {
+        get
+        {
+            static List<double> Roots(IEnumerable<PickupView> vs) =>
+                vs.Select(v => v.Primary.Metrics.InductanceH).OfType<double>().Where(l => l > 0).Select(Math.Sqrt).Order().ToList();
+            var own = Roots(Views.Where(v => !v.IsSample));
+            var r = own.Count > 0 ? own : Roots(Views);
+            return r.Count == 0 ? 1 : r[r.Count / 2];
+        }
+    }
+
     public PickupView? ViewForDeviceFile(string name, IReadOnlyDictionary<string, IndexEntry> index)
     {
         if (index.TryGetValue(name, out var entry) && ViewForCapture(entry.CaptureId) is { } v) return v;
-        return AllViews.FirstOrDefault(v => v.Captures.Any(c => c.Name + ".txt" == name || c.FileName == name));
+        return AllViews.FirstOrDefault(v => !v.IsSample && v.Captures.Any(c => c.Name + ".txt" == name || c.FileName == name));
     }
 
     public Capture? Capture(string id) => Captures.FirstOrDefault(c => c.Id == id);

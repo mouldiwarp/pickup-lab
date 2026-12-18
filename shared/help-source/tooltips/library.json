@@ -13,5 +13,6 @@
   "library.compareToggle": "Add this pickup to Compare, or take it out again.",
   "library.reportToggle": "Add this pickup to the report, or take it out again.",
   "library.possiblySame": "Pairs of pickups whose captures look like the same pickup measured more than once.",
-  "library.merge": "Group both captures under one pickup. Undo it (unmerge) with Split off on the pickup page."
+  "library.merge": "Group both captures under one pickup. Undo it (unmerge) with Split off on the pickup page.",
+  "library.sampleBadge": "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted. Archive it to take it out of the library."
 }

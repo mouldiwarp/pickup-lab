@@ -56,6 +56,12 @@ public sealed partial class LibraryViewModel : PageViewModel
         ? "Press Sync now to download captures from the Tonefinder."
         : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I).";
     public bool HasSuggestions => Suggestions.Count > 0;
+    /// Shown while the library holds only the built-in samples (Mac: LibraryView.samplesHint).
+    public bool ShowSamplesHint => !App.Library.HasOwnPickups;
+    public string SamplesHintTail => " pickups from the Tonefinder reference library, so there's something to compare with. "
+        + (App.DeviceConfigured ? "Press Sync now to add your own captures."
+            : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I), to add your own.")
+        + " Archive the samples from Hidden & Archived when you don't need them.";
     public string SortDirectionGlyph => SortAscending ? "" : ""; // Up / Down arrows
     public string SortDirectionHelp => SortAscending ? Tips.LibrarySortAscending : Tips.LibrarySortDescending;
 
@@ -81,11 +87,14 @@ public sealed partial class LibraryViewModel : PageViewModel
         Refresh();
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(EmptyMessage));
+        OnPropertyChanged(nameof(ShowSamplesHint));
+        OnPropertyChanged(nameof(SamplesHintTail));
     }
 
     public override void OnShown()
     {
         OnPropertyChanged(nameof(EmptyMessage));
+        OnPropertyChanged(nameof(SamplesHintTail));
         foreach (var c in Cards) c.RefreshSelection();
     }
 

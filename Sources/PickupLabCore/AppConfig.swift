@@ -154,6 +154,8 @@ public struct DataPaths: Sendable, Hashable {
     public var pickups: URL { db.appending(path: "pickups.json") }
     public var syncLog: URL { db.appending(path: "sync-log.json") }
     public var updates: URL { db.appending(path: "updates.json") }
+    /// Which built-in samples are archived (SampleState).
+    public var samples: URL { db.appending(path: "samples.json") }
     /// Changed files from the device waiting to be accepted (kept out of raw/ so a rebuild never applies them).
     public var incoming: URL { root.appending(path: "incoming") }
     public var options: URL { config.appending(path: "options.json") }

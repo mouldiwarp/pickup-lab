@@ -49,6 +49,7 @@ struct LibraryView: View {
                               icon: "waveform.path.ecg")
                 } else {
                     ScrollView {
+                        if !model.library.hasOwnPickups { samplesHint.padding([.horizontal, .top]) }
                         if !model.library.suggestions.isEmpty { suggestions.padding([.horizontal, .top]) }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 14)], spacing: 14) {
                             ForEach(filtered) { v in
@@ -111,6 +112,22 @@ struct LibraryView: View {
         .padding(12)
     }
 
+    /// Shown while the library holds only the built-in samples.
+    var samplesHint: some View {
+        Label {
+            Text("These are ") + Text("sample").bold()
+                + Text(" pickups from the Tonefinder reference library, so there's something to compare with. "
+                       + (model.deviceConfigured ? "Press Sync now to add your own captures." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I), to add your own.")
+                       + " Archive the samples from Hidden & Archived when you don't need them.")
+        } icon: {
+            Image(systemName: "books.vertical").foregroundStyle(Color.purple)
+        }
+        .font(.callout)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.purple.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+    }
+
     var suggestions: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Possibly the same pickup", systemImage: "link.badge.plus").font(.headline)
@@ -145,6 +162,7 @@ struct PickupCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(view.name).font(.headline).lineLimit(1)
                 Spacer()
+                if view.isSample { SampleBadge() }
                 if view.hasInGuitar { InGuitarBadge(compact: true) }
             }
             Text([view.field("pickupType"), view.field("position"), view.field("magnetType")].filter { !$0.isEmpty }.joined(separator: " · "))

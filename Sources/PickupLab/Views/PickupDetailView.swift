@@ -15,6 +15,7 @@ struct PickupDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if view.isSample { sampleBanner }
                 // Measured data first; Tone DNA is a smaller, collapsible section after the measurements.
                 GroupBox("Frequency response") {
                     VStack(alignment: .leading) {
@@ -58,10 +59,17 @@ struct PickupDetailView: View {
                     Label("Find similar", systemImage: "point.3.connected.trianglepath.dotted")
                 }
                 .help(Tips.pickupFindSimilar)
-                Button { askingStatus = true } label: {
-                    Label(view.pickup.isVisible ? "Hide or archive" : view.pickup.effectiveStatus.label, systemImage: "eye.slash")
+                if view.isSample {
+                    Button { setStatus(view.pickup.isVisible ? .archived : .active) } label: {
+                        Label(view.pickup.isVisible ? "Archive" : "Unarchive", systemImage: "archivebox")
+                    }
+                    .help(view.pickup.isVisible ? Tips.pickupSampleArchive : Tips.pickupSampleUnarchive)
+                } else {
+                    Button { askingStatus = true } label: {
+                        Label(view.pickup.isVisible ? "Hide or archive" : view.pickup.effectiveStatus.label, systemImage: "eye.slash")
+                    }
+                    .help(view.pickup.isVisible ? Tips.pickupArchiveMenu : Tips.pickupStatusMenu)
                 }
-                .help(view.pickup.isVisible ? Tips.pickupArchiveMenu : Tips.pickupStatusMenu)
             }
         }
         .confirmationDialog(statusTitle, isPresented: $askingStatus, titleVisibility: .visible) {
@@ -90,6 +98,7 @@ struct PickupDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(view.name).font(.largeTitle.weight(.semibold))
+                    if view.isSample { SampleBadge() }
                     if view.hasInGuitar { InGuitarBadge() }
                 }
                 let sub = [view.field("pickupType"), view.field("position"), view.field("magnetType"), view.field("wireAWG"),
@@ -97,7 +106,12 @@ struct PickupDetailView: View {
                 Text(sub.joined(separator: " · ")).foregroundStyle(.secondary)
             }
             Spacer()
-            if view.pickup.isVisible {
+            if view.isSample {
+                Button { setStatus(view.pickup.isVisible ? .archived : .active) } label: {
+                    Label(view.pickup.isVisible ? "Archive" : "Unarchive (back to library)", systemImage: "archivebox")
+                }
+                .help(view.pickup.isVisible ? Tips.pickupSampleArchive : Tips.pickupSampleUnarchive)
+            } else if view.pickup.isVisible {
                 Button { askingStatus = true } label: { Label("Hide or archive…", systemImage: "archivebox") }
                     .help(Tips.pickupArchiveMenu)
             } else {
@@ -105,6 +119,20 @@ struct PickupDetailView: View {
                     .help(Tips.pickupStatusMenu)
             }
         }
+    }
+
+    var sampleBanner: some View {
+        Label {
+            Text("Sample data").bold()
+                + Text(" from the Tonefinder reference library, built into Pickup Lab. It's read-only: compare against it, "
+                       + "find similar pickups and add it to reports, or archive it to take it out of your library.")
+        } icon: {
+            Image(systemName: "books.vertical").foregroundStyle(Color.purple)
+        }
+        .font(.callout)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.purple.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
 
     /// Tone DNA, compact and collapsible: radar and bars side by side. Collapsed, it keeps a one-line summary.
@@ -160,8 +188,10 @@ struct PickupDetailView: View {
                     if c.inGuitar { InGuitarBadge(compact: true) }
                     Text("\(c.fileName) · \(Fmt.date(c.sortDate))").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Show raw file") { model.reveal(model.paths.rawFile(c.rawPath)) }.controlSize(.small)
-                        .help(Tips.pickupShowRawFile)
+                    if !view.isSample {
+                        Button("Show raw file") { model.reveal(model.paths.rawFile(c.rawPath)) }.controlSize(.small)
+                            .help(Tips.pickupShowRawFile)
+                    }
                 }
             }
         }
@@ -194,7 +224,8 @@ struct PickupDetailView: View {
     }
 
     private var sameFileLinks: [SameFileLink] {
-        Grouping.sameFile(view.id, model.library.pickups, model.library.captures)
+        if view.isSample { return [] }
+        return Grouping.sameFile(view.id, model.library.pickups, model.library.captures)
     }
 
     private func mergeBackRow(_ link: SameFileLink) -> some View {
@@ -224,7 +255,7 @@ struct PickupDetailView: View {
                         Text(Fmt.date(c.sortDate)).font(.caption).foregroundStyle(.secondary)
                         Spacer()
                         Text(c.id).font(.caption2.monospaced()).foregroundStyle(.tertiary)
-                        if view.captures.count > 1 {
+                        if view.captures.count > 1 && !view.isSample {
                             Button("Split off") { Task { await model.split(c.id) } }
                                 .controlSize(.small)
                                 .help(Tips.pickupSplit)
@@ -237,11 +268,13 @@ struct PickupDetailView: View {
             HStack {
                 Text("Captures and versions").font(.headline)
                 Spacer()
-                if model.resyncingPickup == view.id { ProgressView().controlSize(.small) }
-                Button("Re-sync from Analyser…") { askingResync = true }
-                    .controlSize(.small)
-                    .disabled(!model.deviceConfigured || model.syncing || model.resyncingPickup != nil)
-                    .help(Tips.pickupResync)
+                if !view.isSample {
+                    if model.resyncingPickup == view.id { ProgressView().controlSize(.small) }
+                    Button("Re-sync from Analyser…") { askingResync = true }
+                        .controlSize(.small)
+                        .disabled(!model.deviceConfigured || model.syncing || model.resyncingPickup != nil)
+                        .help(Tips.pickupResync)
+                }
             }
         }
         .confirmationDialog("Replace \(view.name)'s edited values with the analyser's?", isPresented: $askingResync,
@@ -286,36 +319,43 @@ struct ConstructionEditor: View {
     var body: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 12) {
-                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
-                    GridRow {
-                        labelled("Name") { TextField("Name", text: $p.name) }
-                        labelled("Maker") { TextField("Maker", text: $p.maker) }
-                        labelled("Model") { TextField("Model", text: $p.model) }
+                Group {
+                    Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                        GridRow {
+                            labelled("Name") { TextField("Name", text: $p.name) }
+                            labelled("Maker") { TextField("Maker", text: $p.maker) }
+                            labelled("Model") { TextField("Model", text: $p.model) }
+                        }
+                        GridRow {
+                            labelled("Serial / build no.") { TextField("Serial", text: $p.serial) }
+                            labelled("Installed in") { TextField("Guitar", text: $p.guitar) }
+                            Color.clear.frame(height: 1)
+                        }
                     }
-                    GridRow {
-                        labelled("Serial / build no.") { TextField("Serial", text: $p.serial) }
-                        labelled("Installed in") { TextField("Guitar", text: $p.guitar) }
-                        Color.clear.frame(height: 1)
+                    Divider()
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)], alignment: .leading, spacing: 10) {
+                        ForEach(view.visibleFields) { f in fieldEditor(f) }
+                    }
+                    labelled("Notes") {
+                        TextEditor(text: $p.notes).font(.body).frame(minHeight: 60)
+                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary.opacity(0.3)))
                     }
                 }
-                Divider()
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)], alignment: .leading, spacing: 10) {
-                    ForEach(view.visibleFields) { f in fieldEditor(f) }
-                }
-                labelled("Notes") {
-                    TextEditor(text: $p.notes).font(.body).frame(minHeight: 60)
-                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary.opacity(0.3)))
-                }
-                HStack {
-                    Spacer()
-                    Button("Revert") { p = view.pickup }.disabled(!dirty).help(Tips.pickupRevert)
-                    Button("Save changes") {
-                        Task { await model.save(p) }
+                .disabled(view.isSample)
+                if view.isSample {
+                    Text("Sample data can't be edited.").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    HStack {
+                        Spacer()
+                        Button("Revert") { p = view.pickup }.disabled(!dirty).help(Tips.pickupRevert)
+                        Button("Save changes") {
+                            Task { await model.save(p) }
+                        }
+                        .keyboardShortcut("s", modifiers: .command)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!dirty)
+                        .help(Tips.pickupSave)
                     }
-                    .keyboardShortcut("s", modifiers: .command)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!dirty)
-                    .help(Tips.pickupSave)
                 }
             }
         } label: {

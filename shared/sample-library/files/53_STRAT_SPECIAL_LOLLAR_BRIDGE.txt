@@ -1,0 +1,103 @@
+# META
+fileName1,53_STRAT_SPECIAL_LOLLAR_BRIDGE
+date,01/01/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,7980
+ParasiticCapacitanceFromScan_pF,98
+InductancefromScan,4.035
+Temperature,22
+SelfResonantFreq,7290
+SelfResonantPeak_dB,15
+LoadedResonantFreq,3320
+LoadedResonantPeak_dB,5
+Q_natural_unloaded,4.85
+Q_natural_loaded,1.62
+ResonanceFreqForInductance,8005
+LoadedPeakLoss_dB,10
+SeriesQ,23.18
+CalculatedLoadedResonantFreq,3327
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1050
+polarity,North
+magnetType,ALNICO 5
+magnetShape,Rod 5 mm
+pickup_class,Single
+turns,9800
+wireAWG,42
+insulation,Plain Enamel
+wireTension,16
+windingMode,Constant Mode
+fillingFactor,50
+heightCoil,14980
+materialCoil,Plastic cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0016,0.0054
+300,0.0143,0.0486
+500,0.0397,0.1353
+700,0.0779,0.2661
+900,0.1291,0.4422
+1100,0.1936,0.6645
+1300,0.2715,0.9345
+1500,0.3634,1.2532
+1700,0.4695,1.6213
+1900,0.5903,2.0380
+2100,0.7265,2.5003
+2300,0.8788,3.0002
+2500,1.0479,3.5221
+2700,1.2347,4.0381
+2900,1.4402,4.5022
+3100,1.6657,4.8485
+3300,1.9125,4.9986
+3320,1.9385,5.0000
+3500,2.1823,4.8851
+3700,2.4768,4.4821
+3900,2.7983,3.8203
+4100,3.1491,2.9693
+4300,3.5322,2.0061
+4500,3.9510,0.9939
+4700,4.4096,-0.0243
+4900,4.9126,-1.0228
+5100,5.4658,-1.9878
+5300,6.0757,-2.9130
+5500,6.7502,-3.7965
+5700,7.4985,-4.6389
+5900,8.3305,
+6100,9.2563,
+6300,10.2832,
+6500,11.4077,
+6700,12.5977,
+6900,13.7547,
+7100,14.6615,
+7290,15.0000,
+7300,14.9990,
+7500,14.5680,
+7700,13.5092,
+7900,12.1424,
+8100,10.7107,
+8300,9.3318,
+8500,8.0470,
+8700,6.8632,
+8900,5.7744,
+9100,4.7707,
+9300,3.8417,
+9500,2.9782,
+9700,2.1719,
+9900,1.4158,
+10100,0.7040,
+10300,0.0314,
+10500,-0.6061,
+10700,-1.2122,
+10900,-1.7901,
+11100,-2.3423,
+11300,-2.8713,
+11500,-3.3791,
+11700,-3.8674,
+11900,-4.3377,
+12100,-4.7916,

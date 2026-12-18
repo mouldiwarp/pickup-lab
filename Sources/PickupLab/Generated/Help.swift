@@ -93,12 +93,18 @@ enum Tips {
     static let helpSettingsButton = "Open the help for these settings"
     /// `hidden.archive`
     static let hiddenArchive = "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately."
+    /// `hidden.archiveSamples`
+    static let hiddenArchiveSamples = "Archive all the built-in samples, leaving only your own pickups in the library. You can bring them back here at any time."
     /// `hidden.delete`
     static let hiddenDelete = "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first."
     /// `hidden.hide`
     static let hiddenHide = "Hide the selected pickups. They're left out of the library, Compare, Explore tools and reports, but kept on disk."
     /// `hidden.removeRawFiles`
     static let hiddenRemoveRawFiles = "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later."
+    /// `hidden.restoreSamples`
+    static let hiddenRestoreSamples = "Bring all the archived built-in samples back to the library."
+    /// `hidden.sampleRow`
+    static let hiddenSampleRow = "A built-in sample. Samples can be archived or brought back, but not hidden or deleted, and they don't count towards the number on the sidebar."
     /// `hidden.set`
     static let hiddenSet = "Change this pickup's status, or delete it from the library."
     /// `hidden.unhide`
@@ -125,6 +131,8 @@ enum Tips {
     static let libraryPossiblySame = "Pairs of pickups whose captures look like the same pickup measured more than once."
     /// `library.reportToggle`
     static let libraryReportToggle = "Add this pickup to the report, or take it out again."
+    /// `library.sampleBadge`
+    static let librarySampleBadge = "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted. Archive it to take it out of the library."
     /// `library.searchSyntax`
     static let librarySearchSyntax = "Show the search syntax: measurement comparisons such as L>5 and the fields you can use."
     /// `library.sort`
@@ -199,6 +207,10 @@ enum Tips {
     static let pickupResync = "Download this pickup's file from the analyser again and make the pickup match it: values you've edited go back to the analyser's, and a changed copy is added as the newest version. Asks first."
     /// `pickup.revert`
     static let pickupRevert = "Throw away the changes you haven't saved."
+    /// `pickup.sampleArchive`
+    static let pickupSampleArchive = "Archive this sample to take it out of the library. You can bring it back from Hidden & Archived."
+    /// `pickup.sampleUnarchive`
+    static let pickupSampleUnarchive = "Bring this sample back to the library."
     /// `pickup.save`
     static let pickupSave = "Save your changes. The analyser's own values are kept, so clearing a field goes back to them."
     /// `pickup.showRawFile`

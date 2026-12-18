@@ -1,0 +1,96 @@
+# META
+fileName1,36_BURSTBUCKER_BRIDGE
+date,01/01/2026
+hour,0
+comments,Info from www
+RfinalMetadata,8310
+ParasiticCapacitanceFromScan_pF,126
+InductancefromScan,5097
+Temperature,22
+SelfResonantFreq,6290
+SelfResonantPeak_dB,5.6
+LoadedResonantFreq,2640
+LoadedResonantPeak_dB,2.2
+Q_natural_unloaded,4.05
+Q_natural_loaded,1.13
+ResonanceFreqForInductance,6297
+LoadedPeakLoss_dB,3.4
+SeriesQ,24.25
+CalculatedLoadedResonantFreq,2895
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,550
+polarity,South
+magnetType,ALNICO 5
+magnetShape,BAR
+pickup_class,HUMBUCKER
+turns,5500 x 2 COILS
+wireAWG,42
+insulation,Plain Enamel
+wireTension,18
+windingMode,Constant Mode
+fillingFactor,65
+heightCoil,6350
+materialCoil,Brushed nickel cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0016,-0.0916
+300,0.0143,-0.2245
+500,0.0398,-0.2894
+700,0.0782,-0.2849
+900,0.1294,-0.2090
+1100,0.1938,-0.0595
+1300,0.2714,0.1651
+1500,0.3624,0.4640
+1700,0.4672,0.8313
+1900,0.5859,1.2496
+2100,0.7187,1.6808
+2300,0.8661,2.0520
+2500,1.0284,2.2462
+2640,1.1509,2.2000
+2700,1.2057,2.1212
+2900,1.3984,1.5758
+3100,1.6068,0.6209
+3300,1.8308,-0.6295
+3500,2.0707,-2.0356
+3700,2.3261,-3.4901
+3900,2.5966,-4.9290
+4100,2.8812,
+4300,3.1785,
+4500,3.4863,
+4700,3.8011,
+4900,4.1183,
+5100,4.4314,
+5300,4.7319,
+5500,5.0089,
+5700,5.2493,
+5900,5.4381,
+6100,5.5597,
+6290,5.6000,
+6300,5.5999,
+6500,5.5477,
+6700,5.3977,
+6900,5.1515,
+7100,4.8165,
+7300,4.4053,
+7500,3.9329,
+7700,3.4147,
+7900,2.8649,
+8100,2.2956,
+8300,1.7165,
+8500,1.1353,
+8700,0.5575,
+8900,-0.0130,
+9100,-0.5734,
+9300,-1.1218,
+9500,-1.6573,
+9700,-2.1792,
+9900,-2.6873,
+10100,-3.1816,
+10300,-3.6625,
+10500,-4.1301,
+10700,-4.5850,

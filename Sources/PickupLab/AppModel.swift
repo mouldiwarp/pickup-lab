@@ -203,8 +203,7 @@ final class AppModel {
 
     func reload() async {
         do {
-            let caps = try await store.loadCaptures()
-            let picks = try await store.loadPickups()
+            let (caps, picks) = try await store.loadWithSamples()
             let opts = try await store.loadOptions()
             let log = (try? await store.loadSyncLog()) ?? []
             let lib = await Task.detached { Library(captures: caps.captures, pickups: picks.pickups, options: opts, syncLog: log) }.value
@@ -424,6 +423,7 @@ final class AppModel {
     /// Save several edited pickups at once. Measurements and capture lists are protected by the store.
     @discardableResult
     func saveMany(_ ps: [Pickup]) async -> Bool {
+        let ps = ps.filter { !$0.isSample } // built-in samples are read-only
         guard !ps.isEmpty else { return true }
         do {
             try await store.updatePickups(ps)
@@ -464,6 +464,7 @@ final class AppModel {
     }
 
     func merge(into target: String, from source: String) async {
+        guard !SampleLibrary.isSample(target), !SampleLibrary.isSample(source) else { return }
         do { try await store.mergePickups(into: target, from: source); await reload() } catch { toast = error.localizedDescription }
         if selectedPickup == source { selectedPickup = target }
     }
@@ -486,6 +487,7 @@ final class AppModel {
     }
 
     func deleteFromLibrary(_ ids: [String], trashRaw: Bool) async {
+        let ids = ids.filter { !SampleLibrary.isSample($0) } // built-in samples can be archived, never deleted
         guard !ids.isEmpty else { return }
         do {
             let r = try await store.deleteFromLibrary(ids, trashRaw: trashRaw)

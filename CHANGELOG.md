@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Sample pickups built in.** Both apps now come with 59 pickups from the Tonefinder reference library, so a new
+  library has something to compare with before the first sync. They have a purple **SAMPLE** badge, are read-only
+  (no editing, Bulk Edit, split, merge or re-sync) and can't be hidden or deleted. Archive them one at a time from
+  the pickup page, or all at once from the **Samples** menu on **Hidden & Archived** (**Restore samples** brings
+  them back). Archived samples aren't counted in the sidebar's Hidden & Archived number. Samples are never written
+  to your data folder; only the list of archived ones is (`db/samples.json`). Once you have your own pickups, the
+  Tone Map's Output scale is based on them alone, and capture counts and dropdown checks only count your own.
 - **Re-sync a pickup from the analyser.** **Re-sync from Analyser…** on a pickup's page downloads its file again,
   adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so
   the analyser's show. It lists what it will replace and asks first, takes a backup, and changes nothing if the

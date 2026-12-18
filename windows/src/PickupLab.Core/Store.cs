@@ -134,6 +134,22 @@ public sealed partial class Store
         }
     }
 
+    public SampleState LoadSampleState() { lock (_gate) return JsonFile.Read<SampleState>(Paths.Samples) ?? new SampleState(); }
+
+    /// The library as the app shows it: the data folder plus the built-in samples (never written back).
+    public (CapturesDb Captures, PickupsDb Pickups) LoadWithSamples()
+    {
+        lock (_gate)
+        {
+            var caps = LoadCaptures();
+            var picks = LoadPickups();
+            var m = SampleLibrary.Merged(caps.Captures, picks.Pickups, LoadSampleState());
+            caps.Captures = m.Captures;
+            picks.Pickups = m.Pickups;
+            return (caps, picks);
+        }
+    }
+
     public List<SyncLogEntry> LoadSyncLog() { lock (_gate) return JsonFile.Read<List<SyncLogEntry>>(Paths.SyncLog) ?? []; }
 
     internal void AppendSyncLog(SyncLogEntry e)
@@ -149,12 +165,22 @@ public sealed partial class Store
     // MARK: Pickup edits
 
     /// Hide, archive or restore pickups. Captures and raw files are untouched.
+    /// Built-in samples can only be archived or restored: hiding one archives it.
     public void SetStatus(PickupStatus status, IReadOnlyCollection<string> ids)
     {
         lock (_gate)
         {
+            var sampleIds = ids.Where(SampleLibrary.IsSample).ToList();
+            if (sampleIds.Count > 0)
+            {
+                var st = LoadSampleState();
+                var archived = st.Archived.ToHashSet();
+                if (status == PickupStatus.Active) archived.ExceptWith(sampleIds); else archived.UnionWith(sampleIds);
+                var next = archived.Order(StringComparer.Ordinal).ToList();
+                if (!next.SequenceEqual(st.Archived)) JsonFile.Write(new SampleState { Archived = next }, Paths.Samples);
+            }
             var db = LoadPickups();
-            var set = ids.ToHashSet();
+            var set = ids.Where(id => !SampleLibrary.IsSample(id)).ToHashSet();
             if (!db.Pickups.Any(p => set.Contains(p.Id))) return;
             Snapshot($"before marking {ids.Count} pickup(s) {StatusRaw(status)}");
             var now = Iso.Now();

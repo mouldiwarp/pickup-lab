@@ -1,0 +1,105 @@
+# META
+fileName1,37_FILTERTRON_NECK
+date,01/01/2026
+hour,0
+comments,no wax potting
+RfinalMetadata,4180
+ParasiticCapacitanceFromScan_pF,116
+InductancefromScan,1.74
+Temperature,22
+SelfResonantFreq,11200
+SelfResonantPeak_dB,-1.9
+LoadedResonantFreq,5420
+LoadedResonantPeak_dB,-1.9
+Q_natural_unloaded,4.8
+Q_natural_loaded,2
+ResonanceFreqForInductance,11197
+LoadedPeakLoss_dB,0
+SeriesQ,28.87
+CalculatedLoadedResonantFreq,4983
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,275
+polarity,South
+magnetType,ALNICO 5
+magnetShape,BAR
+pickup_class,HUMBUCKER
+turns,2300 x 2 coils
+wireAWG,42
+insulation,Plain Enamel
+wireTension,15
+windingMode,Constant Mode
+fillingFactor,80
+heightCoil,8000
+materialCoil,opened nickel cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,-0.0970,-0.0960
+300,-0.2872,-0.2783
+500,-0.4726,-0.4478
+700,-0.6532,-0.6044
+900,-0.8289,-0.7482
+1100,-0.9996,-0.8791
+1300,-1.1654,-0.9971
+1500,-1.3262,-1.1023
+1700,-1.4819,-1.1946
+1900,-1.6326,-1.2740
+2100,-1.7781,-1.3409
+2300,-1.9183,-1.3952
+2500,-2.0532,-1.4375
+2700,-2.1827,-1.4681
+2900,-2.3067,-1.4878
+3100,-2.4250,-1.4976
+3300,-2.5376,-1.4988
+3500,-2.6443,-1.4931
+3700,-2.7450,-1.4830
+3900,-2.8396,-1.4715
+4100,-2.9278,-1.4623
+4300,-3.0095,-1.4604
+4500,-3.0845,-1.4715
+4700,-3.1526,-1.5023
+4900,-3.2137,-1.5606
+5100,-3.2674,-1.6547
+5300,-3.3135,-1.7928
+5420,-3.3374,-1.9000
+5500,-3.3518,-1.9826
+5700,-3.3820,-2.2304
+5900,-3.4039,-2.5404
+6100,-3.4171,-2.9138
+6300,-3.4214,-3.3490
+6500,-3.4163,-3.8418
+6700,-3.4018,-4.3858
+6900,-3.3773,-4.9732
+7100,-3.3428,
+7300,-3.2977,
+7500,-3.2421,
+7700,-3.1756,
+7900,-3.0981,
+8100,-3.0098,
+8300,-2.9109,
+8500,-2.8016,
+8700,-2.6829,
+8900,-2.5559,
+9100,-2.4222,
+9300,-2.2844,
+9500,-2.1456,
+9700,-2.0104,
+9900,-1.8844,
+10100,-1.7749,
+10300,-1.6904,
+10500,-1.6410,
+10700,-1.6377,
+10900,-1.6913,
+11100,-1.8120,
+11200,-1.9000,
+11300,-2.0073,
+11500,-2.2813,
+11700,-2.6337,
+11900,-3.0603,
+12100,-3.5532,
+12300,-4.1024,
+12500,-4.6968,

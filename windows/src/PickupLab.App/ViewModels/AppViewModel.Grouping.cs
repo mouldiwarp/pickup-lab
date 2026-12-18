@@ -10,6 +10,7 @@ public sealed partial class AppViewModel
     /// No confirmation and no toast, as on the Mac: Split on the pickup page undoes it.
     public async Task Merge(string target, string source)
     {
+        if (SampleLibrary.IsSample(target) || SampleLibrary.IsSample(source)) return;
         var wasOpen = SelectedPickupId == source;
         try
         {

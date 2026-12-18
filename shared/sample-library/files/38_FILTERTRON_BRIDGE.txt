@@ -1,0 +1,100 @@
+# META
+fileName1,38_FILTERTRON_BRIDGE
+date,01/01/2026
+hour,0
+comments,no wax potting
+RfinalMetadata,4970
+ParasiticCapacitanceFromScan_pF,115
+InductancefromScan,2.29
+Temperature,22
+SelfResonantFreq,9810
+SelfResonantPeak_dB,-1.4
+LoadedResonantFreq,4460
+LoadedResonantPeak_dB,-1.9
+Q_natural_unloaded,4.9
+Q_natural_loaded,2
+ResonanceFreqForInductance,9795
+LoadedPeakLoss_dB,0.5
+SeriesQ,28.42
+CalculatedLoadedResonantFreq,4348
+TestIntegrity,Info from www
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,275
+polarity,South
+magnetType,ALNICO 5
+magnetShape,BAR
+pickup_class,HUMBUCKER
+turns,2500 x 2 coils
+wireAWG,42
+insulation,Plain Enamel
+wireTension,15
+windingMode,Constant Mode
+fillingFactor,80
+heightCoil,8000
+materialCoil,opened nickel cover
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,-0.0862,-0.0911
+300,-0.2543,-0.2621
+500,-0.4166,-0.4181
+700,-0.5730,-0.5591
+900,-0.7235,-0.6852
+1100,-0.8681,-0.7967
+1300,-1.0068,-0.8936
+1500,-1.1394,-0.9763
+1700,-1.2660,-1.0452
+1900,-1.3864,-1.1011
+2100,-1.5006,-1.1447
+2300,-1.6084,-1.1772
+2500,-1.7099,-1.2001
+2700,-1.8048,-1.2156
+2900,-1.8930,-1.2261
+3100,-1.9745,-1.2353
+3300,-2.0490,-1.2472
+3500,-2.1164,-1.2672
+3700,-2.1766,-1.3016
+3900,-2.2293,-1.3576
+4100,-2.2745,-1.4434
+4300,-2.3119,-1.5675
+4460,-2.3361,-1.7000
+4500,-2.3413,-1.7383
+4700,-2.3626,-1.9633
+4900,-2.3755,-2.2481
+5100,-2.3798,-2.5959
+5300,-2.3754,-3.0071
+5500,-2.3621,-3.4788
+5700,-2.3398,-4.0057
+5900,-2.3084,-4.5809
+6100,-2.2677,
+6300,-2.2179,
+6500,-2.1590,
+6700,-2.0913,
+6900,-2.0151,
+7100,-1.9312,
+7300,-1.8404,
+7500,-1.7440,
+7700,-1.6438,
+7900,-1.5419,
+8100,-1.4414,
+8300,-1.3459,
+8500,-1.2602,
+8700,-1.1896,
+8900,-1.1409,
+9100,-1.1211,
+9300,-1.1382,
+9500,-1.1999,
+9700,-1.3133,
+9810,-1.4000,
+9900,-1.4844,
+10100,-1.7168,
+10300,-2.0117,
+10500,-2.3675,
+10700,-2.7803,
+10900,-3.2439,
+11100,-3.7511,
+11300,-4.2940,
+11500,-4.8650,

@@ -1,0 +1,96 @@
+# META
+fileName1,57_TELE_TWANG_KING_DM_BRIDGE
+date,1/1/2026
+hour,0
+comments,Info from www.echoesofmars.com
+RfinalMetadata,8070
+ParasiticCapacitanceFromScan_pF,175
+InductancefromScan,3.397
+Temperature,22
+SelfResonantFreq,6430
+SelfResonantPeak_dB,11
+LoadedResonantFreq,3210
+LoadedResonantPeak_dB,4
+Q_natural_unloaded,3.95
+Q_natural_loaded,1.1
+ResonanceFreqForInductance,6536
+LoadedPeakLoss_dB,7
+SeriesQ,16.95
+CalculatedLoadedResonantFreq,3404
+TestIntegrity,Info from www.echoesofmars.com
+Brightness,
+Clarity,
+Compression,
+Attack,
+Body,
+loadGS,1050
+polarity,South
+magnetType,Alnico 5
+magnetShape,Flat rods 0.187"
+pickup_class,single
+turns,10500
+wireAWG,42
+insulation,Plain Enamel
+wireTension,12
+windingMode,Constant Mode
+fillingFactor,0.6
+heightCoil,12700
+materialCoil,Steel Baseplate
+# DATA
+Frequency_Hz,UnLoaded_dB,Loaded_dB
+100,0.0019,0.0051
+300,0.0174,0.0457
+500,0.0485,0.1271
+700,0.0952,0.2497
+900,0.1580,0.4139
+1100,0.2369,0.6201
+1300,0.3326,0.8685
+1500,0.4454,1.1586
+1700,0.5759,1.4891
+1900,0.7250,1.8566
+2100,0.8933,2.2545
+2300,1.0818,2.6710
+2500,1.2918,3.0867
+2700,1.5243,3.4717
+2900,1.7810,3.7836
+3100,2.0636,3.9703
+3210,2.2306,4.0000
+3300,2.3738,3.9788
+3500,2.7140,3.7719
+3700,3.0865,3.3433
+3900,3.4943,2.7202
+4100,3.9404,1.9514
+4300,4.4281,1.0903
+4500,4.9610,0.1824
+4700,5.5425,-0.7392
+4900,6.1751,-1.6525
+5100,6.8598,-2.5442
+5300,7.5933,-3.4072
+5500,8.3647,-4.2381
+5700,9.1486,
+5900,9.8957,
+6100,10.5237,
+6300,10.9201,
+6430,11.0000,
+6500,10.9759,
+6700,10.6449,
+6900,9.9753,
+7100,9.0767,
+7300,8.0611,
+7500,7.0098,
+7700,5.9713,
+7900,4.9703,
+8100,4.0174,
+8300,3.1155,
+8500,2.2636,
+8700,1.4589,
+8900,0.6978,
+9100,-0.0232,
+9300,-0.7078,
+9500,-1.3591,
+9700,-1.9801,
+9900,-2.5735,
+10100,-3.1416,
+10300,-3.6864,
+10500,-4.2100,
+10700,-4.7139,

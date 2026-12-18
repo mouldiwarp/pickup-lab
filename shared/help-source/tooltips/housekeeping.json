@@ -4,5 +4,8 @@
   "hidden.archive": "Archive the selected pickups, for ones you've sold or retired. Like hiding, but listed separately.",
   "hidden.delete": "Permanently remove the selected pickups and their captures from Pickup Lab. A backup is taken first.",
   "hidden.set": "Change this pickup's status, or delete it from the library.",
-  "hidden.removeRawFiles": "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later."
+  "hidden.removeRawFiles": "Also take the pickups' raw .txt backup files out of the data folder. Leave it off so Import can bring a capture back later.",
+  "hidden.archiveSamples": "Archive all the built-in samples, leaving only your own pickups in the library. You can bring them back here at any time.",
+  "hidden.restoreSamples": "Bring all the archived built-in samples back to the library.",
+  "hidden.sampleRow": "A built-in sample. Samples can be archived or brought back, but not hidden or deleted, and they don't count towards the number on the sidebar."
 }

@@ -1,0 +1,359 @@
+{
+  "source": "Tonefinder reference library (rev 0)",
+  "files": [
+    {
+      "id": "sample:tele-51-nocaster-neck",
+      "file": "1_TELE_51_NOCASTER_NECK.txt",
+      "name": "Tele '51 Nocaster neck",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-51-nocaster-bridge",
+      "file": "2_TELE_51_NOCASTER_BRIDGE.txt",
+      "name": "Tele '51 Nocaster bridge",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-50s-neck",
+      "file": "3_TELE_50'S_NECK.txt",
+      "name": "Tele 50s neck",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-50s-bridge",
+      "file": "4_TELE_50'S_BRIDGE.txt",
+      "name": "Tele 50s bridge",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-60s-neck",
+      "file": "5_TELE_60'S_NECK.txt",
+      "name": "Tele 60s neck",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-60s-bridge",
+      "file": "6_TELE_60'S_BRIDGE.txt",
+      "name": "Tele 60s bridge",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-texas-special-neck",
+      "file": "7_TELE_TEXAS_SPECIAL_NECK.txt",
+      "name": "Tele Texas Special neck",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:tele-texas-special-bridge",
+      "file": "8_TELE_TEXAS_SPECIAL_BRIDGE.txt",
+      "name": "Tele Texas Special bridge",
+      "group": "Tele pickups"
+    },
+    {
+      "id": "sample:strat-50s-neck",
+      "file": "9_STRAT_50'S_NECK.txt",
+      "name": "Strat 50s neck",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-50s-middle",
+      "file": "10_STRAT_50'S_MIDDLE.txt",
+      "name": "Strat 50s middle",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-50s-bridge",
+      "file": "11_STRAT_50'S_BRIDGE.txt",
+      "name": "Strat 50s bridge",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-60s-neck",
+      "file": "12_STRAT_60'S_NECK.txt",
+      "name": "Strat 60s neck",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-60s-middle",
+      "file": "13_STRAT_60'S_MIDDLE.txt",
+      "name": "Strat 60s middle",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-60s-bridge",
+      "file": "14_STRAT_60'S_BRIDGE.txt",
+      "name": "Strat 60s bridge",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-70s-neck",
+      "file": "15_STRAT_70'S_NECK.txt",
+      "name": "Strat 70s neck",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-70s-middle",
+      "file": "16_STRAT_70'S_MIDDLE.txt",
+      "name": "Strat 70s middle",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-70s-bridge",
+      "file": "17_STRAT_70'S_BRIDGE.txt",
+      "name": "Strat 70s bridge",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-tex-special-neck",
+      "file": "18_STRAT_TEX_SPECIAL_NECK.txt",
+      "name": "Strat Tex Special neck",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-tex-special-middle",
+      "file": "19_STRAT_TEX_SPECIAL_MIDDLE.txt",
+      "name": "Strat Tex Special middle",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:strat-tex-special-bridge",
+      "file": "20_STRAT_TEX_SPECIAL_BRIDGE.txt",
+      "name": "Strat Tex Special bridge",
+      "group": "Strat pickups"
+    },
+    {
+      "id": "sample:jazzmaster-neck",
+      "file": "21_JAZZMASTER_NECK.txt",
+      "name": "Jazzmaster neck",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:jazzmaster-bridge",
+      "file": "22_JAZZMASTER_BRIDGE.txt",
+      "name": "Jazzmaster bridge",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:jaguar-neck",
+      "file": "23_JAGUAR_NECK.txt",
+      "name": "Jaguar neck",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:jaguar-bridge",
+      "file": "24_JAGUAR_BRIDGE.txt",
+      "name": "Jaguar bridge",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:mustang-neck",
+      "file": "25_MUSTANG_NECK.txt",
+      "name": "Mustang neck",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:mustang-bridge",
+      "file": "26_MUSTANG_BRIDGE.txt",
+      "name": "Mustang bridge",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:wide-range-neck",
+      "file": "27_WIDE_RANGE_NECK.txt",
+      "name": "Wide Range neck",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:wide-range-bridge",
+      "file": "28_WIDE_RANGE_BRIDGE.txt",
+      "name": "Wide Range bridge",
+      "group": "Other Fender pickups"
+    },
+    {
+      "id": "sample:paf-cover-neck",
+      "file": "29_PAF_COVER_NECK.txt",
+      "name": "PAF cover neck",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:paf-cover-bridge",
+      "file": "30_PAF_COVER_BRIDGE.txt",
+      "name": "PAF cover bridge",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:paf-zebra-neck",
+      "file": "31_PAF_ZEBRA_NECK.txt",
+      "name": "PAF zebra neck",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:paf-zebra-bridge",
+      "file": "32_PAF_ZEBRA_BRIDGE.txt",
+      "name": "PAF zebra bridge",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:p90-neck",
+      "file": "33_P90_NECK.txt",
+      "name": "P-90 neck",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:p90-bridge",
+      "file": "34_P90_BRIDGE.txt",
+      "name": "P-90 bridge",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:burstbucker-neck",
+      "file": "35_BURSTBUCKER_NECK.txt",
+      "name": "Burstbucker neck",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:burstbucker-bridge",
+      "file": "36_BURSTBUCKER_BRIDGE.txt",
+      "name": "Burstbucker bridge",
+      "group": "Gibson pickups"
+    },
+    {
+      "id": "sample:filtertron-neck",
+      "file": "37_FILTERTRON_NECK.txt",
+      "name": "Filtertron neck",
+      "group": "Gretsch pickups"
+    },
+    {
+      "id": "sample:filtertron-bridge",
+      "file": "38_FILTERTRON_BRIDGE.txt",
+      "name": "Filtertron bridge",
+      "group": "Gretsch pickups"
+    },
+    {
+      "id": "sample:hilo-tron-neck",
+      "file": "39_HILO_TRON_NECK.txt",
+      "name": "Hilo-Tron neck",
+      "group": "Gretsch pickups"
+    },
+    {
+      "id": "sample:hilo-tron-bridge",
+      "file": "40_HILO_TRON_BRIDGE.txt",
+      "name": "Hilo-Tron bridge",
+      "group": "Gretsch pickups"
+    },
+    {
+      "id": "sample:jazzbass-60s-neck",
+      "file": "41_JAZZBASS_60'S_NECK.txt",
+      "name": "Jazz Bass 60s neck",
+      "group": "Bass pickups"
+    },
+    {
+      "id": "sample:jazzbass-60s-bridge",
+      "file": "42_JAZZBASS_60'S_BRIDGE.txt",
+      "name": "Jazz Bass 60s bridge",
+      "group": "Bass pickups"
+    },
+    {
+      "id": "sample:jazzbass-70s-neck",
+      "file": "43_JAZZBASS_70'S_NECK.txt",
+      "name": "Jazz Bass 70s neck",
+      "group": "Bass pickups"
+    },
+    {
+      "id": "sample:jazzbass-70s-bridge",
+      "file": "44_JAZZBASS_70'S_BRIDGE.txt",
+      "name": "Jazz Bass 70s bridge",
+      "group": "Bass pickups"
+    },
+    {
+      "id": "sample:precision-bass",
+      "file": "45_PRECISION_BASS.txt",
+      "name": "Precision Bass",
+      "group": "Bass pickups"
+    },
+    {
+      "id": "sample:burns-trisonic-neck",
+      "file": "46_BURNS_TRISONIC_NECK.txt",
+      "name": "Burns Trisonic neck",
+      "group": "Special pickups"
+    },
+    {
+      "id": "sample:burns-trisonic-middle",
+      "file": "47_BURNS_TRISONIC_MIDDLE.txt",
+      "name": "Burns Trisonic middle",
+      "group": "Special pickups"
+    },
+    {
+      "id": "sample:burns-trisonic-bridge",
+      "file": "48_BURNS_TRISONIC_BRIDGE.txt",
+      "name": "Burns Trisonic bridge",
+      "group": "Special pickups"
+    },
+    {
+      "id": "sample:charlie-cristian-t-style",
+      "file": "49_CHARLIE_CRISTIAN_T_STYLE.txt",
+      "name": "Charlie Christian T-style",
+      "group": "Special pickups"
+    },
+    {
+      "id": "sample:charlie-cristian-h-style",
+      "file": "50_CHARLIE_CRISTIAN_H_STYLE.txt",
+      "name": "Charlie Christian H-style",
+      "group": "Special pickups"
+    },
+    {
+      "id": "sample:strat-special-lollar-neck",
+      "file": "51_STRAT_SPECIAL_LOLLAR_NECK.txt",
+      "name": "Lollar Special Strat neck",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:strat-special-lollar-middle",
+      "file": "52_STRAT_SPECIAL_LOLLAR_MIDDLE.txt",
+      "name": "Lollar Special Strat middle",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:strat-special-lollar-bridge",
+      "file": "53_STRAT_SPECIAL_LOLLAR_BRIDGE.txt",
+      "name": "Lollar Special Strat bridge",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:antiquity-sduncan-neck",
+      "file": "54_ANTIQUITY_SDUNCAN_NECK.txt",
+      "name": "Seymour Duncan Antiquity neck",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:antiquity-sduncan-bridge",
+      "file": "55_ANTIQUITY_SDUNCAN_BRIDGE.txt",
+      "name": "Seymour Duncan Antiquity bridge",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:tele-twang-king-dm-neck",
+      "file": "56_TELE_TWANG_KING_DM_NECK.txt",
+      "name": "DiMarzio Twang King Tele neck",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:tele-twang-king-dm-bridge",
+      "file": "57_TELE_TWANG_KING_DM_BRIDGE.txt",
+      "name": "DiMarzio Twang King Tele bridge",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:p90-lindyfralin-neck",
+      "file": "58_P90_LINDYFRALIN_NECK.txt",
+      "name": "Lindy Fralin P-90 neck",
+      "group": "Other pickup makers"
+    },
+    {
+      "id": "sample:p90-lindyfralin-bridge",
+      "file": "59_P90_LINDYFRALIN_BRIDGE.txt",
+      "name": "Lindy Fralin P-90 bridge",
+      "group": "Other pickup makers"
+    }
+  ]
+}

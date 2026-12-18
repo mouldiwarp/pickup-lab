@@ -35,15 +35,18 @@ struct HiddenArchivedView: View {
             HStack {
                 Picker("Show", selection: $filter) { ForEach(Filter.allCases) { Text($0.label).tag($0) } }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 260)
+                samplesMenu
                 Spacer()
                 let ids = Array(selection.filter { id in rows.contains { $0.id == id } })
+                // Built-in samples can't be hidden or deleted: those actions apply to the user's own pickups only.
+                let own = ids.filter { !SampleLibrary.isSample($0) }
                 Button("Back to library") { act(.active, ids) }.disabled(ids.isEmpty).help(Tips.hiddenUnhide)
-                Button("Hide") { act(.hidden, ids) }.disabled(ids.isEmpty).help(Tips.hiddenHide)
+                Button("Hide") { act(.hidden, own) }.disabled(own.isEmpty).help(Tips.hiddenHide)
                 Button("Archive") { act(.archived, ids) }.disabled(ids.isEmpty).help(Tips.hiddenArchive)
                 Button(role: .destructive) {
-                    deleting = rows.filter { ids.contains($0.id) }
+                    deleting = rows.filter { own.contains($0.id) }
                 } label: { Label("Delete from library…", systemImage: "trash") }
-                    .disabled(ids.isEmpty)
+                    .disabled(own.isEmpty)
                     .help(Tips.hiddenDelete)
             }
             .padding(12)
@@ -57,6 +60,7 @@ struct HiddenArchivedView: View {
                     TableColumn("Pickup", value: \PickupView[sortKey: "name"]) { v in
                         HStack(spacing: 6) {
                             Text(v.name).fontWeight(.medium)
+                            if v.isSample { SampleBadge().help(Tips.hiddenSampleRow) }
                             if v.hasInGuitar { InGuitarBadge(compact: true) }
                         }
                     }
@@ -69,10 +73,12 @@ struct HiddenArchivedView: View {
                             Button("Open") { model.section = .library; model.selectedPickup = v.id }
                             Menu("Set") {
                                 Button(v.pickup.effectiveStatus == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { act(.active, [v.id]) }
-                                Button("Hide") { act(.hidden, [v.id]) }.disabled(v.pickup.effectiveStatus == .hidden)
-                                Button("Archive") { act(.archived, [v.id]) }.disabled(v.pickup.effectiveStatus == .archived)
-                                Divider()
-                                Button("Delete from library…", role: .destructive) { deleting = [v] }
+                                if !v.isSample {
+                                    Button("Hide") { act(.hidden, [v.id]) }.disabled(v.pickup.effectiveStatus == .hidden)
+                                    Button("Archive") { act(.archived, [v.id]) }.disabled(v.pickup.effectiveStatus == .archived)
+                                    Divider()
+                                    Button("Delete from library…", role: .destructive) { deleting = [v] }
+                                }
                             }
                             .fixedSize()
                             .help(Tips.hiddenSet)
@@ -82,17 +88,18 @@ struct HiddenArchivedView: View {
                     .width(130)
                 }
                 .contextMenu(forSelectionType: String.self) { ids in
+                    let own = ids.filter { !SampleLibrary.isSample($0) }
                     Button("Back to library") { act(.active, Array(ids)) }
-                    Button("Hide") { act(.hidden, Array(ids)) }
+                    Button("Hide") { act(.hidden, Array(own)) }.disabled(own.isEmpty)
                     Button("Archive") { act(.archived, Array(ids)) }
                     Divider()
-                    Button("Delete from library…", role: .destructive) { deleting = rows.filter { ids.contains($0.id) } }
+                    Button("Delete from library…", role: .destructive) { deleting = rows.filter { own.contains($0.id) } }.disabled(own.isEmpty)
                 } primaryAction: { ids in
                     if let id = ids.first { model.section = .library; model.selectedPickup = id }
                 }
             }
             Divider()
-            Text("Hidden and archived pickups are left out of the library, compare, explore tools and reports. Their captures and raw backups are kept, and a later sync will not bring them back. To remove a pickup for good, hide it first, then use Delete from library.")
+            Text("Hidden and archived pickups are left out of the library, compare, explore tools and reports. Their captures and raw backups are kept, and a later sync will not bring them back. To remove a pickup for good, hide it first, then use Delete from library. Built-in samples can be archived and brought back, but not deleted, and archived samples aren't counted on the sidebar.")
                 .font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
@@ -104,6 +111,23 @@ struct HiddenArchivedView: View {
                 deleting = []
                 Task { await model.deleteFromLibrary(ids, trashRaw: trashRaw); selection.subtract(ids) }
             } cancel: { deleting = [] }
+        }
+    }
+
+    /// Archive or bring back every built-in sample at once.
+    @ViewBuilder var samplesMenu: some View {
+        let samples = model.library.allViews.filter(\.isSample)
+        let active = samples.filter(\.pickup.isVisible).map(\.id)
+        let archived = samples.filter { !$0.pickup.isVisible }.map(\.id)
+        if !samples.isEmpty {
+            Menu("Samples") {
+                Button("Archive all samples (\(active.count))") { act(.archived, active) }
+                    .disabled(active.isEmpty).help(Tips.hiddenArchiveSamples)
+                Button("Restore samples (\(archived.count))") { act(.active, archived) }
+                    .disabled(archived.isEmpty).help(Tips.hiddenRestoreSamples)
+            }
+            .fixedSize()
+            .help(Tips.hiddenArchiveSamples)
         }
     }
 
@@ -167,9 +191,15 @@ struct PickupStatusMenu: View {
     var view: PickupView
     var body: some View {
         let s = view.pickup.effectiveStatus
-        if s != .active { Button(s == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { Task { await model.setStatus(.active, [view.id]) } } }
-        if s != .hidden { Button("Hide from library") { Task { await model.setStatus(.hidden, [view.id]) } } }
-        if s != .archived { Button("Archive") { Task { await model.setStatus(.archived, [view.id]) } } }
+        if view.isSample {
+            // Built-in samples can only be archived or brought back.
+            if s == .active { Button("Archive") { Task { await model.setStatus(.archived, [view.id]) } } }
+            else { Button("Unarchive (back to library)") { Task { await model.setStatus(.active, [view.id]) } } }
+        } else {
+            if s != .active { Button(s == .archived ? "Unarchive (back to library)" : "Unhide (back to library)") { Task { await model.setStatus(.active, [view.id]) } } }
+            if s != .hidden { Button("Hide from library") { Task { await model.setStatus(.hidden, [view.id]) } } }
+            if s != .archived { Button("Archive") { Task { await model.setStatus(.archived, [view.id]) } } }
+        }
     }
 }
 

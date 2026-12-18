@@ -83,6 +83,8 @@ public sealed partial class PickupCardViewModel : ObservableObject
     public string Name => View.Name;
     public string Subtitle { get; }
     public bool HasInGuitar => View.HasInGuitar;
+    /// A built-in sample (read-only reference data).
+    public bool IsSample => View.IsSample;
     /// Only in-guitar captures: amber outline, as on the Mac.
     public bool InGuitarOnly => View.HasInGuitar && !View.HasBench;
     public string R { get; }

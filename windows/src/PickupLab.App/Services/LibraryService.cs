@@ -50,6 +50,11 @@ public sealed class LibraryService
         // Store.LoadOptions writes the defaults when options.json is missing; opening a library shouldn't.
         var options = Read("options.json", () => JsonFile.Read<OptionsConfig>(Paths.Options) ?? Options.Defaults, () => Options.Defaults);
         var syncLog = Read("sync-log.json", Store.LoadSyncLog, () => new List<SyncLogEntry>());
+        // The built-in samples are added in memory, never written to the data folder.
+        var sampleState = Read("samples.json", Store.LoadSampleState, () => new SampleState());
+        var merged = SampleLibrary.Merged(captures.Captures, pickups.Pickups, sampleState);
+        captures.Captures = merged.Captures;
+        pickups.Pickups = merged.Pickups;
         var updates = Read("updates.json", Store.LoadUpdates, () => new UpdatesDb());
 
         Library lib;

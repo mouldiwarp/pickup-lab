@@ -13,6 +13,9 @@ public sealed partial class HiddenRowViewModel(PickupView view, HiddenArchivedVi
     public string Id => View.Id;
     public string Name => View.Name;
     public bool HasInGuitar => View.HasInGuitar;
+    /// A built-in sample: it can be archived or brought back, never hidden or deleted.
+    public bool IsSample => View.IsSample;
+    public bool IsOwn => !View.IsSample;
     public PickupStatus Status => View.Pickup.EffectiveStatus;
     public string StatusText => Status.ToString();
     public string StatusRaw => StatusText.ToLowerInvariant();
@@ -46,6 +49,16 @@ public sealed partial class HiddenArchivedViewModel(AppViewModel app) : PageView
 
     public bool IsEmpty => Rows.Count == 0;
     public bool HasSelection => Selected.Count > 0;
+    /// Hide and Delete apply to the user's own pickups only.
+    public bool HasOwnSelection => Selected.Any(r => r.IsOwn);
+    /// "Archive all samples (n)" / "Restore samples (n)" (Mac: HiddenArchivedView.samplesMenu).
+    public int ActiveSampleCount => App.Library.AllViews.Count(v => v.IsSample && v.Pickup.IsVisible);
+    public int ArchivedSampleCount => App.Library.AllViews.Count(v => v.IsSample && !v.Pickup.IsVisible);
+    public bool HasSamples => ActiveSampleCount + ArchivedSampleCount > 0;
+    public bool CanArchiveSamples => ActiveSampleCount > 0;
+    public bool CanRestoreSamples => ArchivedSampleCount > 0;
+    public string ArchiveSamplesLabel => $"Archive all samples ({ActiveSampleCount})";
+    public string RestoreSamplesLabel => $"Restore samples ({ArchivedSampleCount})";
     public string EmptyTitle => Filter.Id == "all" ? "Nothing hidden or archived" : $"No {Filter.Id} pickups";
 
     bool _stale = true;
@@ -53,7 +66,7 @@ public sealed partial class HiddenArchivedViewModel(AppViewModel app) : PageView
     partial void OnFilterChanged(FilterChoice value) { OnPropertyChanged(nameof(EmptyTitle)); Build(); }
     partial void OnRowsChanged(IReadOnlyList<HiddenRowViewModel> value) => OnPropertyChanged(nameof(IsEmpty));
 
-    public void SelectionChanged() => OnPropertyChanged(nameof(HasSelection));
+    public void SelectionChanged() { OnPropertyChanged(nameof(HasSelection)); OnPropertyChanged(nameof(HasOwnSelection)); }
 
     public override void OnShown() { if (_stale) Build(); }
 
@@ -66,6 +79,8 @@ public sealed partial class HiddenArchivedViewModel(AppViewModel app) : PageView
     void Build()
     {
         _stale = false;
+        foreach (var n in new[] { nameof(HasSamples), nameof(CanArchiveSamples), nameof(CanRestoreSamples), nameof(ArchiveSamplesLabel), nameof(RestoreSamplesLabel) })
+            OnPropertyChanged(n);
         var rows = App.Library.AllViews.Where(v => Filter.Id switch
         {
             "hidden" => v.Pickup.EffectiveStatus == PickupStatus.Hidden,
@@ -81,12 +96,23 @@ public sealed partial class HiddenArchivedViewModel(AppViewModel app) : PageView
         await App.SetStatus(status, ids);
     }
 
-    public async Task Delete(IReadOnlyList<PickupView> views) => await App.ConfirmAndDeleteFromLibrary(views);
+    public async Task Delete(IReadOnlyList<PickupView> views)
+    {
+        var own = views.Where(v => !v.IsSample).ToList(); // built-in samples are never deleted
+        if (own.Count > 0) await App.ConfirmAndDeleteFromLibrary(own);
+    }
 
     List<string> SelectedIds() => Selected.Select(r => r.Id).ToList();
+    List<string> SelectedOwnIds() => Selected.Where(r => r.IsOwn).Select(r => r.Id).ToList();
 
     [RelayCommand] Task UnhideSelected() => Act(PickupStatus.Active, SelectedIds());
-    [RelayCommand] Task HideSelected() => Act(PickupStatus.Hidden, SelectedIds());
+    [RelayCommand] Task HideSelected() => Act(PickupStatus.Hidden, SelectedOwnIds());
     [RelayCommand] Task ArchiveSelected() => Act(PickupStatus.Archived, SelectedIds());
-    [RelayCommand] Task DeleteSelected() => Delete(Selected.Select(r => r.View).ToList());
+    [RelayCommand] Task DeleteSelected() => Delete(Selected.Where(r => r.IsOwn).Select(r => r.View).ToList());
+
+    [RelayCommand]
+    Task ArchiveSamples() => Act(PickupStatus.Archived, App.Library.AllViews.Where(v => v.IsSample && v.Pickup.IsVisible).Select(v => v.Id).ToList());
+
+    [RelayCommand]
+    Task RestoreSamples() => Act(PickupStatus.Active, App.Library.AllViews.Where(v => v.IsSample && !v.Pickup.IsVisible).Select(v => v.Id).ToList());
 }
