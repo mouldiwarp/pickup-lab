@@ -37,7 +37,17 @@
                         ToolTip="{x:Static app:Tips.HiddenArchive}" ToolTipService.ShowOnDisabled="True" />
                 <Button Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasOwnSelection}"
                         ToolTip="{x:Static app:Tips.HiddenDelete}" ToolTipService.ShowOnDisabled="True">
+                    <!-- Explicit content doesn't grey out by itself, so dim it when the button is disabled. -->
                     <StackPanel Orientation="Horizontal">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                                        <Setter Property="Opacity" Value="0.4" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
                         <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Margin="0,0,6,0" Foreground="{StaticResource ErrorBrush}" />
                         <TextBlock Text="Delete from library…" />
                     </StackPanel>
