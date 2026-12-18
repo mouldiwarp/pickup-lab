@@ -145,7 +145,7 @@ public class SyncTests
     }
 
     /// A changed copy of PAF_BRIDGE.txt (one byte longer) waiting on the Updates page, plus a second device file.
-    static async Task<(Store Store, FakeDevice Dev, PendingUpdate U)> WaitingUpdate(TempRoot root)
+    internal static async Task<(Store Store, FakeDevice Dev, PendingUpdate U)> WaitingUpdate(TempRoot root)
     {
         var store = new Store(root.Paths);
         var original = Shared.FixtureBytes("PAF_BRIDGE.txt");
@@ -555,5 +555,92 @@ public class SyncCancelTests
         Assert.Equal("Sync cancelled: 1 new, 0 unchanged, 2 not checked", r.Message);
         Assert.Equal([new SyncProgress(0, 3, 0), new SyncProgress(1, 3, 1)], seen);
         Assert.Single(store.LoadCaptures().Captures);
+    }
+}
+
+public class ResyncTests
+{
+    // Re-sync a pickup from the analyser (Swift: SyncTests.resync…).
+
+    [Fact]
+    public async Task ResyncReplacesEditsWithTheAnalyser()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await SyncTests.WaitingUpdate(root);
+        var p = store.LoadPickups().Pickups.Single(x => x.CaptureIds.Contains(u.PreviousCaptureId!));
+        p.Construction = new() { ["magnetType"] = "Alnico 2", ["turns"] = "9000", ["coreLength"] = "" };
+        p.Notes = "kept";
+        store.UpdatePickup(p);
+        var backups = store.ListBackups().Count;
+
+        var r = await store.ResyncPickupAsync(p.Id, dev, new InGuitarRule());
+        Assert.True(r.Ok && r.Error is null);
+        Assert.Equal([u.Id], r.Added);
+        Assert.Equal(["magnetType", "turns"], r.ClearedFields);
+        var after = store.LoadPickups().Pickups.Single(x => x.Id == p.Id);
+        Assert.Empty(after.Construction);
+        Assert.Equal("kept", after.Notes);
+        Assert.Equal([u.PreviousCaptureId!, u.Id], after.CaptureIds);
+        Assert.Empty(store.LoadUpdates().Pending);
+        Assert.False(File.Exists(Path.Combine(root.Paths.Incoming, u.StagedFile)));
+        Assert.Equal(backups + 1, store.ListBackups().Count);
+        Assert.Contains(store.LoadSyncLog(), e => e.Message.StartsWith("Re-synced", StringComparison.Ordinal));
+
+        var again = await store.ResyncPickupAsync(p.Id, dev, new InGuitarRule());
+        Assert.True(again.Ok);
+        Assert.Empty(again.Added);
+        Assert.Equal(["PAF_BRIDGE.txt"], again.Unchanged);
+        Assert.Empty(again.ClearedFields);
+    }
+
+    [Fact]
+    public async Task ResyncChangesNothingWhenItCantFetch()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await SyncTests.WaitingUpdate(root);
+        var p = store.LoadPickups().Pickups.Single(x => x.CaptureIds.Contains(u.PreviousCaptureId!));
+        p.Construction = new() { ["turns"] = "9000" };
+        store.UpdatePickup(p);
+        dev.Offline = true;
+        var r = await store.ResyncPickupAsync(p.Id, dev, new InGuitarRule());
+        Assert.False(r.Ok);
+        Assert.NotNull(r.Error);
+        dev.Offline = false;
+        dev.Files.Remove("PAF_BRIDGE.txt");
+        var gone = await store.ResyncPickupAsync(p.Id, dev, new InGuitarRule());
+        Assert.False(gone.Ok);
+        Assert.Equal(["PAF_BRIDGE.txt"], gone.NotOnDevice);
+        Assert.Equal(new Dictionary<string, string> { ["turns"] = "9000" }, store.LoadPickups().Pickups.Single(x => x.Id == p.Id).Construction);
+        Assert.Single(store.LoadUpdates().Pending);
+    }
+
+    [Fact]
+    public async Task ResyncAfterASplitAndSameFileLinks()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await SyncTests.WaitingUpdate(root);
+        store.AcceptUpdates([u.Id], new InGuitarRule());
+        var original = store.LoadPickups().Pickups.Single(x => x.CaptureIds.Contains(u.Id));
+        var splitId = store.SplitCapture(u.Id)!;
+        var caps = store.LoadCaptures().Captures;
+        var picks = store.LoadPickups().Pickups;
+        Assert.Equal([new SameFileLink(splitId, ["PAF_BRIDGE.txt"], [2])], Grouping.SameFile(original.Id, picks, caps));
+        Assert.Equal([original.Id], Grouping.SameFile(splitId, picks, caps).Select(l => l.PickupId));
+        Assert.Empty(Grouping.SameFile(picks.First(x => x.Id != original.Id && x.Id != splitId).Id, picks, caps));
+
+        var r = await store.ResyncPickupAsync(original.Id, dev, new InGuitarRule());
+        Assert.True(r.Ok);
+        Assert.Empty(r.Added);
+        Assert.Equal(new Dictionary<string, string> { ["PAF_BRIDGE.txt"] = splitId }, r.Elsewhere);
+
+        dev.Files["PAF_BRIDGE.txt"] = [.. Shared.FixtureBytes("PAF_BRIDGE.txt"), .. Bytes.Of("\n\n")];
+        var r2 = await store.ResyncPickupAsync(original.Id, dev, new InGuitarRule());
+        var added = Assert.Single(r2.Added);
+        caps = store.LoadCaptures().Captures;
+        picks = store.LoadPickups().Pickups;
+        Assert.Equal(original.Id, caps.Single(c => c.Id == added).PickupId);
+        Assert.Equal(3, caps.Single(c => c.Id == added).Version);
+        Assert.Contains(added, picks.Single(x => x.Id == original.Id).CaptureIds);
+        Assert.Equal([u.Id], picks.Single(x => x.Id == splitId).CaptureIds);
     }
 }

@@ -289,7 +289,7 @@ final class AppModel {
     /// Checks the device and downloads anything new. Background checks only log when something happens.
     /// A full check downloads every file and compares checksums, to catch changes that kept the same size.
     func sync(background: Bool = false, full: Bool = false) async {
-        guard !syncing else { return }
+        guard !syncing, resyncingPickup == nil else { return }
         guard deviceConfigured else {
             lastSyncMessage = "Set the device address in Settings > Device"
             return
@@ -433,6 +433,34 @@ final class AppModel {
             }
             return true
         } catch { toast = error.localizedDescription; return false }
+    }
+
+    /// The pickup being re-synced from the analyser, if any (the device serves one connection at a time).
+    var resyncingPickup: String?
+
+    /// Download a pickup's files again and replace its edited values with the analyser's. The page asks first.
+    func resync(_ pickupId: String) async {
+        guard deviceConfigured else { toast = "Set the device address in Settings > Device"; return }
+        guard !syncing, resyncingPickup == nil else { toast = "Wait for the sync to finish, then try again"; return }
+        resyncingPickup = pickupId
+        defer { resyncingPickup = nil }
+        let r = await store.resyncPickup(pickupId, from: DeviceClient(config: config), rule: config.inGuitar)
+        await reload()
+        toast = Self.resyncMessage(r, name: { [library] in library.view($0)?.name ?? $0 })
+    }
+
+    static func resyncMessage(_ r: ResyncResult, name: (String) -> String) -> String {
+        if let e = r.error { return "Not re-synced. " + e }
+        var parts = [r.added.isEmpty ? "Re-synced: the analyser's copy was already in the library"
+                                     : "Re-synced: added the analyser's copy as the newest version"]
+        if !r.clearedFields.isEmpty {
+            parts.append("\(r.clearedFields.count) edited value\(r.clearedFields.count == 1 ? "" : "s") went back to the analyser's")
+        }
+        for (f, p) in r.elsewhere.sorted(by: { $0.key < $1.key }) {
+            parts.append("the copy of \(f.replacingOccurrences(of: ".txt", with: "")) is in \(name(p)); merge it from this page to bring it here")
+        }
+        if !r.notOnDevice.isEmpty { parts.append("not on the analyser any more: " + r.notOnDevice.joined(separator: ", ")) }
+        return parts.joined(separator: ". ")
     }
 
     func merge(into target: String, from source: String) async {

@@ -32,51 +32,76 @@
 <h1 id="changelog">Changelog</h1>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
-<li><strong>Fixed: an update accepted during a sync could be lost and then refuse to apply.</strong> If you accepted an update
+<li><p><strong>Re-sync a pickup from the analyser.</strong> <strong>Re-sync from Analyser…</strong> on a pickup's page downloads its file again,
+adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so
+the analyser's show. It lists what it will replace and asks first, takes a backup, and changes nothing if the
+analyser can't be reached. Name, notes, tags and earlier versions are kept.</p>
+</li>
+<li><p><strong>Put a split pickup back together.</strong> When other versions of a pickup's analyser file are in another pickup (after
+<strong>Split off</strong>, say), the pickup's page says so, with <strong>Merge into this pickup</strong>.</p>
+</li>
+<li><p><strong>Wire insulation &quot;ENAMEL&quot; is now read as Plain enamel</strong>, so it no longer shows as a value that isn't in the list.
+Existing libraries pick this up without changes, and so will any spelling the app learns later: built-in aliases
+count even when your dropdown lists were saved before they were added. Your own aliases still take priority.</p>
+</li>
+<li><p><strong>Fixed: an update accepted during a sync could be lost and then refuse to apply.</strong> If you accepted an update
 (or edited, split or merged pickups) while a sync or full check was downloading, the sync saved the library as it
 was before and undid it. An accepted update then came back as waiting, with its copy already gone, and every
-Accept failed because the file was missing. Syncs now keep whatever you do while they run, in both apps.</li>
-<li><strong>Accept update no longer gets stuck.</strong> If the waiting copy is missing or has changed, it uses the identical copy
+Accept failed because the file was missing. Syncs now keep whatever you do while they run, in both apps.</p>
+</li>
+<li><p><strong>Accept update no longer gets stuck.</strong> If the waiting copy is missing or has changed, it uses the identical copy
 already in <code>raw/</code>. If there's none, the update is cleared and the file is fetched from the analyser again and
 offered again. One update that can't be applied no longer stops the others, and a backup is only taken when
-something is added, so failed attempts don't push older backups out.</li>
-<li><strong>Windows:</strong> the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
-<code>PickupLab.exe</code>, its window and its taskbar button have the Pickup Lab icon instead of the generic one.</li>
-<li><strong>Windows:</strong> selected rows in Bulk Edit, Hidden &amp; Archived, Device Files and Sync Log are now easy to read. They
+something is added, so failed attempts don't push older backups out.</p>
+</li>
+<li><p><strong>Windows:</strong> the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
+<code>PickupLab.exe</code>, its window and its taskbar button have the Pickup Lab icon instead of the generic one.</p>
+</li>
+<li><p><strong>Windows:</strong> selected rows in Bulk Edit, Hidden &amp; Archived, Device Files and Sync Log are now easy to read. They
 are highlighted in gold with white text, including the greyed measured values and status labels. Before, the
-text was white on a pale blue.</li>
-<li><strong>Tone Map names:</strong> each pickup's name now sits above, below, beside or to the left of its point, wherever it
+text was white on a pale blue.</p>
+</li>
+<li><p><strong>Tone Map names:</strong> each pickup's name now sits above, below, beside or to the left of its point, wherever it
 fits without covering another point or name, and never past the edge of the chart. Far more names show where
-points are crowded. A name with no room is left off; hover over its point to see it.</li>
-<li><strong>Windows:</strong> the main window now fits on the screen when it opens on a small screen or with large display
-scaling (150% and up). Before, its title bar could start above the top of the screen.</li>
-<li><strong>Pickup page chart:</strong> now runs from 100 Hz to 20 kHz, and a new <strong>dB range</strong> menu under it chooses the level
+points are crowded. A name with no room is left off; hover over its point to see it.</p>
+</li>
+<li><p><strong>Windows:</strong> the main window now fits on the screen when it opens on a small screen or with large display
+scaling (150% and up). Before, its title bar could start above the top of the screen.</p>
+</li>
+<li><p><strong>Pickup page chart:</strong> now runs from 100 Hz to 20 kHz, and a new <strong>dB range</strong> menu under it chooses the level
 range: <strong>−15 to +25 dB</strong> (the new standard view, suggested by the Tonefinder's makers) or <strong>Fit library</strong> (the
 range used before, covering all your captures, so the whole treble roll-off shows). The choice is remembered, and
-report pickup pages follow it.</li>
-<li><strong>Moving around a zoomed chart:</strong> on Windows, drag with the middle mouse button (press the wheel) to move the
+report pickup pages follow it.</p>
+</li>
+<li><p><strong>Moving around a zoomed chart:</strong> on Windows, drag with the middle mouse button (press the wheel) to move the
 chart in any direction, including up and down the dB scale. On the Mac, swipe sideways with two fingers over a
 zoomed chart to move it along, hold ⌘ and scroll to zoom, or drag with the middle button of a three-button mouse.
-Shift-drag still works in both.</li>
-<li><strong>Library in the sidebar</strong> now always goes back to the library, including from an open pickup (before, it
-stayed on the pickup, and on Windows clicking it again did nothing). Suggested by the Tonefinder's makers.</li>
-<li><strong>Pickup page layout:</strong> the measured data now comes first. The frequency response chart and the measurements sit
+Shift-drag still works in both.</p>
+</li>
+<li><p><strong>Library in the sidebar</strong> now always goes back to the library, including from an open pickup (before, it
+stayed on the pickup, and on Windows clicking it again did nothing). Suggested by the Tonefinder's makers.</p>
+</li>
+<li><p><strong>Pickup page layout:</strong> the measured data now comes first. The frequency response chart and the measurements sit
 at the top (on the Mac the chart now uses the full width), and <strong>Tone DNA</strong> follows them as a smaller section.
 Click its heading to collapse it to one line of ratings; the choice is remembered. Suggested by the Tonefinder's
-makers.</li>
-<li><strong>Quality Control</strong> (new section under Pickups): for pickup makers, checks a pickup against a reference pickup,
+makers.</p>
+</li>
+<li><p><strong>Quality Control</strong> (new section under Pickups): for pickup makers, checks a pickup against a reference pickup,
 like the Tonefinder's own Quality Control screen. It checks the same nine parameters in the same order and with
 the same names, starting with the Tonefinder's tolerances (±5 % or ±10 % of the reference). It shows each
 deviation and the quality global result (PASS / FAIL). Tolerances can be changed, given as an amount instead of a
-percentage, or added to Pickup Lab's other measurements. Suggested by the Tonefinder's makers.</li>
-<li><strong>PDF reports:</strong> each pickup page now starts with the frequency response across the full page width, followed by
+percentage, or added to Pickup Lab's other measurements. Suggested by the Tonefinder's makers.</p>
+</li>
+<li><p><strong>PDF reports:</strong> each pickup page now starts with the frequency response across the full page width, followed by
 the key figures, the other measurements and the construction details, with a small Tone DNA radar beside them.
 A new <strong>Tone DNA on pickup pages</strong> option leaves the radar out. A new optional <strong>Quality Control</strong> section adds a
 page for each pickup, checked against a reference you choose, with the PASS / FAIL result, the deviations and
 tolerances, and both responses. When no logo is set, the Reports page reminds you and opens Settings → Reports.
-Suggested by the Tonefinder's makers.</li>
-<li><strong>Preview builds:</strong> pre-release versions can be shared for testing before a release. The sidebar shows their
-version in full (for example <code>Version 0.3.2-preview.1</code>) in both apps.</li>
+Suggested by the Tonefinder's makers.</p>
+</li>
+<li><p><strong>Preview builds:</strong> pre-release versions can be shared for testing before a release. The sidebar shows their
+version in full (for example <code>Version 0.3.2-preview.1</code>) in both apps.</p>
+</li>
 </ul>
 <h2 id="031">0.3.1</h2>
 <ul>

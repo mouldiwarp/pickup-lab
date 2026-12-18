@@ -400,7 +400,7 @@ public sealed partial class AppViewModel : ObservableObject
     /// Port of AppModel.sync.
     public async Task RunSync(bool background = false, bool full = false)
     {
-        if (Syncing) return;
+        if (Syncing || ResyncingPickup is not null) return;
         if (!DeviceConfigured) { LastSyncMessage = "Set the device address in Settings > Device"; return; }
         using var cts = _syncCts = new CancellationTokenSource();
         _syncStartedAt = DateTime.Now;

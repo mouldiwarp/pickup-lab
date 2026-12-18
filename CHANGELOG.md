@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Re-sync a pickup from the analyser.** **Re-sync from Analyser…** on a pickup's page downloads its file again,
+  adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so
+  the analyser's show. It lists what it will replace and asks first, takes a backup, and changes nothing if the
+  analyser can't be reached. Name, notes, tags and earlier versions are kept.
+- **Put a split pickup back together.** When other versions of a pickup's analyser file are in another pickup (after
+  **Split off**, say), the pickup's page says so, with **Merge into this pickup**.
+
+- **Wire insulation "ENAMEL" is now read as Plain enamel**, so it no longer shows as a value that isn't in the list.
+  Existing libraries pick this up without changes, and so will any spelling the app learns later: built-in aliases
+  count even when your dropdown lists were saved before they were added. Your own aliases still take priority.
 - **Fixed: an update accepted during a sync could be lost and then refuse to apply.** If you accepted an update
   (or edited, split or merged pickups) while a sync or full check was downloading, the sync saved the library as it
   was before and undid it. An accepted update then came back as waiting, with its copy already gone, and every

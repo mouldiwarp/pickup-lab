@@ -12,5 +12,7 @@
   "pickup.clearOverride": "Clear your value and go back to the analyser's value, or to Not set if it didn't record one.",
   "pickup.revert": "Throw away the changes you haven't saved.",
   "pickup.save": "Save your changes. The analyser's own values are kept, so clearing a field goes back to them.",
-  "pickup.tags": "Comma-separated tags. Library search finds them."
+  "pickup.tags": "Comma-separated tags. Library search finds them.",
+  "pickup.resync": "Download this pickup's file from the analyser again and make the pickup match it: values you've edited go back to the analyser's, and a changed copy is added as the newest version. Asks first.",
+  "pickup.mergeBack": "Move that pickup's captures into this one, so all versions of the file are together again. Its edited values only fill fields this pickup hasn't set."
 }

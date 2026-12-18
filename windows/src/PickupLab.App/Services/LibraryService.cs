@@ -71,6 +71,14 @@ public sealed class LibraryService
 
     /// Checks the device and downloads anything new, off the UI thread. Never modifies the device.
     /// Cancelling `ct` stops after the file in progress; `progress` is called from a worker thread.
+    /// Re-sync one pickup from the analyser (Store.ResyncPickupAsync), off the UI thread.
+    public Task<ResyncResult> ResyncAsync(string pickupId)
+    {
+        var c = Config;
+        var store = Store;
+        return Task.Run(() => store.ResyncPickupAsync(pickupId, new DeviceClient(c), c.InGuitar));
+    }
+
     public Task<SyncLogEntry> SyncAsync(bool background, bool full, CancellationToken ct = default, Action<SyncProgress>? progress = null)
     {
         var c = Config;

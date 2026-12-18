@@ -282,7 +282,9 @@
 <ul>
 <li><strong>Add</strong> a value, edit its <strong>label</strong>, drag rows to reorder. On Windows, drag the grip at the start of a row, or use Alt+Up / Alt+Down.</li>
 <li><strong>Archive</strong> a value to hide it from new choices. Values are never deleted, so older pickups keep their details.</li>
-<li><strong>Aliases</strong> (comma separated) map the analyser's spellings to your value. For example, <code>ALNICO 2, A2</code> can map to <em>Alnico 2</em>.</li>
+<li><strong>Aliases</strong> (comma separated) map the analyser's spellings to your value. For example, <code>ALNICO 2, A2</code> can map to <em>Alnico 2</em>.
+Spellings the app knows itself, such as <code>ENAMEL</code> for <em>Plain enamel</em>, are recognised even if your lists were made before
+the app learned them, as long as the item is still in your list. Your own aliases take priority.</li>
 <li><strong>Device values not in this list</strong> shows spellings the analyser used that don't match anything yet. Click <strong>+ value</strong> to add one.</li>
 <li>Press <strong>Save lists</strong> to keep your changes. They are stored in <code>config/options.json</code> in the data folder.</li>
 </ul>

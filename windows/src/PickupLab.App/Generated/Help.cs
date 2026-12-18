@@ -197,6 +197,10 @@ public static class Tips
     public const string PickupDeviceValue = "From the analyser. Pick or type a value to override it.";
     /// <summary><c>pickup.findSimilar</c></summary>
     public const string PickupFindSimilar = "Find the pickups in your library that are most like this one.";
+    /// <summary><c>pickup.mergeBack</c></summary>
+    public const string PickupMergeBack = "Move that pickup's captures into this one, so all versions of the file are together again. Its edited values only fill fields this pickup hasn't set.";
+    /// <summary><c>pickup.resync</c></summary>
+    public const string PickupResync = "Download this pickup's file from the analyser again and make the pickup match it: values you've edited go back to the analyser's, and a changed copy is added as the newest version. Asks first.";
     /// <summary><c>pickup.revert</c></summary>
     public const string PickupRevert = "Throw away the changes you haven't saved.";
     /// <summary><c>pickup.save</c></summary>

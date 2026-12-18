@@ -72,6 +72,20 @@
 <p>A newer change to the same file replaces an older one that's still waiting. Brand-new files are always imported straight away.</p>
 <p>It's safe to accept, edit or reorganise pickups while a sync or full check is running: what you do is kept.</p>
 <p>If the copy waiting in <code>incoming/</code> has gone or been changed, <strong>Accept update</strong> uses an identical copy in <code>raw/</code> if there is one. If there isn't, the update is cleared and the file is fetched from the analyser again at once and offered again, so it never gets stuck.</p>
+<h3 id="re-syncing-a-pickup-from-the-analyser">Re-syncing a pickup from the analyser</h3>
+<p>If a pickup's data has gone wrong in the library, <strong>Re-sync from Analyser…</strong> (on the pickup's page, beside
+<strong>Captures and versions</strong>) makes it match the analyser again. It:</p>
+<ol>
+<li>downloads the pickup's file (or files) from the analyser. These are ordinary reads; nothing on the analyser changes</li>
+<li>adds the analyser's copy as the <strong>newest version</strong> of this pickup if it differs from every version in the library
+(earlier versions are kept). An update waiting for the same file is replaced by it</li>
+<li><strong>clears every construction value you've entered for this pickup</strong>, so the analyser's values show again</li>
+</ol>
+<p>The name, maker, model, serial, guitar, notes and tags are kept, and so are earlier versions and the raw files.</p>
+<p>This replaces your edits, so it asks first, listing each value you entered and what it will become. Unsaved changes
+on the page are lost too. A backup is taken before anything changes; restore it from <strong>Settings → Backups</strong> to undo.
+If the analyser can't be reached, or a file can't be downloaded, nothing changes. If the analyser's copy is already in
+another pickup (after a split, say), it says so; use <strong>Merge into this pickup</strong> on the page to bring it back.</p>
 <h3 id="the-status-panel">The status panel</h3>
 <p>The panel at the bottom of the sidebar shows:</p>
 <ul>

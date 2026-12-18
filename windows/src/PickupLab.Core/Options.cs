@@ -13,12 +13,20 @@ public static partial class Options
 
     internal static string Norm(string s) => Spaces().Replace(TonefinderParser.TrimWs(s).ToUpperInvariant(), " ");
 
-    /// Exact (case/space-insensitive) match against value, label or alias.
+    static readonly OptionsConfig BuiltIn = Defaults;
+
+    /// Exact (case/space-insensitive) match against value, label or alias. A library keeps the lists saved when it was
+    /// made, so built-in aliases added since (such as "ENAMEL" for Plain enamel) also count, for an item the saved
+    /// list still has. The saved list is checked first, so the user's own aliases win. Port of Options.match.
     public static OptionItem? Match(OptionList list, string? raw)
     {
         if (raw is null || TonefinderParser.TrimWs(raw).Length == 0) return null;
         var n = Norm(raw);
-        return list.Items.FirstOrDefault(i => Norm(i.Value) == n || Norm(i.Label) == n || i.Aliases.Any(a => Norm(a) == n));
+        OptionItem? Find(OptionList l) =>
+            l.Items.FirstOrDefault(i => Norm(i.Value) == n || Norm(i.Label) == n || i.Aliases.Any(a => Norm(a) == n));
+        if (Find(list) is { } m) return m;
+        if (BuiltIn.Lists.FirstOrDefault(l => l.Id == list.Id) is not { } builtIn || Find(builtIn) is not { } d) return null;
+        return list.Items.FirstOrDefault(i => Norm(i.Value) == Norm(d.Value));
     }
 
     /// Infer position from a device pickup_class string or a capture name (e.g. "P90 NECK", "TESLA_HB_BRIDGE").
@@ -116,8 +124,32 @@ public sealed record GroupSuggestion(string A, string B, string Reason)
     public string Id => A + "|" + B;
 }
 
+/// Another pickup holding versions of one of this pickup's analyser files (after a split, say).
+public sealed record SameFileLink(string PickupId, List<string> FileNames, List<int> Versions)
+{
+    public bool Equals(SameFileLink? o) => o is not null && PickupId == o.PickupId
+        && FileNames.SequenceEqual(o.FileNames) && Versions.SequenceEqual(o.Versions);
+    public override int GetHashCode() => PickupId.GetHashCode();
+}
+
 public static partial class Grouping
 {
+    /// Other pickups that hold versions of the same analyser files as `pickupId`, so they can be merged back.
+    public static List<SameFileLink> SameFile(string pickupId, IEnumerable<Pickup> pickups, IReadOnlyList<Capture> captures)
+    {
+        var mine = captures.Where(c => c.PickupId == pickupId).Select(c => c.FileName.ToLowerInvariant()).ToHashSet();
+        if (mine.Count == 0) return [];
+        var out_ = new List<SameFileLink>();
+        foreach (var p in pickups.Where(p => p.Id != pickupId))
+        {
+            var shared = captures.Where(c => c.PickupId == p.Id && mine.Contains(c.FileName.ToLowerInvariant())).ToList();
+            if (shared.Count == 0) continue;
+            out_.Add(new SameFileLink(p.Id, shared.Select(c => c.FileName).Distinct().Order(StringComparer.Ordinal).ToList(),
+                                      shared.Select(c => c.Version).Order().ToList()));
+        }
+        return out_;
+    }
+
     [GeneratedRegex(@"\.TXT$")] private static partial Regex TxtSuffix();
     [GeneratedRegex(@"^G[_-]")] private static partial Regex GPrefix();
     [GeneratedRegex(@"[_-]?#\d+$")] private static partial Regex RepeatSuffix();

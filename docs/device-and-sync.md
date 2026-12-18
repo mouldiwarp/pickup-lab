@@ -48,6 +48,23 @@ It's safe to accept, edit or reorganise pickups while a sync or full check is ru
 
 If the copy waiting in `incoming/` has gone or been changed, **Accept update** uses an identical copy in `raw/` if there is one. If there isn't, the update is cleared and the file is fetched from the analyser again at once and offered again, so it never gets stuck.
 
+### Re-syncing a pickup from the analyser
+
+If a pickup's data has gone wrong in the library, **Re-sync from Analyser…** (on the pickup's page, beside
+**Captures and versions**) makes it match the analyser again. It:
+
+1. downloads the pickup's file (or files) from the analyser. These are ordinary reads; nothing on the analyser changes
+2. adds the analyser's copy as the **newest version** of this pickup if it differs from every version in the library
+   (earlier versions are kept). An update waiting for the same file is replaced by it
+3. **clears every construction value you've entered for this pickup**, so the analyser's values show again
+
+The name, maker, model, serial, guitar, notes and tags are kept, and so are earlier versions and the raw files.
+
+This replaces your edits, so it asks first, listing each value you entered and what it will become. Unsaved changes
+on the page are lost too. A backup is taken before anything changes; restore it from **Settings → Backups** to undo.
+If the analyser can't be reached, or a file can't be downloaded, nothing changes. If the analyser's copy is already in
+another pickup (after a split, say), it says so; use **Merge into this pickup** on the page to bring it back.
+
 ### The status panel
 
 The panel at the bottom of the sidebar shows:

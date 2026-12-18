@@ -193,6 +193,10 @@ enum Tips {
     static let pickupDeviceValue = "From the analyser. Pick or type a value to override it."
     /// `pickup.findSimilar`
     static let pickupFindSimilar = "Find the pickups in your library that are most like this one."
+    /// `pickup.mergeBack`
+    static let pickupMergeBack = "Move that pickup's captures into this one, so all versions of the file are together again. Its edited values only fill fields this pickup hasn't set."
+    /// `pickup.resync`
+    static let pickupResync = "Download this pickup's file from the analyser again and make the pickup match it: values you've edited go back to the analyser's, and a changed copy is added as the newest version. Asks first."
     /// `pickup.revert`
     static let pickupRevert = "Throw away the changes you haven't saved."
     /// `pickup.save`

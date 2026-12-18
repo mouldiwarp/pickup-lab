@@ -103,6 +103,9 @@ public sealed class CaptureSectionViewModel(Capture c, Action<Capture> showRaw)
 /// A row of "Captures and versions". `CanSplit` when the pickup has more than one capture ("Split off").
 public sealed record HistoryRow(string FileName, string VersionText, string Date, string Id, bool InGuitar, bool CanSplit, IRelayCommand SplitCommand);
 
+/// "Other versions of FILE (v2) are in PICKUP" with Merge into this pickup (Mac: PickupDetailView.mergeBackRow).
+public sealed record MergeBackRow(string Text, IRelayCommand MergeCommand);
+
 /// The pickup page (PickupDetailView.swift): response chart, Tone DNA, captures, and the construction editor.
 public sealed partial class PickupDetailViewModel : PageViewModel
 {
@@ -123,6 +126,7 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     public ObservableCollection<ConstructionFieldViewModel> Fields { get; } = [];
     public ObservableCollection<CaptureSectionViewModel> CaptureSections { get; } = [];
     public ObservableCollection<HistoryRow> History { get; } = [];
+    public ObservableCollection<MergeBackRow> MergeBack { get; } = [];
     public ObservableCollection<DnaRow> Dna { get; } = [];
 
     public override string Title => _view?.Name ?? "Pickup";
@@ -190,6 +194,13 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     {
         PickupId = pickupId;
         _showUnloaded = app.Ui.ShowUnloaded;
+        app.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AppViewModel.Syncing) or nameof(AppViewModel.ResyncingPickup))
+            {
+                OnPropertyChanged(nameof(CanResync)); OnPropertyChanged(nameof(Resyncing));
+            }
+        };
         app.SelectionsChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(InCompare)); OnPropertyChanged(nameof(InReport));
@@ -233,6 +244,16 @@ public sealed partial class PickupDetailViewModel : PageViewModel
             var id = c.Id;
             History.Add(new HistoryRow(c.FileName, c.Version > 1 ? $"v{c.Version}" : "", Fmt.Date(c.SortDate), c.Id, c.InGuitar,
                 _view.Captures.Count > 1, new AsyncRelayCommand(async () => { if (ConfirmDiscardEdits()) await App.Split(id); })));
+        }
+
+        MergeBack.Clear();
+        foreach (var link in Grouping.SameFile(PickupId, App.Library.Pickups, App.Library.Captures))
+        {
+            var other = link.PickupId;
+            var files = string.Join(", ", link.FileNames.Select(f => f.Replace(".txt", "")));
+            var versions = string.Join(", ", link.Versions.Select(v => $"v{v}"));
+            MergeBack.Add(new MergeBackRow($"Other versions of {files} ({versions}) are in {App.Library.View(other)?.Name ?? other}",
+                new AsyncRelayCommand(async () => { if (ConfirmDiscardEdits()) await App.Merge(PickupId, other); })));
         }
 
         Dna.Clear();
@@ -311,6 +332,29 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     {
         SimilarViewModel.Pending = PickupId;
         App.Section = AppSection.Similar;
+    }
+
+    public bool CanResync => App.DeviceConfigured && !App.Syncing && App.ResyncingPickup is null;
+    public bool Resyncing => App.ResyncingPickup == PickupId;
+
+    /// Re-sync from Analyser…: says what will be replaced, then downloads the file again (Mac: the history confirmationDialog).
+    [RelayCommand]
+    async Task Resync()
+    {
+        var files = string.Join(", ", _view.Captures.Select(c => c.FileName).Distinct().Order(StringComparer.Ordinal));
+        var edited = Fields.Where(f => (_view.Pickup.Construction.GetValueOrDefault(f.Id) ?? "").Length > 0)
+            .Select(f => $"• {f.Label}: {_view.Pickup.Construction[f.Id]} → {(string.IsNullOrEmpty(f.DeviceRaw) ? "Not set" : f.DeviceRaw)}")
+            .ToList();
+        var message = $"Downloads {files} from the analyser again and makes this pickup match it. This can't be undone here; "
+            + "a backup is taken first (Settings > Backups).\n\n"
+            + (edited.Count == 0 ? "You haven't edited any construction values on this pickup."
+                : "These values you entered will be replaced by what the analyser recorded:\n" + string.Join("\n", edited))
+            + "\n\nChanges on this page you haven't saved are lost too. If the analyser's copy differs from the library's, it's "
+            + "added as the newest version. Earlier versions, raw files, and the name, maker, model, serial, guitar, notes "
+            + "and tags are kept.";
+        const string go = "Re-sync and Replace";
+        if (App.Dialogs.Choose($"Replace {_view.Name}'s edited values with the analyser's?", message, [go]) != go) return;
+        await App.Resync(PickupId);
     }
 
     /// Split and status changes reload the page, so unsaved edits would be lost: ask first, as leaving the page does.

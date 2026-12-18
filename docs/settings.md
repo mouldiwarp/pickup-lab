@@ -84,6 +84,8 @@ The lists behind the construction fields: pickup type, position, magnet type and
 - **Add** a value, edit its **label**, drag rows to reorder. On Windows, drag the grip at the start of a row, or use Alt+Up / Alt+Down.
 - **Archive** a value to hide it from new choices. Values are never deleted, so older pickups keep their details.
 - **Aliases** (comma separated) map the analyser's spellings to your value. For example, `ALNICO 2, A2` can map to *Alnico 2*.
+  Spellings the app knows itself, such as `ENAMEL` for *Plain enamel*, are recognised even if your lists were made before
+  the app learned them, as long as the item is still in your list. Your own aliases take priority.
 - **Device values not in this list** shows spellings the analyser used that don't match anything yet. Click **+ value** to add one.
 - Press **Save lists** to keep your changes. They are stored in `config/options.json` in the data folder.
 

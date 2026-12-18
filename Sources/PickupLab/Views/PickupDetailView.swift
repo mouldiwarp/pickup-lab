@@ -9,6 +9,7 @@ struct PickupDetailView: View {
     @AppStorage(ResponseScale.storageKey) private var scale: ResponseScale = .standard
     @AppStorage("pickup.toneDnaExpanded") private var dnaExpanded = true
     @State private var askingStatus = false
+    @State private var askingResync = false
 
     var body: some View {
         ScrollView {
@@ -166,9 +167,55 @@ struct PickupDetailView: View {
         }
     }
 
+    /// Values edited in the app, which a re-sync clears (field label, your value, the analyser's).
+    private var editedFields: [(label: String, mine: String, device: String)] {
+        let labels = Dictionary(view.fields.map { ($0.id, $0.label) }, uniquingKeysWith: { a, _ in a })
+        let device = Dictionary(view.fields.map { ($0.id, $0.deviceRaw ?? "") }, uniquingKeysWith: { a, _ in a })
+        return view.pickup.construction.filter { !$0.value.isEmpty }.sorted { $0.key < $1.key }.map {
+            (labels[$0.key] ?? $0.key, $0.value, (device[$0.key] ?? "").isEmpty ? "Not set" : device[$0.key]!)
+        }
+    }
+
+    private var resyncMessage: String {
+        let files = Array(Set(view.captures.map(\.fileName))).sorted().joined(separator: ", ")
+        var s = "Downloads \(files) from the analyser again and makes this pickup match it. This can't be undone here; "
+            + "a backup is taken first (Settings > Backups).\n\n"
+        let edited = editedFields
+        if edited.isEmpty {
+            s += "You haven't edited any construction values on this pickup."
+        } else {
+            s += "These values you entered will be replaced by what the analyser recorded:\n"
+                + edited.map { "• \($0.label): \($0.mine) → \($0.device)" }.joined(separator: "\n")
+        }
+        s += "\n\nChanges on this page you haven't saved are lost too. If the analyser's copy differs from the library's, it's "
+            + "added as the newest version. Earlier versions, raw files, and the name, maker, model, serial, guitar, notes "
+            + "and tags are kept."
+        return s
+    }
+
+    private var sameFileLinks: [SameFileLink] {
+        Grouping.sameFile(view.id, model.library.pickups, model.library.captures)
+    }
+
+    private func mergeBackRow(_ link: SameFileLink) -> some View {
+        let files: String = link.fileNames.map { $0.replacingOccurrences(of: ".txt", with: "") }.joined(separator: ", ")
+        let versions: String = link.versions.map { "v\($0)" }.joined(separator: ", ")
+        let other: String = model.library.view(link.pickupId)?.name ?? link.pickupId
+        return HStack {
+            Image(systemName: "arrow.triangle.merge").foregroundStyle(Theme.gold).frame(width: 18)
+            Text("Other versions of \(files) (\(versions)) are in **\(other)**")
+            Spacer()
+            Button("Merge into this pickup") { Task { await model.merge(into: view.id, from: link.pickupId) } }
+                .controlSize(.small)
+                .help(Tips.pickupMergeBack)
+        }
+        .font(.callout)
+    }
+
     var history: some View {
-        GroupBox("Captures and versions") {
+        GroupBox {
             VStack(alignment: .leading, spacing: 6) {
+                ForEach(sameFileLinks) { link in mergeBackRow(link) }
                 ForEach(view.captures) { c in
                     HStack {
                         Image(systemName: c.inGuitar ? "guitars" : "waveform").foregroundStyle(c.inGuitar ? Theme.inGuitar : .secondary).frame(width: 18)
@@ -186,6 +233,23 @@ struct PickupDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            HStack {
+                Text("Captures and versions").font(.headline)
+                Spacer()
+                if model.resyncingPickup == view.id { ProgressView().controlSize(.small) }
+                Button("Re-sync from Analyser…") { askingResync = true }
+                    .controlSize(.small)
+                    .disabled(!model.deviceConfigured || model.syncing || model.resyncingPickup != nil)
+                    .help(Tips.pickupResync)
+            }
+        }
+        .confirmationDialog("Replace \(view.name)'s edited values with the analyser's?", isPresented: $askingResync,
+                            titleVisibility: .visible) {
+            Button("Re-sync and Replace", role: .destructive) { Task { await model.resync(view.id) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(resyncMessage)
         }
     }
 }

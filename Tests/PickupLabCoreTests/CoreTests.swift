@@ -452,6 +452,83 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
         for i in 0..<6 { try await store.snapshot(reason: "test \(i)") }
         #expect(await store.listBackups().count == 3)
     }
+    // MARK: Re-sync a pickup from the analyser
+
+    /// The edited values go back to the analyser's, the device's changed copy is added as the newest version (earlier
+    /// ones kept), a waiting update for it is replaced, the pickup's own details stay, and a backup is taken first.
+    @Test func resyncReplacesEditsWithTheAnalyser() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        var p = try #require(await store.loadPickups().pickups.first { $0.captureIds.contains(u.previousCaptureId!) })
+        p.construction = ["magnetType": "Alnico 2", "turns": "9000", "coreLength": ""]
+        p.notes = "kept"
+        try await store.updatePickup(p)
+        let backups = await store.listBackups().count
+
+        let r = await store.resyncPickup(p.id, from: dev, rule: InGuitarRule())
+        #expect(r.ok && r.error == nil)
+        #expect(r.added == [u.id])
+        #expect(r.clearedFields == ["magnetType", "turns"])
+        let after = try #require(await store.loadPickups().pickups.first { $0.id == p.id })
+        #expect(after.construction.isEmpty && after.notes == "kept")
+        #expect(after.captureIds == [u.previousCaptureId!, u.id])
+        #expect(await store.loadUpdates().pending.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: paths.incoming.appending(path: u.stagedFile).path))
+        #expect(await store.listBackups().count == backups + 1)
+        #expect(try await store.loadSyncLog().first?.message.hasPrefix("Re-synced") == true)
+
+        // Again: nothing new, nothing to clear.
+        let again = await store.resyncPickup(p.id, from: dev, rule: InGuitarRule())
+        #expect(again.ok && again.added.isEmpty && again.unchanged == ["PAF_BRIDGE.txt"] && again.clearedFields.isEmpty)
+    }
+
+    /// Offline, or a file that can't be downloaded: nothing changes, edits included.
+    @Test func resyncChangesNothingWhenItCantFetch() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        var p = try #require(await store.loadPickups().pickups.first { $0.captureIds.contains(u.previousCaptureId!) })
+        p.construction = ["turns": "9000"]
+        try await store.updatePickup(p)
+        dev.offline = true
+        let r = await store.resyncPickup(p.id, from: dev, rule: InGuitarRule())
+        #expect(!r.ok && r.error != nil)
+        dev.offline = false
+        dev.files["PAF_BRIDGE.txt"] = nil
+        let gone = await store.resyncPickup(p.id, from: dev, rule: InGuitarRule())
+        #expect(!gone.ok && gone.notOnDevice == ["PAF_BRIDGE.txt"])
+        #expect(try await store.loadPickups().pickups.first { $0.id == p.id }?.construction == ["turns": "9000"])
+        #expect(await store.loadUpdates().pending.count == 1)
+    }
+
+    /// After a split the newest version can sit in another pickup: re-syncing the original files the analyser's new
+    /// copy under the pickup asked for, and the pickup page offers the other one for merging back.
+    @Test func resyncAfterASplitAndSameFileLinks() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        try await store.acceptUpdates([u.id], rule: InGuitarRule())
+        let original = try #require(await store.loadPickups().pickups.first { $0.captureIds.contains(u.id) })
+        let splitId = try #require(try await store.splitCapture(u.id))
+        var caps = try await store.loadCaptures().captures
+        var picks = try await store.loadPickups().pickups
+        #expect(Grouping.sameFile(original.id, picks, caps) == [SameFileLink(pickupId: splitId, fileNames: ["PAF_BRIDGE.txt"], versions: [2])])
+        #expect(Grouping.sameFile(splitId, picks, caps).map(\.pickupId) == [original.id])
+        #expect(Grouping.sameFile(picks.first { $0.id != original.id && $0.id != splitId }!.id, picks, caps).isEmpty)
+
+        // The analyser's copy is the split-off version: reported, not moved.
+        let r = await store.resyncPickup(original.id, from: dev, rule: InGuitarRule())
+        #expect(r.ok && r.added.isEmpty && r.elsewhere == ["PAF_BRIDGE.txt": splitId])
+
+        // A newer save on the analyser lands in the pickup that was re-synced.
+        dev.files["PAF_BRIDGE.txt"] = try fixture("PAF_BRIDGE.txt") + Data("\n\n".utf8)
+        let r2 = await store.resyncPickup(original.id, from: dev, rule: InGuitarRule())
+        let added = try #require(r2.added.first)
+        caps = try await store.loadCaptures().captures
+        picks = try await store.loadPickups().pickups
+        #expect(caps.first { $0.id == added }?.pickupId == original.id)
+        #expect(caps.first { $0.id == added }?.version == 3)
+        #expect(picks.first { $0.id == original.id }?.captureIds.contains(added) == true)
+        #expect(picks.first { $0.id == splitId }?.captureIds == [u.id])
+    }
 }
 
 @Suite struct AnalysisTests {

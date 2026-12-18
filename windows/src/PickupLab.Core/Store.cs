@@ -49,6 +49,41 @@ public sealed record AcceptResult
     public List<string> FetchAgain { get; init; } = [];
 }
 
+/// What re-syncing a pickup from the analyser did (Swift: ResyncResult).
+public sealed record ResyncResult
+{
+    public bool Ok { get; set; }
+    /// Why nothing was changed.
+    public string? Error { get; set; }
+    /// Capture ids added as new versions.
+    public List<string> Added { get; init; } = [];
+    /// Files whose analyser copy was already in this pickup.
+    public List<string> Unchanged { get; init; } = [];
+    /// Files whose analyser copy is in another pickup (file name → pickup id).
+    public SortedDictionary<string, string> Elsewhere { get; init; } = new(StringComparer.Ordinal);
+    /// Files the analyser no longer has.
+    public List<string> NotOnDevice { get; init; } = [];
+    /// Construction values cleared back to the analyser's (field ids).
+    public List<string> ClearedFields { get; set; } = [];
+    /// Waiting updates for these files, replaced (their incoming/ copies).
+    public List<string> ReplacedUpdates { get; init; } = [];
+
+    public string Summary
+    {
+        get
+        {
+            var parts = new List<string>
+            {
+                Added.Count == 0 ? "no new version" : $"{Added.Count} new version{(Added.Count == 1 ? "" : "s")}",
+                ClearedFields.Count == 0 ? "no edited values" : $"{ClearedFields.Count} edited value{(ClearedFields.Count == 1 ? "" : "s")} cleared",
+            };
+            if (Elsewhere.Count > 0) parts.Add($"{Elsewhere.Count} already in another pickup");
+            if (NotOnDevice.Count > 0) parts.Add($"{NotOnDevice.Count} no longer on the device");
+            return string.Join(", ", parts);
+        }
+    }
+}
+
 /// All file-backed data. Every method holds one lock, so syncs and edits never interleave writes
 /// (Swift: an actor; like the actor, the async methods release it while waiting on the device).
 /// JSON formats match the Mac app exactly, so either can open the same folder.
@@ -290,6 +325,105 @@ public sealed partial class Store
             SaveCaptures(caps);
             SavePickups(picks);
         }
+    }
+
+    /// Make a pickup match the analyser again: download its files, add any copy that differs from the library as the
+    /// newest version, and clear the construction values edited in the app so the analyser's show. Earlier versions,
+    /// raw files and the pickup's own details (name, maker, notes, tags…) are kept. All or nothing: if the device can't
+    /// be reached or a file can't be downloaded, nothing changes. Never modifies the device.
+    public async Task<ResyncResult> ResyncPickupAsync(string pickupId, IDeviceSource device, InGuitarRule rule, CancellationToken ct = default)
+    {
+        var r = new ResyncResult();
+        var at = Iso.Now();
+        Pickup? before;
+        List<string> files;
+        lock (_gate)
+        {
+            before = LoadPickups().Pickups.FirstOrDefault(p => p.Id == pickupId);
+            files = LoadCaptures().Captures.Where(c => c.PickupId == pickupId).Select(c => c.FileName)
+                .Distinct().Order(StringComparer.Ordinal).ToList();
+        }
+        if (before is null) { r.Error = "This pickup is no longer in the library."; return r; }
+        List<DeviceFile> listing;
+        try { listing = await device.ListAsync(ct); }
+        catch (Exception e) { r.Error = OfflineMessage(e); return r; }
+        var fetched = new List<(DeviceFile File, byte[] Bytes)>();
+        foreach (var name in files)
+        {
+            var f = listing.FirstOrDefault(x => x.Name == name);
+            if (f is null) { r.NotOnDevice.Add(name); continue; }
+            try { fetched.Add((f, await device.DownloadAsync(name, ct))); }
+            catch (Exception e)
+            {
+                r.Error = $"Couldn't download {name}: {e.Message}. Nothing was changed.";
+                return r;
+            }
+        }
+        if (fetched.Count == 0)
+        {
+            r.Error = $"The analyser doesn't have {string.Join(", ", files)} any more. Nothing was changed.";
+            return r;
+        }
+
+        // Applied under one lock against a fresh read (see SyncAsync).
+        lock (_gate)
+        {
+            try
+            {
+                var caps = LoadCaptures();
+                var picks = LoadPickups();
+                var updates = LoadUpdates();
+                var target = picks.Pickups.FirstOrDefault(p => p.Id == pickupId);
+                if (target is null) { r.Error = "This pickup is no longer in the library."; return r; }
+                Snapshot($"before re-syncing {before.Name} from the device");
+                foreach (var (f, bytes) in fetched)
+                {
+                    var id = Sync.CaptureId(bytes);
+                    caps.DeletedIds?.RemoveAll(x => x == id); // asked for explicitly, so a deleted copy comes back
+                    var have = caps.Captures.FirstOrDefault(c => c.Id == id);
+                    if (have is not null)
+                    {
+                        if (have.PickupId == pickupId) r.Unchanged.Add(f.Name);
+                        else r.Elsewhere[f.Name] = have.PickupId;
+                    }
+                    else if (Sync.ImportBytes(bytes, f.Name, f.Size, caps, picks, Paths, rule) is { } cap)
+                    {
+                        // ImportBytes files it with the newest earlier version, which may be in another pickup.
+                        if (cap.PickupId != pickupId && picks.Pickups.FirstOrDefault(p => p.Id == cap.PickupId) is { } other)
+                        {
+                            other.CaptureIds.RemoveAll(x => x == cap.Id);
+                            cap.PickupId = pickupId;
+                            target.CaptureIds.Add(cap.Id);
+                        }
+                        r.Added.Add(cap.Id);
+                    }
+                    caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = id };
+                    r.ReplacedUpdates.AddRange(updates.Pending.Where(u => u.FileName == f.Name).Select(u => u.StagedFile));
+                    updates.Pending.RemoveAll(u => u.FileName == f.Name);
+                }
+                r.ClearedFields = target.Construction.Where(kv => kv.Value.Length > 0).Select(kv => kv.Key)
+                    .Order(StringComparer.Ordinal).ToList();
+                target.Construction = [];
+                target.UpdatedAt = Iso.Now();
+                SaveCaptures(caps);
+                SavePickups(picks);
+                SaveUpdates(updates);
+                foreach (var s in r.ReplacedUpdates) { try { File.Delete(Path.Combine(Paths.Incoming, s)); } catch { } }
+                r.Ok = true;
+                try
+                {
+                    AppendSyncLog(new SyncLogEntry
+                    {
+                        At = at, Ok = true, Message = $"Re-synced {before.Name} from the device: " + r.Summary, Listed = listing.Count,
+                        Downloaded = fetched.Select(x => x.File.Name).ToList(), NewCaptures = [.. r.Added], Unchanged = r.Unchanged.Count,
+                        Errors = [],
+                    });
+                }
+                catch { }
+            }
+            catch (Exception e) { r.Error = e.Message; }
+        }
+        return r;
     }
 
     /// Split one capture out into its own new pickup.

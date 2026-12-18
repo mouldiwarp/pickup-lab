@@ -217,6 +217,78 @@ public actor Store {
         try savePickups(picks)
     }
 
+    /// Make a pickup match the analyser again: download its files, add any copy that differs from the library as the
+    /// newest version, and clear the construction values edited in the app so the analyser's show. Earlier versions,
+    /// raw files and the pickup's own details (name, maker, notes, tags…) are kept. All or nothing: if the device can't
+    /// be reached or a file can't be downloaded, nothing changes. Never modifies the device.
+    public func resyncPickup(_ pickupId: String, from device: any DeviceSource, rule: InGuitarRule) async -> ResyncResult {
+        var r = ResyncResult()
+        let at = ISO.now()
+        guard let before = try? loadPickups().pickups.first(where: { $0.id == pickupId }),
+              let caps0 = try? loadCaptures() else { r.error = "This pickup is no longer in the library."; return r }
+        let files = Array(Set(caps0.captures.filter { $0.pickupId == pickupId }.map(\.fileName))).sorted()
+        let listing: [DeviceFile]
+        do { listing = try await device.list() } catch { r.error = Self.offlineMessage(error); return r }
+        var fetched: [(file: DeviceFile, bytes: Data)] = []
+        for name in files {
+            guard let f = listing.first(where: { $0.name == name }) else { r.notOnDevice.append(name); continue }
+            do { fetched.append((f, try await device.download(name))) } catch {
+                r.error = "Couldn't download \(name): \(error.localizedDescription). Nothing was changed."
+                return r
+            }
+        }
+        guard !fetched.isEmpty else {
+            r.error = "The analyser doesn't have \(files.joined(separator: ", ")) any more. Nothing was changed."
+            return r
+        }
+
+        // No await from here to the saves (see sync).
+        do {
+            var caps = try loadCaptures()
+            var picks = try loadPickups()
+            var updates = loadUpdates()
+            guard let pi = picks.pickups.firstIndex(where: { $0.id == pickupId }) else {
+                r.error = "This pickup is no longer in the library."; return r
+            }
+            try snapshot(reason: "before re-syncing \(before.name) from the device")
+            for (f, bytes) in fetched {
+                let id = Sync.captureId(bytes)
+                caps.deletedIds?.removeAll { $0 == id } // asked for explicitly, so a deleted copy comes back
+                if let have = caps.captures.first(where: { $0.id == id }) {
+                    if have.pickupId == pickupId { r.unchanged.append(f.name) }
+                    else { r.elsewhere[f.name] = have.pickupId }
+                } else if var cap = try Sync.importBytes(bytes, fileName: f.name, deviceSize: f.size, caps: &caps,
+                                                         picks: &picks, paths: paths, rule: rule) {
+                    // importBytes files it with the newest earlier version, which may be in another pickup.
+                    if cap.pickupId != pickupId, let oi = picks.pickups.firstIndex(where: { $0.id == cap.pickupId }) {
+                        picks.pickups[oi].captureIds.removeAll { $0 == cap.id }
+                        cap.pickupId = pickupId
+                        if let ci = caps.captures.firstIndex(where: { $0.id == cap.id }) { caps.captures[ci].pickupId = pickupId }
+                        picks.pickups[pi].captureIds.append(cap.id)
+                    }
+                    r.added.append(cap.id)
+                }
+                caps.index[f.name] = IndexEntry(size: f.size, captureId: id)
+                r.replacedUpdates += updates.pending.filter { $0.fileName == f.name }.map(\.stagedFile)
+                updates.pending.removeAll { $0.fileName == f.name }
+            }
+            r.clearedFields = picks.pickups[pi].construction.filter { !$0.value.isEmpty }.keys.sorted()
+            picks.pickups[pi].construction = [:]
+            picks.pickups[pi].updatedAt = ISO.now()
+            try saveCaptures(caps)
+            try savePickups(picks)
+            try saveUpdates(updates)
+            for s in r.replacedUpdates { try? FileManager.default.removeItem(at: paths.incoming.appending(path: s)) }
+            r.ok = true
+            try? appendSyncLog(SyncLogEntry(at: at, ok: true, message: "Re-synced \(before.name) from the device: " + r.summary,
+                                            listed: listing.count, downloaded: fetched.map(\.file.name),
+                                            newCaptures: r.added, unchanged: r.unchanged.count, errors: [], offline: nil))
+        } catch {
+            r.error = error.localizedDescription
+        }
+        return r
+    }
+
     /// Split one capture out into its own new pickup.
     public func splitCapture(_ captureId: String) throws -> String? {
         var picks = try loadPickups()
@@ -703,6 +775,35 @@ public enum Sync {
         picks.pickups[pIndex].captureIds.append(id)
         picks.pickups[pIndex].updatedAt = now
         return capture
+    }
+}
+
+/// What re-syncing a pickup from the analyser did.
+public struct ResyncResult: Sendable, Equatable {
+    public var ok = false
+    /// Why nothing was changed.
+    public var error: String?
+    /// Capture ids added as new versions.
+    public var added: [String] = []
+    /// Files whose analyser copy was already in this pickup.
+    public var unchanged: [String] = []
+    /// Files whose analyser copy is in another pickup (file name → pickup id).
+    public var elsewhere: [String: String] = [:]
+    /// Files the analyser no longer has.
+    public var notOnDevice: [String] = []
+    /// Construction values cleared back to the analyser's (field ids).
+    public var clearedFields: [String] = []
+    /// Waiting updates for these files, replaced (their incoming/ copies).
+    public var replacedUpdates: [String] = []
+    public init() {}
+
+    public var summary: String {
+        var parts: [String] = []
+        parts.append(added.isEmpty ? "no new version" : "\(added.count) new version\(added.count == 1 ? "" : "s")")
+        parts.append(clearedFields.isEmpty ? "no edited values" : "\(clearedFields.count) edited value\(clearedFields.count == 1 ? "" : "s") cleared")
+        if !elsewhere.isEmpty { parts.append("\(elsewhere.count) already in another pickup") }
+        if !notOnDevice.isEmpty { parts.append("\(notOnDevice.count) no longer on the device") }
+        return parts.joined(separator: ", ")
     }
 }
 

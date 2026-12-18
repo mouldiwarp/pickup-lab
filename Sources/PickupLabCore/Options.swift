@@ -40,7 +40,7 @@ public enum Options {
             o("43 AWG", ["43", "43 AWG", "43 AWG / od=56.6"]), o("44 AWG", ["44", "44 AWG", "44 AWG / od=50.3"]),
         ]),
         OptionList(id: "insulation", label: "Wire insulation", deviceKey: "insulation", items: [
-            o("Plain enamel", ["PLAIN ENAMEL", "PE"]), o("Poly", ["POLY", "POLYURETHANE", "POLYSOL"]),
+            o("Plain enamel", ["PLAIN ENAMEL", "ENAMEL", "PE"]), o("Poly", ["POLY", "POLYURETHANE", "POLYSOL"]),
             o("Heavy Formvar", ["FORMVAR", "HEAVY FORMVAR", "HF"]),
         ]),
         OptionList(id: "windingMode", label: "Winding", deviceKey: "windingMode", items: [
@@ -87,11 +87,18 @@ public enum Options {
         s.trimmingCharacters(in: .whitespaces).uppercased().replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
     }
 
-    /// Exact (case/space-insensitive) match against value, label or alias.
+    /// Exact (case/space-insensitive) match against value, label or alias. A library keeps the lists saved when it was
+    /// made, so built-in aliases added since (such as "ENAMEL" for Plain enamel) also count, for an item the saved
+    /// list still has. The saved list is checked first, so the user's own aliases win.
     public static func match(_ list: OptionList, _ raw: String?) -> OptionItem? {
         guard let raw, !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         let n = norm(raw)
-        return list.items.first { norm($0.value) == n || norm($0.label) == n || $0.aliases.contains { norm($0) == n } }
+        func find(_ l: OptionList) -> OptionItem? {
+            l.items.first { norm($0.value) == n || norm($0.label) == n || $0.aliases.contains { norm($0) == n } }
+        }
+        if let m = find(list) { return m }
+        guard let builtIn = defaults.lists.first(where: { $0.id == list.id }), let d = find(builtIn) else { return nil }
+        return list.items.first { norm($0.value) == norm(d.value) }
     }
 
     /// Infer position from a device pickup_class string or a capture name (e.g. "P90 NECK", "TESLA_HB_BRIDGE").
@@ -166,7 +173,27 @@ public struct GroupSuggestion: Sendable, Hashable, Identifiable {
     public var id: String { a + "|" + b }
 }
 
+/// Another pickup holding versions of one of this pickup's analyser files (after a split, say).
+public struct SameFileLink: Sendable, Hashable, Identifiable {
+    public var pickupId: String
+    public var fileNames: [String]
+    public var versions: [Int]
+    public var id: String { pickupId }
+}
+
 public enum Grouping {
+    /// Other pickups that hold versions of the same analyser files as `pickupId`, so they can be merged back.
+    public static func sameFile(_ pickupId: String, _ pickups: [Pickup], _ captures: [Capture]) -> [SameFileLink] {
+        let mine = Set(captures.filter { $0.pickupId == pickupId }.map { $0.fileName.lowercased() })
+        guard !mine.isEmpty else { return [] }
+        return pickups.filter { $0.id != pickupId }.compactMap { p in
+            let shared = captures.filter { $0.pickupId == p.id && mine.contains($0.fileName.lowercased()) }
+            guard !shared.isEmpty else { return nil }
+            return SameFileLink(pickupId: p.id, fileNames: Array(Set(shared.map(\.fileName))).sorted(),
+                                versions: shared.map(\.version).sorted())
+        }
+    }
+
     /// Normalised identity key: drops in-guitar "G_" prefix, version suffixes, "#n" repeats.
     public static func baseKey(_ name: String) -> String {
         var s = name.uppercased()

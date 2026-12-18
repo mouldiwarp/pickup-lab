@@ -141,7 +141,13 @@ import Testing
         }
         let names = ["G_PAF.txt", "PAF_BRIDGE", "GIBSON_BURST2_#1", "gibson-burst2-#2.TXT", "TESLA_HB_BRIDGE_v2", "g-jb neck", "Strat Mid"]
         let positions = ["P90 NECK", "TESLA_HB_BRIDGE", "STRAT_MIDDLE", "MIDI", "NECKLACE", "neck_pickup", ""]
-        let matches = ["humbucker", " HUMBUCKER   7 ", "a5", "42 AWG / od=63.5", "unknown thing", ""]
+        let matches = ["humbucker", " HUMBUCKER   7 ", "a5", "42 AWG / od=63.5", "ENAMEL", "unknown thing", ""]
+        // A list saved before "ENAMEL" was an alias, one where the user gave it to another item, and one without the item.
+        let ins = Options.defaults.lists.first { $0.id == "insulation" }!
+        var old = ins; old.items[0].aliases = ["PLAIN ENAMEL", "PE"]
+        var mine = old; mine.items[1].aliases.append("enamel")
+        var gone = old; gone.items.removeFirst()
+        let saved = ["old": old, "userAlias": mine, "itemRemoved": gone]
         try golden("options.json", [
             "defaults": try JSONSerialization.jsonObject(with: JSONEncoder().encode(Options.defaults)),
             "freeFields": Options.freeFields.map { ["id": $0.id, "label": $0.label, "deviceKey": j($0.deviceKey)] as [String: Any] },
@@ -152,6 +158,7 @@ import Testing
             "match": Dictionary(uniqueKeysWithValues: matches.flatMap { m in
                 Options.defaults.lists.map { l in ("\(l.id)|\(m)", j(Options.match(l, m)?.value)) }
             }),
+            "matchSavedList": Dictionary(uniqueKeysWithValues: saved.map { ($0.key, j(Options.match($0.value, "Enamel")?.value)) }),
             "slug": Dictionary(uniqueKeysWithValues: ["G_PAF", "Seymour - JB!", "  ", "Ünïcode Pickup"].map { ($0, Sync.slug($0)) }),
             "groupSuggestions": b.library.suggestions.map { ["a": $0.a, "b": $0.b, "reason": $0.reason] },
         ] as [String: Any])

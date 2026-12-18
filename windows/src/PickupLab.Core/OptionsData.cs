@@ -46,7 +46,7 @@ public static partial class Options
                 O("43 AWG", ["43", "43 AWG", "43 AWG / od=56.6"]), O("44 AWG", ["44", "44 AWG", "44 AWG / od=50.3"]),
             ]),
             L("insulation", "Wire insulation", "insulation", [
-                O("Plain enamel", ["PLAIN ENAMEL", "PE"]), O("Poly", ["POLY", "POLYURETHANE", "POLYSOL"]),
+                O("Plain enamel", ["PLAIN ENAMEL", "ENAMEL", "PE"]), O("Poly", ["POLY", "POLYURETHANE", "POLYSOL"]),
                 O("Heavy Formvar", ["FORMVAR", "HEAVY FORMVAR", "HF"]),
             ]),
             L("windingMode", "Winding", "windingMode", [

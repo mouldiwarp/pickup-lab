@@ -85,7 +85,11 @@ pickup's name. Choosing **Library** in the sidebar (or **Go → Library**, ⌘1,
   line of ratings; Pickup Lab remembers this for every pickup. See [Tone DNA](#tone-dna)
 - **Details:** name, status, maker, model, serial, guitar and notes
 - **Construction:** type, position, magnet type and shape, wire gauge, insulation, turns, winding mode, coil material, cover, baseplate, potting and more. Choices come from the dropdown lists in **Settings → Dropdowns**.
-- **Capture history:** every capture linked to this pickup, including re-measurements
+- **Captures and versions:** every capture linked to this pickup, including re-measurements and each re-saved
+  version of its analyser file. **Split off** moves one capture out into a pickup of its own. If other versions of this
+  pickup's file are in a different pickup (after a split, say), a row says so with **Merge into this pickup**, which
+  puts them back together. **Re-sync from Analyser…** makes the pickup match the analyser again; see
+  [Re-syncing a pickup](device-and-sync.md#re-syncing-a-pickup-from-the-analyser)
 - A **Hide or archive…** button that asks whether to archive or hide the pickup. If it's already hidden or archived, the button shows its status and offers **Unhide** or **Unarchive (back to library)**, and a menu to add it to Compare or a report
 
 Polarity, guitar model and tags aren't shown. Pickup Lab still stores them, including what the analyser recorded, so nothing is lost and they still travel in backups.
