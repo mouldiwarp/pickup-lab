@@ -39,8 +39,16 @@
         <TextBlock DockPanel.Dock="Bottom" Text="Triangles are in-guitar captures. Click a point to open the pickup."
                    Style="{StaticResource Caption}" Margin="0,8,0,0" ToolTip="{x:Static app:Tips.ToneMapPoints}" />
         <Border Style="{StaticResource Card}" Padding="10">
-            <controls:ScatterChart x:Name="Chart" Points="{Binding Points}" XLabel="{Binding XLabel}" YLabel="{Binding YLabel}"
-                                   XLog="{Binding XLog}" YLog="{Binding YLog}" />
+            <Grid>
+                <controls:ScatterChart x:Name="Chart" Points="{Binding Points}" XLabel="{Binding XLabel}" YLabel="{Binding YLabel}"
+                                       XLog="{Binding XLog}" YLog="{Binding YLog}"
+                                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
+                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Nothing to plot" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
         </Border>
     </DockPanel>
 </UserControl>

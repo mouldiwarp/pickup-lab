@@ -211,6 +211,10 @@ struct ToneMapView: View {
             }
             .controlSize(.small).padding(12)
             Divider()
+            if pts.isEmpty {
+                EmptyHint(title: "Nothing to plot", message: toneMapEmptyMessage, icon: "circle.grid.cross")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
             Chart(pts) { p in
                 PointMark(x: .value("X", p.x), y: .value("Y", p.y))
                     .foregroundStyle(by: .value("Group", p.group))
@@ -241,11 +245,18 @@ struct ToneMapView: View {
                 }
             }
             .padding(20)
+            }
             Text("Triangles are in-guitar captures. Click a point to open the pickup.").font(.caption).foregroundStyle(.secondary)
                 .help(Tips.toneMapPoints)
                 .padding([.horizontal, .bottom], 14)
         }
         .navigationTitle("Tone Map")
+    }
+
+    /// Shown instead of an empty chart (Windows: ToneMapViewModel.EmptyMessage).
+    var toneMapEmptyMessage: String {
+        if !model.library.views.isEmpty { return "No pickup has values for both of these axes. Choose others above." }
+        return "The library is empty." + (model.samplesHidden ? " Untick Hide sample data on the Library page to see the built-in sample pickups." : "")
     }
 
     struct LabelPlacement { var id: String; var name: String; var center: CGPoint }

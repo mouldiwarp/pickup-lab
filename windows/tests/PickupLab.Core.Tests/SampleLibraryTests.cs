@@ -125,6 +125,8 @@ public class BuiltInSampleTests
     {
         var bb = SampleLibrary.Items.First(i => i.Capture.FileName.StartsWith("36_BURSTBUCKER_BRIDGE"));
         Assert.Equal(5.097, bb.Capture.Metrics.InductanceH);
+        var fr = SampleLibrary.Items.First(i => i.Capture.FileName.StartsWith("59_P90_LINDYFRALIN_BRIDGE"));
+        Assert.Equal(2150, fr.Capture.Metrics.LoadedResonantHz);
         Assert.Contains(SampleLibrary.Items, i => i.Capture.FileName.StartsWith("49_CHARLIE_CHRISTIAN"));
         Assert.DoesNotContain(SampleLibrary.Items, i => i.Capture.FileName.Contains("CRISTIAN"));
         Assert.All(SampleLibrary.Items, i => Assert.All(i.Capture.Integrity, f => Assert.True(TonefinderParser.IsIntegrityFlag(f))));

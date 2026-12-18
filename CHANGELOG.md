@@ -11,6 +11,8 @@
   Tone Map's Output scale is based on them alone, and capture counts and dropdown checks only count your own.
   **Hide sample data** on the Library page leaves all of them out of every page until you untick it, as an
   alternative to archiving.
+- **Tone Map with nothing to plot** now says so (and why) instead of showing an empty chart; on Windows the empty
+  chart's axis was a stack of overlapping labels.
 - **Text in a data field is read as no value.** "n.a.", "Pending" and the like, or text with no number in a numeric
   construction field (a fill factor of "by hand"), now count as not set, shown as "—" and left out of
   calculations, instead of appearing as values or as values missing from your dropdown lists. Notes that aren't the

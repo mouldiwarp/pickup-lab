@@ -104,5 +104,13 @@ public sealed partial class ToneMapViewModel : PageViewModel
         XLabel = xKey is { } k2 ? Metric.Def(k2).Label + Unit(k2) : dnaX?.Label() ?? OutputLabel;
         YLabel = Metric.Def(yKey).Label + Unit(yKey);
         Points = pts;
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyMessage));
     }
+
+    /// Shown instead of an empty chart (Mac: ToneMapView.toneMapEmptyMessage).
+    public bool IsEmpty => Points.Count == 0;
+    public string EmptyMessage => App.Library.Views.Count > 0
+        ? "No pickup has values for both of these axes. Choose others above."
+        : "The library is empty." + (App.SamplesHidden ? " Untick Hide sample data on the Library page to see the built-in sample pickups." : "");
 }

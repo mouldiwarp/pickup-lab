@@ -20,6 +20,8 @@ Agreed with the owner, pending the next revision from the Tonefinder team:
 
 - `36_BURSTBUCKER_BRIDGE`: `InductancefromScan` 5097 changed to 5.097 (a missing decimal point; every other file
   gives henries).
+- `59_P90_LINDYFRALIN_BRIDGE`: `LoadedResonantFreq` 2.15 changed to 2150 (kHz written in a Hz field; the file's
+  own calculated value is 2253 Hz).
 - `49_CHARLIE_CRISTIAN_T_STYLE` and `50_CHARLIE_CRISTIAN_H_STYLE` renamed to `…_CHRISTIAN_…`, and their `fileName1`
   to match.
 
@@ -29,6 +31,8 @@ Raised with the Tonefinder team; kept as supplied until they reply.
 
 - The Strat 50s set holds the same measurements for neck, middle and bridge; in the 60s and 70s sets neck and
   bridge are the same and the middle differs only in polarity.
+- Fill factor is a fraction in some files (0.6) and a percentage in others (45); turns are sometimes per coil
+  ("5500 x 2 COILS"); spelling varies ("SINGLE", "Single", "single"), so the filters list each spelling.
 - Files 46–50 (Burns Trisonic, Charlie Christian) have "Pending" and "n.a." in place of most measurements and
   all-zero curves, so they show flat curves, no resonance and no turns.
 

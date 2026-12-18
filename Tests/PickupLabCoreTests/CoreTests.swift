@@ -1073,6 +1073,8 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
     @Test func corrections() throws {
         let bb = try #require(SampleLibrary.items.first { $0.capture.fileName.hasPrefix("36_BURSTBUCKER_BRIDGE") })
         #expect(bb.capture.metrics.inductanceH == 5.097)
+        let fr = try #require(SampleLibrary.items.first { $0.capture.fileName.hasPrefix("59_P90_LINDYFRALIN_BRIDGE") })
+        #expect(fr.capture.metrics.loadedResonantHz == 2150)
         #expect(SampleLibrary.items.contains { $0.capture.fileName.hasPrefix("49_CHARLIE_CHRISTIAN") })
         #expect(!SampleLibrary.items.contains { $0.capture.fileName.contains("CRISTIAN") })
         // The source notes in the integrity column aren't analyser checks.
