@@ -164,6 +164,18 @@ public sealed partial class Store
 
     // MARK: Pickup edits
 
+    /// "Hide sample data": leaves every built-in sample out of the library (archived ones stay archived).
+    public void SetSamplesHidden(bool hidden)
+    {
+        lock (_gate)
+        {
+            var st = LoadSampleState();
+            if (st.Hidden == hidden) return;
+            st.Hidden = hidden;
+            JsonFile.Write(st, Paths.Samples);
+        }
+    }
+
     /// Hide, archive or restore pickups. Captures and raw files are untouched.
     /// Built-in samples can only be archived or restored: hiding one archives it.
     public void SetStatus(PickupStatus status, IReadOnlyCollection<string> ids)
@@ -177,7 +189,7 @@ public sealed partial class Store
                 var archived = st.Archived.ToHashSet();
                 if (status == PickupStatus.Active) archived.ExceptWith(sampleIds); else archived.UnionWith(sampleIds);
                 var next = archived.Order(StringComparer.Ordinal).ToList();
-                if (!next.SequenceEqual(st.Archived)) JsonFile.Write(new SampleState { Archived = next }, Paths.Samples);
+                if (!next.SequenceEqual(st.Archived)) JsonFile.Write(new SampleState { Archived = next, Hidden = st.Hidden }, Paths.Samples);
             }
             var db = LoadPickups();
             var set = ids.Where(id => !SampleLibrary.IsSample(id)).ToHashSet();

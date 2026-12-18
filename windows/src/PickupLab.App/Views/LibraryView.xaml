@@ -61,6 +61,8 @@
             <Button Command="{Binding ToggleSortDirectionCommand}" ToolTip="{Binding SortDirectionHelp}" Margin="0,0,0,4" Padding="8,4">
                 <TextBlock Text="{Binding SortDirectionGlyph}" Style="{StaticResource IconText}" />
             </Button>
+            <CheckBox Content="Hide sample data" IsChecked="{Binding HideSamples}" VerticalAlignment="Center"
+                      Margin="16,0,0,4" ToolTip="{x:Static app:Tips.LibraryHideSamples}" />
         </WrapPanel>
 
         <Grid>

@@ -1,5 +1,5 @@
 # META
-fileName1,49_CHARLIE_CRISTIAN_T_STYLE
+fileName1,49_CHARLIE_CHRISTIAN_T_STYLE
 date,01/01/2026
 hour,0
 comments,Pending

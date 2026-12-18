@@ -121,6 +121,8 @@ enum Tips {
     static let libraryDnaDevice = "Tone DNA as rated by the Tonefinder."
     /// `library.dnaEstimated`
     static let libraryDnaEstimated = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response."
+    /// `library.hideSamples`
+    static let libraryHideSamples = "Leave the built-in sample pickups out of every page: the library, compare, the explore tools, reports and Hidden & Archived. Untick to bring them back, archived ones still archived."
     /// `library.importFiles`
     static let libraryImportFiles = "Add capture files from disk, for example ones copied off the Tonefinder another way."
     /// `library.inGuitarBadge`

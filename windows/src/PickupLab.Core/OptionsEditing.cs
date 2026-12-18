@@ -52,8 +52,8 @@ public static class OptionsEditing
     {
         if (list.DeviceKey is not { } key) return [];
         return captures
-            .Select(c => c.DeviceConstruction.TryGetValue(key, out var v) ? TonefinderParser.TrimWs(v) : "")
-            .Where(v => v.Length > 0)
+            .Select(c => Options.DeviceValue(c.DeviceConstruction.TryGetValue(key, out var v) ? v : null))
+            .OfType<string>()
             .Distinct(StringComparer.Ordinal)
             .Where(v => Options.Match(list, v) is null)
             .Order(StringComparer.Ordinal)

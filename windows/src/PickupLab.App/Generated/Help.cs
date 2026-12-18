@@ -125,6 +125,8 @@ public static class Tips
     public const string LibraryDnaDevice = "Tone DNA as rated by the Tonefinder.";
     /// <summary><c>library.dnaEstimated</c></summary>
     public const string LibraryDnaEstimated = "Estimated by Pickup Lab, not a Tonefinder rating. The Tonefinder left Tone DNA blank for this capture, so Pickup Lab estimated it from the measured frequency response.";
+    /// <summary><c>library.hideSamples</c></summary>
+    public const string LibraryHideSamples = "Leave the built-in sample pickups out of every page: the library, compare, the explore tools, reports and Hidden & Archived. Untick to bring them back, archived ones still archived.";
     /// <summary><c>library.importFiles</c></summary>
     public const string LibraryImportFiles = "Add capture files from disk, for example ones copied off the Tonefinder another way.";
     /// <summary><c>library.inGuitarBadge</c></summary>

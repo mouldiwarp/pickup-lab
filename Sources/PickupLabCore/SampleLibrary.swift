@@ -3,7 +3,8 @@ import Foundation
 /// Reference captures of well-known pickups from the Tonefinder's makers, built into the app so a new library has
 /// something to compare against. They are never written to the data folder: `merged` adds them to what was loaded,
 /// so backups, other apps reading the library and the storage format are unchanged. Samples can't be edited, merged,
-/// split, re-synced or deleted; they can only be archived (remembered in db/samples.json) and brought back.
+/// split, re-synced or deleted; they can only be archived (remembered in db/samples.json) and brought back, or all
+/// hidden at once.
 /// The files are in shared/sample-library; tools/HelpGen embeds them (SampleLibraryData.swift).
 public enum SampleLibrary {
     /// Pickup ids of samples start with this. `Sync.slug` never makes a colon, so a user pickup can't collide.
@@ -52,6 +53,7 @@ public enum SampleLibrary {
     /// The library as loaded from disk plus the samples, with archived ones marked. A sample whose file the user has
     /// imported themselves (same capture id) is left out, so their own copy is the only one.
     public static func merged(captures: [Capture], pickups: [Pickup], state: SampleState) -> (captures: [Capture], pickups: [Pickup]) {
+        if state.hidden { return (captures, pickups) }
         let have = Set(captures.map(\.id))
         let archived = Set(state.archived)
         var caps = captures, picks = pickups
@@ -65,10 +67,19 @@ public enum SampleLibrary {
     }
 }
 
-/// Which samples the user has archived. db/samples.json; missing means none.
+/// Which samples the user has archived, and whether they've hidden all of them ("Hide sample data" on the Library
+/// page, which leaves them out of every page while it's on). db/samples.json; missing means none archived, shown.
 public struct SampleState: Codable, Sendable, Equatable {
     public var archived: [String]
-    public init(archived: [String] = []) { self.archived = archived }
+    public var hidden: Bool
+    public init(archived: [String] = [], hidden: Bool = false) { self.archived = archived; self.hidden = hidden }
+
+    enum CodingKeys: String, CodingKey { case archived, hidden }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        archived = try c.decodeIfPresent([String].self, forKey: .archived) ?? []
+        hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
+    }
 }
 
 public extension Pickup {

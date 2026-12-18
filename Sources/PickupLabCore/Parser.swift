@@ -18,6 +18,8 @@ public enum TonefinderParser {
         .brightness: "Brightness", .clarity: "Clarity", .compression: "Compression", .attack: "Attack", .body: "Body",
     ]
 
+    /// A measurement, or nil (no value: shown as "—" and left out of every calculation) for text such as "n.a." or
+    /// "Pending". Not 0, which would read as a real measurement.
     static func num(_ v: Substring?) -> Double? {
         guard let v else { return nil }
         let t = v.trimmingCharacters(in: .whitespaces)
@@ -84,7 +86,7 @@ public enum TonefinderParser {
         for k in deviceConstructionKeys { if let v = meta[k], !v.isEmpty { construction[k] = v } }
 
         let integrity = (meta["TestIntegrity"] ?? "").split(separator: "|")
-            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter(isIntegrityFlag)
 
         var measuredAt: String?
         if let date = meta["date"]?.trimmingCharacters(in: .whitespaces),
@@ -108,6 +110,12 @@ public enum TonefinderParser {
             hasUnloaded: data.unloaded.contains { $0 != nil },
             hasLoaded: data.loaded.contains { $0 != nil }
         )
+    }
+
+    /// The analyser writes its self-checks in capitals ("[P1]Q FULL BW"). Anything else in that column ("n.a.",
+    /// "0", a note such as "Info from www") isn't a check, so it's left out.
+    static func isIntegrityFlag(_ s: String) -> Bool {
+        s.contains(where: \.isLetter) && !s.contains(where: \.isLowercase)
     }
 
     static func nonZero(_ v: Double?) -> Double? { v == 0 ? nil : v }

@@ -63,6 +63,7 @@ public static partial class SampleLibrary
     {
         var caps = captures.ToList();
         var picks = pickups.ToList();
+        if (state.Hidden) return (caps, picks);
         var have = caps.Select(c => c.Id).ToHashSet();
         var archived = state.Archived.ToHashSet();
         foreach (var item in Items)
@@ -77,10 +78,12 @@ public static partial class SampleLibrary
     }
 }
 
-/// Which samples the user has archived. db/samples.json; missing means none.
+/// Which samples the user has archived, and whether they've hidden all of them ("Hide sample data" on the Library
+/// page, which leaves them out of every page while it's on). db/samples.json; missing means none archived, shown.
 public sealed class SampleState
 {
     [JsonPropertyName("archived")] public List<string> Archived { get; set; } = [];
+    [JsonPropertyName("hidden")] public bool Hidden { get; set; }
 }
 
 public static class SampleExtensions

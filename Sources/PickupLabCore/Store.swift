@@ -94,6 +94,14 @@ public actor Store {
         return (caps, picks)
     }
 
+    /// "Hide sample data": leaves every built-in sample out of the library (archived ones stay archived).
+    public func setSamplesHidden(_ hidden: Bool) throws {
+        var st = try loadSampleState()
+        guard st.hidden != hidden else { return }
+        st.hidden = hidden
+        try JSONFile.write(st, to: paths.samples)
+    }
+
     /// Hide, archive or restore pickups. Captures and raw files are untouched.
     /// Built-in samples can only be archived or restored: hiding one archives it.
     public func setStatus(_ status: PickupStatus, for ids: [String]) throws {
@@ -102,7 +110,7 @@ public actor Store {
             var st = try loadSampleState()
             var set = Set(st.archived)
             if status == .active { set.subtract(sampleIds) } else { set.formUnion(sampleIds) }
-            let next = SampleState(archived: set.sorted())
+            let next = SampleState(archived: set.sorted(), hidden: st.hidden)
             if next != st { st = next; try JSONFile.write(st, to: paths.samples) }
         }
         var db = try loadPickups()

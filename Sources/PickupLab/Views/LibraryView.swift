@@ -45,8 +45,10 @@ struct LibraryView: View {
                 Divider()
                 if model.library.views.isEmpty {
                     EmptyHint(title: "No captures yet",
-                              message: model.deviceConfigured ? "Press Sync now to download captures from the Tonefinder." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I).",
+                              message: (model.deviceConfigured ? "Press Sync now to download captures from the Tonefinder." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I).")
+                                  + (model.samplesHidden && !model.library.hasOwnPickups ? " Untick Hide sample data to see the built-in sample pickups." : ""),
                               icon: "waveform.path.ecg")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView {
                         if !model.library.hasOwnPickups { samplesHint.padding([.horizontal, .top]) }
@@ -102,6 +104,11 @@ struct LibraryView: View {
                     .labelsHidden().frame(maxWidth: 150)
                 }
                 Spacer()
+                Toggle("Hide sample data", isOn: Binding(get: { model.samplesHidden },
+                                                         set: { v in Task { await model.setSamplesHidden(v) } }))
+                    .toggleStyle(.checkbox)
+                    .fixedSize()
+                    .help(Tips.libraryHideSamples)
                 Text("\(count) of \(model.library.views.count)").font(.caption).foregroundStyle(.secondary)
             }
             .controlSize(.small)
@@ -118,7 +125,7 @@ struct LibraryView: View {
             Text("These are ") + Text("sample").bold()
                 + Text(" pickups from the Tonefinder reference library, so there's something to compare with. "
                        + (model.deviceConfigured ? "Press Sync now to add your own captures." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I), to add your own.")
-                       + " Archive the samples from Hidden & Archived when you don't need them.")
+                       + " When you don't need them, tick Hide sample data, or archive them from Hidden & Archived.")
         } icon: {
             Image(systemName: "books.vertical").foregroundStyle(Color.purple)
         }

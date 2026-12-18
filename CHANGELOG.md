@@ -9,6 +9,12 @@
   them back). Archived samples aren't counted in the sidebar's Hidden & Archived number. Samples are never written
   to your data folder; only the list of archived ones is (`db/samples.json`). Once you have your own pickups, the
   Tone Map's Output scale is based on them alone, and capture counts and dropdown checks only count your own.
+  **Hide sample data** on the Library page leaves all of them out of every page until you untick it, as an
+  alternative to archiving.
+- **Text in a data field is read as no value.** "n.a.", "Pending" and the like, or text with no number in a numeric
+  construction field (a fill factor of "by hand"), now count as not set, shown as "—" and left out of
+  calculations, instead of appearing as values or as values missing from your dropdown lists. Notes that aren't the
+  analyser's own checks are no longer listed as test integrity flags. Raw files are unchanged.
 - **Re-sync a pickup from the analyser.** **Re-sync from Analyser…** on a pickup's page downloads its file again,
   adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so
   the analyser's show. It lists what it will replace and asks first, takes a backup, and changes nothing if the

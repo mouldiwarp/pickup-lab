@@ -52,16 +52,23 @@ public sealed partial class LibraryViewModel : PageViewModel
     public string SearchPlaceholder => "Search, e.g. humbucker L>5 R<9k fres:2k-3k bright>=50 alnico";
 
     public bool IsEmpty => App.Library.Views.Count == 0;
-    public string EmptyMessage => App.DeviceConfigured
+    public string EmptyMessage => (App.DeviceConfigured
         ? "Press Sync now to download captures from the Tonefinder."
-        : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I).";
+        : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I).")
+        + (App.SamplesHidden && !App.Library.HasOwnPickups ? " Untick Hide sample data to see the built-in sample pickups." : "");
+    /// "Hide sample data" (Mac: LibraryView's checkbox): leaves the built-in samples out of every page.
+    public bool HideSamples
+    {
+        get => App.SamplesHidden;
+        set { if (value != App.SamplesHidden) _ = App.SetSamplesHidden(value); }
+    }
     public bool HasSuggestions => Suggestions.Count > 0;
     /// Shown while the library holds only the built-in samples (Mac: LibraryView.samplesHint).
     public bool ShowSamplesHint => !App.Library.HasOwnPickups;
     public string SamplesHintTail => " pickups from the Tonefinder reference library, so there's something to compare with. "
         + (App.DeviceConfigured ? "Press Sync now to add your own captures."
             : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I), to add your own.")
-        + " Archive the samples from Hidden & Archived when you don't need them.";
+        + " When you don't need them, tick Hide sample data, or archive them from Hidden & Archived.";
     public string SortDirectionGlyph => SortAscending ? "" : ""; // Up / Down arrows
     public string SortDirectionHelp => SortAscending ? Tips.LibrarySortAscending : Tips.LibrarySortDescending;
 
@@ -89,6 +96,7 @@ public sealed partial class LibraryViewModel : PageViewModel
         OnPropertyChanged(nameof(EmptyMessage));
         OnPropertyChanged(nameof(ShowSamplesHint));
         OnPropertyChanged(nameof(SamplesHintTail));
+        OnPropertyChanged(nameof(HideSamples));
     }
 
     public override void OnShown()

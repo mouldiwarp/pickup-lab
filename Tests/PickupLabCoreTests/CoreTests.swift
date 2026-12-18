@@ -959,6 +959,32 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
     }
 }
 
+/// Text in a device field that isn't a value reads as not set, never as 0.
+@Suite struct DeviceTextTests {
+    @Test func placeholders() {
+        #expect(Options.deviceValue(" n.a. ") == nil)
+        #expect(Options.deviceValue("N.A.") == nil)
+        #expect(Options.deviceValue("Pending") == nil)
+        #expect(Options.deviceValue("") == nil)
+        #expect(Options.deviceValue("by hand", numeric: true) == nil)
+        #expect(Options.deviceValue("by hand") == "by hand")
+        #expect(Options.deviceValue("18 grams", numeric: true) == "18 grams")
+        let r = Options.resolve(Options.defaults, device: ["fillingFactor": "by hand", "turns": "n.a.", "windingMode": "N.A."],
+                                overrides: [:])
+        for id in ["fillingFactor", "turns", "windingMode"] {
+            let f = r.first { $0.id == id }
+            #expect(f?.value == "" && f?.source == ResolvedField.Source.none && f?.deviceRaw == nil)
+        }
+    }
+
+    @Test func integrityFlags() {
+        #expect(TonefinderParser.isIntegrityFlag("[P1]Q FULL BW"))
+        #expect(!TonefinderParser.isIntegrityFlag("Info from www.example.com"))
+        #expect(!TonefinderParser.isIntegrityFlag("n.a."))
+        #expect(!TonefinderParser.isIntegrityFlag("0"))
+    }
+}
+
 @Suite struct SampleLibraryTests {
     /// Every bundled file parses and its bytes match the recorded checksum.
     @Test func allSamplesLoad() {
@@ -1018,6 +1044,39 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         let m = SampleLibrary.merged(captures: [cap], pickups: [], state: SampleState())
         #expect(m.pickups.count == 58)
         #expect(!m.pickups.contains { $0.id == s.pickup.id })
+    }
+
+    /// "Hide sample data" leaves every sample out and keeps the archived list.
+    @Test func hiddenRoundTrip() async throws {
+        let root = tempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = Store(paths: DataPaths(root: root))
+        try await store.setStatus(.archived, for: [SampleLibrary.ids[0]])
+        try await store.setSamplesHidden(true)
+        var st = try await store.loadSampleState()
+        #expect(st.hidden && st.archived == [SampleLibrary.ids[0]])
+        #expect(try await store.loadWithSamples().pickups.pickups.isEmpty)
+        // Archiving while hidden keeps the flag.
+        try await store.setStatus(.archived, for: [SampleLibrary.ids[1]])
+        st = try await store.loadSampleState()
+        #expect(st.hidden && st.archived.count == 2)
+        try await store.setSamplesHidden(false)
+        let picks = try await store.loadWithSamples().pickups.pickups
+        #expect(picks.count == 59)
+        #expect(picks.filter { $0.effectiveStatus == .archived }.count == 2)
+        // An older samples.json without "hidden" still reads.
+        let old = try JSONDecoder().decode(SampleState.self, from: Data(#"{"archived":["x"]}"#.utf8))
+        #expect(old.archived == ["x"] && !old.hidden)
+    }
+
+    /// Corrections to the supplied files (shared/sample-library/README.md).
+    @Test func corrections() throws {
+        let bb = try #require(SampleLibrary.items.first { $0.capture.fileName.hasPrefix("36_BURSTBUCKER_BRIDGE") })
+        #expect(bb.capture.metrics.inductanceH == 5.097)
+        #expect(SampleLibrary.items.contains { $0.capture.fileName.hasPrefix("49_CHARLIE_CHRISTIAN") })
+        #expect(!SampleLibrary.items.contains { $0.capture.fileName.contains("CRISTIAN") })
+        // The source notes in the integrity column aren't analyser checks.
+        #expect(SampleLibrary.items.allSatisfy { $0.capture.integrity.allSatisfy(TonefinderParser.isIntegrityFlag) })
     }
 
     /// Delete never removes a sample.

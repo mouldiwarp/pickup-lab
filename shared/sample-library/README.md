@@ -1,7 +1,8 @@
 # Sample library
 
 The built-in sample pickups: the Tonefinder reference library (rev 0), 59 capture files supplied by the
-Tonefinder's makers, kept byte for byte in `files/` (`.gitattributes` stops Git changing their line endings).
+Tonefinder's makers, kept in `files/` as supplied except for the corrections listed below (`.gitattributes` stops
+Git changing their line endings).
 
 `library.json` lists each file with its sample id (`sample:<slug>`), the pickup name shown and its group (also
 added as a tag). After changing anything here, run `dotnet run --project tools/HelpGen`: it regenerates
@@ -13,17 +14,29 @@ Both apps merge the samples into the library in memory (`SampleLibrary.merged`);
 the data folder except `db/samples.json`, the ids of archived samples. A user capture with the same contents
 (same capture id) replaces its sample.
 
+## Corrections made here
+
+Agreed with the owner, pending the next revision from the Tonefinder team:
+
+- `36_BURSTBUCKER_BRIDGE`: `InductancefromScan` 5097 changed to 5.097 (a missing decimal point; every other file
+  gives henries).
+- `49_CHARLIE_CRISTIAN_T_STYLE` and `50_CHARLIE_CRISTIAN_H_STYLE` renamed to `…_CHRISTIAN_…`, and their `fileName1`
+  to match.
+
 ## Known quirks in the source data (rev 0)
 
-Kept as supplied; worth raising with the Tonefinder team for the next revision.
+Raised with the Tonefinder team; kept as supplied until they reply.
 
-- `36_BURSTBUCKER_BRIDGE`: inductance 5097 H (probably 5.097 H). It's an outlier on the Tone Map's Output axis
-  while the library holds only samples.
-- The Strat 50s, 60s and 70s sets each repeat identical values across their pickups.
+- The Strat 50s set holds the same measurements for neck, middle and bridge; in the 60s and 70s sets neck and
+  bridge are the same and the middle differs only in polarity.
 - Files 46–50 (Burns Trisonic, Charlie Christian) have "Pending" and "n.a." in place of most measurements and
   all-zero curves, so they show flat curves, no resonance and no turns.
-- Every file is dated 01/01/2026 at 0:00, so the dates say nothing about when the pickup was measured.
-- The integrity column holds "Info from www" (and the comments "Info from www.echoesofmars.com"), so integrity
-  flags are left out.
-- Some `heightCoil` values are implausible (e.g. 12385); "Cristian" is spelled as in the files; some file names end
-  in `.TXT`.
+
+Not a problem, handled by the apps:
+
+- Every file is dated 01/01/2026 at 0:00 (a timestamp reset), which the apps
+  don't read as a measurement date; samples show 1 Jan 2026 as their date added.
+- Text in data fields is ignored: "n.a.", "Pending" and the like read as no value, a numeric construction field with
+  no number in it (a fill factor of "by hand") as not set, and the integrity column's source notes ("Info from
+  www") aren't analyser checks, so they're left out. Comments are kept as they are.
+- `heightCoil` is in micrometres (12700 = 12.7 mm).

@@ -4,7 +4,7 @@ using PickupLab.Core;
 namespace PickupLab.App.Services;
 
 /// Result of reading the data folder. `Error` is set (and `Library` is whatever could be read) when something failed.
-public sealed record LoadResult(Library Library, UpdatesDb Updates, string? Error);
+public sealed record LoadResult(Library Library, UpdatesDb Updates, string? Error, bool SamplesHidden = false);
 
 /// Thin layer between the view models and Core's `Store` (the same JSON files, backups and sync as the Mac app).
 ///
@@ -68,7 +68,7 @@ public sealed class LibraryService
             lib = new Library([], [], Options.Defaults, []);
         }
         var error = errors.Count == 0 ? null : "Could not read the data folder: " + string.Join("; ", errors);
-        return new LoadResult(lib, updates, error);
+        return new LoadResult(lib, updates, error, sampleState.Hidden);
     }
 
     /// Saves edited pickups (snapshot first). Returns how many actually changed. Throws on I/O errors.

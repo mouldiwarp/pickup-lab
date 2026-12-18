@@ -38,7 +38,14 @@ library has something to compare with before the first sync. They have a purple 
 the pickup page, or all at once from the <strong>Samples</strong> menu on <strong>Hidden &amp; Archived</strong> (<strong>Restore samples</strong> brings
 them back). Archived samples aren't counted in the sidebar's Hidden &amp; Archived number. Samples are never written
 to your data folder; only the list of archived ones is (<code>db/samples.json</code>). Once you have your own pickups, the
-Tone Map's Output scale is based on them alone, and capture counts and dropdown checks only count your own.</p>
+Tone Map's Output scale is based on them alone, and capture counts and dropdown checks only count your own.
+<strong>Hide sample data</strong> on the Library page leaves all of them out of every page until you untick it, as an
+alternative to archiving.</p>
+</li>
+<li><p><strong>Text in a data field is read as no value.</strong> &quot;n.a.&quot;, &quot;Pending&quot; and the like, or text with no number in a numeric
+construction field (a fill factor of &quot;by hand&quot;), now count as not set, shown as &quot;—&quot; and left out of
+calculations, instead of appearing as values or as values missing from your dropdown lists. Notes that aren't the
+analyser's own checks are no longer listed as test integrity flags. Raw files are unchanged.</p>
 </li>
 <li><p><strong>Re-sync a pickup from the analyser.</strong> <strong>Re-sync from Analyser…</strong> on a pickup's page downloads its file again,
 adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so

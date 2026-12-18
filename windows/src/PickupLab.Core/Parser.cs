@@ -27,6 +27,8 @@ public static partial class TonefinderParser
     internal static string TrimWs(string s) => s.Trim(' ', '\t', ' ', ' ', ' ', ' ', ' ', ' ',
         ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '　', ' ');
 
+    /// A measurement, or null (no value: shown as "—" and left out of every calculation) for text such as "n.a." or
+    /// "Pending". Not 0, which would read as a real measurement.
     internal static double? Num(string? v)
     {
         if (v is null) return null;
@@ -104,7 +106,7 @@ public static partial class TonefinderParser
             if (M(k) is { Length: > 0 } v) construction[k] = v;
 
         var integrity = (M("TestIntegrity") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries)
-            .Select(TrimWs).Where(s => s.Length > 0).ToList();
+            .Select(TrimWs).Where(IsIntegrityFlag).ToList();
 
         string? measuredAt = null;
         if (M("date") is { } dateRaw && TrimWs(dateRaw) is var date && DateOnly().IsMatch(date))
@@ -132,6 +134,10 @@ public static partial class TonefinderParser
     }
 
     static double? NonZero(double? v) => v == 0 ? null : v;
+
+    /// The analyser writes its self-checks in capitals ("[P1]Q FULL BW"). Anything else in that column ("n.a.",
+    /// "0", a note such as "Info from www") isn't a check, so it's left out.
+    internal static bool IsIntegrityFlag(string s) => s.Any(char.IsLetter) && !s.Any(char.IsLower);
 
     /// The device sometimes reports all-100 Tone DNA for in-guitar captures; treat as saturated/unreliable ("not rated").
     public static bool IsSaturated(ToneDna? dna) => dna is not null && DnaAxes.All.All(a => dna[a] >= 100);

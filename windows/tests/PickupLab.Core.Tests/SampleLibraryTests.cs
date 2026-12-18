@@ -94,6 +94,68 @@ public class BuiltInSampleTests
         Assert.DoesNotContain(m.Pickups, p => p.Id == s.Pickup.Id);
     }
 
+    /// "Hide sample data" leaves every sample out and keeps the archived list.
+    [Fact]
+    public void HiddenRoundTrip()
+    {
+        using var root = new TempRoot();
+        var store = new Store(root.Paths);
+        store.SetStatus(PickupStatus.Archived, [SampleLibrary.Ids[0]]);
+        store.SetSamplesHidden(true);
+        var st = store.LoadSampleState();
+        Assert.True(st.Hidden);
+        Assert.Equal([SampleLibrary.Ids[0]], st.Archived);
+        Assert.Empty(store.LoadWithSamples().Pickups.Pickups);
+        store.SetStatus(PickupStatus.Archived, [SampleLibrary.Ids[1]]);
+        st = store.LoadSampleState();
+        Assert.True(st.Hidden);
+        Assert.Equal(2, st.Archived.Count);
+        store.SetSamplesHidden(false);
+        var picks = store.LoadWithSamples().Pickups.Pickups;
+        Assert.Equal(59, picks.Count);
+        Assert.Equal(2, picks.Count(p => p.EffectiveStatus == PickupStatus.Archived));
+        var old = System.Text.Json.JsonSerializer.Deserialize<SampleState>("""{"archived":["x"]}""")!;
+        Assert.Equal(["x"], old.Archived);
+        Assert.False(old.Hidden);
+    }
+
+    /// Corrections to the supplied files (shared/sample-library/README.md).
+    [Fact]
+    public void Corrections()
+    {
+        var bb = SampleLibrary.Items.First(i => i.Capture.FileName.StartsWith("36_BURSTBUCKER_BRIDGE"));
+        Assert.Equal(5.097, bb.Capture.Metrics.InductanceH);
+        Assert.Contains(SampleLibrary.Items, i => i.Capture.FileName.StartsWith("49_CHARLIE_CHRISTIAN"));
+        Assert.DoesNotContain(SampleLibrary.Items, i => i.Capture.FileName.Contains("CRISTIAN"));
+        Assert.All(SampleLibrary.Items, i => Assert.All(i.Capture.Integrity, f => Assert.True(TonefinderParser.IsIntegrityFlag(f))));
+    }
+
+    /// Text in a device field that isn't a value reads as not set, never as 0.
+    [Fact]
+    public void DeviceTextPlaceholders()
+    {
+        Assert.Null(Options.DeviceValue(" n.a. "));
+        Assert.Null(Options.DeviceValue("N.A."));
+        Assert.Null(Options.DeviceValue("Pending"));
+        Assert.Null(Options.DeviceValue("by hand", numeric: true));
+        Assert.Equal("by hand", Options.DeviceValue("by hand"));
+        Assert.Equal("18 grams", Options.DeviceValue("18 grams", numeric: true));
+        var r = Options.Resolve(Options.Defaults,
+            new Dictionary<string, string> { ["fillingFactor"] = "by hand", ["turns"] = "n.a.", ["windingMode"] = "N.A." },
+            new Dictionary<string, string>());
+        foreach (var id in new[] { "fillingFactor", "turns", "windingMode" })
+        {
+            var f = r.First(x => x.Id == id);
+            Assert.Equal("", f.Value);
+            Assert.Equal(ResolvedField.SourceKind.None, f.Source);
+            Assert.Null(f.DeviceRaw);
+        }
+        Assert.True(TonefinderParser.IsIntegrityFlag("[P1]Q FULL BW"));
+        Assert.False(TonefinderParser.IsIntegrityFlag("Info from www.example.com"));
+        Assert.False(TonefinderParser.IsIntegrityFlag("n.a."));
+        Assert.False(TonefinderParser.IsIntegrityFlag("0"));
+    }
+
     /// Delete never removes a sample.
     [Fact]
     public void DeleteIgnoresSamples()

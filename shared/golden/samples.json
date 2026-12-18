@@ -94,10 +94,10 @@
       },
       "dna" : {
         "attack" : 43,
-        "body" : 54,
-        "brightness" : 34,
-        "clarity" : 38,
-        "compression" : 65
+        "body" : 51,
+        "brightness" : 38,
+        "clarity" : 40,
+        "compression" : 62
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -214,10 +214,10 @@
       },
       "dna" : {
         "attack" : 47,
-        "body" : 44,
-        "brightness" : 55,
-        "clarity" : 49,
-        "compression" : 47
+        "body" : 47,
+        "brightness" : 52,
+        "clarity" : 47,
+        "compression" : 49
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -334,10 +334,10 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 56,
-        "brightness" : 35,
-        "clarity" : 36,
-        "compression" : 66
+        "body" : 52,
+        "brightness" : 39,
+        "clarity" : 38,
+        "compression" : 63
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -454,10 +454,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 47,
-        "brightness" : 52,
-        "clarity" : 45,
-        "compression" : 51
+        "body" : 48,
+        "brightness" : 51,
+        "clarity" : 44,
+        "compression" : 52
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -574,10 +574,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 54,
-        "brightness" : 36,
-        "clarity" : 38,
-        "compression" : 66
+        "body" : 50,
+        "brightness" : 39,
+        "clarity" : 41,
+        "compression" : 62
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -694,10 +694,10 @@
       },
       "dna" : {
         "attack" : 46,
-        "body" : 45,
-        "brightness" : 51,
-        "clarity" : 47,
-        "compression" : 50
+        "body" : 44,
+        "brightness" : 52,
+        "clarity" : 48,
+        "compression" : 49
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -934,10 +934,10 @@
       },
       "dna" : {
         "attack" : 48,
-        "body" : 58,
-        "brightness" : 33,
-        "clarity" : 35,
-        "compression" : 76
+        "body" : 61,
+        "brightness" : 31,
+        "clarity" : 33,
+        "compression" : 78
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1054,10 +1054,10 @@
       },
       "dna" : {
         "attack" : 61,
-        "body" : 31,
-        "brightness" : 66,
-        "clarity" : 67,
-        "compression" : 33
+        "body" : 29,
+        "brightness" : 67,
+        "clarity" : 68,
+        "compression" : 32
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1174,10 +1174,10 @@
       },
       "dna" : {
         "attack" : 61,
-        "body" : 31,
-        "brightness" : 66,
-        "clarity" : 67,
-        "compression" : 33
+        "body" : 29,
+        "brightness" : 67,
+        "clarity" : 68,
+        "compression" : 32
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1294,10 +1294,10 @@
       },
       "dna" : {
         "attack" : 61,
-        "body" : 31,
-        "brightness" : 66,
-        "clarity" : 67,
-        "compression" : 33
+        "body" : 29,
+        "brightness" : 67,
+        "clarity" : 68,
+        "compression" : 32
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1414,10 +1414,10 @@
       },
       "dna" : {
         "attack" : 53,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 57,
-        "compression" : 40
+        "body" : 37,
+        "brightness" : 61,
+        "clarity" : 58,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1534,10 +1534,10 @@
       },
       "dna" : {
         "attack" : 53,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 57,
-        "compression" : 40
+        "body" : 37,
+        "brightness" : 61,
+        "clarity" : 58,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1654,10 +1654,10 @@
       },
       "dna" : {
         "attack" : 53,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 57,
-        "compression" : 40
+        "body" : 37,
+        "brightness" : 61,
+        "clarity" : 58,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1774,10 +1774,10 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 60,
-        "compression" : 40
+        "body" : 36,
+        "brightness" : 62,
+        "clarity" : 61,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1894,10 +1894,10 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 60,
-        "compression" : 40
+        "body" : 36,
+        "brightness" : 62,
+        "clarity" : 61,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2014,10 +2014,10 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 38,
-        "brightness" : 60,
-        "clarity" : 60,
-        "compression" : 40
+        "body" : 36,
+        "brightness" : 62,
+        "clarity" : 61,
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2134,10 +2134,10 @@
       },
       "dna" : {
         "attack" : 59,
-        "body" : 33,
-        "brightness" : 64,
-        "clarity" : 64,
-        "compression" : 36
+        "body" : 31,
+        "brightness" : 65,
+        "clarity" : 65,
+        "compression" : 35
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2254,10 +2254,10 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 37,
-        "brightness" : 58,
+        "body" : 36,
+        "brightness" : 59,
         "clarity" : 59,
-        "compression" : 42
+        "compression" : 41
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2375,8 +2375,8 @@
       "dna" : {
         "attack" : 56,
         "body" : 39,
-        "brightness" : 56,
-        "clarity" : 57,
+        "brightness" : 55,
+        "clarity" : 56,
         "compression" : 46
       },
       "dnaSource" : "estimated",
@@ -2493,10 +2493,10 @@
       },
       "dna" : {
         "attack" : 67,
-        "body" : 24,
-        "brightness" : 80,
+        "body" : 25,
+        "brightness" : 79,
         "clarity" : 74,
-        "compression" : 25
+        "compression" : 26
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2612,10 +2612,10 @@
       },
       "dna" : {
         "attack" : 67,
-        "body" : 24,
-        "brightness" : 80,
+        "body" : 25,
+        "brightness" : 79,
         "clarity" : 74,
-        "compression" : 26
+        "compression" : 27
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2732,10 +2732,10 @@
       },
       "dna" : {
         "attack" : 55,
-        "body" : 37,
-        "brightness" : 61,
-        "clarity" : 58,
-        "compression" : 41
+        "body" : 38,
+        "brightness" : 59,
+        "clarity" : 57,
+        "compression" : 42
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2852,10 +2852,10 @@
       },
       "dna" : {
         "attack" : 55,
-        "body" : 36,
-        "brightness" : 62,
-        "clarity" : 59,
-        "compression" : 40
+        "body" : 37,
+        "brightness" : 60,
+        "clarity" : 58,
+        "compression" : 41
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2972,10 +2972,10 @@
       },
       "dna" : {
         "attack" : 58,
-        "body" : 35,
-        "brightness" : 65,
-        "clarity" : 65,
-        "compression" : 33
+        "body" : 33,
+        "brightness" : 68,
+        "clarity" : 67,
+        "compression" : 30
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3092,10 +3092,10 @@
       },
       "dna" : {
         "attack" : 59,
-        "body" : 35,
-        "brightness" : 64,
-        "clarity" : 64,
-        "compression" : 35
+        "body" : 34,
+        "brightness" : 66,
+        "clarity" : 65,
+        "compression" : 33
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3212,10 +3212,10 @@
       },
       "dna" : {
         "attack" : 57,
-        "body" : 49,
-        "brightness" : 46,
-        "clarity" : 47,
-        "compression" : 65
+        "body" : 53,
+        "brightness" : 42,
+        "clarity" : 44,
+        "compression" : 69
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3332,10 +3332,10 @@
       },
       "dna" : {
         "attack" : 55,
-        "body" : 56,
-        "brightness" : 41,
-        "clarity" : 42,
-        "compression" : 71
+        "body" : 62,
+        "brightness" : 35,
+        "clarity" : 38,
+        "compression" : 77
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3452,10 +3452,10 @@
       },
       "dna" : {
         "attack" : 36,
-        "body" : 70,
-        "brightness" : 32,
-        "clarity" : 29,
-        "compression" : 68
+        "body" : 74,
+        "brightness" : 28,
+        "clarity" : 27,
+        "compression" : 72
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3572,10 +3572,10 @@
       },
       "dna" : {
         "attack" : 37,
-        "body" : 75,
-        "brightness" : 29,
-        "clarity" : 28,
-        "compression" : 72
+        "body" : 81,
+        "brightness" : 23,
+        "clarity" : 24,
+        "compression" : 78
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3692,10 +3692,10 @@
       },
       "dna" : {
         "attack" : 43,
-        "body" : 56,
-        "brightness" : 46,
-        "clarity" : 40,
-        "compression" : 57
+        "body" : 60,
+        "brightness" : 42,
+        "clarity" : 37,
+        "compression" : 61
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3812,10 +3812,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 62,
-        "brightness" : 41,
-        "clarity" : 37,
-        "compression" : 65
+        "body" : 67,
+        "brightness" : 36,
+        "clarity" : 33,
+        "compression" : 70
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3932,10 +3932,10 @@
       },
       "dna" : {
         "attack" : 42,
-        "body" : 67,
-        "brightness" : 41,
-        "clarity" : 36,
-        "compression" : 62
+        "body" : 75,
+        "brightness" : 33,
+        "clarity" : 31,
+        "compression" : 70
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4052,10 +4052,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 66,
-        "brightness" : 41,
-        "clarity" : 37,
-        "compression" : 63
+        "body" : 74,
+        "brightness" : 33,
+        "clarity" : 31,
+        "compression" : 71
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4172,10 +4172,10 @@
       },
       "dna" : {
         "attack" : 42,
-        "body" : 58,
-        "brightness" : 44,
-        "clarity" : 39,
-        "compression" : 60
+        "body" : 62,
+        "brightness" : 41,
+        "clarity" : 37,
+        "compression" : 63
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4217,11 +4217,11 @@
           "wireAWG" : "42",
           "wireTension" : "18"
         },
-        "deviceSize" : 1760,
+        "deviceSize" : 1761,
         "fileName" : "36_BURSTBUCKER_BRIDGE.txt",
         "hasLoaded" : true,
         "hasUnloaded" : true,
-        "id" : "7f9f4253764e23cb",
+        "id" : "9a9bf9799bdc3d0c",
         "importedAt" : "2026-01-01T00:00:00.000Z",
         "inGuitar" : false,
         "integrity" : [
@@ -4240,7 +4240,7 @@
           "fillingFactor" : "65",
           "heightCoil" : "6350",
           "hour" : "0",
-          "InductancefromScan" : "5097",
+          "InductancefromScan" : "5.097",
           "insulation" : "Plain Enamel",
           "LoadedPeakLoss_dB" : "3.4",
           "LoadedResonantFreq" : "2640",
@@ -4270,7 +4270,7 @@
           "calculatedLoadedResonantHz" : 2895,
           "capacitancePf" : 126,
           "gauss" : 550,
-          "inductanceH" : 5097,
+          "inductanceH" : 5.0970000000000004,
           "inductanceResonanceHz" : 6297,
           "loadedPeakLossDb" : 3.3999999999999999,
           "loadedResonantHz" : 2640,
@@ -4287,20 +4287,20 @@
         "pickupId" : "sample:burstbucker-bridge",
         "points" : 56,
         "rawPath" : "",
-        "sha256" : "7f9f4253764e23cbfce51b4490a67d874821149ef1dc4916fedc7fcc1955460a",
+        "sha256" : "9a9bf9799bdc3d0cf854cbcb02583fe2c4e234b6ba08d4f0bb9006d422875cf9",
         "version" : 1
       },
       "dna" : {
         "attack" : 42,
-        "body" : 100,
-        "brightness" : 0,
-        "clarity" : 8,
-        "compression" : 100
+        "body" : 72,
+        "brightness" : 33,
+        "clarity" : 31,
+        "compression" : 71
       },
       "dnaSource" : "estimated",
       "pickup" : {
         "captureIds" : [
-          "7f9f4253764e23cb"
+          "9a9bf9799bdc3d0c"
         ],
         "construction" : {
 
@@ -4412,10 +4412,10 @@
       },
       "dna" : {
         "attack" : 29,
-        "body" : 50,
-        "brightness" : 63,
-        "clarity" : 50,
-        "compression" : 28
+        "body" : 44,
+        "brightness" : 68,
+        "clarity" : 53,
+        "compression" : 23
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4532,10 +4532,10 @@
       },
       "dna" : {
         "attack" : 30,
-        "body" : 55,
-        "brightness" : 56,
-        "clarity" : 45,
-        "compression" : 38
+        "body" : 53,
+        "brightness" : 59,
+        "clarity" : 47,
+        "compression" : 35
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4652,10 +4652,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 50,
-        "brightness" : 74,
-        "clarity" : 78,
-        "compression" : 5
+        "body" : 41,
+        "brightness" : 82,
+        "clarity" : 84,
+        "compression" : 0
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4772,10 +4772,10 @@
       },
       "dna" : {
         "attack" : 47,
-        "body" : 47,
-        "brightness" : 74,
-        "clarity" : 78,
-        "compression" : 10
+        "body" : 41,
+        "brightness" : 81,
+        "clarity" : 83,
+        "compression" : 3
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4892,10 +4892,10 @@
       },
       "dna" : {
         "attack" : 63,
-        "body" : 35,
-        "brightness" : 56,
-        "clarity" : 63,
-        "compression" : 45
+        "body" : 33,
+        "brightness" : 58,
+        "clarity" : 64,
+        "compression" : 43
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5013,8 +5013,8 @@
       "dna" : {
         "attack" : 63,
         "body" : 36,
-        "brightness" : 53,
-        "clarity" : 61,
+        "brightness" : 54,
+        "clarity" : 62,
         "compression" : 48
       },
       "dnaSource" : "estimated",
@@ -5132,10 +5132,10 @@
       },
       "dna" : {
         "attack" : 58,
-        "body" : 41,
-        "brightness" : 53,
-        "clarity" : 56,
-        "compression" : 50
+        "body" : 42,
+        "brightness" : 51,
+        "clarity" : 55,
+        "compression" : 51
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5252,10 +5252,10 @@
       },
       "dna" : {
         "attack" : 57,
-        "body" : 44,
-        "brightness" : 50,
-        "clarity" : 54,
-        "compression" : 54
+        "body" : 47,
+        "brightness" : 47,
+        "clarity" : 52,
+        "compression" : 56
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5372,10 +5372,10 @@
       },
       "dna" : {
         "attack" : 62,
-        "body" : 49,
-        "brightness" : 57,
-        "clarity" : 54,
-        "compression" : 56
+        "body" : 56,
+        "brightness" : 51,
+        "clarity" : 50,
+        "compression" : 62
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5480,10 +5480,10 @@
       },
       "dna" : {
         "attack" : 50,
-        "body" : 58,
-        "brightness" : 49,
-        "clarity" : 50,
-        "compression" : 50
+        "body" : 53,
+        "brightness" : 54,
+        "clarity" : 53,
+        "compression" : 45
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5588,10 +5588,10 @@
       },
       "dna" : {
         "attack" : 51,
-        "body" : 61,
-        "brightness" : 46,
-        "clarity" : 47,
-        "compression" : 54
+        "body" : 59,
+        "brightness" : 48,
+        "clarity" : 49,
+        "compression" : 52
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5696,10 +5696,10 @@
       },
       "dna" : {
         "attack" : 50,
-        "body" : 60,
-        "brightness" : 47,
-        "clarity" : 48,
-        "compression" : 52
+        "body" : 57,
+        "brightness" : 50,
+        "clarity" : 50,
+        "compression" : 49
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5741,11 +5741,11 @@
           "wireAWG" : "38",
           "wireTension" : "n.a."
         },
-        "deviceSize" : 2044,
-        "fileName" : "49_CHARLIE_CRISTIAN_T_STYLE.txt",
+        "deviceSize" : 2045,
+        "fileName" : "49_CHARLIE_CHRISTIAN_T_STYLE.txt",
         "hasLoaded" : true,
         "hasUnloaded" : true,
-        "id" : "1c07558a9c0022ab",
+        "id" : "49f37d4ae8be2a79",
         "importedAt" : "2026-01-01T00:00:00.000Z",
         "inGuitar" : false,
         "integrity" : [
@@ -5760,7 +5760,7 @@
           "comments" : "Pending",
           "Compression" : "",
           "date" : "01/01/2026",
-          "fileName1" : "49_CHARLIE_CRISTIAN_T_STYLE",
+          "fileName1" : "49_CHARLIE_CHRISTIAN_T_STYLE",
           "fillingFactor" : "n.a.",
           "heightCoil" : "n.a.",
           "hour" : "0",
@@ -5799,7 +5799,7 @@
         "pickupId" : "sample:charlie-cristian-t-style",
         "points" : 62,
         "rawPath" : "",
-        "sha256" : "1c07558a9c0022ab5c3d5a042a6d3f221005593310615cdffedefd8d1790a67c",
+        "sha256" : "49f37d4ae8be2a79199b084703a6d192d1897e17fd153bcad0c36eb8573cc652",
         "version" : 1
       },
       "dna" : {
@@ -5812,7 +5812,7 @@
       "dnaSource" : "estimated",
       "pickup" : {
         "captureIds" : [
-          "1c07558a9c0022ab"
+          "49f37d4ae8be2a79"
         ],
         "construction" : {
 
@@ -5849,11 +5849,11 @@
           "wireAWG" : "42",
           "wireTension" : "n.a."
         },
-        "deviceSize" : 2042,
-        "fileName" : "50_CHARLIE_CRISTIAN_H_STYLE.txt",
+        "deviceSize" : 2043,
+        "fileName" : "50_CHARLIE_CHRISTIAN_H_STYLE.txt",
         "hasLoaded" : true,
         "hasUnloaded" : true,
-        "id" : "35700a54625930bf",
+        "id" : "3dc159ee2c33cba5",
         "importedAt" : "2026-01-01T00:00:00.000Z",
         "inGuitar" : false,
         "integrity" : [
@@ -5868,7 +5868,7 @@
           "comments" : "Pending",
           "Compression" : "",
           "date" : "01/01/2026",
-          "fileName1" : "50_CHARLIE_CRISTIAN_H_STYLE",
+          "fileName1" : "50_CHARLIE_CHRISTIAN_H_STYLE",
           "fillingFactor" : "n.a.",
           "heightCoil" : "n.a.",
           "hour" : "0",
@@ -5907,7 +5907,7 @@
         "pickupId" : "sample:charlie-cristian-h-style",
         "points" : 62,
         "rawPath" : "",
-        "sha256" : "35700a54625930bf30ee13249bfdfa0bf630bae84dec19410aece61aaa811909",
+        "sha256" : "3dc159ee2c33cba5f2beffb906718e84206277b4c686aa064f7d39352e077478",
         "version" : 1
       },
       "dna" : {
@@ -5920,7 +5920,7 @@
       "dnaSource" : "estimated",
       "pickup" : {
         "captureIds" : [
-          "35700a54625930bf"
+          "3dc159ee2c33cba5"
         ],
         "construction" : {
 
@@ -6034,7 +6034,7 @@
         "attack" : 57,
         "body" : 40,
         "brightness" : 54,
-        "clarity" : 56,
+        "clarity" : 55,
         "compression" : 49
       },
       "dnaSource" : "estimated",
@@ -6272,10 +6272,10 @@
       },
       "dna" : {
         "attack" : 57,
-        "body" : 43,
-        "brightness" : 53,
-        "clarity" : 54,
-        "compression" : 52
+        "body" : 46,
+        "brightness" : 50,
+        "clarity" : 52,
+        "compression" : 55
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6392,10 +6392,10 @@
       },
       "dna" : {
         "attack" : 42,
-        "body" : 60,
-        "brightness" : 44,
-        "clarity" : 39,
-        "compression" : 59
+        "body" : 64,
+        "brightness" : 40,
+        "clarity" : 36,
+        "compression" : 63
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6512,10 +6512,10 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 70,
-        "brightness" : 34,
-        "clarity" : 32,
-        "compression" : 69
+        "body" : 76,
+        "brightness" : 29,
+        "clarity" : 28,
+        "compression" : 75
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6632,10 +6632,10 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 50,
-        "brightness" : 44,
-        "clarity" : 41,
-        "compression" : 56
+        "body" : 47,
+        "brightness" : 47,
+        "clarity" : 43,
+        "compression" : 53
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6752,10 +6752,10 @@
       },
       "dna" : {
         "attack" : 47,
-        "body" : 52,
-        "brightness" : 41,
-        "clarity" : 41,
-        "compression" : 63
+        "body" : 54,
+        "brightness" : 40,
+        "clarity" : 40,
+        "compression" : 65
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6872,10 +6872,10 @@
       },
       "dna" : {
         "attack" : 44,
-        "body" : 65,
-        "brightness" : 42,
-        "clarity" : 38,
-        "compression" : 62
+        "body" : 73,
+        "brightness" : 34,
+        "clarity" : 32,
+        "compression" : 70
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6994,8 +6994,8 @@
         "attack" : 26,
         "body" : 100,
         "brightness" : 0,
-        "clarity" : 4,
-        "compression" : 93
+        "clarity" : 0,
+        "compression" : 100
       },
       "dnaSource" : "estimated",
       "pickup" : {

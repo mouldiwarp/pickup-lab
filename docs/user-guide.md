@@ -35,11 +35,14 @@ Pickup Lab comes with 59 pickups from the Tonefinder reference library (Strat, T
 - **They're read-only.** Their name, construction, notes and tags can't be edited, and they're left out of Bulk Edit. They have no raw file, can't be split, merged or re-synced, and don't change your settings' dropdown lists.
 - **Use them like any other pickup:** in Compare, Find Similar, Sound Target, Pairing and reports. Their Tone DNA is Pickup Lab's estimate (dashed), and they don't change how Pickup Lab estimates your own pickups.
 - **Archive them when you don't need them**, one at a time from the pickup page, or all at once from the **Samples** menu on the **Hidden & Archived** page (**Archive all samples**; **Restore samples** brings them back). They can't be hidden or deleted.
+- **Or hide them all at once:** tick **Hide sample data** on the Library page and they're left out of every page (the library, Compare, the explore tools, reports and Hidden & Archived) until you untick it. Archived samples stay archived.
 - **Archived samples aren't counted** in the sidebar's Hidden & Archived number, which counts only your own pickups.
 - Once you have pickups of your own, the Tone Map's Output scale uses only yours, so the samples don't move it.
 - If you import a file that's identical to a sample, your copy replaces the sample.
 
-Samples are built into the app and are never written to your data folder: backups, exports and Pickup Designer only see your own pickups. Only the list of archived samples is saved (`db/samples.json`).
+Samples are built into the app and are never written to your data folder: backups, exports and Pickup Designer only see your own pickups. Only the list of archived samples and the **Hide sample data** setting are saved (`db/samples.json`).
+
+Some sample files are incomplete. Where a field holds text instead of a value ("n.a.", "Pending", a fill factor of "by hand"), Pickup Lab treats it as not set: it shows "—" and is left out of averages, the Tone Map, similarity and Quality Control. It isn't read as 0, which would look like a real measurement. The same goes for your own captures.
 
 ### Sorting
 

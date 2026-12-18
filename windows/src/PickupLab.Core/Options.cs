@@ -43,6 +43,22 @@ public static partial class Options
         return null;
     }
 
+    /// Text that means "no value" in a device field ("n.a.", "Pending" …), compared lower-case.
+    static readonly HashSet<string> Placeholders = ["n.a.", "n.a", "na", "n/a", "n.v.", "pending", "-", "--", "?", "unknown", "nan"];
+    /// Free fields that hold a number (with or without a unit, e.g. "18 grams" or "5500 x 2 coils").
+    public static readonly HashSet<string> NumericFreeFieldIds = ["turns", "wireTension", "fillingFactor", "heightCoil", "coreLength", "coreWidth"];
+
+    /// A device value as the app uses it: null (not set) when it's empty, a placeholder, or text with no number in a
+    /// field that holds a number (e.g. "by hand" as a fill factor). The capture keeps the original text.
+    public static string? DeviceValue(string? raw, bool numeric = false)
+    {
+        if (raw is null) return null;
+        var t = TonefinderParser.TrimWs(raw);
+        if (t.Length == 0 || Placeholders.Contains(t.ToLowerInvariant())) return null;
+        if (numeric && !t.Any(char.IsNumber)) return null;
+        return t;
+    }
+
     /// Combine device values (normalised through option aliases) with user overrides.
     public static List<ResolvedField> Resolve(OptionsConfig options, IReadOnlyDictionary<string, string> device,
                                               IReadOnlyDictionary<string, string> overrides, string captureName = "")
@@ -52,7 +68,7 @@ public static partial class Options
         foreach (var list in options.Lists)
         {
             var user = Get(overrides, list.Id) ?? "";
-            var deviceRaw = Get(device, list.DeviceKey);
+            var deviceRaw = DeviceValue(Get(device, list.DeviceKey));
             if (user.Length > 0)
                 output.Add(new(list.Id, list.Label, user, ResolvedField.SourceKind.User, deviceRaw, isList: true));
             else if (!string.IsNullOrEmpty(deviceRaw))
@@ -61,7 +77,7 @@ public static partial class Options
                 output.Add(new(list.Id, list.Label, m?.Value ?? deviceRaw, ResolvedField.SourceKind.Device, deviceRaw,
                     unmapped: m is null, isList: true));
             }
-            else if (list.Id == "position" && InferPosition(Get(device, "pickup_class"), captureName) is { } p)
+            else if (list.Id == "position" && InferPosition(DeviceValue(Get(device, "pickup_class")), captureName) is { } p)
                 output.Add(new(list.Id, list.Label, p, ResolvedField.SourceKind.Inferred, isList: true));
             else
                 output.Add(new(list.Id, list.Label, "", ResolvedField.SourceKind.None, isList: true));
@@ -69,7 +85,7 @@ public static partial class Options
         foreach (var f in FreeFields)
         {
             var user = Get(overrides, f.Id) ?? "";
-            var deviceRaw = Get(device, f.DeviceKey);
+            var deviceRaw = DeviceValue(Get(device, f.DeviceKey), NumericFreeFieldIds.Contains(f.Id));
             if (user.Length > 0) output.Add(new(f.Id, f.Label, user, ResolvedField.SourceKind.User, deviceRaw));
             else if (!string.IsNullOrEmpty(deviceRaw)) output.Add(new(f.Id, f.Label, deviceRaw, ResolvedField.SourceKind.Device, deviceRaw));
             else output.Add(new(f.Id, f.Label, "", ResolvedField.SourceKind.None));

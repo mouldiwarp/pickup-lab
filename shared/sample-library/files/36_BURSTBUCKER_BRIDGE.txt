@@ -5,7 +5,7 @@ hour,0
 comments,Info from www
 RfinalMetadata,8310
 ParasiticCapacitanceFromScan_pF,126
-InductancefromScan,5097
+InductancefromScan,5.097
 Temperature,22
 SelfResonantFreq,6290
 SelfResonantPeak_dB,5.6

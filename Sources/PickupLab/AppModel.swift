@@ -50,6 +50,8 @@ final class AppModel {
     var config: AppConfig
     private(set) var store: Store
     private(set) var library = Library.empty
+    /// "Hide sample data" on the Library page (db/samples.json).
+    private(set) var samplesHidden = false
     var loadError: String?
 
     var section: Section? = .library
@@ -208,6 +210,7 @@ final class AppModel {
             let log = (try? await store.loadSyncLog()) ?? []
             let lib = await Task.detached { Library(captures: caps.captures, pickups: picks.pickups, options: opts, syncLog: log) }.value
             library = lib
+            samplesHidden = (try? await store.loadSampleState().hidden) ?? false
             loadError = nil
             let u = await store.loadUpdates()
             pendingUpdates = u.pending.sorted { $0.detectedAt > $1.detectedAt }
@@ -483,6 +486,16 @@ final class AppModel {
             await reload()
             let n = ids.count == 1 ? (library.view(ids[0])?.name ?? "1 pickup") : "\(ids.count) pickups"
             toast = status == .active ? "Restored \(n) to the library" : "\(status.label): \(n)"
+        } catch { toast = error.localizedDescription }
+    }
+
+    func setSamplesHidden(_ hidden: Bool) async {
+        do {
+            try await store.setSamplesHidden(hidden)
+            await reload()
+            if hidden, let s = selectedPickup, SampleLibrary.isSample(s) { selectedPickup = nil }
+            compareIds.removeAll { library.view($0) == nil }
+            reportIds.removeAll { library.view($0) == nil }
         } catch { toast = error.localizedDescription }
     }
 

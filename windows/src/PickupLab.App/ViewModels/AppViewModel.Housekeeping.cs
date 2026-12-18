@@ -50,6 +50,22 @@ public sealed partial class AppViewModel
         catch (Exception e) { ShowToast(e.Message); }
     }
 
+    /// "Hide sample data" on the Library page (db/samples.json).
+    public bool SamplesHidden { get; private set; }
+
+    /// Leaves every built-in sample out of the library, or brings them back (archived ones stay archived).
+    public async Task SetSamplesHidden(bool hidden)
+    {
+        try
+        {
+            var store = Service.Store;
+            await Task.Run(() => store.SetSamplesHidden(hidden));
+            if (hidden && SelectedPickupId is { } s && SampleLibrary.IsSample(s)) SelectedPickupId = null;
+            Reload();
+        }
+        catch (Exception e) { ShowToast(e.Message); }
+    }
+
     /// Removes pickups and their captures from the library (a backup is taken first). Raw files go to the
     /// Recycle Bin only when `trashRaw` is set. Nothing on the device is touched.
     public async Task DeleteFromLibrary(IReadOnlyCollection<string> ids, bool trashRaw)

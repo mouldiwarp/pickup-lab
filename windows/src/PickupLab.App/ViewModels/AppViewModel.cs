@@ -130,6 +130,7 @@ public sealed partial class AppViewModel : ObservableObject
     {
         var r = Service.Load();
         Library = r.Library;
+        SamplesHidden = r.SamplesHidden;
         Updates = r.Updates;
         LoadError = r.Error;
         foreach (var p in _pages.Values) p.OnLibraryChanged();

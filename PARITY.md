@@ -37,6 +37,8 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Pickup details, construction overrides | ✅ | ✅ |
 | Pickup page: archive / hide menu, Split off a capture | ✅ | ✅ |
 | Sample pickups: SAMPLE badge, read-only page, archive / restore only, samples hint, not in Bulk Edit or Hidden count | ✅ | ✅ checked in the Windows test VM |
+| Hide sample data (Library page checkbox, `hidden` in db/samples.json) | ✅ | ✅ built, to check in the Windows test VM |
+| Device text placeholders ("n.a.", "Pending", "by hand" in a numeric field) read as not set; integrity flags only in capitals | ✅ | ✅ |
 | Pickup page: Re-sync from Analyser (confirm lists edited values; backup first) | ✅ | ✅ built, to check on a PC |
 | Pickup page: "Other versions are in …" Merge into this pickup | ✅ | ✅ built, to check on a PC |
 | Pickup page order: chart, measurements, then compact collapsible Tone DNA (remembered) | ✅ | ✅ built, to check on a PC |

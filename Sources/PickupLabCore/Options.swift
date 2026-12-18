@@ -113,19 +113,33 @@ public enum Options {
     }
 
     /// Combine device values (normalised through option aliases) with user overrides.
+    /// Text that means "no value" in a device field ("n.a.", "Pending" …), compared lower-case.
+    static let placeholders: Set<String> = ["n.a.", "n.a", "na", "n/a", "n.v.", "pending", "-", "--", "?", "unknown", "nan"]
+    /// Free fields that hold a number (with or without a unit, e.g. "18 grams" or "5500 x 2 coils").
+    public static let numericFreeFieldIds: Set<String> = ["turns", "wireTension", "fillingFactor", "heightCoil", "coreLength", "coreWidth"]
+
+    /// A device value as the app uses it: nil (not set) when it's empty, a placeholder, or text with no number in a
+    /// field that holds a number (e.g. "by hand" as a fill factor). The capture keeps the original text.
+    public static func deviceValue(_ raw: String?, numeric: Bool = false) -> String? {
+        guard let t = raw?.trimmingCharacters(in: .whitespaces), !t.isEmpty else { return nil }
+        if placeholders.contains(t.lowercased()) { return nil }
+        if numeric && !t.contains(where: \.isNumber) { return nil }
+        return t
+    }
+
     public static func resolve(_ options: OptionsConfig, device: [String: String], overrides: [String: String],
                                captureName: String = "") -> [ResolvedField] {
         var out: [ResolvedField] = []
         for list in options.lists {
             let user = overrides[list.id] ?? ""
-            let deviceRaw = list.deviceKey.flatMap { device[$0] }
+            let deviceRaw = deviceValue(list.deviceKey.flatMap { device[$0] })
             if !user.isEmpty {
                 out.append(ResolvedField(id: list.id, label: list.label, value: user, source: .user, deviceRaw: deviceRaw, isList: true))
             } else if let deviceRaw, !deviceRaw.isEmpty {
                 let m = match(list, deviceRaw)
                 out.append(ResolvedField(id: list.id, label: list.label, value: m?.value ?? deviceRaw, source: .device,
                                          deviceRaw: deviceRaw, unmapped: m == nil, isList: true))
-            } else if list.id == "position", let p = inferPosition(device["pickup_class"], captureName) {
+            } else if list.id == "position", let p = inferPosition(deviceValue(device["pickup_class"]), captureName) {
                 out.append(ResolvedField(id: list.id, label: list.label, value: p, source: .inferred, isList: true))
             } else {
                 out.append(ResolvedField(id: list.id, label: list.label, value: "", source: .none, isList: true))
@@ -133,7 +147,7 @@ public enum Options {
         }
         for f in freeFields {
             let user = overrides[f.id] ?? ""
-            let deviceRaw = f.deviceKey.flatMap { device[$0] }
+            let deviceRaw = deviceValue(f.deviceKey.flatMap { device[$0] }, numeric: numericFreeFieldIds.contains(f.id))
             if !user.isEmpty {
                 out.append(ResolvedField(id: f.id, label: f.label, value: user, source: .user, deviceRaw: deviceRaw))
             } else if let deviceRaw, !deviceRaw.isEmpty {
