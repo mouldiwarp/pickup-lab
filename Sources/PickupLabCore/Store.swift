@@ -331,12 +331,16 @@ public actor Store {
         var staged: [String] = []
         var notChecked = 0
         do {
-            var caps = try loadCaptures()
-            var picks = try loadPickups()
-            var updates = loadUpdates()
+            // Download first, then apply everything in one step against a fresh read of the library. The store is an
+            // actor, so other calls (accepting an update, edits, splits) run while a download is awaited; applying to a
+            // copy read before the downloads would save over them, and once brought back an accepted update whose
+            // waiting copy was already gone.
+            let before = try loadCaptures()
             // Quick check: only files that are new or whose size changed. Full check: every file.
-            let todo = options.fullCheck ? listing : listing.filter { caps.index[$0.name]?.size != $0.size }
-            var snapshotTaken = false
+            let todo = options.fullCheck ? listing : listing.filter { before.index[$0.name]?.size != $0.size }
+            let knownIds = Set(before.captures.map(\.id))
+            var fetched: [(file: DeviceFile, bytes: Data)] = []
+            var newSoFar = 0
 
             // Sequential: the device serves one connection at a time.
             options.progress?(SyncProgress(checked: 0, total: todo.count, new: 0))
@@ -344,10 +348,28 @@ public actor Store {
                 if i > 0, options.delayBetweenDownloadsMs > 0 { try? await Task.sleep(for: .milliseconds(options.delayBetweenDownloadsMs)) }
                 // Cancelled: keep what's been downloaded so far and stop.
                 if Task.isCancelled { notChecked = todo.count - i; break }
-                defer { options.progress?(SyncProgress(checked: i + 1, total: todo.count, new: result.newCaptures.count)) }
+                defer { options.progress?(SyncProgress(checked: i + 1, total: todo.count, new: newSoFar)) }
                 do {
                     let bytes = try await device.download(f.name)
                     result.downloaded.append(f.name)
+                    fetched.append((f, bytes))
+                    if before.index[f.name] == nil, !knownIds.contains(Sync.captureId(bytes)) { newSoFar += 1 }
+                } catch {
+                    if Task.isCancelled { notChecked = todo.count - i; break }
+                    result.errors.append("\(f.name): \(error.localizedDescription)")
+                }
+            }
+
+            // From here to the saves there's no await, so nothing else can change the library in between.
+            var caps = try loadCaptures()
+            var picks = try loadPickups()
+            var updates = loadUpdates()
+            var snapshotTaken = false
+            // An update that reached the library some other way isn't waiting any more.
+            let applied = updates.pending.filter { p in caps.captures.contains { $0.id == p.id } }
+            updates.pending.removeAll { p in applied.contains { $0.id == p.id } }
+            for (f, bytes) in fetched {
+                do {
                     let id = Sync.captureId(bytes)
                     let known = caps.index[f.name]
                     if let known, known.captureId == id || caps.captures.contains(where: { $0.id == id }) {
@@ -371,17 +393,16 @@ public actor Store {
                     caps.index[f.name] = IndexEntry(size: f.size, captureId: cap?.id ?? id)
                     if let cap { result.newCaptures.append(cap.id) }
                 } catch {
-                    if Task.isCancelled { notChecked = todo.count - i; break }
                     result.errors.append("\(f.name): \(error.localizedDescription)")
                 }
             }
             result.unchanged = listing.count - result.newCaptures.count - staged.count - result.errors.count - notChecked
             if options.fullCheck { updates.lastFullCheckAt = at }
-            if !result.downloaded.isEmpty {
+            if !fetched.isEmpty {
                 try saveCaptures(caps)
                 try savePickups(picks)
             }
-            if options.fullCheck || !staged.isEmpty { try saveUpdates(updates) }
+            if options.fullCheck || !staged.isEmpty || !applied.isEmpty { try saveUpdates(updates) }
         } catch {
             result.errors.append(error.localizedDescription)
         }
@@ -430,7 +451,8 @@ public actor Store {
         let safe = stem.replacingOccurrences(of: #"[/\\:]"#, with: "_", options: .regularExpression)
         let staged = "\(safe)__\(hash.prefix(8)).txt"
         let url = paths.incoming.appending(path: staged)
-        if !FileManager.default.fileExists(atPath: url.path) { try bytes.write(to: url, options: .withoutOverwriting) }
+        // A copy already there with other contents (changed on disk) is replaced, or accepting it would fail again.
+        if (try? Data(contentsOf: url)).map(Sync.sha256) != hash { try bytes.write(to: url, options: .atomic) }
 
         // A newer change to the same file replaces an older one that's still waiting (its file stays in incoming/).
         updates.pending.removeAll { $0.fileName == fileName }
@@ -440,32 +462,65 @@ public actor Store {
         return true
     }
 
-    /// Add accepted updates to the library as new versions of their pickups. Returns how many were applied.
+    /// Add accepted updates to the library as new versions of their pickups. One update that can't be applied doesn't
+    /// stop the others: one already in the library is just cleared, and one whose downloaded copy is missing or has
+    /// changed (with no identical copy in raw/ either) is cleared and fetched again at the next sync, to be offered again.
     @discardableResult
-    public func acceptUpdates(_ ids: [String], rule: InGuitarRule) throws -> Int {
+    public func acceptUpdates(_ ids: [String], rule: InGuitarRule) throws -> AcceptResult {
         var updates = loadUpdates()
         let chosen = updates.pending.filter { ids.contains($0.id) }
-        guard !chosen.isEmpty else { return 0 }
+        var result = AcceptResult()
+        guard !chosen.isEmpty else { return result }
         var caps = try loadCaptures()
         var picks = try loadPickups()
-        try snapshot(reason: "before accepting \(chosen.count) update\(chosen.count == 1 ? "" : "s")")
-        var applied = 0
+
+        // Find every update's bytes first, so a backup is only taken when something will be added.
+        var ready: [(update: PendingUpdate, bytes: Data, rawPath: String?)] = []
+        var done: [PendingUpdate] = []
         for u in chosen {
-            let url = paths.incoming.appending(path: u.stagedFile)
-            let bytes = try Data(contentsOf: url)
-            guard Sync.sha256(bytes) == u.sha256 else { throw StoreError.stagedFileChanged(u.fileName) }
-            let cap = try Sync.importBytes(bytes, fileName: u.fileName, deviceSize: u.size, caps: &caps, picks: &picks,
-                                           paths: paths, rule: rule)
-            caps.index[u.fileName] = IndexEntry(size: u.size, captureId: cap?.id ?? u.id)
-            if cap != nil { applied += 1 }
-            // It's in raw/ now, so the staged copy isn't needed.
-            try? FileManager.default.removeItem(at: url)
-            updates.pending.removeAll { $0.id == u.id }
+            if caps.captures.contains(where: { $0.id == u.id }) {
+                result.alreadyInLibrary += 1
+                done.append(u)
+            } else if let found = updateBytes(u) {
+                ready.append((u, found.bytes, found.rawPath))
+            } else {
+                result.fetchAgain.append(u.fileName)
+                // A size that matches no device file makes the next quick check download it and offer it again.
+                if let known = caps.index[u.fileName] { caps.index[u.fileName] = IndexEntry(size: -1, captureId: known.captureId) }
+            }
         }
+        if !ready.isEmpty { try snapshot(reason: "before accepting \(ready.count) update\(ready.count == 1 ? "" : "s")") }
+        for r in ready {
+            let cap = try Sync.importBytes(r.bytes, fileName: r.update.fileName, deviceSize: r.update.size, caps: &caps,
+                                           picks: &picks, paths: paths, rule: rule, existingRawPath: r.rawPath)
+            caps.index[r.update.fileName] = IndexEntry(size: r.update.size, captureId: cap?.id ?? r.update.id)
+            if cap != nil { result.applied += 1 }
+            done.append(r.update)
+        }
+        updates.pending.removeAll { p in chosen.contains { $0.id == p.id } }
         try saveCaptures(caps)
         try savePickups(picks)
         try saveUpdates(updates)
-        return applied
+        // Only once the library is saved: the copies are in raw/ now, so the waiting ones aren't needed.
+        for u in done { try? FileManager.default.removeItem(at: paths.incoming.appending(path: u.stagedFile)) }
+        return result
+    }
+
+    /// An update's downloaded bytes: its waiting copy in incoming/, or else an identical copy already in raw/ (with its
+    /// path there). Nil when neither exists unchanged.
+    func updateBytes(_ u: PendingUpdate) -> (bytes: Data, rawPath: String?)? {
+        if let b = try? Data(contentsOf: paths.incoming.appending(path: u.stagedFile)), Sync.sha256(b) == u.sha256 {
+            return (b, nil)
+        }
+        let suffix = "__\(u.sha256.prefix(8)).txt"
+        let base = paths.raw.standardizedFileURL.path
+        guard let en = FileManager.default.enumerator(at: paths.raw, includingPropertiesForKeys: nil) else { return nil }
+        for case let url as URL in en where url.lastPathComponent.hasSuffix(suffix) {
+            if let b = try? Data(contentsOf: url), Sync.sha256(b) == u.sha256 {
+                return (b, "raw/" + String(url.standardizedFileURL.path.dropFirst(base.count + 1)))
+            }
+        }
+        return nil
     }
 
     /// Ignore updates: the library is unchanged and the same file isn't offered again. The staged copy is kept in incoming/.
@@ -651,11 +706,13 @@ public enum Sync {
     }
 }
 
-public enum StoreError: Error, LocalizedError {
-    case stagedFileChanged(String)
-    public var errorDescription: String? {
-        switch self {
-        case .stagedFileChanged(let f): "The waiting copy of \(f) has changed on disk since it was downloaded, so it wasn't applied."
-        }
-    }
+/// What accepting updates did.
+public struct AcceptResult: Sendable, Equatable {
+    /// Added to the library as new capture versions.
+    public var applied = 0
+    /// Already in the library (accepted earlier), so only cleared from the list.
+    public var alreadyInLibrary = 0
+    /// Device file names whose downloaded copy was missing or had changed: cleared, and fetched again at the next sync.
+    public var fetchAgain: [String] = []
+    public init() {}
 }

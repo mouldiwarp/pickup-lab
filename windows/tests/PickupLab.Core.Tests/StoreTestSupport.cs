@@ -31,10 +31,14 @@ public sealed class FakeDevice(Dictionary<string, byte[]> files) : IDeviceSource
         return Task.FromResult(Files.Select(kv => new DeviceFile(kv.Key, kv.Value.Length)).OrderBy(f => f.Name, StringComparer.Ordinal).ToList());
     }
 
-    public Task<byte[]> DownloadAsync(string name, CancellationToken ct = default)
+    /// Runs while a download is in progress, to change the library mid-sync.
+    public Func<string, Task>? DuringDownload { get; set; }
+
+    public async Task<byte[]> DownloadAsync(string name, CancellationToken ct = default)
     {
         Downloads.Add(name);
-        return Task.FromResult(Files[name]);
+        if (DuringDownload is { } d) await d(name);
+        return Files[name];
     }
 }
 

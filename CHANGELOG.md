@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Fixed: an update accepted during a sync could be lost and then refuse to apply.** If you accepted an update
+  (or edited, split or merged pickups) while a sync or full check was downloading, the sync saved the library as it
+  was before and undid it. An accepted update then came back as waiting, with its copy already gone, and every
+  Accept failed because the file was missing. Syncs now keep whatever you do while they run, in both apps.
+- **Accept update no longer gets stuck.** If the waiting copy is missing or has changed, it uses the identical copy
+  already in `raw/`. If there's none, the update is cleared and the file is fetched from the analyser again and
+  offered again. One update that can't be applied no longer stops the others, and a backup is only taken when
+  something is added, so failed attempts don't push older backups out.
 - **Windows:** the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
   `PickupLab.exe`, its window and its taskbar button have the Pickup Lab icon instead of the generic one.
 - **Windows:** selected rows in Bulk Edit, Hidden & Archived, Device Files and Sync Log are now easy to read. They

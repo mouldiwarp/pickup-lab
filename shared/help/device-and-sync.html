@@ -70,6 +70,8 @@
 <li><strong>Later</strong> closes the prompt; the update stays on the Updates page.</li>
 </ul>
 <p>A newer change to the same file replaces an older one that's still waiting. Brand-new files are always imported straight away.</p>
+<p>It's safe to accept, edit or reorganise pickups while a sync or full check is running: what you do is kept.</p>
+<p>If the copy waiting in <code>incoming/</code> has gone or been changed, <strong>Accept update</strong> uses an identical copy in <code>raw/</code> if there is one. If there isn't, the update is cleared and the file is fetched from the analyser again at once and offered again, so it never gets stuck.</p>
 <h3 id="the-status-panel">The status panel</h3>
 <p>The panel at the bottom of the sidebar shows:</p>
 <ul>

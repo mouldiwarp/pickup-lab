@@ -89,6 +89,8 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
     var files: [String: Data]
     var downloads: [String] = []
     var offline = false
+    /// Runs while a download is in progress, to change the library mid-sync.
+    var duringDownload: (@Sendable (String) async -> Void)?
     init(_ files: [String: Data]) { self.files = files }
     func list() async throws -> [DeviceFile] {
         if offline { throw DeviceError.connection("offline") }
@@ -96,6 +98,7 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
     }
     func download(_ name: String) async throws -> Data {
         downloads.append(name)
+        await duringDownload?(name)
         return files[name]!
     }
 }
@@ -264,7 +267,7 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
 
         // Accepting adds version 2 of the same pickup.
         let n = try await store.acceptUpdates([u.pending[0].id], rule: InGuitarRule())
-        #expect(n == 1)
+        #expect(n.applied == 1)
         let caps = try await store.loadCaptures().captures
         #expect(caps.count == 2 && Set(caps.map(\.pickupId)).count == 1 && caps.map(\.version).max() == 2)
         u = await store.loadUpdates()
@@ -307,6 +310,114 @@ final class FakeDevice: DeviceSource, @unchecked Sendable {
         let again = await store.sync(from: dev, options: full)
         #expect(again.pendingUpdates == nil)
         #expect(try await store.loadCaptures().captures.count == 2)
+    }
+
+    /// A changed copy of PAF_BRIDGE.txt (one byte longer) waiting on the Updates page, plus a second device file.
+    private func waitingUpdate() async throws -> (Store, FakeDevice, PendingUpdate, DataPaths) {
+        let root = tempRoot()
+        let paths = DataPaths(root: root)
+        let store = Store(paths: paths)
+        let original = try fixture("PAF_BRIDGE.txt")
+        let dev = FakeDevice(["PAF_BRIDGE.txt": original, "G_PAF.txt": try fixture("G_PAF.txt")])
+        _ = await store.sync(from: dev)
+        dev.files["PAF_BRIDGE.txt"] = original + Data("\n".utf8)
+        _ = await store.sync(from: dev)
+        let u = try #require(await store.loadUpdates().pending.first)
+        return (store, dev, u, paths)
+    }
+
+    /// The reported bug: accepting an update while a full check was downloading. The check then saved the library it
+    /// had read before, which dropped the accepted version and brought back the update with its waiting copy gone.
+    @Test func acceptingDuringASyncIsKept() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        dev.duringDownload = { name in
+            if name == "G_PAF.txt" { _ = try? await store.acceptUpdates([u.id], rule: InGuitarRule()) }
+        }
+        var full = SyncOptions()
+        full.fullCheck = true
+        let r = await store.sync(from: dev, options: full)
+        #expect(r.ok && r.pendingUpdates == nil)
+        let caps = try await store.loadCaptures().captures
+        #expect(caps.contains { $0.id == u.id && $0.version == 2 })
+        #expect(await store.loadUpdates().pending.isEmpty)
+    }
+
+    /// The same for an edit made while a sync downloads.
+    @Test func editingDuringASyncIsKept() async throws {
+        let (store, dev, _, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        dev.duringDownload = { _ in
+            if var p = try? await store.loadPickups().pickups.first {
+                p.notes = "edited during sync"
+                try? await store.updatePickup(p)
+            }
+        }
+        var full = SyncOptions()
+        full.fullCheck = true
+        _ = await store.sync(from: dev, options: full)
+        #expect(try await store.loadPickups().pickups.contains { $0.notes == "edited during sync" })
+    }
+
+    /// The library state the bug left behind: the update is waiting, its copy in incoming/ is gone, but the identical
+    /// bytes are in raw/. Accepting uses those.
+    @Test func acceptUsesTheRawCopyWhenTheWaitingOneIsMissing() async throws {
+        let (store, _, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let staged = paths.incoming.appending(path: u.stagedFile)
+        let raw = paths.raw.appending(path: "2020-01-01/PAF_BRIDGE__\(u.sha256.prefix(8)).txt")
+        try FileManager.default.createDirectory(at: raw.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: staged, to: raw)
+
+        let r = try await store.acceptUpdates([u.id], rule: InGuitarRule())
+        #expect(r == { var x = AcceptResult(); x.applied = 1; return x }())
+        let cap = try #require(try await store.loadCaptures().captures.first { $0.id == u.id })
+        #expect(cap.rawPath == "raw/2020-01-01/PAF_BRIDGE__\(u.sha256.prefix(8)).txt")
+        #expect(await store.loadUpdates().pending.isEmpty)
+    }
+
+    /// With no unchanged copy anywhere, the update is cleared rather than failing every time, nothing is added, no
+    /// backup is used up, and the next quick sync fetches it and offers it again.
+    @Test func acceptWithNoCopyFetchesItAgain() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        try Data("tampered".utf8).write(to: paths.incoming.appending(path: u.stagedFile))
+        let backups = await store.listBackups().count
+
+        let r = try await store.acceptUpdates([u.id], rule: InGuitarRule())
+        #expect(r.applied == 0 && r.fetchAgain == ["PAF_BRIDGE.txt"])
+        #expect(try await store.loadCaptures().captures.count == 2)
+        #expect(await store.loadUpdates().pending.isEmpty)
+        #expect(await store.listBackups().count == backups)
+
+        dev.downloads = []
+        let again = await store.sync(from: dev)
+        #expect(dev.downloads == ["PAF_BRIDGE.txt"] && again.pendingUpdates == ["PAF_BRIDGE.txt"])
+        let fresh = try #require(await store.loadUpdates().pending.first)
+        #expect(try await store.acceptUpdates([fresh.id], rule: InGuitarRule()).applied == 1)
+    }
+
+    /// An update that's already in the library is cleared, and doesn't stop another accepted with it.
+    @Test func acceptClearsOneAlreadyInTheLibrary() async throws {
+        let (store, dev, u, paths) = try await waitingUpdate()
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        _ = try await store.acceptUpdates([u.id], rule: InGuitarRule())
+        // Put the stale entry back, as the bug did, alongside a second real update.
+        var stale = await store.loadUpdates()
+        stale.pending.append(u)
+        try await store.saveUpdates(stale)
+        dev.files["G_PAF.txt"] = try fixture("G_PAF.txt") + Data("\n".utf8)
+        _ = await store.sync(from: dev)
+        // The sync itself already clears the stale one.
+        let pending = await store.loadUpdates().pending
+        #expect(pending.map(\.fileName) == ["G_PAF.txt"])
+
+        stale = await store.loadUpdates()
+        stale.pending.append(u)
+        try await store.saveUpdates(stale)
+        let r = try await store.acceptUpdates([u.id, pending[0].id], rule: InGuitarRule())
+        #expect(r.applied == 1 && r.alreadyInLibrary == 1 && r.fetchAgain.isEmpty)
+        #expect(await store.loadUpdates().pending.isEmpty)
     }
 
     @Test func reimportKeepsGroupingAndMerge() async throws {

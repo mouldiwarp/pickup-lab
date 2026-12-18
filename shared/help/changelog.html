@@ -32,8 +32,24 @@
 <h1 id="changelog">Changelog</h1>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
+<li><strong>Fixed: an update accepted during a sync could be lost and then refuse to apply.</strong> If you accepted an update
+(or edited, split or merged pickups) while a sync or full check was downloading, the sync saved the library as it
+was before and undid it. An accepted update then came back as waiting, with its copy already gone, and every
+Accept failed because the file was missing. Syncs now keep whatever you do while they run, in both apps.</li>
+<li><strong>Accept update no longer gets stuck.</strong> If the waiting copy is missing or has changed, it uses the identical copy
+already in <code>raw/</code>. If there's none, the update is cleared and the file is fetched from the analyser again and
+offered again. One update that can't be applied no longer stops the others, and a backup is only taken when
+something is added, so failed attempts don't push older backups out.</li>
 <li><strong>Windows:</strong> the Pickup Lab logo now shows beside the app name at the top of the sidebar, as on the Mac.
 <code>PickupLab.exe</code>, its window and its taskbar button have the Pickup Lab icon instead of the generic one.</li>
+<li><strong>Windows:</strong> selected rows in Bulk Edit, Hidden &amp; Archived, Device Files and Sync Log are now easy to read. They
+are highlighted in gold with white text, including the greyed measured values and status labels. Before, the
+text was white on a pale blue.</li>
+<li><strong>Tone Map names:</strong> each pickup's name now sits above, below, beside or to the left of its point, wherever it
+fits without covering another point or name, and never past the edge of the chart. Far more names show where
+points are crowded. A name with no room is left off; hover over its point to see it.</li>
+<li><strong>Windows:</strong> the main window now fits on the screen when it opens on a small screen or with large display
+scaling (150% and up). Before, its title bar could start above the top of the screen.</li>
 <li><strong>Pickup page chart:</strong> now runs from 100 Hz to 20 kHz, and a new <strong>dB range</strong> menu under it chooses the level
 range: <strong>−15 to +25 dB</strong> (the new standard view, suggested by the Tonefinder's makers) or <strong>Fit library</strong> (the
 range used before, covering all your captures, so the whole treble roll-off shows). The choice is remembered, and

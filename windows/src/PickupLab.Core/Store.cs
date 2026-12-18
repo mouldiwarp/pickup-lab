@@ -38,10 +38,15 @@ public sealed class NoTrash : ITrash
     public void MoveToTrash(string path) => throw new NotSupportedException("Moving files to the Recycle Bin isn't available here.");
 }
 
-public sealed class StoreException(string message) : Exception(message)
+/// What accepting updates did (Swift: AcceptResult).
+public sealed record AcceptResult
 {
-    public static StoreException StagedFileChanged(string f) =>
-        new($"The waiting copy of {f} has changed on disk since it was downloaded, so it wasn't applied.");
+    /// Added to the library as new capture versions.
+    public int Applied { get; set; }
+    /// Already in the library (accepted earlier), so only cleared from the list.
+    public int AlreadyInLibrary { get; set; }
+    /// Device file names whose downloaded copy was missing or had changed: cleared, and fetched again at the next sync.
+    public List<string> FetchAgain { get; init; } = [];
 }
 
 /// All file-backed data. Every method holds one lock, so syncs and edits never interleave writes
@@ -437,19 +442,16 @@ public sealed partial class Store
         var notChecked = 0;
         try
         {
-            CapturesDb caps;
-            PickupsDb picks;
-            UpdatesDb updates;
-            lock (_gate)
-            {
-                caps = LoadCaptures();
-                picks = LoadPickups();
-                updates = LoadUpdates();
-            }
+            // Download first, then apply everything under one lock against a fresh read of the library. Other calls
+            // (accepting an update, edits, splits) run while a download is awaited; applying to a copy read before the
+            // downloads would save over them, and once brought back an accepted update whose waiting copy was gone.
+            var before = LoadCaptures();
             // Quick check: only files that are new or whose size changed. Full check: every file.
             var todo = options.FullCheck ? listing
-                : listing.Where(f => !(caps.Index.TryGetValue(f.Name, out var e) && e.Size == f.Size)).ToList();
-            var snapshotTaken = false;
+                : listing.Where(f => !(before.Index.TryGetValue(f.Name, out var e) && e.Size == f.Size)).ToList();
+            var knownIds = before.Captures.Select(c => c.Id).ToHashSet();
+            var fetched = new List<(DeviceFile File, byte[] Bytes)>();
+            var newSoFar = 0;
             options.Progress?.Invoke(new SyncProgress(0, todo.Count, 0));
 
             // Sequential: the device serves one connection at a time.
@@ -466,32 +468,8 @@ public sealed partial class Store
                 {
                     var bytes = await device.DownloadAsync(f.Name, ct);
                     result.Downloaded.Add(f.Name);
-                    var id = Sync.CaptureId(bytes);
-                    caps.Index.TryGetValue(f.Name, out var known);
-                    if (known is not null && (known.CaptureId == id || caps.Captures.Any(c => c.Id == id)))
-                    {
-                        // Same bytes as a capture we already have.
-                        caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = id };
-                        continue;
-                    }
-                    if (known is not null && options.AskBeforeUpdating)
-                    {
-                        // A changed copy of a capture we already have: hold it for the user.
-                        bool held;
-                        lock (_gate) held = StageUpdate(bytes, f.Name, f.Size, options.FullCheck ? "full check" : "sync", caps, updates);
-                        if (held) staged.Add(f.Name);
-                        // Remember the new size so quick checks don't download it again; keep the current capture.
-                        caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = known.CaptureId };
-                        continue;
-                    }
-                    Capture? cap;
-                    lock (_gate)
-                    {
-                        if (!snapshotTaken) { Snapshot($"before sync {at}"); snapshotTaken = true; }
-                        cap = Sync.ImportBytes(bytes, f.Name, f.Size, caps, picks, Paths, options.InGuitar);
-                    }
-                    caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = cap?.Id ?? id };
-                    if (cap is not null) result.NewCaptures.Add(cap.Id);
+                    fetched.Add((f, bytes));
+                    if (!before.Index.ContainsKey(f.Name) && !knownIds.Contains(Sync.CaptureId(bytes))) newSoFar++;
                 }
                 catch (Exception) when (ct.IsCancellationRequested)
                 {
@@ -504,19 +482,57 @@ public sealed partial class Store
                 }
                 finally
                 {
-                    options.Progress?.Invoke(new SyncProgress(i + 1, todo.Count, result.NewCaptures.Count));
+                    options.Progress?.Invoke(new SyncProgress(i + 1, todo.Count, newSoFar));
                 }
             }
-            result.Unchanged = listing.Count - result.NewCaptures.Count - staged.Count - result.Errors.Count - notChecked;
-            if (options.FullCheck) updates.LastFullCheckAt = at;
+
+            // One lock from the fresh read to the saves, so nothing else can change the library in between.
             lock (_gate)
             {
-                if (result.Downloaded.Count > 0)
+                var caps = LoadCaptures();
+                var picks = LoadPickups();
+                var updates = LoadUpdates();
+                var snapshotTaken = false;
+                // An update that reached the library some other way isn't waiting any more.
+                var applied = updates.Pending.RemoveAll(p => caps.Captures.Any(c => c.Id == p.Id));
+                foreach (var (f, bytes) in fetched)
+                {
+                    try
+                    {
+                        var id = Sync.CaptureId(bytes);
+                        caps.Index.TryGetValue(f.Name, out var known);
+                        if (known is not null && (known.CaptureId == id || caps.Captures.Any(c => c.Id == id)))
+                        {
+                            // Same bytes as a capture we already have.
+                            caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = id };
+                            continue;
+                        }
+                        if (known is not null && options.AskBeforeUpdating)
+                        {
+                            // A changed copy of a capture we already have: hold it for the user.
+                            if (StageUpdate(bytes, f.Name, f.Size, options.FullCheck ? "full check" : "sync", caps, updates)) staged.Add(f.Name);
+                            // Remember the new size so quick checks don't download it again; keep the current capture.
+                            caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = known.CaptureId };
+                            continue;
+                        }
+                        if (!snapshotTaken) { Snapshot($"before sync {at}"); snapshotTaken = true; }
+                        var cap = Sync.ImportBytes(bytes, f.Name, f.Size, caps, picks, Paths, options.InGuitar);
+                        caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = cap?.Id ?? id };
+                        if (cap is not null) result.NewCaptures.Add(cap.Id);
+                    }
+                    catch (Exception e)
+                    {
+                        result.Errors.Add($"{f.Name}: {e.Message}");
+                    }
+                }
+                result.Unchanged = listing.Count - result.NewCaptures.Count - staged.Count - result.Errors.Count - notChecked;
+                if (options.FullCheck) updates.LastFullCheckAt = at;
+                if (fetched.Count > 0)
                 {
                     SaveCaptures(caps);
                     SavePickups(picks);
                 }
-                if (options.FullCheck || staged.Count > 0) SaveUpdates(updates);
+                if (options.FullCheck || staged.Count > 0 || applied > 0) SaveUpdates(updates);
             }
         }
         catch (Exception e)
@@ -583,7 +599,8 @@ public sealed partial class Store
         var safe = UnsafeChars().Replace(stem, "_");
         var stagedName = $"{safe}__{hash[..8]}.txt";
         var path = Path.Combine(Paths.Incoming, stagedName);
-        if (!File.Exists(path)) FileUtil.WriteNew(path, bytes);
+        // A copy already there with other contents (changed on disk) is replaced, or accepting it would fail again.
+        if (!File.Exists(path) || Sync.Sha256(File.ReadAllBytes(path)) != hash) File.WriteAllBytes(path, bytes);
 
         // A newer change to the same file replaces an older one that's still waiting (its file stays in incoming/).
         updates.Pending.RemoveAll(p => p.FileName == fileName);
@@ -595,35 +612,85 @@ public sealed partial class Store
         return true;
     }
 
-    /// Add accepted updates to the library as new versions of their pickups. Returns how many were applied.
-    public int AcceptUpdates(IReadOnlyCollection<string> ids, InGuitarRule rule)
+    /// Add accepted updates to the library as new versions of their pickups. One update that can't be applied doesn't
+    /// stop the others: one already in the library is just cleared, and one whose downloaded copy is missing or has
+    /// changed (with no identical copy in raw/ either) is cleared and fetched again at the next sync, to be offered again.
+    public AcceptResult AcceptUpdates(IReadOnlyCollection<string> ids, InGuitarRule rule)
     {
         lock (_gate)
         {
             var updates = LoadUpdates();
             var chosen = updates.Pending.Where(u => ids.Contains(u.Id)).ToList();
-            if (chosen.Count == 0) return 0;
+            var result = new AcceptResult();
+            if (chosen.Count == 0) return result;
             var caps = LoadCaptures();
             var picks = LoadPickups();
-            Snapshot($"before accepting {chosen.Count} update{(chosen.Count == 1 ? "" : "s")}");
-            var applied = 0;
+
+            // Find every update's bytes first, so a backup is only taken when something will be added.
+            var ready = new List<(PendingUpdate Update, byte[] Bytes, string? RawPath)>();
+            var done = new List<PendingUpdate>();
             foreach (var u in chosen)
             {
-                var path = Path.Combine(Paths.Incoming, u.StagedFile);
-                var bytes = File.ReadAllBytes(path);
-                if (Sync.Sha256(bytes) != u.Sha256) throw StoreException.StagedFileChanged(u.FileName);
-                var cap = Sync.ImportBytes(bytes, u.FileName, u.Size, caps, picks, Paths, rule);
-                caps.Index[u.FileName] = new IndexEntry { Size = u.Size, CaptureId = cap?.Id ?? u.Id };
-                if (cap is not null) applied++;
-                // It's in raw/ now, so the staged copy isn't needed.
-                try { File.Delete(path); } catch { }
-                updates.Pending.RemoveAll(p => p.Id == u.Id);
+                if (caps.Captures.Any(c => c.Id == u.Id))
+                {
+                    result.AlreadyInLibrary++;
+                    done.Add(u);
+                }
+                else if (UpdateBytes(u) is { } found)
+                {
+                    ready.Add((u, found.Bytes, found.RawPath));
+                }
+                else
+                {
+                    result.FetchAgain.Add(u.FileName);
+                    // A size that matches no device file makes the next quick check download it and offer it again.
+                    if (caps.Index.TryGetValue(u.FileName, out var known))
+                        caps.Index[u.FileName] = new IndexEntry { Size = -1, CaptureId = known.CaptureId };
+                }
             }
+            if (ready.Count > 0) Snapshot($"before accepting {ready.Count} update{(ready.Count == 1 ? "" : "s")}");
+            foreach (var r in ready)
+            {
+                var cap = Sync.ImportBytes(r.Bytes, r.Update.FileName, r.Update.Size, caps, picks, Paths, rule, r.RawPath);
+                caps.Index[r.Update.FileName] = new IndexEntry { Size = r.Update.Size, CaptureId = cap?.Id ?? r.Update.Id };
+                if (cap is not null) result.Applied++;
+                done.Add(r.Update);
+            }
+            updates.Pending.RemoveAll(p => chosen.Any(u => u.Id == p.Id));
             SaveCaptures(caps);
             SavePickups(picks);
             SaveUpdates(updates);
-            return applied;
+            // Only once the library is saved: the copies are in raw/ now, so the waiting ones aren't needed.
+            foreach (var u in done)
+            {
+                try { File.Delete(Path.Combine(Paths.Incoming, u.StagedFile)); } catch { }
+            }
+            return result;
         }
+    }
+
+    /// An update's downloaded bytes: its waiting copy in incoming/, or else an identical copy already in raw/ (with its
+    /// path there). Null when neither exists unchanged.
+    internal (byte[] Bytes, string? RawPath)? UpdateBytes(PendingUpdate u)
+    {
+        try
+        {
+            var b = File.ReadAllBytes(Path.Combine(Paths.Incoming, u.StagedFile));
+            if (Sync.Sha256(b) == u.Sha256) return (b, null);
+        }
+        catch { }
+        if (!Directory.Exists(Paths.Raw)) return null;
+        var suffix = $"__{u.Sha256[..8]}.txt";
+        foreach (var f in Directory.EnumerateFiles(Paths.Raw, "*" + suffix, new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+        {
+            try
+            {
+                var b = File.ReadAllBytes(f);
+                if (Sync.Sha256(b) == u.Sha256) return (b, "raw/" + Path.GetRelativePath(Paths.Raw, f).Replace('\\', '/'));
+            }
+            catch { }
+        }
+        return null;
     }
 
     /// Ignore updates: the library is unchanged and the same file isn't offered again. The staged copy is kept in incoming/.

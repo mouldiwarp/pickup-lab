@@ -44,6 +44,10 @@ If you have unsaved changes in Bulk Edit, the prompt waits until you've saved or
 
 A newer change to the same file replaces an older one that's still waiting. Brand-new files are always imported straight away.
 
+It's safe to accept, edit or reorganise pickups while a sync or full check is running: what you do is kept.
+
+If the copy waiting in `incoming/` has gone or been changed, **Accept update** uses an identical copy in `raw/` if there is one. If there isn't, the update is cleared and the file is fetched from the analyser again at once and offered again, so it never gets stuck.
+
 ### The status panel
 
 The panel at the bottom of the sidebar shows:

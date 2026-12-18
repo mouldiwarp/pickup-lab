@@ -131,7 +131,7 @@ public class SyncTests
         Assert.Single(store.LoadCaptures().Captures);
 
         // Accepting adds version 2 of the same pickup.
-        Assert.Equal(1, store.AcceptUpdates([u.Pending[0].Id], new InGuitarRule()));
+        Assert.Equal(1, store.AcceptUpdates([u.Pending[0].Id], new InGuitarRule()).Applied);
         var caps = store.LoadCaptures().Captures;
         Assert.Equal(2, caps.Count);
         Assert.Single(caps.Select(c => c.PickupId).Distinct());
@@ -144,21 +144,114 @@ public class SyncTests
         Assert.True(again.PendingUpdates is null && again.NewCaptures.Count == 0);
     }
 
-    [Fact]
-    public async Task ChangedStagedFileIsNotApplied()
+    /// A changed copy of PAF_BRIDGE.txt (one byte longer) waiting on the Updates page, plus a second device file.
+    static async Task<(Store Store, FakeDevice Dev, PendingUpdate U)> WaitingUpdate(TempRoot root)
     {
-        using var root = new TempRoot();
         var store = new Store(root.Paths);
         var original = Shared.FixtureBytes("PAF_BRIDGE.txt");
-        var dev = new FakeDevice(new Dictionary<string, byte[]> { ["PAF_BRIDGE.txt"] = original });
+        var dev = new FakeDevice(new Dictionary<string, byte[]> { ["PAF_BRIDGE.txt"] = original, ["G_PAF.txt"] = Shared.FixtureBytes("G_PAF.txt") });
         await store.SyncAsync(dev);
         dev.Files["PAF_BRIDGE.txt"] = [.. original, .. Bytes.Of("\n")];
         await store.SyncAsync(dev);
-        var u = store.LoadUpdates().Pending.Single();
+        return (store, dev, store.LoadUpdates().Pending.Single());
+    }
+
+    /// The reported bug: accepting an update while a full check was downloading. The check then saved the library it
+    /// had read before, which dropped the accepted version and brought back the update with its waiting copy gone.
+    [Fact]
+    public async Task AcceptingDuringASyncIsKept()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await WaitingUpdate(root);
+        dev.DuringDownload = name =>
+        {
+            if (name == "G_PAF.txt") store.AcceptUpdates([u.Id], new InGuitarRule());
+            return Task.CompletedTask;
+        };
+        var r = await store.SyncAsync(dev, new SyncOptions { FullCheck = true });
+        Assert.True(r.Ok && r.PendingUpdates is null);
+        Assert.Contains(store.LoadCaptures().Captures, c => c.Id == u.Id && c.Version == 2);
+        Assert.Empty(store.LoadUpdates().Pending);
+    }
+
+    [Fact]
+    public async Task EditingDuringASyncIsKept()
+    {
+        using var root = new TempRoot();
+        var (store, dev, _) = await WaitingUpdate(root);
+        dev.DuringDownload = _ =>
+        {
+            var p = store.LoadPickups().Pickups[0];
+            p.Notes = "edited during sync";
+            store.UpdatePickup(p);
+            return Task.CompletedTask;
+        };
+        await store.SyncAsync(dev, new SyncOptions { FullCheck = true });
+        Assert.Contains(store.LoadPickups().Pickups, p => p.Notes == "edited during sync");
+    }
+
+    /// The state the bug left behind: the waiting copy is gone, but the identical bytes are in raw/. Accepting uses those.
+    [Fact]
+    public async Task AcceptUsesTheRawCopyWhenTheWaitingOneIsMissing()
+    {
+        using var root = new TempRoot();
+        var (store, _, u) = await WaitingUpdate(root);
+        var raw = Path.Combine(root.Paths.Raw, "2020-01-01", $"PAF_BRIDGE__{u.Sha256[..8]}.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(raw)!);
+        File.Move(Path.Combine(root.Paths.Incoming, u.StagedFile), raw);
+
+        var r = store.AcceptUpdates([u.Id], new InGuitarRule());
+        Assert.Equal(new AcceptResult { Applied = 1, FetchAgain = r.FetchAgain }, r);
+        Assert.Empty(r.FetchAgain);
+        Assert.Equal($"raw/2020-01-01/PAF_BRIDGE__{u.Sha256[..8]}.txt", store.LoadCaptures().Captures.Single(c => c.Id == u.Id).RawPath);
+        Assert.Empty(store.LoadUpdates().Pending);
+    }
+
+    /// With no unchanged copy anywhere, the update is cleared rather than failing every time, nothing is added, no
+    /// backup is used up, and the next quick sync fetches it and offers it again.
+    [Fact]
+    public async Task AcceptWithNoCopyFetchesItAgain()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await WaitingUpdate(root);
         File.WriteAllText(Path.Combine(root.Paths.Incoming, u.StagedFile), "tampered");
-        var e = Assert.Throws<StoreException>(() => store.AcceptUpdates([u.Id], new InGuitarRule()));
-        Assert.Equal("The waiting copy of PAF_BRIDGE.txt has changed on disk since it was downloaded, so it wasn't applied.", e.Message);
-        Assert.Single(store.LoadCaptures().Captures);
+        var backups = store.ListBackups().Count;
+
+        var r = store.AcceptUpdates([u.Id], new InGuitarRule());
+        Assert.Equal(0, r.Applied);
+        Assert.Equal(["PAF_BRIDGE.txt"], r.FetchAgain);
+        Assert.Equal(2, store.LoadCaptures().Captures.Count);
+        Assert.Empty(store.LoadUpdates().Pending);
+        Assert.Equal(backups, store.ListBackups().Count);
+
+        dev.Downloads = [];
+        var again = await store.SyncAsync(dev);
+        Assert.Equal(["PAF_BRIDGE.txt"], dev.Downloads);
+        Assert.Equal(["PAF_BRIDGE.txt"], again.PendingUpdates!);
+        Assert.Equal(1, store.AcceptUpdates([store.LoadUpdates().Pending.Single().Id], new InGuitarRule()).Applied);
+    }
+
+    /// An update already in the library is cleared (by the next sync, or by accepting it), and doesn't stop another.
+    [Fact]
+    public async Task AcceptClearsOneAlreadyInTheLibrary()
+    {
+        using var root = new TempRoot();
+        var (store, dev, u) = await WaitingUpdate(root);
+        store.AcceptUpdates([u.Id], new InGuitarRule());
+        var stale = store.LoadUpdates();
+        stale.Pending.Add(u);
+        store.SaveUpdates(stale);
+        dev.Files["G_PAF.txt"] = [.. Shared.FixtureBytes("G_PAF.txt"), .. Bytes.Of("\n")];
+        await store.SyncAsync(dev);
+        var pending = store.LoadUpdates().Pending;
+        Assert.Equal(["G_PAF.txt"], pending.Select(p => p.FileName));
+
+        stale = store.LoadUpdates();
+        stale.Pending.Add(u);
+        store.SaveUpdates(stale);
+        var r = store.AcceptUpdates([u.Id, pending[0].Id], new InGuitarRule());
+        Assert.True(r.Applied == 1 && r.AlreadyInLibrary == 1 && r.FetchAgain.Count == 0);
+        Assert.Empty(store.LoadUpdates().Pending);
     }
 
     [Fact]

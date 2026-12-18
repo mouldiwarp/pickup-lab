@@ -141,15 +141,34 @@ public sealed partial class AppViewModel
         {
             var store = Service.Store;
             var rule = Config.InGuitar;
-            var n = await Task.Run(() => store.AcceptUpdates(ids, rule));
+            var r = await Task.Run(() => store.AcceptUpdates(ids, rule));
             Reload();
-            ShowToast($"Applied {n} update{(n == 1 ? "" : "s")} as new capture versions");
+            ShowToast(AcceptMessage(r));
+            // A copy that went missing is fetched from the device again and offered again.
+            if (r.FetchAgain.Count > 0 && !Syncing) _ = RunSync(background: true);
         }
         catch (Exception e)
         {
             ShowToast("Couldn't apply the update: " + e.Message);
             Reload();
         }
+    }
+
+    /// Port of AppModel.acceptMessage.
+    public static string AcceptMessage(AcceptResult r)
+    {
+        var parts = new List<string>();
+        if (r.Applied > 0 || (r.AlreadyInLibrary == 0 && r.FetchAgain.Count == 0))
+            parts.Add($"Applied {r.Applied} update{(r.Applied == 1 ? "" : "s")} as new capture versions");
+        if (r.AlreadyInLibrary > 0)
+            parts.Add($"{r.AlreadyInLibrary} {(r.AlreadyInLibrary == 1 ? "was" : "were")} already in the library");
+        if (r.FetchAgain.Count > 0)
+        {
+            var names = r.FetchAgain.Select(n => n.Replace(".txt", "")).ToList();
+            var list = names.Count <= 2 ? string.Join(" and ", names) : $"{names.Count} files";
+            parts.Add($"The downloaded copy of {list} was missing, so it will be fetched from the device again");
+        }
+        return string.Join(". ", parts);
     }
 
     public async Task DismissUpdates(IReadOnlyCollection<string> ids)

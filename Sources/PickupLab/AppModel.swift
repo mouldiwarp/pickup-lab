@@ -353,13 +353,31 @@ final class AppModel {
     func acceptUpdates(_ ids: [String]) async {
         guard !ids.isEmpty else { return }
         do {
-            let n = try await store.acceptUpdates(ids, rule: config.inGuitar)
+            let r = try await store.acceptUpdates(ids, rule: config.inGuitar)
             await reload()
-            toast = "Applied \(n) update\(n == 1 ? "" : "s") as new capture versions"
+            toast = Self.acceptMessage(r)
+            // A copy that went missing is fetched from the device again and offered again.
+            if !r.fetchAgain.isEmpty, !syncing { Task { await sync(background: true) } }
         } catch {
             toast = "Couldn't apply the update: \(error.localizedDescription)"
             await reload()
         }
+    }
+
+    static func acceptMessage(_ r: AcceptResult) -> String {
+        var parts: [String] = []
+        if r.applied > 0 || (r.alreadyInLibrary == 0 && r.fetchAgain.isEmpty) {
+            parts.append("Applied \(r.applied) update\(r.applied == 1 ? "" : "s") as new capture versions")
+        }
+        if r.alreadyInLibrary > 0 {
+            parts.append("\(r.alreadyInLibrary) \(r.alreadyInLibrary == 1 ? "was" : "were") already in the library")
+        }
+        if !r.fetchAgain.isEmpty {
+            let names = r.fetchAgain.map { $0.replacingOccurrences(of: ".txt", with: "") }
+            let list = names.count <= 2 ? names.joined(separator: " and ") : "\(names.count) files"
+            parts.append("The downloaded copy of \(list) was missing, so it will be fetched from the device again")
+        }
+        return parts.joined(separator: ". ")
     }
 
     func dismissUpdates(_ ids: [String]) async {
