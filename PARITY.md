@@ -27,6 +27,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Similarity, pairing, load model, treble bleed | ✅ | ✅ | analysis.json |
 | Library views, search query, formatting | ✅ | ✅ | analysis.json, format.json |
 | Backup archive (zip export / open / restore) | ✅ | ✅ | cross-platform zip |
+| Raw file names (raw/<day measured>/NAME.txt, " (2)" on a clash; old NAME__<sha8>.txt still read) | ✅ | ✅ | RawFileNameTests, library-sample |
 | Built-in sample library (shared/sample-library, merged in memory, archive state in db/samples.json) | ✅ | ✅ | samples.json, BuiltInSampleTests |
 
 ## App
@@ -45,20 +46,24 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Pickup chart: 100 Hz – 20 kHz, dB range menu (−15 to +25 dB / Fit library), reports follow it | ✅ | ✅ built, to check on a PC |
 | Library: "Possibly the same pickup" merge, Import files button | ✅ | ✅ |
 | Bulk Edit (column chooser, saved layout) | ✅ | ✅ |
+| Bulk Edit: hide / archive / restore selected rows (Move… menu, right-click) | ✅ | ✅ build only, not yet checked on a PC |
 | Compare (↑ ↓ markers) | ✅ | ✅ |
 | Quality Control (reference vs pickup, the Tonefinder's nine parameters and tolerances, PASS / FAIL) | ✅ | ✅ built, to check on a PC |
 | Tone Map (Output default X axis) | ✅ | ✅ |
 | Find Similar (detail pane, highlighted ring) | ✅ | ✅ built, to check on a PC |
 | Sound Target (draggable radar, overlay, Reset) | ✅ | ✅ built, to check on a PC |
 | Load Simulator | ✅ | ✅ |
-| Neck / Bridge Pairing | ✅ | ✅ |
+| Pickup Pairing (neck / bridge) | ✅ | ✅ |
+| Pickup Pairing: three-pickup neck / middle / bridge sets (Two / Three pickups switch) | ✅ | ✅ checked in the Windows test VM |
 | Reports (PDF) | ✅ | ✅ |
-| Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ built, to check on a PC |
+| Reports: up to 10 pickups; Comparison page loaded / unloaded curves, key figures on a second page above 4 pickups in blocks of 5, no peak labels above 5, names wrap to two lines | ✅ | ✅ checked in the Windows test VM |
+| Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ checked in the Windows test VM |
 | Sync Log | ✅ | ✅ |
 | Hidden & Archived | ✅ | ✅ |
 | Device Files (delete with verified backup) | ✅ | ✅ |
 | Updates (pending changed captures) | ✅ | ✅ |
 | Sidebar device status, editable address | ✅ | ✅ |
+| Version next to the app name at the top of the sidebar; versioned download zips | ✅ | ✅ checked in the Windows test VM |
 | Settings (all of AppConfig) | ✅ | ✅ |
 | Settings → Dropdowns editor (values, aliases, archived values) | ✅ | ✅ |
 | Backups and housekeeping | ✅ | ✅ |

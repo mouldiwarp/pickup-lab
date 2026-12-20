@@ -2,9 +2,11 @@ name: Release (Windows)
 
 # Adds the Windows zips to the GitHub release made for a v* tag. The Mac release is still made by hand
 # (scripts/build-app.sh, then `gh release create`, see CLAUDE.md); this workflow waits for that release to exist
-# and uploads only PickupLab-Windows-x64.zip and PickupLab-Windows-arm64.zip. It never touches PickupLab.zip.
-# Preview tags (v0.3.2-preview.1, made by scripts/preview.sh) go the same way: their Windows zips are added to the
-# pre-release that the script creates, and the version shown in the app keeps the preview label.
+# and uploads the Windows zips: PickupLab-Windows-x64-<version>.zip and PickupLab-Windows-arm64-<version>.zip, plus,
+# for a full release, copies named PickupLab-Windows-x64.zip and PickupLab-Windows-arm64.zip that the website's
+# releases/latest/download links use. It never touches the Mac zips.
+# Preview tags (v0.3.2-preview.1, made by scripts/preview.sh) go the same way, versioned zips only: they are added
+# to the pre-release that the script creates, and the version shown in the app keeps the preview label.
 
 on:
   push:
@@ -33,7 +35,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          $files = @('windows/publish/PickupLab-Windows-x64.zip', 'windows/publish/PickupLab-Windows-arm64.zip')
+          $v = $env:TAG.TrimStart('v')
+          $files = @("windows/publish/PickupLab-Windows-x64-$v.zip", "windows/publish/PickupLab-Windows-arm64-$v.zip")
+          if ($v -notmatch '-') {
+            $files += @('windows/publish/PickupLab-Windows-x64.zip', 'windows/publish/PickupLab-Windows-arm64.zip')
+          }
           # The release is created by hand after the tag is pushed, so wait for it: up to an hour.
           for ($i = 1; $i -le 60; $i++) {
             gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null

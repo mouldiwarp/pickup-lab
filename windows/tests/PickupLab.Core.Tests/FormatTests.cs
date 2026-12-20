@@ -85,3 +85,73 @@ public class FormatTests
         Assert.Equal(Path.Combine(paths.Raw, "2026-12-01", "GIBSON_BURST2_#1__a2f869ca.txt"), f);
     }
 }
+
+/// Raw copies keep the Tonefinder's file name, in a folder for the day they were measured (UAT feedback: no hash suffix).
+public class RawFileNameTests
+{
+    [Fact]
+    public void RawCopiesKeepTheDeviceName()
+    {
+        using var root = new TempRoot();
+        var paths = root.Paths;
+        var caps = new CapturesDb();
+        var picks = new PickupsDb();
+        var a = Shared.FixtureBytes("G_PAF.txt");
+        var cap = Sync.ImportBytes(a, "G_PAF.txt", 1, caps, picks, paths, new InGuitarRule());
+        Assert.NotNull(cap);
+        var day = cap!.RawPath.Split('/')[1];
+        Assert.Equal($"raw/{day}/G_PAF.txt", cap.RawPath);
+
+        // A changed file with the same name, measured the same day, sits beside it as " (2)"; the first is untouched.
+        var b = Shared.FixtureBytes("PAF_BRIDGE.txt");
+        var path2 = Sync.SaveRaw(b, Sync.Sha256(b), "G_PAF", day, paths);
+        Assert.Equal($"raw/{day}/G_PAF (2).txt", path2);
+        Assert.Equal(a, File.ReadAllBytes(paths.RawFile(cap.RawPath)));
+        // The same bytes again reuse their copy.
+        Assert.Equal(path2, Sync.SaveRaw(b, Sync.Sha256(b), "G_PAF", day, paths));
+    }
+
+    /// A library from before 0.4.0: its raw files are renamed, the library follows, and it still reads.
+    [Fact]
+    public void OlderRawNamesAreTidied()
+    {
+        using var root = new TempRoot();
+        var paths = root.Paths;
+        var caps = new CapturesDb();
+        var picks = new PickupsDb();
+        // Two versions of G_PAF measured the same day and an unreferenced old copy, all under the old names.
+        var a = Shared.FixtureBytes("G_PAF.txt");
+        var b = Shared.FixtureBytes("PAF_BRIDGE.txt");
+        var dir = Path.Combine(paths.Raw, "2026-12-01");
+        Directory.CreateDirectory(dir);
+        var i = 0;
+        foreach (var bytes in new[] { a, b })
+        {
+            var name = $"G_PAF__{Sync.Sha256(bytes)[..8]}.txt";
+            File.WriteAllBytes(Path.Combine(dir, name), bytes);
+            File.SetLastWriteTimeUtc(Path.Combine(dir, name), new DateTime(2026, 1, 1, 0, 0, i++, DateTimeKind.Utc));
+            Sync.ImportBytes(bytes, "G_PAF.txt", 1, caps, picks, paths, new InGuitarRule(), existingRawPath: $"raw/2026-12-01/{name}");
+        }
+        File.WriteAllText(Path.Combine(dir, "OLD__0123abcd.txt"), "orphan");
+        var store = new Store(paths);
+        store.SaveCaptures(caps);
+        store.SavePickups(picks);
+
+        Assert.Equal(3, store.TidyRawNames());
+        var after = store.LoadCaptures().Captures.OrderBy(c => c.Version).ToList();
+        Assert.Equal(["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/G_PAF (2).txt"], after.Select(c => c.RawPath));
+        Assert.Equal(a, File.ReadAllBytes(paths.RawFile(after[0].RawPath)));
+        Assert.Equal(b, File.ReadAllBytes(paths.RawFile(after[1].RawPath)));
+        Assert.Equal(["G_PAF (2).txt", "G_PAF.txt", "OLD.txt"], Directory.GetFiles(dir).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(0, store.TidyRawNames());
+        // Rebuilding from raw keeps the device file names.
+        store.ReimportFromRaw(new InGuitarRule());
+        Assert.All(store.LoadCaptures().Captures, c => Assert.Equal("G_PAF.txt", c.FileName));
+    }
+
+    [Theory]
+    [InlineData("G_PAF.txt", "G_PAF.txt")]
+    [InlineData("G_PAF (2).txt", "G_PAF.txt")]
+    [InlineData("GIBSON_BURST2_#1__a2f869ca.txt", "GIBSON_BURST2_#1.txt")]
+    public void DeviceNameFromRawName(string raw, string device) => Assert.Equal(device, Sync.DeviceFileName(raw));
+}

@@ -4,14 +4,21 @@
              xmlns:app="clr-namespace:PickupLab.App"
              xmlns:controls="clr-namespace:PickupLab.App.Controls">
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="Neck / Bridge Pairing" Style="{StaticResource PageTitle}" Margin="20,16,20,10" />
+        <DockPanel DockPanel.Dock="Top" Margin="20,16,20,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
+                        ToolTip="{x:Static app:Tips.PairingPickups}">
+                <RadioButton Content="Two pickups" GroupName="PairingPickups" IsChecked="{Binding Two}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                <RadioButton Content="Three pickups" GroupName="PairingPickups" IsChecked="{Binding Three}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+        </DockPanel>
         <Grid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock Text="&#xE71B;" Style="{StaticResource IconText}" FontSize="40" Foreground="{StaticResource SteelBrush}"
                            HorizontalAlignment="Center" Margin="0,0,0,10" />
-                <TextBlock Text="No neck/bridge pairs yet" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" />
-                <TextBlock Text="Pairing needs pickups with Position set to Neck and Bridge. Set it on the pickup page (it's inferred from names like _NECK / _BRIDGE)."
+                <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding EmptyMessage}"
                            Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
 
@@ -28,16 +35,24 @@
                                             ToolTip="{x:Static app:Tips.PairingCompare}" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Output}" FontFamily="{StaticResource MonoFont}" FontSize="11"
                                                Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="10,0,0,0"
-                                               ToolTip="{x:Static app:Tips.PairingOutputRatio}" />
+                                               ToolTip="{Binding OutputHelp}" />
                                     <controls:DnaRadar DockPanel.Dock="Right" Width="56" Height="56" ShowLabels="False" Entries="{Binding Radar}" />
                                     <StackPanel VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Neck}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
-                                            <TextBlock Text="neck" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,8,0" />
-                                            <TextBlock Text="+" Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                            <TextBlock Text="{Binding Bridge}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
-                                            <TextBlock Text="bridge" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
-                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Members}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="+" Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="8,0,8,0"
+                                                                   Visibility="{Binding First, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
+                                                        <TextBlock Text="{Binding Position}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                         <TextBlock Text="{Binding Notes}" Style="{StaticResource Caption}" Margin="0,3,0,0" />
                                     </StackPanel>
                                 </DockPanel>

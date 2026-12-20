@@ -19,7 +19,7 @@ enum Theme {
     /// Distinct series colours that read on the dark UI.
     static let series: [Color] = [0xC5A059, 0x4FB3BF, 0xE0736A, 0x9D8CF0, 0x7FBF5F, 0xE38FC4].map { Color(hex: $0) }
     /// Darker variants for the white printed report.
-    static let print: [Color] = [0xA8823A, 0x2F8A96, 0xC0574E, 0x7462C8, 0x5A9A3C, 0xB8609A].map { Color(hex: $0) }
+    static let print: [Color] = [0xA8823A, 0x2F8A96, 0xC0574E, 0x7462C8, 0x5A9A3C, 0xB8609A, 0x3B6FB6, 0x8C5A2B, 0x3A3A3A, 0x9A9A2E].map { Color(hex: $0) }
 
     static func series(_ i: Int) -> Color { series[i % series.count] }
 }

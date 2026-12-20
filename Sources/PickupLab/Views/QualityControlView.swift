@@ -68,6 +68,7 @@ struct QualityControlView: View {
                           icon: Section.qualityControl.icon)
             }
         }
+        .navigationTitle("Quality Control")
     }
 
     // MARK: Verdict

@@ -1,5 +1,5 @@
 {
-  "toneMap.xAxis": "What to plot across. Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.",
+  "toneMap.xAxis": "What to plot across. Output is estimated from inductance (√L, as Pickup Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.",
   "toneMap.yAxis": "The measurement to plot up the chart. Resonant frequencies use a log scale.",
   "toneMap.colourBy": "Colour the points by this field. Pickups with it blank are grouped as Unknown.",
   "toneMap.points": "Each point is one pickup, plotted from its main capture. Pickups missing either value are left out."

@@ -42,7 +42,11 @@
                     <Image DockPanel.Dock="Left" Source="/Assets/Logo.png" Width="38" Height="38" Margin="0,0,10,0"
                            VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Pickup Lab logo" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                        <TextBlock>
+                            <Run Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                            <Run Text="{Binding AppVersion, Mode=OneWay}" FontSize="12" Foreground="{StaticResource SteelBrush}"
+                                 ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
+                        </TextBlock>
                         <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
                     </StackPanel>
                 </DockPanel>
@@ -110,8 +114,6 @@
                             </Button>
                             <TextBlock Text="{Binding CaptureCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" FontSize="10" Margin="0,2,0,0"
-                                   ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
                     </StackPanel>
                 </Border>
 

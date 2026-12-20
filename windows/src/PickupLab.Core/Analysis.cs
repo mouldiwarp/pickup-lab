@@ -129,7 +129,9 @@ public sealed class DnaModel
     {
         var refs = captures.Where(IsReference).ToList();
         var rows = refs.Select(Features).ToList();
-        if (refs.Count < 4) return Heuristic(captures.Select(Features).ToList());
+        // The fixed formula scales each feature against the built-in samples, a set that never changes, so its
+        // estimates don't move when pickups (or the samples themselves) are hidden, archived or added.
+        if (refs.Count < 4) return Heuristic(SampleFeatures.Value);
         var (mean, std) = Standardise(rows);
         var x = rows.Select(r => Z(r, mean, std)).ToList();
         var weights = new Dictionary<DnaAxis, double[]>();
@@ -150,6 +152,8 @@ public sealed class DnaModel
         }
         return new DnaModel { Kind = ModelKind.Fitted, Samples = refs.Count, Mean = mean, Std = std, Weights = weights, LooMae = mae };
     }
+
+    static readonly Lazy<List<double?[]>> SampleFeatures = new(() => SampleLibrary.Items.Select(i => Features(i.Capture)).ToList());
 
     internal static DnaModel Heuristic(IReadOnlyList<double?[]> rows)
     {

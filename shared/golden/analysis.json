@@ -372,21 +372,21 @@
       "6e35e8882e734bdf" : {
         "dna" : {
           "attack" : 43,
-          "body" : 56,
-          "brightness" : 44,
-          "clarity" : 45,
-          "compression" : 49
+          "body" : 88,
+          "brightness" : 5,
+          "clarity" : 25,
+          "compression" : 82
         },
         "saturated" : false,
         "source" : "estimated"
       },
       "6837916ddc708675" : {
         "dna" : {
-          "attack" : 75,
-          "body" : 17,
-          "brightness" : 79,
-          "clarity" : 82,
-          "compression" : 27
+          "attack" : 68,
+          "body" : 34,
+          "brightness" : 53,
+          "clarity" : 57,
+          "compression" : 59
         },
         "saturated" : false,
         "source" : "estimated"
@@ -394,10 +394,10 @@
       "a2f869caea7e78d1" : {
         "dna" : {
           "attack" : 46,
-          "body" : 34,
-          "brightness" : 70,
-          "clarity" : 57,
-          "compression" : 32
+          "body" : 63,
+          "brightness" : 29,
+          "clarity" : 36,
+          "compression" : 66
         },
         "saturated" : false,
         "source" : "estimated"
@@ -455,23 +455,23 @@
     "kind" : "heuristic",
     "looMae" : null,
     "mean" : [
-      7.8149247830857504,
-      5.0556932699999999,
-      1.8118232077310479,
-      9.1872719284884017,
-      2.9411671631364955,
-      1.0514670124999999,
-      -2.9120225511144633
+      8.1399622189872982,
+      3.8220370370370356,
+      1.1762464856985531,
+      8.8519599623364549,
+      3.117456217338376,
+      1.543518518518519,
+      -2.0494254477277987
     ],
     "samples" : 0,
     "std" : [
-      0.34239662339317445,
-      2.1311369084297533,
-      0.26177975763173583,
-      0.35619137901343856,
-      0.13342157552738321,
-      0.28249169858044293,
-      2.2568748916622816
+      0.22353761521796922,
+      2.4879667986239693,
+      0.38067572084662837,
+      0.21779157188558776,
+      0.29077751325174545,
+      0.74475817882962037,
+      1.5760073220040756
     ],
     "weights" : {
       "attack" : [
@@ -560,7 +560,17 @@
         "Balanced output"
       ],
       "outputRatio" : 0.84976194624990575,
-      "score" : 80
+      "score" : 89
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "neck" : "6837916ddc708675-Neck",
+      "notes" : [
+        "Balanced output",
+        "Bridge darker than neck"
+      ],
+      "outputRatio" : 0.86254725043028357,
+      "score" : 76
     },
     {
       "bridge" : "6837916ddc708675-Bridge",
@@ -571,17 +581,6 @@
       ],
       "outputRatio" : 0.93304543399953732,
       "score" : 75
-    },
-    {
-      "bridge" : "bfede4cddf474170-Bridge",
-      "neck" : "6837916ddc708675-Neck",
-      "notes" : [
-        "Balanced output",
-        "Bridge darker than neck",
-        "Different compression feel"
-      ],
-      "outputRatio" : 0.86254725043028357,
-      "score" : 70
     },
     {
       "bridge" : "6e35e8882e734bdf-Bridge",
@@ -598,30 +597,19 @@
       "neck" : "6e35e8882e734bdf-Neck",
       "notes" : [
         "Balanced output",
-        "Bridge darker than neck"
-      ],
-      "outputRatio" : 0.8047957736228315,
-      "score" : 46
-    },
-    {
-      "bridge" : "a2f869caea7e78d1-Bridge",
-      "neck" : "bfede4cddf474170-Neck",
-      "notes" : [
-        "Neck may sound louder than bridge",
         "Different compression feel"
       ],
-      "outputRatio" : 1.3643312480682712,
-      "score" : 39
+      "outputRatio" : 0.8047957736228315,
+      "score" : 53
     },
     {
       "bridge" : "6837916ddc708675-Bridge",
       "neck" : "bfede4cddf474170-Neck",
       "notes" : [
-        "Neck may sound louder than bridge",
-        "Different compression feel"
+        "Neck may sound louder than bridge"
       ],
       "outputRatio" : 1.159356776688057,
-      "score" : 38
+      "score" : 44
     },
     {
       "bridge" : "a2f869caea7e78d1-Bridge",
@@ -633,15 +621,6 @@
       "score" : 37
     },
     {
-      "bridge" : "6e35e8882e734bdf-Bridge",
-      "neck" : "bfede4cddf474170-Neck",
-      "notes" : [
-        "Neck may sound louder than bridge"
-      ],
-      "outputRatio" : 1.2425512568218968,
-      "score" : 35
-    },
-    {
       "bridge" : "6837916ddc708675-Bridge",
       "neck" : "6837916ddc708675-Neck",
       "notes" : [
@@ -679,24 +658,32 @@
     },
     {
       "bridge" : "a2f869caea7e78d1-Bridge",
+      "neck" : "bfede4cddf474170-Neck",
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Bridge darker than neck"
+      ],
+      "outputRatio" : 1.3643312480682712,
+      "score" : 27
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "neck" : "a2f869caea7e78d1-Neck",
+      "notes" : [
+        "Neck noticeably weaker than bridge"
+      ],
+      "outputRatio" : 0.7329598302581426,
+      "score" : 25
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
       "neck" : "6837916ddc708675-Neck",
       "notes" : [
         "Neck may sound louder than bridge",
         "Bridge darker than neck"
       ],
       "outputRatio" : 1.1768001666974046,
-      "score" : 24
-    },
-    {
-      "bridge" : "bfede4cddf474170-Bridge",
-      "neck" : "a2f869caea7e78d1-Neck",
-      "notes" : [
-        "Neck noticeably weaker than bridge",
-        "Bridge darker than neck",
-        "Different compression feel"
-      ],
-      "outputRatio" : 0.7329598302581426,
-      "score" : 21
+      "score" : 23
     },
     {
       "bridge" : "6e35e8882e734bdf-Bridge",
@@ -707,7 +694,649 @@
         "Different compression feel"
       ],
       "outputRatio" : 1.0717591700904201,
-      "score" : 20
+      "score" : 19
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "neck" : "bfede4cddf474170-Neck",
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "outputRatio" : 1.2425512568218968,
+      "score" : 18
+    }
+  ],
+  "pairingSets" : [
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.93304543399953732,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.84976194624990575,
+      "notes" : [
+        "Balanced output",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 88
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.93304543399953732,
+      "notes" : [
+        "Balanced output",
+        "Different compression feel"
+      ],
+      "score" : 76
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.93304543399953732,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.93304543399953732,
+      "notes" : [
+        "Balanced output",
+        "Different compression feel"
+      ],
+      "score" : 76
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 0.86254725043028357,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.8047957736228315,
+      "notes" : [
+        "Balanced output",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 67
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.84976194624990575,
+      "notes" : [
+        "Balanced output"
+      ],
+      "score" : 65
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.84976194624990575,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.84976194624990575,
+      "notes" : [
+        "Balanced output"
+      ],
+      "score" : 65
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.93304543399953732,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 59
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.0717591700904201,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 59
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.91074015828721921,
+      "notes" : [
+        "Balanced output",
+        "Bridge darker than neck"
+      ],
+      "score" : 58
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.91074015828721921,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.91074015828721921,
+      "notes" : [
+        "Balanced output",
+        "Bridge darker than neck"
+      ],
+      "score" : 58
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.159356776688057,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.84976194624990575,
+      "notes" : [
+        "Middle louder than bridge"
+      ],
+      "score" : 58
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.1768001666974046,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1.0980080222669077,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 57
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.93304543399953732,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.159356776688057,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 56
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.0717591700904201,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.91074015828721921,
+      "notes" : [
+        "Middle louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 55
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.91074015828721921,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 54
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1.0980080222669077,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 54
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.84976194624990575,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.93304543399953732,
+      "notes" : [
+        "Middle weaker than neck",
+        "Different compression feel"
+      ],
+      "score" : 53
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 0.86254725043028357,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 0.86254725043028357,
+      "notes" : [
+        "Balanced output",
+        "Bridge darker than neck"
+      ],
+      "score" : 52
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 0.86254725043028357,
+      "notes" : [
+        "Balanced output",
+        "Bridge darker than neck"
+      ],
+      "score" : 52
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.159356776688057,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck"
+      ],
+      "score" : 51
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.159356776688057,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.159356776688057,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge"
+      ],
+      "score" : 51
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.159356776688057,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.93304543399953732,
+      "notes" : [
+        "Middle louder than bridge",
+        "Different compression feel"
+      ],
+      "score" : 50
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.159356776688057,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 49
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 0.86254725043028357,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 49
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.8047957736228315,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 0.86254725043028357,
+      "notes" : [
+        "Middle weaker than neck",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 48
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 0.86254725043028357,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.7329598302581426,
+      "notes" : [
+        "Neck noticeably weaker than bridge",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 46
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.84976194624990575,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 45
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.8047957736228315,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.8047957736228315,
+      "notes" : [
+        "Balanced output",
+        "Different compression feel"
+      ],
+      "score" : 45
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.8047957736228315,
+      "notes" : [
+        "Balanced output",
+        "Different compression feel"
+      ],
+      "score" : 45
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.1768001666974046,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 45
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 0.8047957736228315,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.7329598302581426,
+      "notes" : [
+        "Neck noticeably weaker than bridge",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 45
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1.0980080222669077,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1.0980080222669077,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge"
+      ],
+      "score" : 44
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 1,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1.0980080222669077,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck"
+      ],
+      "score" : 44
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.84976194624990575,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.159356776688057,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Middle not between neck and bridge in brightness"
+      ],
+      "score" : 44
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.7329598302581426,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 0.8047957736228315,
+      "notes" : [
+        "Middle weaker than neck",
+        "Different compression feel"
+      ],
+      "score" : 43
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.1768001666974046,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.3643312480682712,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Bridge darker than neck"
+      ],
+      "score" : 42
+    },
+    {
+      "bridge" : "6837916ddc708675-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge"
+      ],
+      "score" : 40
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.7329598302581426,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 0.86254725043028357,
+      "notes" : [
+        "Middle weaker than neck",
+        "Bridge darker than neck"
+      ],
+      "score" : 40
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge"
+      ],
+      "score" : 40
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 1,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge"
+      ],
+      "score" : 40
+    },
+    {
+      "bridge" : "bfede4cddf474170-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1,
+      "notes" : [
+        "Neck may sound louder than bridge"
+      ],
+      "score" : 40
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "6837916ddc708675-Middle",
+      "middleRatio" : 1.0717591700904201,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.2425512568218968,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 38
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.91074015828721921,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.2425512568218968,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 38
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1.0980080222669077,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1.1768001666974046,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 36
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.3643312480682712,
+      "neck" : "6e35e8882e734bdf-Neck",
+      "neckRatio" : 1.0980080222669077,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Middle not between neck and bridge in brightness",
+        "Different compression feel"
+      ],
+      "score" : 35
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.2425512568218968,
+      "neck" : "a2f869caea7e78d1-Neck",
+      "neckRatio" : 0.91074015828721921,
+      "notes" : [
+        "Middle louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 35
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "6e35e8882e734bdf-Middle",
+      "middleRatio" : 1.0980080222669077,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.3643312480682712,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 35
+    },
+    {
+      "bridge" : "6e35e8882e734bdf-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 0.91074015828721921,
+      "neck" : "6837916ddc708675-Neck",
+      "neckRatio" : 1.0717591700904201,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Bridge darker than neck",
+        "Different compression feel"
+      ],
+      "score" : 34
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "a2f869caea7e78d1-Middle",
+      "middleRatio" : 1,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.3643312480682712,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle weaker than neck",
+        "Bridge darker than neck"
+      ],
+      "score" : 34
+    },
+    {
+      "bridge" : "a2f869caea7e78d1-Bridge",
+      "middle" : "bfede4cddf474170-Middle",
+      "middleRatio" : 1.3643312480682712,
+      "neck" : "bfede4cddf474170-Neck",
+      "neckRatio" : 1.3643312480682712,
+      "notes" : [
+        "Neck may sound louder than bridge",
+        "Middle louder than bridge",
+        "Bridge darker than neck"
+      ],
+      "score" : 34
     }
   ],
   "points" : {
@@ -6148,7 +6777,6 @@
 
       ],
       "matches" : [
-        "gibson-burst2-1",
         "g-paf"
       ]
     },
@@ -6157,8 +6785,7 @@
 
       ],
       "matches" : [
-        "gibson-burst2-1",
-        "g-paf"
+
       ]
     },
     "fres:2k-3k" : {
@@ -10856,93 +11483,93 @@
     "6e35e8882e734bdf" : [
       {
         "curveRmsDb" : 1.6816707906309754,
-        "dnaDist" : 17.899720668211557,
+        "dnaDist" : 17.815723392554116,
         "id" : "a2f869caea7e78d1",
         "metricDist" : 0.15304925272576145,
         "score" : 45
       },
       {
         "curveRmsDb" : 1.4516467826003838,
-        "dnaDist" : 11.8490505948789,
+        "dnaDist" : 19.989997498749219,
         "id" : "bfede4cddf474170",
         "metricDist" : 0.3809589542946985,
-        "score" : 42
+        "score" : 36
       },
       {
         "curveRmsDb" : 6.5363238886969031,
-        "dnaDist" : 33.535056284431668,
+        "dnaDist" : 38.465569019579057,
         "id" : "6837916ddc708675",
         "metricDist" : 0.4142230678758636,
-        "score" : 11
+        "score" : 10
       }
     ],
     "6837916ddc708675" : [
       {
         "curveRmsDb" : 4.9177130433462324,
-        "dnaDist" : 19.292485583770691,
+        "dnaDist" : 21.867784524272228,
         "id" : "a2f869caea7e78d1",
         "metricDist" : 0.36935657906617536,
-        "score" : 21
+        "score" : 20
       },
       {
         "curveRmsDb" : 6.5363238886969031,
-        "dnaDist" : 33.535056284431668,
+        "dnaDist" : 38.465569019579057,
         "id" : "6e35e8882e734bdf",
         "metricDist" : 0.4142230678758636,
-        "score" : 11
+        "score" : 10
       },
       {
         "curveRmsDb" : 7.9124806161087395,
-        "dnaDist" : 42.130748865881792,
+        "dnaDist" : 24.576411454889016,
         "id" : "bfede4cddf474170",
         "metricDist" : 0.61015071029431522,
-        "score" : 6
+        "score" : 9
       }
     ],
     "a2f869caea7e78d1" : [
       {
         "curveRmsDb" : 1.6816707906309754,
-        "dnaDist" : 17.899720668211557,
+        "dnaDist" : 17.815723392554116,
         "id" : "6e35e8882e734bdf",
         "metricDist" : 0.15304925272576145,
         "score" : 45
       },
       {
-        "curveRmsDb" : 4.9177130433462324,
-        "dnaDist" : 19.292485583770691,
-        "id" : "6837916ddc708675",
-        "metricDist" : 0.36935657906617536,
-        "score" : 21
-      },
-      {
         "curveRmsDb" : 3.1075119271357532,
-        "dnaDist" : 28.586710198971829,
+        "dnaDist" : 9.7056684468407433,
         "id" : "bfede4cddf474170",
         "metricDist" : 0.49698162808546892,
+        "score" : 30
+      },
+      {
+        "curveRmsDb" : 4.9177130433462324,
+        "dnaDist" : 21.867784524272228,
+        "id" : "6837916ddc708675",
+        "metricDist" : 0.36935657906617536,
         "score" : 20
       }
     ],
     "bfede4cddf474170" : [
       {
         "curveRmsDb" : 1.4516467826003838,
-        "dnaDist" : 11.8490505948789,
+        "dnaDist" : 19.989997498749219,
         "id" : "6e35e8882e734bdf",
         "metricDist" : 0.3809589542946985,
-        "score" : 42
+        "score" : 36
       },
       {
         "curveRmsDb" : 3.1075119271357532,
-        "dnaDist" : 28.586710198971829,
+        "dnaDist" : 9.7056684468407433,
         "id" : "a2f869caea7e78d1",
         "metricDist" : 0.49698162808546886,
-        "score" : 20
+        "score" : 30
       },
       {
         "curveRmsDb" : 7.9124806161087395,
-        "dnaDist" : 42.130748865881792,
+        "dnaDist" : 24.576411454889016,
         "id" : "6837916ddc708675",
         "metricDist" : 0.61015071029431533,
-        "score" : 6
+        "score" : 9
       }
     ]
   },
@@ -11119,10 +11746,10 @@
       ],
       "dna" : {
         "attack" : 46,
-        "body" : 34,
-        "brightness" : 70,
-        "clarity" : 57,
-        "compression" : 32
+        "body" : 63,
+        "brightness" : 29,
+        "clarity" : 36,
+        "compression" : 66
       },
       "dnaSource" : "estimated",
       "id" : "gibson-burst2-1",
@@ -11155,10 +11782,10 @@
       ],
       "dna" : {
         "attack" : 43,
-        "body" : 56,
-        "brightness" : 44,
-        "clarity" : 45,
-        "compression" : 49
+        "body" : 88,
+        "brightness" : 5,
+        "clarity" : 25,
+        "compression" : 82
       },
       "dnaSource" : "estimated",
       "id" : "paf-bridge",
@@ -11172,11 +11799,11 @@
         "6837916ddc708675"
       ],
       "dna" : {
-        "attack" : 75,
-        "body" : 17,
-        "brightness" : 79,
-        "clarity" : 82,
-        "compression" : 27
+        "attack" : 68,
+        "body" : 34,
+        "brightness" : 53,
+        "clarity" : 57,
+        "compression" : 59
       },
       "dnaSource" : "estimated",
       "id" : "g-paf",

@@ -24,7 +24,11 @@ struct ReportDocument {
         if spec.sections.perPickup {
             for (i, v) in views.enumerated() { bodies.append(AnyView(pickupPage(v, i))) }
         }
-        if spec.sections.comparison && views.count > 1 { bodies.append(AnyView(comparison)) }
+        if spec.sections.comparison && views.count > 1 {
+            bodies.append(AnyView(comparison))
+            // More pickups than fit beside the radar: the key figures get a page of their own.
+            if splitComparison { bodies.append(AnyView(comparisonFigures)) }
+        }
         if spec.sections.qualityControl {
             for (reference, unit, i) in qcPairs { bodies.append(AnyView(qcPage(reference: reference, unit: unit, i))) }
         }
@@ -288,19 +292,45 @@ struct ReportDocument {
 
     // MARK: comparison
 
+    /// Up to four pickups fit one comparison page; more (up to ten) split it over two.
+    var splitComparison: Bool { views.count > 4 }
+
+    /// The capture whose curve the comparison plots: the bench capture when it has that curve, else the primary.
+    /// Nil when the pickup has no such curve (an in-guitar capture has no unloaded response).
+    func comparisonCapture(_ v: PickupView, _ kind: CurveKind) -> Capture? {
+        let has: (Capture) -> Bool = { kind == .loaded ? $0.hasLoaded : $0.hasUnloaded }
+        if let b = v.bench, has(b) { return b }
+        if has(v.primary) { return v.primary }
+        return nil
+    }
+
+    /// Above this many curves the comparison chart's peak labels pile up unreadably, so it leaves them off.
+    static let maxComparisonPeakLabels = 5
+
     var comparison: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let kind: CurveKind = spec.sections.comparisonUnloaded ? .unloaded : .loaded
+        let missing = views.filter { comparisonCapture($0, kind) == nil }.map(\.name)
+        let labelPeaks = views.count - missing.count <= Self.maxComparisonPeakLabels
+        return VStack(alignment: .leading, spacing: 16) {
             PageTitle("Comparison")
             legend
             VStack(alignment: .leading, spacing: 6) {
-                SectionTitle("Loaded response, normalised at 1 kHz")
+                SectionTitle(kind == .unloaded ? "Unloaded response, normalised at 1 kHz" : "Loaded response, normalised at 1 kHz")
                 BodePlot(series: views.enumerated().compactMap { i, v in
-                    let c = v.bench?.hasLoaded == true ? v.bench! : v.primary
-                    let ref = Curves.sample(c.data.freq, c.data.loaded, at: 1000) ?? 0
+                    guard let c = comparisonCapture(v, kind) else { return nil }
+                    let ref = Curves.sample(c.data.freq, kind == .loaded ? c.data.loaded : c.data.unloaded, at: 1000) ?? 0
                     return BodeSeries(id: v.id, label: v.name, color: color(i), dashed: c.inGuitar,
-                                      points: Curves.points(c.data, .loaded).map { Curves.Point(f: $0.f, db: $0.db - ref) })
-                }, yLabel: "dB re 1 kHz", showLegend: false, zoomable: false)
+                                      points: Curves.points(c.data, kind).map { Curves.Point(f: $0.f, db: $0.db - ref) })
+                }, yLabel: "dB re 1 kHz", showLegend: false, curvePeaks: labelPeaks, zoomable: false)
                 .frame(height: 250)
+                if !missing.isEmpty {
+                    Text("Not shown: \(missing.joined(separator: ", ")), measured only in the guitar, so there is no unloaded curve.")
+                        .font(.system(size: 7.5)).foregroundStyle(Self.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                if !labelPeaks {
+                    Text("With more than \(Self.maxComparisonPeakLabels) pickups the peaks aren't labelled here: see the key figures.")
+                        .font(.system(size: 7.5)).foregroundStyle(Self.muted).fixedSize(horizontal: false, vertical: true)
+                }
             }
             HStack(alignment: .top, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -314,43 +344,71 @@ struct ReportDocument {
                             .frame(width: 210, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionTitle("Key figures")
-                    compareTable
+                if !splitComparison {
+                    VStack(alignment: .leading, spacing: 6) {
+                        SectionTitle("Key figures")
+                        compareTable
+                    }
                 }
             }
             Spacer(minLength: 0)
         }
     }
 
+    var comparisonFigures: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            PageTitle("Comparison: key figures")
+            compareTable
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Pickup names with their colours, five to a line.
     var legend: some View {
-        HStack(spacing: 16) {
-            ForEach(Array(views.enumerated()), id: \.offset) { i, v in
-                HStack(spacing: 5) { Circle().fill(color(i)).frame(width: 8); Text(v.name).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Self.ink) }
+        let all = Array(views.enumerated())
+        return VStack(alignment: .leading, spacing: 5) {
+            ForEach(Array(stride(from: 0, to: all.count, by: 5)), id: \.self) { start in
+                HStack(spacing: 16) {
+                    ForEach(all[start..<min(start + 5, all.count)], id: \.offset) { i, v in
+                        HStack(spacing: 5) { Circle().fill(color(i)).frame(width: 8); Text(v.name).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Self.ink).lineLimit(2) }
+                    }
+                }
             }
         }
     }
 
+    /// Pickups per key-figures table: more than this and the names and row labels no longer fit, so the table
+    /// carries on in another block underneath.
+    static let compareTableColumns = 5
+
     var compareTable: some View {
+        let all = Array(views.enumerated())
+        let chunks = stride(from: 0, to: all.count, by: Self.compareTableColumns).map { Array(all[$0..<min($0 + Self.compareTableColumns, all.count)]) }
+        return VStack(alignment: .leading, spacing: 18) {
+            ForEach(chunks.indices, id: \.self) { n in compareTable(chunks[n]) }
+        }
+    }
+
+    private func compareTable(_ chunk: [(offset: Int, element: PickupView)]) -> some View {
         let keys: [MetricKey] = [.resistance20C, .inductanceH, .capacitancePf, .selfResonantHz, .loadedResonantHz, .loadedResonantPeakDb, .qLoaded]
         return Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 5) {
             GridRow {
                 Text("")
-                ForEach(Array(views.enumerated()), id: \.offset) { i, v in
-                    Text(v.name).font(.system(size: 8.5, weight: .semibold)).foregroundStyle(color(i)).lineLimit(1)
+                ForEach(chunk, id: \.offset) { i, v in
+                    Text(v.name).font(.system(size: 8.5, weight: .semibold)).foregroundStyle(color(i)).lineLimit(2)
                 }
             }
             ForEach(keys, id: \.self) { k in
                 let d = Metric.def(k)
                 GridRow {
-                    Text(d.label).font(.system(size: 9)).foregroundStyle(Self.muted)
-                    ForEach(views, id: \.id) { v in Text(d.format(v.primary.metrics[k])).font(.system(size: 9.5).monospacedDigit()).foregroundStyle(Self.ink) }
+                    Text(d.label).font(.system(size: 9)).foregroundStyle(Self.muted).fixedSize()
+                    ForEach(chunk, id: \.offset) { _, v in Text(d.format(v.primary.metrics[k])).font(.system(size: 9.5).monospacedDigit()).foregroundStyle(Self.ink) }
                 }
             }
             ForEach(DnaAxis.allCases) { a in
                 GridRow {
-                    Text(a.label).font(.system(size: 9)).foregroundStyle(Self.muted)
-                    ForEach(views, id: \.id) { v in Text("\(Int(v.dna[a]))").font(.system(size: 9.5).monospacedDigit()).foregroundStyle(Self.ink) }
+                    Text(a.label).font(.system(size: 9)).foregroundStyle(Self.muted).fixedSize()
+                    ForEach(chunk, id: \.offset) { _, v in Text("\(Int(v.dna[a]))").font(.system(size: 9.5).monospacedDigit()).foregroundStyle(Self.ink) }
                 }
             }
         }

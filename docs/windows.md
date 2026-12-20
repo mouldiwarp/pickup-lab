@@ -10,8 +10,9 @@ Everything else in these docs applies to both apps. This page lists only where W
 
 ## Install
 
-1. Download `PickupLab-Windows-x64.zip` from the release page. On an Arm PC, such as a Surface Pro X or a Snapdragon
-   laptop, download `PickupLab-Windows-arm64.zip` instead.
+1. Download `PickupLab-Windows-x64-<version>.zip` from the release page (the same app is also there as
+   `PickupLab-Windows-x64.zip`). On an Arm PC, such as a Surface Pro X or a Snapdragon laptop, download
+   `PickupLab-Windows-arm64-<version>.zip` instead.
 2. Unzip it anywhere you like, for example `C:\Users\<you>\Apps\Pickup Lab`, and run `PickupLab.exe`. Nothing else needs
    installing, because .NET is included.
 3. The app isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Click **More info**, then

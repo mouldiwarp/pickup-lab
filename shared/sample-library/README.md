@@ -1,7 +1,7 @@
 # Sample library
 
-The built-in sample pickups: the Tonefinder reference library (rev 0), 59 capture files supplied by the
-Tonefinder's makers, kept in `files/` as supplied except for the corrections listed below (`.gitattributes` stops
+The built-in sample pickups: the Tonefinder reference library (rev 0), 54 of the 59 capture files supplied by the
+Tonefinder's makers, kept in `files/` as supplied except for the corrections and removals listed below (`.gitattributes` stops
 Git changing their line endings).
 
 `library.json` lists each file with its sample id (`sample:<slug>`), the pickup name shown and its group (also
@@ -22,8 +22,11 @@ Agreed with the owner, pending the next revision from the Tonefinder team:
   gives henries).
 - `59_P90_LINDYFRALIN_BRIDGE`: `LoadedResonantFreq` 2.15 changed to 2150 (kHz written in a Hz field; the file's
   own calculated value is 2253 Hz).
-- `49_CHARLIE_CRISTIAN_T_STYLE` and `50_CHARLIE_CRISTIAN_H_STYLE` renamed to `…_CHRISTIAN_…`, and their `fileName1`
-  to match.
+- Files 46–50 (Burns Trisonic neck, middle and bridge; Charlie Christian T-style and H-style) left out: they have
+  "Pending" and "n.a." in place of the measurements and all-zero curves, so they showed flat curves with no
+  resonance. Add them back from the Tonefinder team's next revision once it has real data. The sample ids they
+  had (`sample:burns-trisonic-*`, `sample:charlie-cristian-*`) may still be listed in a user's `db/samples.json`
+  as archived; the apps ignore ids with no sample.
 
 ## Known quirks in the source data (rev 0)
 
@@ -33,8 +36,6 @@ Raised with the Tonefinder team; kept as supplied until they reply.
   bridge are the same and the middle differs only in polarity.
 - Fill factor is a fraction in some files (0.6) and a percentage in others (45); turns are sometimes per coil
   ("5500 x 2 COILS"); spelling varies ("SINGLE", "Single", "single"), so the filters list each spelling.
-- Files 46–50 (Burns Trisonic, Charlie Christian) have "Pending" and "n.a." in place of most measurements and
-  all-zero curves, so they show flat curves, no resonance and no turns.
 
 Not a problem, handled by the apps:
 

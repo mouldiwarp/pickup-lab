@@ -102,6 +102,35 @@ public class ReportTests
     }
 
     [Fact]
+    public void ComparisonTakesTenPickupsAndEitherCurve()
+    {
+        using var root = new TempRoot();
+        var (store, own) = SampleLibrary(root);
+        // The test library has three pickups; the built-in samples make up the ten.
+        var (caps, picks) = PickupLab.Core.SampleLibrary.Merged(store.LoadCaptures().Captures, store.LoadPickups().Pickups, new SampleState());
+        var lib = new Library(caps, picks, Options.Defaults, store.LoadSyncLog());
+        var ids = lib.Views.Take(10).Select(v => v.Id).ToList();
+        Assert.Equal(10, ids.Count);
+        var config = new AppConfig();
+        var spec = ReportSpec.Create(ids);
+        spec.Sections = new ReportSections { Cover = false, PerPickup = false, Comparison = true, LoadModel = false, Glossary = false };
+        // More than four pickups: the key figures move to a second page.
+        Assert.Equal(2, ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36).Count);
+        spec.Sections.ComparisonUnloaded = true;
+        Assert.Equal(2, ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36).Count);
+        AssertPdf(ReportExporter.Export(store, spec, lib, config));
+        config.Paper = Paper.Letter;
+        Assert.Equal(2, ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36).Count);
+
+        spec = ReportSpec.Create(ids.Take(3).ToList());
+        spec.Sections = new ReportSections { Cover = false, PerPickup = false, Comparison = true, LoadModel = false, Glossary = false, ComparisonUnloaded = true };
+        Assert.Single(ReportExporter.Preview(ReportExporter.Build(spec, lib, config), dpi: 36));
+
+        // Saved specs from before the option plot loaded curves.
+        Assert.False(JsonFile.Deserialize<ReportSections>("""{"comparison":true}""")!.ComparisonUnloaded);
+    }
+
+    [Fact]
     public void LongNotesRunOnToAnotherPage()
     {
         using var root = new TempRoot();

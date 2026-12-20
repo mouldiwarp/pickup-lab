@@ -10,7 +10,7 @@ public sealed record AxisChoice(string Value, string Label, bool IsSeparator = f
 /// Tone Map: every pickup on a scatter chart of two measurements (ToneMapView in ExploreViews.swift).
 public sealed partial class ToneMapViewModel : PageViewModel
 {
-    public const string OutputHelp = "Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.";
+    public const string OutputHelp = "Output is estimated from inductance (√L, as Pickup Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.";
     public const string OutputLabel = "Output (% of library median, from inductance)";
     static readonly string[] ColourFields = ["pickupType", "position", "magnetType", "wireAWG", "magnetShape"];
     static readonly MetricKey[] LogKeys = [MetricKey.LoadedResonantHz, MetricKey.SelfResonantHz, MetricKey.InductanceResonanceHz];
@@ -83,7 +83,7 @@ public sealed partial class ToneMapViewModel : PageViewModel
     {
         var views = App.Library.Views;
         // Output: open-circuit voltage scales with turns and L ∝ turns², so √L tracks output
-        // (the same proxy Neck / Bridge Pairing uses). Shown as % of the library's median pickup.
+        // (the same proxy Pickup Pairing uses). Shown as % of the library's median pickup.
         var median = App.Library.OutputMedian;
         MetricKey? xKey = XAxis.StartsWith("metric:", StringComparison.Ordinal) ? MetricKeys.FromId(XAxis[7..]) : null;
         DnaAxis? dnaX = XAxis.StartsWith("dna:", StringComparison.Ordinal) ? DnaAxes.FromId(XAxis[4..]) : null;

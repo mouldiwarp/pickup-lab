@@ -48,8 +48,8 @@ Release (only when the user asks): changelog heading `## x.y.z` → `VERSION=x.y
 `cp dist/PickupLab-x.y.z.zip dist/PickupLab.zip` → `git tag vx.y.z && git push origin vx.y.z` →
 `gh release create vx.y.z dist/PickupLab-x.y.z.zip dist/PickupLab.zip --title "Pickup Lab x.y.z" --notes-file <notes>`.
 The `PickupLab.zip` copy keeps `releases/latest/download/PickupLab.zip` (the website's Download button) working.
-Pushing the tag also starts `.github/workflows/release.yml`, which adds `PickupLab-Windows-x64.zip` and
-`PickupLab-Windows-arm64.zip` to that release once it exists (it waits up to an hour). Keep `<Version>` in
+Pushing the tag also starts `.github/workflows/release.yml`, which adds `PickupLab-Windows-{x64,arm64}-x.y.z.zip`
+plus unversioned copies (the website's Windows links) to that release once it exists (it waits up to an hour). Keep `<Version>` in
 `windows/Directory.Build.props` in step with the release.
 Unreleased work goes under `## Unreleased` in CHANGELOG.md.
 Preview builds for partners (only when the user asks): `scripts/preview.sh x.y.z` publishes a GitHub pre-release

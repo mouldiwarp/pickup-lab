@@ -26,7 +26,7 @@ public static class AppSections
         AppSection.Similar => "Find Similar",
         AppSection.SoundTarget => "Sound Target",
         AppSection.LoadSim => "Load Simulator",
-        AppSection.Pairing => "Neck / Bridge Pairing",
+        AppSection.Pairing => "Pickup Pairing",
         AppSection.Reports => "Reports",
         AppSection.SyncLog => "Sync Log",
         AppSection.Hidden => "Hidden & Archived",

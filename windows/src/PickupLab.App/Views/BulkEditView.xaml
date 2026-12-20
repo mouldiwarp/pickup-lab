@@ -67,6 +67,8 @@
                         ToolTip="{x:Static app:Tips.BulkEditApply}" ToolTipService.ShowOnDisabled="True" />
                 <TextBlock Text="{Binding LastApply}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="NoWrap"
                            TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                <Button x:Name="MoveButton" Content="Move…" Click="OnMoveClick" Margin="10,0,0,0" IsEnabled="{Binding HasSelection}"
+                        ToolTip="{x:Static app:Tips.BulkEditMove}" ToolTipService.ShowOnDisabled="True" />
             </StackPanel>
         </DockPanel>
 

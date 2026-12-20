@@ -102,7 +102,9 @@ public struct DnaModel: Sendable {
     public static func fit(_ captures: [Capture]) -> DnaModel {
         let ref = captures.filter(isReference)
         let rows = ref.map(features)
-        if ref.count < 4 { return heuristic(captures.map(features)) }
+        // The fixed formula scales each feature against the built-in samples, a set that never changes, so its
+        // estimates don't move when pickups (or the samples themselves) are hidden, archived or added.
+        if ref.count < 4 { return heuristic(sampleFeatures) }
         let (mean, std) = standardise(rows)
         let X = rows.map { z($0, mean, std) }
         var weights: [DnaAxis: [Double]] = [:]
@@ -121,6 +123,8 @@ public struct DnaModel: Sendable {
         }
         return DnaModel(kind: .fitted, samples: ref.count, mean: mean, std: std, weights: weights, looMae: mae)
     }
+
+    static let sampleFeatures = SampleLibrary.items.map { features($0.capture) }
 
     static func heuristic(_ rows: [[Double?]]) -> DnaModel {
         let (mean, std) = standardise(rows.isEmpty ? [featureNames.map { _ in 0 }] : rows)

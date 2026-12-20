@@ -5,6 +5,7 @@
   "bulkEdit.applyField": "The field to set on every selected pickup.",
   "bulkEdit.applyValue": "The value to set. For construction fields, leave it empty to go back to the analyser's value.",
   "bulkEdit.apply": "Set this field on every selected row. Nothing is saved until you press Save changes.",
+  "bulkEdit.move": "Hide or archive the selected pickups now. They move to Hidden & Archived, where you can bring them back or delete them. You can also right-click the selection.",
   "bulkEdit.measuredLocked": "Measured values come from the analyser and can't be edited.",
   "bulkEdit.measuredCell": "Measured by the analyser (read-only).",
   "bulkEdit.unsaved": "Unsaved changes.",

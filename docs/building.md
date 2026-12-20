@@ -155,9 +155,10 @@ dotnet test windows/PickupLab.slnx                               # on macOS or W
 PICKUPLAB_WRITE_GOLDEN=1 swift test --filter GoldenTests         # after changing shared behaviour in Swift
 ```
 
-Releases: pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`. It builds `PickupLab-Windows-x64.zip` and
-`PickupLab-Windows-arm64.zip` with `windows/build/build-windows.ps1`, waits up to an hour for the release to be created
-(by hand, with the Mac zips), then uploads the two Windows zips to it. If the release is made later than that, re-run
+Releases: pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`. It builds `PickupLab-Windows-x64-X.Y.Z.zip` and
+`PickupLab-Windows-arm64-X.Y.Z.zip` with `windows/build/build-windows.ps1`, waits up to an hour for the release to be
+created (by hand, with the Mac zips), then uploads them to it, with copies named `PickupLab-Windows-x64.zip` and
+`PickupLab-Windows-arm64.zip` for the website's `releases/latest/download` links. Preview tags get the versioned zips only. If the release is made later than that, re-run
 the job. To build the zips on a PC: `./windows/build/build-windows.ps1 -Version x.y.z`.
 
 The WPF app builds on macOS, but it only runs on Windows. CI builds and tests it on a Windows runner. A change to

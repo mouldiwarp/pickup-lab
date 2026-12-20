@@ -395,6 +395,8 @@ public sealed class ReportSections
     [JsonPropertyName("toneDna")] public bool ToneDna { get; set; } = true;
     /// Quality Control page: each other pickup checked against ReportSpec.QcReferenceId.
     [JsonPropertyName("qualityControl")] public bool QualityControl { get; set; }
+    /// Comparison page: plot the unloaded (pickup on its own) responses instead of the loaded ones.
+    [JsonPropertyName("comparisonUnloaded")] public bool ComparisonUnloaded { get; set; }
 }
 
 public sealed class ReportSpec

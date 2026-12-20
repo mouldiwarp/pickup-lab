@@ -23,7 +23,7 @@ public static class ReportCharts
     /// BodePlot's yDomain); null scales to the data.
     public static byte[] Bode(IReadOnlyList<ReportSeries> series, float widthPt, float heightPt, string yLabel = "dB",
                               bool showLegend = true, (double Lower, double Upper)? yDomain = null,
-                              double fMin = 20, double fMax = Library.ChartMaxHz)
+                              double fMin = 20, double fMax = Library.ChartMaxHz, bool peakLabels = true)
     {
         var plot = new Plot();
         plot.FigureBackground.Color = Colors.White;
@@ -85,6 +85,7 @@ public static class ReportCharts
         // the Mac chart's annotation overflow. Dots go in before any label so no dot covers another curve's label.
         var peaks = series.Select(s => (s, p: ChartMath.Peak(s.Points.Select(q => (q.F, (double?)q.Db)), fMin, fMax)))
             .Where(t => t.p is not null).Select(t => (S: t.s, P: t.p!.Value)).OrderBy(t => t.P.F).ToList();
+        if (!peakLabels) peaks.Clear(); // too many curves to label readably (the caller says where the peaks are listed)
         var levels = PeakLabels.Levels(peaks.Select(t => t.P.F).ToList(), ChartMath.LabelSpan(widthPt, 75) * Math.Log10(fMax / fMin));
         var plotHeight = Math.Max(heightPt - 30, 20);
         static double Above(int level) => 4 + level * 14 + 13;

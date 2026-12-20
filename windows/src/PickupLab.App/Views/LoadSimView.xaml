@@ -150,29 +150,36 @@
                 <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
                     <Grid.Resources>
                         <Style x:Key="Head" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                            <Setter Property="Width" Value="150" />
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                         </Style>
                     </Grid.Resources>
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <TextBlock Text="Pickup" Style="{StaticResource Head}" Width="220" />
-                            <TextBlock Text="Modelled peak" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimModelledPeak}" />
-                            <TextBlock Text="Peak level" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimPeakLevel}" />
-                            <TextBlock Text="At 3 kHz vs no bleed" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimAt3k}"
+                        <!-- Proportional columns, so the table fits however narrow the window is. -->
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Pickup" Style="{StaticResource Head}" />
+                            <TextBlock Grid.Column="1" Text="Modelled peak" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimModelledPeak}" />
+                            <TextBlock Grid.Column="2" Text="Peak level" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimPeakLevel}" />
+                            <TextBlock Grid.Column="3" Text="At 3 kHz vs no bleed" Style="{StaticResource Head}" ToolTip="{x:Static app:Tips.LoadSimAt3k}"
                                        Visibility="{Binding BleedActive, Converter={StaticResource BoolToVisibility}}" />
-                        </StackPanel>
+                        </Grid>
                         <ItemsControl ItemsSource="{Binding Rows}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Margin="0,1">
-                                        <StackPanel Orientation="Horizontal" Width="220">
+                                    <Grid Margin="0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel Grid.Column="0" Margin="0,0,8,0">
                                             <Ellipse Width="8" Height="8" Fill="{Binding Color}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                             <TextBlock Text="{Binding Name}" Foreground="{StaticResource OffWhiteBrush}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding Peak}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
-                                        <TextBlock Text="{Binding Level}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
-                                        <TextBlock Text="{Binding At3k}" Width="150" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
-                                    </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Peak}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Level}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding At3k}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource OffWhiteBrush}" />
+                                    </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

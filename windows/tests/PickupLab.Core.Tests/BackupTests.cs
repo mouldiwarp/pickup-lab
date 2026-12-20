@@ -180,7 +180,7 @@ public class BackupTests
             Assert.All(names, n => Assert.StartsWith("PickupLab-Backup-2026-12-12_1200/", n));
             Assert.All(names, n => Assert.DoesNotContain('\\', n));
             foreach (var want in new[] { "manifest.json", "db/captures.json", "db/pickups.json", "config/options.json",
-                                         "raw/2026-12-02/GIBSON_BURST2_#1__a2f869ca.txt" })
+                                         "raw/2026-12-02/GIBSON_BURST2_#1.txt" })
                 Assert.Contains($"PickupLab-Backup-2026-12-12_1200/{want}", names);
         }
 
@@ -189,7 +189,7 @@ public class BackupTests
         {
             Assert.Equal("PickupLab-Backup-2026-12-12_1200", Path.GetFileName(backup.Folder));
             foreach (var rel in new[] { "db/captures.json", "db/pickups.json", "db/sync-log.json", "db/updates.json", "config/options.json",
-                                        "raw/2026-12-01/G_PAF__6837916d.txt", "raw/2026-12-02/SEYMOUR_-_JB__bfede4cd.txt" })
+                                        "raw/2026-12-01/G_PAF.txt", "raw/2026-12-02/SEYMOUR_-_JB.txt" })
                 Assert.Equal(File.ReadAllBytes(Path.Combine(Shared.LibrarySample, rel)), File.ReadAllBytes(Path.Combine(backup.Folder, rel)));
 
             using var empty = new TempRoot();

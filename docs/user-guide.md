@@ -30,7 +30,7 @@ Click a card to open the [pickup details](#pickup-details). Right-click a card t
 
 ### Sample pickups
 
-Pickup Lab comes with 59 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple **SAMPLE** badge on their card and pickup page, and tagged **Sample**.
+Pickup Lab comes with 54 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple **SAMPLE** badge on their card and pickup page, and tagged **Sample**.
 
 - **They're read-only.** Their name, construction, notes and tags can't be edited, and they're left out of Bulk Edit. They have no raw file, can't be split, merged or re-synced, and don't change your settings' dropdown lists.
 - **Use them like any other pickup:** in Compare, Find Similar, Sound Target, Pairing and reports. Their Tone DNA is Pickup Lab's estimate (dashed), and they don't change how Pickup Lab estimates your own pickups.
@@ -138,6 +138,7 @@ A table of every pickup's editable details, for tidying up many pickups at once.
 
 - **Edit in place:** click a cell to change it.
 - **Set on N selected:** select rows (⇧-click or ⌘-click; Shift-click or Ctrl-click on Windows), choose a field and a value, then press **Apply**. Choosing an empty value clears your override, so the analyser's value is used again.
+- **Hide or archive several pickups at once:** select them, then choose **Move…** › **Hide from Library** or **Archive** (or right-click the selection). This happens straight away, with no need to save. They move to the **Hidden & Archived** page, where you can bring them back or delete them for good. With **Include hidden & archived** on, **Back to Library** restores them.
 - **Unsaved rows** have a gold dot. Nothing is written until you press **Save changes** (⌘S, Ctrl+S on Windows). **Discard** throws away unsaved edits.
 - **Sort** by any column, as in a spreadsheet: click a column title to sort by it, and click it again to reverse. Numbers sort by value, text in natural order ("Coil 2" before "Coil 10"), and blank cells always go to the bottom. Rows re-sort when you save, not while you type.
 - **Filter** the table with the search box. The **Include hidden & archived** switch adds those pickups.
@@ -194,7 +195,7 @@ Quality Control page for each pickup in it.
 
 ![Reports](images/reports.png)
 
-Make a PDF for 1 to 3 pickups, for example to ship with a build.
+Make a PDF for 1 to 10 pickups, for example to ship with a build or to compare a batch.
 
 1. Add pickups with the **Report** button on library cards, or on the Reports page.
 2. Fill in the build details: customer or build name, guitar, serial, and a short voicing note.
@@ -204,7 +205,7 @@ The PDF contains:
 
 - **Cover:** your logo and company name (from Settings), the build details and date
 - **One page per pickup:** the frequency response across the full width of the page, then a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), the other measurements and the construction details. A small Tone DNA radar sits beside the construction details; untick **Tone DNA on pickup pages** for pages of measured data only.
-- **Comparison** (2–3 pickups): overlaid curves, radar and a measurement table
+- **Comparison** (2 to 10 pickups): overlaid curves, a Tone DNA radar and a measurement table. Under the option, choose **Loaded** or **Unloaded** curves. Loaded includes a cable and amp style load and is closest to what you hear; unloaded is the pickup on its own. A pickup measured only in the guitar has no unloaded curve, so it's left off that chart, with a note. With more than four pickups, the measurement table moves to a page of its own, five pickups to a block; with more than five, the chart leaves out its peak labels and the table gives those numbers.
 - **In a typical guitar:** the pickups modelled with the default guitar circuit from **Settings → Load model**
 - **Glossary** of the measurements, and your sign-off line
 - **Quality Control** (off unless you turn it on): one page for each pickup in the report, checked against the **Reference** you choose under the option (it starts as the reference on the [Quality Control](#quality-control) page and need not be in the report). Each page shows the quality global result (PASS, FAIL or INCOMPLETE), a table of reference and sample values with the tolerance, deviation and acceptance result for each parameter, and both responses overlaid. The tolerances are the ones set on the Quality Control page, and they are saved with the report.
@@ -217,7 +218,7 @@ Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in
 
 | Action | Where | Effect |
 | --- | --- | --- |
-| **Hide** | Right-click a library card, the pickup page menu, Bulk Edit, Device Files | Removed from the library, Compare, Explore tools and reports. Kept on disk. |
+| **Hide** | Right-click a library card, the pickup page menu, Bulk Edit (**Move…** or right-click, several at once), Device Files | Removed from the library, Compare, Explore tools and reports. Kept on disk. |
 | **Archive** | Same places | Same as hide, but listed separately, for pickups you've sold or retired |
 | **Back to library** (unhide / unarchive) | **Hidden & Archived** page, or the pickup page's status button | Brings the pickup back |
 | **Delete from library** | **Hidden & Archived** page only | Permanently removes the pickup and its captures from the library |
@@ -305,11 +306,15 @@ Click a result, or hover over it, to draw its Tone DNA (teal) over your target (
 
 Models each pickup in a guitar circuit using its measured R, L and C, so pickups captured under different loads can be compared fairly. Change the cable, pots, tone cap, amp input, knob positions and treble bleed. See [Load Simulator](load-simulator.md) for the full model.
 
-### Neck / Bridge Pairing
+### Pickup Pairing
 
-![Neck / Bridge Pairing](images/pairing.png)
+![Pickup Pairing](images/pairing.png)
 
-Suggests neck and bridge pairs with a score, the output ratio between them and notes on why they match (balanced output, complementary tone).
+Suggests sets of pickups that go well together, with a score, the output ratios and notes on why they match (balanced output, complementary tone). Choose **Two pickups** for neck / bridge pairs, or **Three pickups** for neck / middle / bridge sets, for guitars such as a Stratocaster. Pickups need their **Position** set (Neck, Middle or Bridge); it's inferred from names like _NECK, _MID and _BRIDGE.
+
+- **Two pickups:** a neck about 0.88 × the bridge's output (estimated from inductance) counts as balanced.
+- **Three pickups:** the output should step down evenly from bridge to neck: the middle about 0.94 × the bridge, the neck about 0.88 × the bridge. Brightness should rise, and body fall, from neck to middle to bridge, and all three should have similar compression. **Output N / M** shows the neck's and middle's output as a ratio of the bridge's.
+- **Compare** opens the pair or set on the Compare page.
 
 ## Device pages
 
@@ -340,7 +345,7 @@ One row per sync that found something (new files, changes, deletions or errors),
 Tone DNA is the analyser's 0–100 rating of **brightness, clarity, compression, attack and body**. The analyser sometimes leaves these blank. When it does, Pickup Lab estimates them from the measured response:
 
 - If enough captures in your library have analyser ratings, Pickup Lab fits a model to them and uses that (typically within ±5–9 points).
-- Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy.
+- Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy, each compared with the built-in sample pickups. The samples are the same for everyone, so these estimates don't change when you hide, archive or add pickups, or hide the samples.
 
 Tone DNA is the Tonefinder's own rating scale, so Pickup Lab is careful to show where every rating came from:
 

@@ -7,7 +7,7 @@
       "construction" : {
 
       },
-      "createdAt" : "2026-12-13T22:48:28.750Z",
+      "createdAt" : "2026-12-20T17:56:19.934Z",
       "guitar" : "",
       "id" : "g-paf",
       "maker" : "",
@@ -18,7 +18,7 @@
       "tags" : [
 
       ],
-      "updatedAt" : "2026-12-13T22:48:28.750Z"
+      "updatedAt" : "2026-12-20T17:56:19.933Z"
     },
     {
       "captureIds" : [
@@ -29,7 +29,7 @@
         "coreWidth" : "12.7",
         "magnetType" : "Alnico 2"
       },
-      "createdAt" : "2026-12-13T22:48:28.754Z",
+      "createdAt" : "2026-12-20T17:56:19.939Z",
       "guitar" : "",
       "id" : "paf-bridge",
       "maker" : "Example Pickups",
@@ -41,7 +41,7 @@
         "vintage",
         "bright"
       ],
-      "updatedAt" : "2026-12-13T22:48:28.754Z"
+      "updatedAt" : "2026-12-20T17:56:19.938Z"
     },
     {
       "captureIds" : [
@@ -50,7 +50,7 @@
       "construction" : {
 
       },
-      "createdAt" : "2026-12-13T22:48:28.758Z",
+      "createdAt" : "2026-12-20T17:56:19.943Z",
       "guitar" : "",
       "id" : "gibson-burst2-1",
       "maker" : "",
@@ -61,7 +61,7 @@
       "tags" : [
 
       ],
-      "updatedAt" : "2026-12-13T22:48:28.757Z"
+      "updatedAt" : "2026-12-20T17:56:19.943Z"
     },
     {
       "captureIds" : [
@@ -70,7 +70,7 @@
       "construction" : {
 
       },
-      "createdAt" : "2026-12-13T22:48:28.761Z",
+      "createdAt" : "2026-12-20T17:56:19.947Z",
       "guitar" : "",
       "id" : "seymour-jb",
       "maker" : "",
@@ -82,7 +82,7 @@
       "tags" : [
 
       ],
-      "updatedAt" : "2026-12-13T22:48:28.761Z"
+      "updatedAt" : "2026-12-20T17:56:19.946Z"
     }
   ]
 }

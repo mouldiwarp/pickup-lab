@@ -751,6 +751,9 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         let old = #"{"cover":true,"perPickup":false,"comparison":true,"loadModel":true,"glossary":false}"#
         let s = try JSONDecoder().decode(ReportSections.self, from: Data(old.utf8))
         #expect(s.toneDna && !s.qualityControl && !s.perPickup && !s.glossary)
+        #expect(!s.comparisonUnloaded)
+        var unloaded = ReportSections(); unloaded.comparisonUnloaded = true
+        #expect(try JSONDecoder().decode(ReportSections.self, from: JSONEncoder().encode(unloaded)).comparisonUnloaded)
         var spec = ReportSpec(pickupIds: ["a", "b"])
         spec.qcReferenceId = "a"
         spec.qcTolerances = [QcTolerance(metric: .inductanceH, kind: .percent, value: 5)]
@@ -988,7 +991,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
 @Suite struct SampleLibraryTests {
     /// Every bundled file parses and its bytes match the recorded checksum.
     @Test func allSamplesLoad() {
-        #expect(SampleLibrary.entries.count == 59)
+        #expect(SampleLibrary.entries.count == 54)
         #expect(SampleLibrary.items.count == SampleLibrary.entries.count)
         #expect(Set(SampleLibrary.ids).count == SampleLibrary.ids.count)
         for it in SampleLibrary.items {
@@ -999,6 +1002,18 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         }
     }
 
+    /// The reference files spell an unlisted type three ways ("single", "Single", "SINGLE"): the library shows one,
+    /// and keeps the analyser's own text as the device value.
+    @Test func unlistedValuesShareOneSpelling() {
+        let items = SampleLibrary.items
+        let lib = Library(captures: items.map(\.capture), pickups: items.map(\.pickup), options: Options.defaults, syncLog: [])
+        let types = lib.values(for: "pickupType")
+        #expect(types.contains("Single"))
+        #expect(!types.contains("single") && !types.contains("SINGLE"))
+        let raws = Set(lib.views.compactMap { v in v.fields.first { $0.id == "pickupType" && $0.value == "Single" }?.deviceRaw })
+        #expect(raws == ["single", "Single", "SINGLE"])
+    }
+
     /// A fresh data folder shows the samples, and nothing about them is written to it.
     @Test func mergedNotWritten() async throws {
         let root = tempRoot()
@@ -1006,7 +1021,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         let paths = DataPaths(root: root)
         let store = Store(paths: paths)
         let (caps, picks) = try await store.loadWithSamples()
-        #expect(picks.pickups.count == 59 && caps.captures.count == 59)
+        #expect(picks.pickups.count == 54 && caps.captures.count == 54)
         #expect(!FileManager.default.fileExists(atPath: paths.pickups.path))
         #expect(!FileManager.default.fileExists(atPath: paths.samples.path))
     }
@@ -1024,7 +1039,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         var (caps, picks) = try await store.loadWithSamples()
         #expect(picks.pickups.first { $0.id == id }?.effectiveStatus == .archived)
         let lib = Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: [])
-        #expect(lib.views.count == 58)
+        #expect(lib.views.count == 53)
         #expect(lib.hiddenOrArchivedCount == 0)
         #expect(!lib.hasOwnPickups)
         // Hiding a sample archives it; restoring clears the state.
@@ -1033,7 +1048,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         try await store.setStatus(.active, for: Array(SampleLibrary.ids.prefix(2)))
         #expect(try await store.loadSampleState().archived.isEmpty)
         (caps, picks) = try await store.loadWithSamples()
-        #expect(Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: []).views.count == 59)
+        #expect(Library(captures: caps.captures, pickups: picks.pickups, options: Options.defaults, syncLog: []).views.count == 54)
     }
 
     /// A user capture with the same file contents replaces the sample.
@@ -1042,7 +1057,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         var cap = s.capture
         cap.pickupId = "my-pickup"
         let m = SampleLibrary.merged(captures: [cap], pickups: [], state: SampleState())
-        #expect(m.pickups.count == 58)
+        #expect(m.pickups.count == 53)
         #expect(!m.pickups.contains { $0.id == s.pickup.id })
     }
 
@@ -1062,7 +1077,7 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         #expect(st.hidden && st.archived.count == 2)
         try await store.setSamplesHidden(false)
         let picks = try await store.loadWithSamples().pickups.pickups
-        #expect(picks.count == 59)
+        #expect(picks.count == 54)
         #expect(picks.filter { $0.effectiveStatus == .archived }.count == 2)
         // An older samples.json without "hidden" still reads.
         let old = try JSONDecoder().decode(SampleState.self, from: Data(#"{"archived":["x"]}"#.utf8))
@@ -1075,8 +1090,10 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         #expect(bb.capture.metrics.inductanceH == 5.097)
         let fr = try #require(SampleLibrary.items.first { $0.capture.fileName.hasPrefix("59_P90_LINDYFRALIN_BRIDGE") })
         #expect(fr.capture.metrics.loadedResonantHz == 2150)
-        #expect(SampleLibrary.items.contains { $0.capture.fileName.hasPrefix("49_CHARLIE_CHRISTIAN") })
-        #expect(!SampleLibrary.items.contains { $0.capture.fileName.contains("CRISTIAN") })
+        // Files with no measurements (Burns Trisonic, Charlie Christian) are left out: every sample has a curve and a peak.
+        #expect(SampleLibrary.items.allSatisfy { item in
+            item.capture.metrics.loadedResonantHz != nil && item.capture.data.loaded.contains { ($0 ?? 0) != 0 }
+        })
         // The source notes in the integrity column aren't analyser checks.
         #expect(SampleLibrary.items.allSatisfy { $0.capture.integrity.allSatisfy(TonefinderParser.isIntegrityFlag) })
     }
@@ -1087,6 +1104,101 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         defer { try? FileManager.default.removeItem(at: root) }
         let store = Store(paths: DataPaths(root: root))
         _ = try? await store.deleteFromLibrary(Array(SampleLibrary.ids.prefix(3)), trashRaw: false)
-        #expect(try await store.loadWithSamples().pickups.pickups.count == 59)
+        #expect(try await store.loadWithSamples().pickups.pickups.count == 54)
+    }
+}
+
+/// Raw copies keep the Tonefinder's file name, in a folder for the day they were measured (UAT feedback: no hash suffix).
+@Suite struct RawFileNameTests {
+    @Test func rawCopiesKeepTheDeviceName() throws {
+        var caps = CapturesDb(), picks = PickupsDb()
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let a = try fixture("G_PAF.txt")
+        let cap = try #require(try Sync.importBytes(a, fileName: "G_PAF.txt", deviceSize: 1, caps: &caps, picks: &picks,
+                                                    paths: paths, rule: InGuitarRule()))
+        let day = cap.rawPath.split(separator: "/")[1]
+        #expect(cap.rawPath == "raw/\(day)/G_PAF.txt")
+
+        // A changed file with the same name, measured the same day, sits beside it as " (2)"; the first is untouched.
+        let b = try fixture("PAF_BRIDGE.txt")
+        let path2 = try Sync.saveRaw(b, hash: Sync.sha256(b), stem: "G_PAF", day: String(day), paths: paths)
+        #expect(path2 == "raw/\(day)/G_PAF (2).txt")
+        #expect(try Data(contentsOf: paths.rawFile(cap.rawPath)) == a)
+        // The same bytes again reuse their copy.
+        #expect(try Sync.saveRaw(b, hash: Sync.sha256(b), stem: "G_PAF", day: String(day), paths: paths) == path2)
+    }
+
+    /// A library from before 0.4.0: its raw files are renamed, the library follows, and it still reads.
+    @Test func olderRawNamesAreTidied() async throws {
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        var caps = CapturesDb(), picks = PickupsDb()
+        let fm = FileManager.default
+        // Two versions of G_PAF measured the same day and an unreferenced old copy, all under the old names.
+        let a = try fixture("G_PAF.txt"), b = try fixture("PAF_BRIDGE.txt")
+        let dir = paths.raw.appending(path: "2026-12-01")
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        var rels: [String] = []
+        for (i, bytes) in [a, b].enumerated() {
+            let name = "G_PAF__\(Sync.sha256(bytes).prefix(8)).txt"
+            try bytes.write(to: dir.appending(path: name))
+            try fm.setAttributes([.modificationDate: Date(timeIntervalSince1970: Double(1000 + i))], ofItemAtPath: dir.appending(path: name).path)
+            rels.append("raw/2026-12-01/\(name)")
+            try Sync.importBytes(bytes, fileName: "G_PAF.txt", deviceSize: 1, caps: &caps, picks: &picks, paths: paths,
+                                 rule: InGuitarRule(), existingRawPath: rels[i])
+        }
+        try Data("orphan".utf8).write(to: dir.appending(path: "OLD__0123abcd.txt"))
+        let store = Store(paths: paths)
+        try await store.saveCaptures(caps)
+        try await store.savePickups(picks)
+
+        #expect(try await store.tidyRawNames() == 3)
+        let after = try await store.loadCaptures().captures.sorted { $0.version < $1.version }
+        #expect(after.map(\.rawPath) == ["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/G_PAF (2).txt"])
+        #expect(try Data(contentsOf: paths.rawFile(after[0].rawPath)) == a)
+        #expect(try Data(contentsOf: paths.rawFile(after[1].rawPath)) == b)
+        #expect(fm.fileExists(atPath: dir.appending(path: "OLD.txt").path))
+        #expect(try fm.contentsOfDirectory(atPath: dir.path).sorted() == ["G_PAF (2).txt", "G_PAF.txt", "OLD.txt"])
+        #expect(try await store.tidyRawNames() == 0)
+        // Rebuilding from raw keeps the device file names.
+        _ = try await store.reimportFromRaw(rule: InGuitarRule())
+        #expect(try await store.loadCaptures().captures.allSatisfy { $0.fileName == "G_PAF.txt" })
+    }
+
+    @Test func deviceNameFromRawName() {
+        #expect(Sync.deviceFileName(fromRaw: "G_PAF.txt") == "G_PAF.txt")
+        #expect(Sync.deviceFileName(fromRaw: "G_PAF (2).txt") == "G_PAF.txt")
+        #expect(Sync.deviceFileName(fromRaw: "GIBSON_BURST2_#1__a2f869ca.txt") == "GIBSON_BURST2_#1.txt")
+    }
+}
+
+/// UAT feedback: estimated Tone DNA changed when the samples were shown or hidden.
+@Suite struct EstimateStabilityTests {
+    func own() throws -> (captures: [Capture], pickups: [Pickup]) {
+        var caps = CapturesDb(), picks = PickupsDb()
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        for f in ["G_PAF.txt", "PAF_BRIDGE.txt", "GIBSON_BURST2_#1.txt", "SEYMOUR_-_JB.txt"] {
+            try Sync.importBytes(try fixture(f), fileName: f, deviceSize: 1, caps: &caps, picks: &picks, paths: paths, rule: InGuitarRule())
+        }
+        // No analyser ratings, so every pickup is estimated with the fixed formula.
+        return (caps.captures.map { var c = $0; c.deviceDna = nil; return c }, picks.pickups)
+    }
+
+    @Test func estimatesDontDependOnTheSamples() throws {
+        let (caps, picks) = try own()
+        let shown = SampleLibrary.merged(captures: caps, pickups: picks, state: SampleState())
+        let archived = SampleLibrary.merged(captures: caps, pickups: picks, state: SampleState(archived: SampleLibrary.ids))
+        let hidden = SampleLibrary.merged(captures: caps, pickups: picks, state: SampleState(hidden: true))
+        let libs = [shown, archived, hidden].map { Library(captures: $0.captures, pickups: $0.pickups, options: Options.defaults, syncLog: []) }
+        // ...nor on the rest of the library: one pickup alone gets the same estimate.
+        let alone = Library(captures: [caps[0]], pickups: picks, options: Options.defaults, syncLog: [])
+        for c in caps {
+            let want = libs[0].dna[c.id]?.dna
+            #expect(want != nil)
+            for l in libs.dropFirst() { #expect(l.dna[c.id]?.dna == want) }
+            if c.id == caps[0].id { #expect(alone.dna[c.id]?.dna == want) }
+        }
     }
 }

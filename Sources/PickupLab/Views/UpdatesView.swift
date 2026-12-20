@@ -48,6 +48,7 @@ struct UpdatesView: View {
                 }
             }
         }
+        .navigationTitle("Updates")
     }
 
     var checkSummary: String {

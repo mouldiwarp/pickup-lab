@@ -17,7 +17,7 @@ enum Section: String, CaseIterable, Identifiable, Hashable {
         case .similar: "Find Similar"
         case .soundTarget: "Sound Target"
         case .loadSim: "Load Simulator"
-        case .pairing: "Neck / Bridge Pairing"
+        case .pairing: "Pickup Pairing"
         case .reports: "Reports"
         case .syncLog: "Sync Log"
         case .hidden: "Hidden & Archived"
@@ -126,7 +126,7 @@ final class AppModel {
     private var fullCheckRetryAt: Date?
 
     static let maxCompare = 6
-    static let maxReport = 3
+    static let maxReport = 10
 
     init() {
         let cfg = AppConfigStore.load()
@@ -163,7 +163,7 @@ final class AppModel {
         }
         // For testing: PICKUPLAB_REPORT=<id>,<id> opens Reports with those pickups.
         if let ids = ProcessInfo.processInfo.environment["PICKUPLAB_REPORT"], !ids.isEmpty {
-            reportIds = Array(ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }.prefix(3))
+            reportIds = Array(ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }.prefix(Self.maxReport))
             section = .reports
         }
         // For documentation screenshots: PICKUPLAB_WINDOW_SIZE=1440x900 sizes the window on launch.
@@ -205,6 +205,8 @@ final class AppModel {
 
     func reload() async {
         do {
+            // Older libraries' raw file names are brought in line with new ones (once per launch, and after a restore).
+            do { try await store.tidyRawNames() } catch { toast = "Could not rename raw files: \(error.localizedDescription)" }
             let (caps, picks) = try await store.loadWithSamples()
             let opts = try await store.loadOptions()
             let log = (try? await store.loadSyncLog()) ?? []

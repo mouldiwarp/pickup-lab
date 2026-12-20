@@ -41,6 +41,8 @@ public static class Tips
     public const string BulkEditMeasuredCell = "Measured by the analyser (read-only).";
     /// <summary><c>bulkEdit.measuredLocked</c></summary>
     public const string BulkEditMeasuredLocked = "Measured values come from the analyser and can't be edited.";
+    /// <summary><c>bulkEdit.move</c></summary>
+    public const string BulkEditMove = "Hide or archive the selected pickups now. They move to Hidden & Archived, where you can bring them back or delete them. You can also right-click the selection.";
     /// <summary><c>bulkEdit.save</c></summary>
     public const string BulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them.";
     /// <summary><c>bulkEdit.unsaved</c></summary>
@@ -190,11 +192,15 @@ public static class Tips
     /// <summary><c>loadSim.yAxis</c></summary>
     public const string LoadSimYAxis = "Fixed level range for the chart, so you can see the effect of each change. Curves below the range run along the bottom.";
     /// <summary><c>pairing.compare</c></summary>
-    public const string PairingCompare = "Show both pickups on the Compare page, in place of what's there.";
+    public const string PairingCompare = "Show these pickups on the Compare page, in place of what's there.";
     /// <summary><c>pairing.outputRatio</c></summary>
     public const string PairingOutputRatio = "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength.";
+    /// <summary><c>pairing.pickups</c></summary>
+    public const string PairingPickups = "Suggest neck / bridge pairs, or neck / middle / bridge sets for three-pickup guitars such as a Stratocaster.";
     /// <summary><c>pairing.score</c></summary>
-    public const string PairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck.";
+    public const string PairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and tone that gets brighter, with less body, from neck to bridge.";
+    /// <summary><c>pairing.setOutputRatio</c></summary>
+    public const string PairingSetOutputRatio = "Neck (N) and middle (M) output divided by bridge output, estimated from inductance (√L). About 0.88 for the neck and 0.94 for the middle is an even step down from the bridge. It doesn't include magnet strength.";
     /// <summary><c>pickup.archiveMenu</c></summary>
     public const string PickupArchiveMenu = "Archive or hide this pickup.";
     /// <summary><c>pickup.back</c></summary>
@@ -250,11 +256,13 @@ public static class Tips
     /// <summary><c>qc.verdict</c></summary>
     public const string QcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures.";
     /// <summary><c>reports.add</c></summary>
-    public const string ReportsAdd = "Add a pickup to the report (up to 3).";
+    public const string ReportsAdd = "Add a pickup to the report (up to 10).";
     /// <summary><c>reports.build</c></summary>
     public const string ReportsBuild = "Shown on the cover.";
     /// <summary><c>reports.comparison</c></summary>
-    public const string ReportsComparison = "Overlaid curves, radar and a measurement table. Needs two or three pickups.";
+    public const string ReportsComparison = "Overlaid curves, radar and a measurement table. Needs at least two pickups. With more than four, the table goes on a second page.";
+    /// <summary><c>reports.comparisonCurves</c></summary>
+    public const string ReportsComparisonCurves = "Which response the Comparison page overlays: loaded (with a cable and amp style load, closest to what you hear) or unloaded (the pickup on its own). Pickups measured only in the guitar have no unloaded curve and are left off that chart.";
     /// <summary><c>reports.cover</c></summary>
     public const string ReportsCover = "Your logo and company name from Settings, the build details and the date.";
     /// <summary><c>reports.customer</c></summary>
@@ -366,7 +374,7 @@ public static class Tips
     /// <summary><c>settings.volumePot</c></summary>
     public const string SettingsVolumePot = "Value of the volume pot. 0 means none.";
     /// <summary><c>sidebar.appVersion</c></summary>
-    public const string SidebarAppVersion = "Pickup Lab version and build number.";
+    public const string SidebarAppVersion = "The version of Pickup Lab you are running. Please include it when you report a problem.";
     /// <summary><c>sidebar.cancelSync</c></summary>
     public const string SidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest.";
     /// <summary><c>sidebar.editAddress</c></summary>
@@ -434,7 +442,7 @@ public static class Tips
     /// <summary><c>toneMap.points</c></summary>
     public const string ToneMapPoints = "Each point is one pickup, plotted from its main capture. Pickups missing either value are left out.";
     /// <summary><c>toneMap.xAxis</c></summary>
-    public const string ToneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.";
+    public const string ToneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Pickup Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength.";
     /// <summary><c>toneMap.yAxis</c></summary>
     public const string ToneMapYAxis = "The measurement to plot up the chart. Resonant frequencies use a log scale.";
     /// <summary><c>updates.accept</c></summary>
@@ -461,7 +469,7 @@ public static class HelpTopics
     public const string Hidden = "user-guide.html#hide-archive-and-delete";
     public const string Library = "user-guide.html#library";
     public const string LoadSim = "load-simulator.html";
-    public const string Pairing = "user-guide.html#neck--bridge-pairing";
+    public const string Pairing = "user-guide.html#pickup-pairing";
     public const string Pickup = "user-guide.html#pickup-details";
     public const string ReleaseNotes = "changelog.html";
     public const string Reports = "user-guide.html#reports";
@@ -496,7 +504,7 @@ public static class HelpTopics
         ["hidden"] = "user-guide.html#hide-archive-and-delete",
         ["library"] = "user-guide.html#library",
         ["loadSim"] = "load-simulator.html",
-        ["pairing"] = "user-guide.html#neck--bridge-pairing",
+        ["pairing"] = "user-guide.html#pickup-pairing",
         ["pickup"] = "user-guide.html#pickup-details",
         ["releaseNotes"] = "changelog.html",
         ["reports"] = "user-guide.html#reports",

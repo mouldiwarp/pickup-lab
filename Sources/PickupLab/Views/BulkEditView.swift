@@ -156,6 +156,15 @@ struct BulkEditView: View {
                 Text(lastApply).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
+            HStack {
+                Menu {
+                    statusButtons(Array(selection))
+                } label: { Label("Move…", systemImage: "archivebox") }
+                .fixedSize()
+                .disabled(selection.isEmpty)
+            }
+            .contentShape(Rectangle())
+            .help(Tips.bulkEditMove)
             Label("Measured values are locked", systemImage: "lock.fill")
                 .font(.caption).foregroundStyle(.secondary)
                 .help(Tips.bulkEditMeasuredLocked)
@@ -200,6 +209,28 @@ struct BulkEditView: View {
         }
         let label = applyFields.first { $0.id == applyField }?.label ?? applyField
         lastApply = "\(label): changed \(set). Not saved yet."
+    }
+
+    // MARK: Hide / archive
+
+    /// Hide, archive or restore pickups straight away (not a draft: nothing to save).
+    @ViewBuilder func statusButtons(_ ids: [String]) -> some View {
+        let n = ids.count == 1 ? "" : " \(ids.count) Pickups"
+        Button("Hide\(n) from Library") { move(ids, to: .hidden) }
+        Button("Archive\(n)") { move(ids, to: .archived) }
+        if includeHidden {
+            Button("Back to Library") { move(ids, to: .active) }
+        }
+    }
+
+    func move(_ ids: [String], to status: PickupStatus) {
+        guard !ids.isEmpty else { return }
+        // A pending edit would otherwise put the old status back when it's saved.
+        for id in ids where model.bulkDrafts[id] != nil {
+            model.bulkDrafts[id]?.status = status == .active ? nil : status
+        }
+        if !includeHidden && status != .active { selection.subtract(ids) }
+        Task { await model.setStatus(status, ids) }
     }
 
     // MARK: Table
@@ -248,6 +279,9 @@ struct BulkEditView: View {
                 TableColumn(f.label, value: \Row[key: "f." + f.id]) { (r: Row) in constructionCell(r.view, f) }.width(min: 90, ideal: 120)
                     .customizationID("f." + f.id)
             }
+        }
+        .contextMenu(forSelectionType: String.self) { ids in
+            statusButtons(Array(ids))
         }
     }
 

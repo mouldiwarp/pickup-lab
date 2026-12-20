@@ -241,9 +241,48 @@ public partial class BulkEditView : UserControl
         menu.IsOpen = true;
     }
 
+    // MARK: Hide / archive
+
+    ContextMenu BuildMoveMenu()
+    {
+        var menu = new ContextMenu();
+        if (_vm is not { } vm) return menu;
+        var ids = vm.SelectedIds.ToList();
+        var n = ids.Count == 1 ? "" : $" {ids.Count} Pickups";
+        void Add(string header, PickupStatus status)
+        {
+            var item = new MenuItem { Header = header, IsEnabled = ids.Count > 0 };
+            item.Click += async (_, _) => { CommitEdits(); await vm.Move(ids, status); };
+            menu.Items.Add(item);
+        }
+        Add($"Hide{n} from Library", PickupStatus.Hidden);
+        Add($"Archive{n}", PickupStatus.Archived);
+        if (vm.IncludeHidden) Add("Back to Library", PickupStatus.Active);
+        return menu;
+    }
+
+    void OnMoveClick(object sender, RoutedEventArgs e)
+    {
+        var menu = BuildMoveMenu();
+        menu.PlacementTarget = MoveButton;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     void OnGridRightClick(object sender, MouseButtonEventArgs e)
     {
-        if (FindAncestor<DataGridColumnHeader>(e.OriginalSource as DependencyObject) is null) return;
+        if (FindAncestor<DataGridColumnHeader>(e.OriginalSource as DependencyObject) is null)
+        {
+            // On a row: select it if it isn't already, then offer hide / archive for the selection.
+            if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) is not { } row) return;
+            if (!row.IsSelected) { Grid.SelectedItems.Clear(); row.IsSelected = true; }
+            var rowMenu = BuildMoveMenu();
+            rowMenu.PlacementTarget = Grid;
+            rowMenu.Placement = PlacementMode.MousePoint;
+            rowMenu.IsOpen = true;
+            e.Handled = true;
+            return;
+        }
         var menu = BuildColumnsMenu();
         menu.PlacementTarget = Grid;
         menu.Placement = PlacementMode.MousePoint;

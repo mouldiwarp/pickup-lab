@@ -199,6 +199,14 @@ import Testing
         let pairs = Pairing.suggest(cands, limit: 50).map {
             ["neck": $0.neck, "bridge": $0.bridge, "score": $0.score, "outputRatio": $0.outputRatio, "notes": $0.notes] as [String: Any]
         }
+        // Three-pickup sets: every capture in all three positions.
+        let setCands = caps.flatMap { c in ["Neck", "Middle", "Bridge"].map {
+            Pairing.Candidate(id: "\(c.id)-\($0)", position: $0, inductanceH: c.metrics.inductanceH, dna: lib.dna[c.id]!.dna)
+        } }
+        let sets = Pairing.suggestSets(setCands, limit: 50).map {
+            ["neck": $0.neck, "middle": $0.middle, "bridge": $0.bridge, "score": $0.score,
+             "neckRatio": $0.neckRatio, "middleRatio": $0.middleRatio, "notes": $0.notes] as [String: Any]
+        }
 
         // Load model.
         let loads: [String: LoadParams] = [
@@ -260,6 +268,7 @@ import Testing
             "shapes": shapes,
             "similarityGrid": Similarity.grid,
             "pairing": pairs,
+            "pairingSets": sets,
             "rlc": rlc,
             "trebleBleedPresets": bleed,
             "audioTaper": knobs.map { RlcModel.audioTaper($0) },

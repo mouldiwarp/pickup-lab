@@ -175,7 +175,7 @@ struct ToneMapView: View {
 
     var body: some View {
         // Output: open-circuit voltage scales with turns and L ∝ turns², so √L tracks output
-        // (the same proxy Neck / Bridge Pairing uses). Shown as % of the library's median pickup.
+        // (the same proxy Pickup Pairing uses). Shown as % of the library's median pickup.
         let median = model.library.outputMedian
         let xKey = xAxis.hasPrefix("metric:") ? MetricKey(rawValue: String(xAxis.dropFirst(7))) : nil
         let dnaAxisX = xAxis.hasPrefix("dna:") ? DnaAxis(rawValue: String(xAxis.dropFirst(4))) : nil
@@ -775,45 +775,83 @@ struct BleedSection: View {
 
 struct PairingView: View {
     @Environment(AppModel.self) private var model
+    /// Three-pickup sets (neck / middle / bridge) instead of neck / bridge pairs.
+    @AppStorage("pairingThree") private var three = false
+
     var body: some View {
         let cands = model.library.views.compactMap { v -> Pairing.Candidate? in
             let pos = v.field("position")
             guard !pos.isEmpty else { return nil }
             return Pairing.Candidate(id: v.id, position: pos, inductanceH: v.primary.metrics.inductanceH, dna: v.dna)
         }
-        let pairs = Pairing.suggest(cands, limit: 20)
         Group {
-            if pairs.isEmpty {
-                EmptyHint(title: "No neck/bridge pairs yet",
-                          message: "Pairing needs pickups with Position set to Neck and Bridge. Set it on the pickup page (it's inferred from names like _NECK / _BRIDGE).",
-                          icon: "link")
-            } else {
-                List(pairs) { p in
-                    if let n = model.library.view(p.neck), let b = model.library.view(p.bridge) {
-                        HStack(spacing: 14) {
-                            ScoreRing(score: p.score, help: Tips.pairingScore)
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack {
-                                    Text(n.name).font(.headline); Text("neck").font(.caption).foregroundStyle(.secondary)
-                                    Image(systemName: "plus").foregroundStyle(.secondary)
-                                    Text(b.name).font(.headline); Text("bridge").font(.caption).foregroundStyle(.secondary)
-                                }
-                                Text(p.notes.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            DnaRadar(entries: [.init(id: "n", dna: n.dna, color: Theme.series(1)), .init(id: "b", dna: b.dna, color: Theme.gold)], showLabels: false)
-                                .frame(width: 56, height: 56)
-                            Text(String(format: "Output %.2f×", p.outputRatio)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                                .help(Tips.pairingOutputRatio)
-                            Button("Compare") { model.compareIds = [n.id, b.id]; model.section = .compare }
-                                .help(Tips.pairingCompare)
-                        }
-                        .padding(.vertical, 4)
-                    }
+            if three { sets(Pairing.suggestSets(cands, limit: 20)) } else { pairs(Pairing.suggest(cands, limit: 20)) }
+        }
+        .navigationTitle(three ? "Pairing: Neck / Middle / Bridge" : "Pairing: Neck / Bridge")
+        .toolbar {
+            Picker("Pickups", selection: $three) {
+                Text("Two pickups").tag(false)
+                Text("Three pickups").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .help(Tips.pairingPickups)
+        }
+    }
+
+    @ViewBuilder func pairs(_ pairs: [PairSuggestion]) -> some View {
+        if pairs.isEmpty {
+            EmptyHint(title: "No neck/bridge pairs yet",
+                      message: "Pairing needs pickups with Position set to Neck and Bridge. Set it on the pickup page (it's inferred from names like _NECK / _BRIDGE).",
+                      icon: "link")
+        } else {
+            List(pairs) { p in
+                if let n = model.library.view(p.neck), let b = model.library.view(p.bridge) {
+                    row(score: p.score, members: [(n, "neck"), (b, "bridge")], notes: p.notes,
+                        output: String(format: "Output %.2f×", p.outputRatio), outputHelp: Tips.pairingOutputRatio)
                 }
             }
         }
-        .navigationTitle("Neck / Bridge Pairing")
+    }
+
+    @ViewBuilder func sets(_ sets: [SetSuggestion]) -> some View {
+        if sets.isEmpty {
+            EmptyHint(title: "No neck/middle/bridge sets yet",
+                      message: "Three-pickup sets need pickups with Position set to Neck, Middle and Bridge. Set it on the pickup page (it's inferred from names like _NECK / _MID / _BRIDGE).",
+                      icon: "link")
+        } else {
+            List(sets) { s in
+                if let n = model.library.view(s.neck), let m = model.library.view(s.middle), let b = model.library.view(s.bridge) {
+                    row(score: s.score, members: [(n, "neck"), (m, "middle"), (b, "bridge")], notes: s.notes,
+                        output: String(format: "Output N %.2f× · M %.2f×", s.neckRatio, s.middleRatio), outputHelp: Tips.pairingSetOutputRatio)
+                }
+            }
+        }
+    }
+
+    func row(score: Int, members: [(PickupView, String)], notes: [String], output: String, outputHelp: String) -> some View {
+        // Neck teal, middle coral, bridge gold, as on the radar.
+        let colors = members.count == 3 ? [Theme.series(1), Theme.series(2), Theme.gold] : [Theme.series(1), Theme.gold]
+        return HStack(spacing: 14) {
+            ScoreRing(score: score, help: Tips.pairingScore)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    ForEach(Array(members.enumerated()), id: \.offset) { i, member in
+                        if i > 0 { Image(systemName: "plus").foregroundStyle(.secondary) }
+                        Text(member.0.name).font(.headline)
+                        Text(member.1).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Text(notes.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            DnaRadar(entries: members.enumerated().map { i, member in .init(id: "\(i)", dna: member.0.dna, color: colors[i]) }, showLabels: false)
+                .frame(width: 56, height: 56)
+            Text(output).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .help(outputHelp)
+            Button("Compare") { model.compareIds = members.map(\.0.id); model.section = .compare }
+                .help(Tips.pairingCompare)
+        }
+        .padding(.vertical, 4)
     }
 }
 

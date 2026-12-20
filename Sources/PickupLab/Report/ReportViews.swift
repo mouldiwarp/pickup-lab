@@ -2,7 +2,7 @@ import AppKit
 import PickupLabCore
 import SwiftUI
 
-/// Reports: pick up to three pickups, fill in the customer details, export a branded PDF.
+/// Reports: pick up to ten pickups, fill in the customer details, export a branded PDF.
 struct ReportsView: View {
     @Environment(AppModel.self) private var model
     @State private var spec = ReportSpec(pickupIds: [])
@@ -20,7 +20,7 @@ struct ReportsView: View {
         let views = model.reportIds.compactMap { model.library.view($0) }
         HStack(alignment: .top, spacing: 0) {
             Form {
-                SwiftUI.Section("Pickups (up to 3)") {
+                SwiftUI.Section("Pickups (up to \(AppModel.maxReport))") {
                     ForEach(Array(views.enumerated()), id: \.element.id) { i, v in
                         HStack {
                             Circle().fill(Theme.print[i]).frame(width: 9)
@@ -54,6 +54,14 @@ struct ReportsView: View {
                     Toggle("Tone DNA on pickup pages", isOn: $spec.sections.toneDna).disabled(!spec.sections.perPickup)
                         .padding(.leading, 18).help(Tips.reportsToneDna)
                     Toggle("Comparison", isOn: $spec.sections.comparison).disabled(views.count < 2).help(Tips.reportsComparison)
+                    Picker("Curves", selection: $spec.sections.comparisonUnloaded) {
+                        Text("Loaded").tag(false)
+                        Text("Unloaded").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(views.count < 2 || !spec.sections.comparison)
+                    .padding(.leading, 18)
+                    .help(Tips.reportsComparisonCurves)
                     Toggle("In a typical guitar (modelled)", isOn: $spec.sections.loadModel).help(Tips.reportsLoadModel)
                     Toggle("Glossary", isOn: $spec.sections.glossary).help(Tips.reportsGlossary)
                     Toggle("Quality Control", isOn: $spec.sections.qualityControl).help(Tips.reportsQualityControl)
@@ -117,13 +125,14 @@ struct ReportsView: View {
             Divider()
             ScrollView {
                 if views.isEmpty {
-                    EmptyHint(title: "No pickups chosen", message: "Add up to three pickups to build a report.", icon: "doc.richtext")
+                    EmptyHint(title: "No pickups chosen", message: "Add up to \(AppModel.maxReport) pickups to build a report.", icon: "doc.richtext")
                         .frame(minHeight: 400)
                 } else {
                     ReportPreview(pages: document(spec, views).pages,
                                   size: model.config.paper.size)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(nsColor: .underPageBackgroundColor))
         }
         .navigationTitle("Reports")

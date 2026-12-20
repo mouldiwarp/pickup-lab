@@ -33,7 +33,7 @@
 <p>Everything Pickup Lab knows is kept as plain files in one <strong>data folder</strong> (default <code>~/Documents/Pickup Lab</code>, or <code>Documents\Pickup Lab</code> on Windows, set in <strong>Settings → Storage</strong>). You can back it up, sync it or move it like any other folder.</p>
 <h2 id="folder-layout">Folder layout</h2>
 <pre><code>Pickup Lab/
-├── raw/YYYY-MM-DD/NAME__&lt;sha8&gt;.txt   untouched copies of every downloaded capture
+├── raw/YYYY-MM-DD/NAME.txt          untouched copies of every downloaded capture
 ├── db/
 │   ├── captures.json                 parsed captures (can be rebuilt from raw/)
 │   ├── pickups.json                  your pickups: grouping, construction, notes, tags, status
@@ -53,8 +53,9 @@
 <p>All JSON files are written <strong>atomically</strong>: to a temporary file first, then renamed into place, so a crash can't leave a half-written file.</p>
 <h2 id="raw-captures">Raw captures</h2>
 <ul>
-<li>Every file downloaded from the analyser is saved <strong>byte for byte</strong> in <code>raw/&lt;date it was downloaded&gt;/</code>, with the first 8 characters of its SHA-256 hash added to the name, e.g. <code>G_PAF__3f9a1c2b.txt</code>.</li>
-<li>Raw files are never edited or overwritten. A re-measurement with the same name gets a new hash, so it's saved as a new file.</li>
+<li>Every file downloaded from the analyser is saved <strong>byte for byte</strong> in <code>raw/&lt;date it was measured&gt;/</code> under the name it has on the analyser, e.g. <code>raw/2026-12-20/G_PAF.txt</code>. Files with no measurement date go in the folder for the day they were downloaded.</li>
+<li>Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved beside the first as <code>G_PAF (2).txt</code>, then <code>(3)</code> and so on; one on another day goes in that day's folder.</li>
+<li>Libraries started before version 2.0.0 named raw files with a hash, e.g. <code>G_PAF__3f9a1c2b.txt</code>. When such a library is opened (or restored from a backup), Pickup Lab renames them the new way, oldest first, and updates the library to match. It takes a backup of the library first, and the file contents are never changed.</li>
 <li>Deleting a pickup from the library keeps its raw files, unless you tick <strong>Also move the raw backup files to the Trash</strong>.</li>
 </ul>
 <h2 id="captures-and-pickups">Captures and pickups</h2>

@@ -171,6 +171,7 @@ public sealed partial class BulkEditViewModel : PageViewModel
 
     public bool ApplyIsChoice => ApplyField?.IsList == true;
     public bool ApplyIsText => !ApplyIsChoice;
+    public bool HasSelection => SelectedCount > 0;
     public string SetOnText => $"Set on {SelectedCount} selected:";
     public string CountText => $"{Rows.Count} pickups";
     public string ChangedText => ChangedCount == 0 ? "" : $"{ChangedCount} pickup{(ChangedCount == 1 ? "" : "s")} changed";
@@ -190,6 +191,7 @@ public sealed partial class BulkEditViewModel : PageViewModel
     partial void OnSelectedCountChanged(int value)
     {
         OnPropertyChanged(nameof(SetOnText));
+        OnPropertyChanged(nameof(HasSelection));
         ApplyCommand.NotifyCanExecuteChanged();
     }
     partial void OnChangedCountChanged(int value)
@@ -310,6 +312,18 @@ public sealed partial class BulkEditViewModel : PageViewModel
     // MARK: Set on selected
 
     bool CanApply() => SelectedCount > 0;
+
+    /// Hide, archive or restore the given pickups straight away (not a draft: nothing to save).
+    public async Task Move(IReadOnlyCollection<string> ids, PickupStatus status)
+    {
+        if (ids.Count == 0) return;
+        // A pending edit would otherwise put the old status back when it's saved.
+        foreach (var id in ids)
+            if (_drafts.TryGetValue(id, out var d)) d.Status = status == PickupStatus.Active ? null : status;
+        if (!IncludeHidden && status != PickupStatus.Active) { SelectedIds.ExceptWith(ids); SelectedCount = SelectedIds.Count; }
+        await App.SetStatus(status, ids);
+    }
+
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     void Apply()

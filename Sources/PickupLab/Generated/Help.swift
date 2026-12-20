@@ -37,6 +37,8 @@ enum Tips {
     static let bulkEditMeasuredCell = "Measured by the analyser (read-only)."
     /// `bulkEdit.measuredLocked`
     static let bulkEditMeasuredLocked = "Measured values come from the analyser and can't be edited."
+    /// `bulkEdit.move`
+    static let bulkEditMove = "Hide or archive the selected pickups now. They move to Hidden & Archived, where you can bring them back or delete them. You can also right-click the selection."
     /// `bulkEdit.save`
     static let bulkEditSave = "Save every changed row. The analyser's own values are kept, so clearing a cell goes back to them."
     /// `bulkEdit.unsaved`
@@ -186,11 +188,15 @@ enum Tips {
     /// `loadSim.yAxis`
     static let loadSimYAxis = "Fixed level range for the chart, so you can see the effect of each change. Curves below the range run along the bottom."
     /// `pairing.compare`
-    static let pairingCompare = "Show both pickups on the Compare page, in place of what's there."
+    static let pairingCompare = "Show these pickups on the Compare page, in place of what's there."
     /// `pairing.outputRatio`
     static let pairingOutputRatio = "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength."
+    /// `pairing.pickups`
+    static let pairingPickups = "Suggest neck / bridge pairs, or neck / middle / bridge sets for three-pickup guitars such as a Stratocaster."
     /// `pairing.score`
-    static let pairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck."
+    static let pairingScore = "Pairing score (100 = best match). Mostly balanced output, then similar compression and tone that gets brighter, with less body, from neck to bridge."
+    /// `pairing.setOutputRatio`
+    static let pairingSetOutputRatio = "Neck (N) and middle (M) output divided by bridge output, estimated from inductance (√L). About 0.88 for the neck and 0.94 for the middle is an even step down from the bridge. It doesn't include magnet strength."
     /// `pickup.archiveMenu`
     static let pickupArchiveMenu = "Archive or hide this pickup."
     /// `pickup.back`
@@ -246,11 +252,13 @@ enum Tips {
     /// `qc.verdict`
     static let qcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures."
     /// `reports.add`
-    static let reportsAdd = "Add a pickup to the report (up to 3)."
+    static let reportsAdd = "Add a pickup to the report (up to 10)."
     /// `reports.build`
     static let reportsBuild = "Shown on the cover."
     /// `reports.comparison`
-    static let reportsComparison = "Overlaid curves, radar and a measurement table. Needs two or three pickups."
+    static let reportsComparison = "Overlaid curves, radar and a measurement table. Needs at least two pickups. With more than four, the table goes on a second page."
+    /// `reports.comparisonCurves`
+    static let reportsComparisonCurves = "Which response the Comparison page overlays: loaded (with a cable and amp style load, closest to what you hear) or unloaded (the pickup on its own). Pickups measured only in the guitar have no unloaded curve and are left off that chart."
     /// `reports.cover`
     static let reportsCover = "Your logo and company name from Settings, the build details and the date."
     /// `reports.customer`
@@ -362,7 +370,7 @@ enum Tips {
     /// `settings.volumePot`
     static let settingsVolumePot = "Value of the volume pot. 0 means none."
     /// `sidebar.appVersion`
-    static let sidebarAppVersion = "Pickup Lab version and build number."
+    static let sidebarAppVersion = "The version of Pickup Lab you are running. Please include it when you report a problem."
     /// `sidebar.cancelSync`
     static let sidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest."
     /// `sidebar.editAddress`
@@ -430,7 +438,7 @@ enum Tips {
     /// `toneMap.points`
     static let toneMapPoints = "Each point is one pickup, plotted from its main capture. Pickups missing either value are left out."
     /// `toneMap.xAxis`
-    static let toneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Neck / Bridge Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength."
+    static let toneMapXAxis = "What to plot across. Output is estimated from inductance (√L, as Pickup Pairing does), as a percentage of the library's median pickup. It doesn't include magnet strength."
     /// `toneMap.yAxis`
     static let toneMapYAxis = "The measurement to plot up the chart. Resonant frequencies use a log scale."
     /// `updates.accept`
@@ -456,7 +464,7 @@ enum HelpTopics {
     static let hidden = "user-guide.html#hide-archive-and-delete"
     static let library = "user-guide.html#library"
     static let loadSim = "load-simulator.html"
-    static let pairing = "user-guide.html#neck--bridge-pairing"
+    static let pairing = "user-guide.html#pickup-pairing"
     static let pickup = "user-guide.html#pickup-details"
     static let releaseNotes = "changelog.html"
     static let reports = "user-guide.html#reports"
@@ -490,7 +498,7 @@ enum HelpTopics {
         "hidden": "user-guide.html#hide-archive-and-delete",
         "library": "user-guide.html#library",
         "loadSim": "load-simulator.html",
-        "pairing": "user-guide.html#neck--bridge-pairing",
+        "pairing": "user-guide.html#pickup-pairing",
         "pickup": "user-guide.html#pickup-details",
         "releaseNotes": "changelog.html",
         "reports": "user-guide.html#reports",

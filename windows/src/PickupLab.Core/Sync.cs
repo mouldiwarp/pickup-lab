@@ -61,6 +61,31 @@ public static partial class Sync
         return best;
     }
 
+    /// Keep a capture file in raw/<day measured>/ under the name it had on the Tonefinder. If that day already holds a
+    /// different file by the same name (re-measured), this one is " (2)", " (3)"…; an identical copy is reused.
+    /// Libraries from before 0.4.0 also hold names ending "__<8 hex>.txt"; both kinds are read.
+    internal static string SaveRaw(byte[] bytes, string hash, string stem, string day, DataPaths paths)
+    {
+        var safe = Store.UnsafeChars().Replace(stem, "_");
+        for (var n = 1; ; n++)
+        {
+            var rel = $"raw/{day}/{safe}{(n == 1 ? "" : $" ({n})")}.txt";
+            var abs = paths.RawFile(rel);
+            if (!File.Exists(abs))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(abs)!);
+                FileUtil.WriteNew(abs, bytes);
+                return rel;
+            }
+            try { if (Sha256(File.ReadAllBytes(abs)) == hash) return rel; } catch { }
+        }
+    }
+
+    /// The device file name a raw copy was saved under: "NAME.txt" from "NAME (2).txt" or an older "NAME__1a2b3c4d.txt".
+    public static string DeviceFileName(string rawName) => RawSuffix().Replace(rawName, ".txt");
+
+    [GeneratedRegex(@"(__[0-9a-f]{8}| \([0-9]+\))\.txt$")] private static partial Regex RawSuffix();
+
     /// Store raw bytes (never overwritten), parse, and add to the in-memory DBs.
     /// Returns the capture, or null if those exact bytes are already known (or were deleted from the library).
     public static Capture? ImportBytes(byte[] bytes, string fileName, int deviceSize, CapturesDb caps, PickupsDb picks,
@@ -79,12 +104,7 @@ public static partial class Sync
         if (rawPath is null)
         {
             var day = Prefix(parsed.MeasuredAt ?? now, 10);
-            var safe = Store.UnsafeChars().Replace(stem, "_");
-            var rel = $"raw/{day}/{safe}__{hash[..8]}.txt";
-            var abs = paths.RawFile(rel);
-            Directory.CreateDirectory(Path.GetDirectoryName(abs)!);
-            if (!File.Exists(abs)) FileUtil.WriteNew(abs, bytes);
-            rawPath = rel;
+            rawPath = SaveRaw(bytes, hash, stem, day, paths);
         }
 
         var previous = LatestVersion(caps.Captures, fileName);

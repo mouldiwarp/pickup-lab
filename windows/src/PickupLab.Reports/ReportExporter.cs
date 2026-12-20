@@ -17,9 +17,12 @@ public static class ReportExporter
         catch { return null; }
     }
 
-    /// The pickups of a spec that still exist, in the spec's order (at most three).
+    /// Most pickups one report covers (each gets its own colour on the Comparison page).
+    public const int MaxPickups = 10;
+
+    /// The pickups of a spec that still exist, in the spec's order (at most <see cref="MaxPickups"/>).
     public static List<PickupView> ViewsFor(ReportSpec spec, Library library) =>
-        spec.PickupIds.Select(library.View).OfType<PickupView>().Take(3).ToList();
+        spec.PickupIds.Select(library.View).OfType<PickupView>().Take(MaxPickups).ToList();
 
     /// `responseRange` is the pickup pages' dB range (the app's pickup page choice); null = the library's range.
     public static ReportDocument Build(ReportSpec spec, Library library, AppConfig config, byte[]? logo = null,

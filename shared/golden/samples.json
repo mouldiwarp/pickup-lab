@@ -1,6 +1,6 @@
 {
-  "count" : 59,
-  "outputMedian" : 1.7262676501632068,
+  "count" : 54,
+  "outputMedian" : 1.7776388834631178,
   "samples" : [
     {
       "capture" : {
@@ -94,10 +94,10 @@
       },
       "dna" : {
         "attack" : 43,
-        "body" : 50,
+        "body" : 51,
         "brightness" : 38,
-        "clarity" : 40,
-        "compression" : 62
+        "clarity" : 41,
+        "compression" : 61
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -213,11 +213,11 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 47,
+        "attack" : 46,
         "body" : 51,
         "brightness" : 47,
         "clarity" : 46,
-        "compression" : 51
+        "compression" : 50
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -334,9 +334,9 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 50,
-        "brightness" : 40,
-        "clarity" : 38,
+        "body" : 51,
+        "brightness" : 41,
+        "clarity" : 39,
         "compression" : 62
       },
       "dnaSource" : "estimated",
@@ -455,9 +455,9 @@
       "dna" : {
         "attack" : 44,
         "body" : 49,
-        "brightness" : 50,
+        "brightness" : 51,
         "clarity" : 44,
-        "compression" : 52
+        "compression" : 51
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -576,8 +576,8 @@
         "attack" : 44,
         "body" : 49,
         "brightness" : 41,
-        "clarity" : 41,
-        "compression" : 62
+        "clarity" : 42,
+        "compression" : 61
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -696,8 +696,8 @@
         "attack" : 46,
         "body" : 43,
         "brightness" : 54,
-        "clarity" : 48,
-        "compression" : 49
+        "clarity" : 49,
+        "compression" : 47
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -814,7 +814,7 @@
       },
       "dna" : {
         "attack" : 46,
-        "body" : 58,
+        "body" : 59,
         "brightness" : 32,
         "clarity" : 35,
         "compression" : 74
@@ -933,8 +933,8 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 47,
-        "body" : 64,
+        "attack" : 48,
+        "body" : 65,
         "brightness" : 27,
         "clarity" : 32,
         "compression" : 80
@@ -1056,8 +1056,8 @@
         "attack" : 61,
         "body" : 27,
         "brightness" : 70,
-        "clarity" : 69,
-        "compression" : 31
+        "clarity" : 70,
+        "compression" : 29
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1176,8 +1176,8 @@
         "attack" : 61,
         "body" : 27,
         "brightness" : 70,
-        "clarity" : 69,
-        "compression" : 31
+        "clarity" : 70,
+        "compression" : 29
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1296,8 +1296,8 @@
         "attack" : 61,
         "body" : 27,
         "brightness" : 70,
-        "clarity" : 69,
-        "compression" : 31
+        "clarity" : 70,
+        "compression" : 29
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1416,8 +1416,8 @@
         "attack" : 53,
         "body" : 34,
         "brightness" : 65,
-        "clarity" : 59,
-        "compression" : 38
+        "clarity" : 60,
+        "compression" : 36
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1536,8 +1536,8 @@
         "attack" : 53,
         "body" : 34,
         "brightness" : 65,
-        "clarity" : 59,
-        "compression" : 38
+        "clarity" : 60,
+        "compression" : 36
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1656,8 +1656,8 @@
         "attack" : 53,
         "body" : 34,
         "brightness" : 65,
-        "clarity" : 59,
-        "compression" : 38
+        "clarity" : 60,
+        "compression" : 36
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1775,9 +1775,9 @@
       "dna" : {
         "attack" : 57,
         "body" : 31,
-        "brightness" : 68,
+        "brightness" : 69,
         "clarity" : 63,
-        "compression" : 36
+        "compression" : 35
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -1895,9 +1895,9 @@
       "dna" : {
         "attack" : 57,
         "body" : 31,
-        "brightness" : 68,
+        "brightness" : 69,
         "clarity" : 63,
-        "compression" : 36
+        "compression" : 35
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2015,9 +2015,9 @@
       "dna" : {
         "attack" : 57,
         "body" : 31,
-        "brightness" : 68,
+        "brightness" : 69,
         "clarity" : 63,
-        "compression" : 36
+        "compression" : 35
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2135,9 +2135,9 @@
       "dna" : {
         "attack" : 60,
         "body" : 29,
-        "brightness" : 68,
-        "clarity" : 66,
-        "compression" : 34
+        "brightness" : 69,
+        "clarity" : 67,
+        "compression" : 32
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2255,9 +2255,9 @@
       "dna" : {
         "attack" : 56,
         "body" : 35,
-        "brightness" : 60,
+        "brightness" : 61,
         "clarity" : 60,
-        "compression" : 41
+        "compression" : 39
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2374,10 +2374,10 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 40,
-        "brightness" : 53,
+        "body" : 41,
+        "brightness" : 54,
         "clarity" : 56,
-        "compression" : 47
+        "compression" : 46
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2492,11 +2492,11 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 68,
+        "attack" : 67,
         "body" : 23,
         "brightness" : 82,
         "clarity" : 75,
-        "compression" : 25
+        "compression" : 24
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2613,9 +2613,9 @@
       "dna" : {
         "attack" : 68,
         "body" : 23,
-        "brightness" : 81,
-        "clarity" : 74,
-        "compression" : 26
+        "brightness" : 82,
+        "clarity" : 75,
+        "compression" : 25
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2731,11 +2731,11 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 55,
+        "attack" : 54,
         "body" : 40,
         "brightness" : 57,
-        "clarity" : 56,
-        "compression" : 43
+        "clarity" : 57,
+        "compression" : 42
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2854,8 +2854,8 @@
         "attack" : 55,
         "body" : 39,
         "brightness" : 59,
-        "clarity" : 57,
-        "compression" : 42
+        "clarity" : 58,
+        "compression" : 40
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -2973,9 +2973,9 @@
       "dna" : {
         "attack" : 59,
         "body" : 26,
-        "brightness" : 75,
-        "clarity" : 69,
-        "compression" : 28
+        "brightness" : 76,
+        "clarity" : 70,
+        "compression" : 26
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3093,9 +3093,9 @@
       "dna" : {
         "attack" : 59,
         "body" : 29,
-        "brightness" : 71,
-        "clarity" : 67,
-        "compression" : 32
+        "brightness" : 72,
+        "clarity" : 68,
+        "compression" : 30
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3212,9 +3212,9 @@
       },
       "dna" : {
         "attack" : 57,
-        "body" : 55,
-        "brightness" : 40,
-        "clarity" : 44,
+        "body" : 56,
+        "brightness" : 39,
+        "clarity" : 43,
         "compression" : 70
       },
       "dnaSource" : "estimated",
@@ -3332,10 +3332,10 @@
       },
       "dna" : {
         "attack" : 54,
-        "body" : 68,
+        "body" : 69,
         "brightness" : 27,
         "clarity" : 35,
-        "compression" : 79
+        "compression" : 80
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -3452,7 +3452,7 @@
       },
       "dna" : {
         "attack" : 34,
-        "body" : 86,
+        "body" : 87,
         "brightness" : 14,
         "clarity" : 22,
         "compression" : 77
@@ -3572,8 +3572,8 @@
       },
       "dna" : {
         "attack" : 33,
-        "body" : 99,
-        "brightness" : 2,
+        "body" : 100,
+        "brightness" : 1,
         "clarity" : 16,
         "compression" : 85
       },
@@ -3812,7 +3812,7 @@
       },
       "dna" : {
         "attack" : 42,
-        "body" : 74,
+        "body" : 75,
         "brightness" : 27,
         "clarity" : 30,
         "compression" : 73
@@ -3932,7 +3932,7 @@
       },
       "dna" : {
         "attack" : 39,
-        "body" : 91,
+        "body" : 92,
         "brightness" : 14,
         "clarity" : 25,
         "compression" : 77
@@ -4052,7 +4052,7 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 89,
+        "body" : 90,
         "brightness" : 15,
         "clarity" : 25,
         "compression" : 78
@@ -4172,7 +4172,7 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 67,
+        "body" : 68,
         "brightness" : 34,
         "clarity" : 34,
         "compression" : 65
@@ -4292,7 +4292,7 @@
       },
       "dna" : {
         "attack" : 40,
-        "body" : 82,
+        "body" : 83,
         "brightness" : 21,
         "clarity" : 27,
         "compression" : 75
@@ -4412,10 +4412,10 @@
       },
       "dna" : {
         "attack" : 32,
-        "body" : 30,
-        "brightness" : 86,
-        "clarity" : 59,
-        "compression" : 17
+        "body" : 29,
+        "brightness" : 87,
+        "clarity" : 60,
+        "compression" : 14
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4531,11 +4531,11 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 32,
+        "attack" : 31,
         "body" : 45,
         "brightness" : 69,
-        "clarity" : 50,
-        "compression" : 32
+        "clarity" : 51,
+        "compression" : 30
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -4651,10 +4651,10 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 48,
+        "attack" : 47,
         "body" : 22,
         "brightness" : 100,
-        "clarity" : 92,
+        "clarity" : 93,
         "compression" : 0
       },
       "dnaSource" : "estimated",
@@ -4771,10 +4771,10 @@
         "version" : 1
       },
       "dna" : {
-        "attack" : 51,
+        "attack" : 50,
         "body" : 22,
         "brightness" : 100,
-        "clarity" : 90,
+        "clarity" : 91,
         "compression" : 0
       },
       "dnaSource" : "estimated",
@@ -4895,7 +4895,7 @@
         "body" : 31,
         "brightness" : 61,
         "clarity" : 65,
-        "compression" : 43
+        "compression" : 42
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5014,8 +5014,8 @@
         "attack" : 63,
         "body" : 37,
         "brightness" : 53,
-        "clarity" : 61,
-        "compression" : 48
+        "clarity" : 62,
+        "compression" : 47
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5132,7 +5132,7 @@
       },
       "dna" : {
         "attack" : 57,
-        "body" : 45,
+        "body" : 46,
         "brightness" : 48,
         "clarity" : 54,
         "compression" : 52
@@ -5252,9 +5252,9 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 51,
+        "body" : 52,
         "brightness" : 42,
-        "clarity" : 50,
+        "clarity" : 51,
         "compression" : 58
       },
       "dnaSource" : "estimated",
@@ -5372,10 +5372,10 @@
       },
       "dna" : {
         "attack" : 60,
-        "body" : 66,
-        "brightness" : 39,
+        "body" : 67,
+        "brightness" : 38,
         "clarity" : 46,
-        "compression" : 66
+        "compression" : 67
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -5396,546 +5396,6 @@
         "tags" : [
           "Sample",
           "Bass pickups"
-        ],
-        "updatedAt" : "2026-01-01T00:00:00.000Z"
-      }
-    },
-    {
-      "capture" : {
-        "comments" : "Pending",
-        "deviceConstruction" : {
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "insulation" : "Plain Enamel",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "deviceSize" : 2038,
-        "fileName" : "46_BURNS_TRISONIC_NECK.txt",
-        "hasLoaded" : true,
-        "hasUnloaded" : true,
-        "id" : "e4e1112b737dea91",
-        "importedAt" : "2026-01-01T00:00:00.000Z",
-        "inGuitar" : false,
-        "integrity" : [
-
-        ],
-        "meta" : {
-          "Attack" : "",
-          "Body" : "",
-          "Brightness" : "",
-          "CalculatedLoadedResonantFreq" : "n.a.",
-          "Clarity" : "",
-          "comments" : "Pending",
-          "Compression" : "",
-          "date" : "01/01/2026",
-          "fileName1" : "46_BURNS_TRISONIC_NECK",
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "hour" : "0",
-          "InductancefromScan" : "1.69",
-          "insulation" : "Plain Enamel",
-          "LoadedPeakLoss_dB" : "n.a.",
-          "LoadedResonantFreq" : "n.a.",
-          "LoadedResonantPeak_dB" : "n.a.",
-          "loadGS" : "150",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "ParasiticCapacitanceFromScan_pF" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "Q_natural_loaded" : "n.a.",
-          "Q_natural_unloaded" : "n.a.",
-          "ResonanceFreqForInductance" : "n.a.",
-          "RfinalMetadata" : "7250",
-          "SelfResonantFreq" : "n.a.",
-          "SelfResonantPeak_dB" : "n.a.",
-          "SeriesQ" : "n.a.",
-          "Temperature" : "22",
-          "TestIntegrity" : "n.a.",
-          "turns" : "",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "metrics" : {
-          "gauss" : 150,
-          "inductanceH" : 1.6899999999999999,
-          "resistance" : 7250,
-          "temperatureC" : 22
-        },
-        "name" : "Burns Trisonic neck",
-        "pickupId" : "sample:burns-trisonic-neck",
-        "points" : 62,
-        "rawPath" : "",
-        "sha256" : "e4e1112b737dea911f0fbea77166618bd93b0e9797fbab7b27940b06dc6267d2",
-        "version" : 1
-      },
-      "dna" : {
-        "attack" : 50,
-        "body" : 53,
-        "brightness" : 54,
-        "clarity" : 53,
-        "compression" : 45
-      },
-      "dnaSource" : "estimated",
-      "pickup" : {
-        "captureIds" : [
-          "e4e1112b737dea91"
-        ],
-        "construction" : {
-
-        },
-        "createdAt" : "2026-01-01T00:00:00.000Z",
-        "guitar" : "",
-        "id" : "sample:burns-trisonic-neck",
-        "maker" : "",
-        "model" : "",
-        "name" : "Burns Trisonic neck",
-        "notes" : "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted; archive it to take it out of the library.",
-        "serial" : "",
-        "tags" : [
-          "Sample",
-          "Special pickups"
-        ],
-        "updatedAt" : "2026-01-01T00:00:00.000Z"
-      }
-    },
-    {
-      "capture" : {
-        "comments" : "Pending",
-        "deviceConstruction" : {
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "insulation" : "Plain Enamel",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "pickup_class" : "SINGLE",
-          "polarity" : "South",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "deviceSize" : 2039,
-        "fileName" : "47_BURNS_TRISONIC_MIDDLE.txt",
-        "hasLoaded" : true,
-        "hasUnloaded" : true,
-        "id" : "e29c507f9357f604",
-        "importedAt" : "2026-01-01T00:00:00.000Z",
-        "inGuitar" : false,
-        "integrity" : [
-
-        ],
-        "meta" : {
-          "Attack" : "",
-          "Body" : "",
-          "Brightness" : "",
-          "CalculatedLoadedResonantFreq" : "n.a.",
-          "Clarity" : "",
-          "comments" : "Pending",
-          "Compression" : "",
-          "date" : "01/01/2026",
-          "fileName1" : "47_BURNS_TRISONIC_MIDDLE",
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "hour" : "0",
-          "InductancefromScan" : "2.4",
-          "insulation" : "Plain Enamel",
-          "LoadedPeakLoss_dB" : "n.a.",
-          "LoadedResonantFreq" : "n.a.",
-          "LoadedResonantPeak_dB" : "n.a.",
-          "loadGS" : "150",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "ParasiticCapacitanceFromScan_pF" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "South",
-          "Q_natural_loaded" : "n.a.",
-          "Q_natural_unloaded" : "n.a.",
-          "ResonanceFreqForInductance" : "n.a.",
-          "RfinalMetadata" : "7620",
-          "SelfResonantFreq" : "n.a.",
-          "SelfResonantPeak_dB" : "n.a.",
-          "SeriesQ" : "n.a.",
-          "Temperature" : "22",
-          "TestIntegrity" : "n.a.",
-          "turns" : "",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "metrics" : {
-          "gauss" : 150,
-          "inductanceH" : 2.3999999999999999,
-          "resistance" : 7620,
-          "temperatureC" : 22
-        },
-        "name" : "Burns Trisonic middle",
-        "pickupId" : "sample:burns-trisonic-middle",
-        "points" : 62,
-        "rawPath" : "",
-        "sha256" : "e29c507f9357f60406da635d9cf7cb00abae2e46baed9c4302e6d38828c613e8",
-        "version" : 1
-      },
-      "dna" : {
-        "attack" : 51,
-        "body" : 59,
-        "brightness" : 48,
-        "clarity" : 49,
-        "compression" : 52
-      },
-      "dnaSource" : "estimated",
-      "pickup" : {
-        "captureIds" : [
-          "e29c507f9357f604"
-        ],
-        "construction" : {
-
-        },
-        "createdAt" : "2026-01-01T00:00:00.000Z",
-        "guitar" : "",
-        "id" : "sample:burns-trisonic-middle",
-        "maker" : "",
-        "model" : "",
-        "name" : "Burns Trisonic middle",
-        "notes" : "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted; archive it to take it out of the library.",
-        "serial" : "",
-        "tags" : [
-          "Sample",
-          "Special pickups"
-        ],
-        "updatedAt" : "2026-01-01T00:00:00.000Z"
-      }
-    },
-    {
-      "capture" : {
-        "comments" : "Pending",
-        "deviceConstruction" : {
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "insulation" : "Plain Enamel",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "deviceSize" : 2040,
-        "fileName" : "48_BURNS_TRISONIC_BRIDGE.txt",
-        "hasLoaded" : true,
-        "hasUnloaded" : true,
-        "id" : "23a6559033eb1054",
-        "importedAt" : "2026-01-01T00:00:00.000Z",
-        "inGuitar" : false,
-        "integrity" : [
-
-        ],
-        "meta" : {
-          "Attack" : "",
-          "Body" : "",
-          "Brightness" : "",
-          "CalculatedLoadedResonantFreq" : "n.a.",
-          "Clarity" : "",
-          "comments" : "Pending",
-          "Compression" : "",
-          "date" : "01/01/2026",
-          "fileName1" : "48_BURNS_TRISONIC_BRIDGE",
-          "fillingFactor" : "65",
-          "heightCoil" : "N.A.",
-          "hour" : "0",
-          "InductancefromScan" : "2.23",
-          "insulation" : "Plain Enamel",
-          "LoadedPeakLoss_dB" : "n.a.",
-          "LoadedResonantFreq" : "n.a.",
-          "LoadedResonantPeak_dB" : "n.a.",
-          "loadGS" : "150",
-          "magnetShape" : "BAR",
-          "magnetType" : "ferrite",
-          "materialCoil" : "Metal cover",
-          "ParasiticCapacitanceFromScan_pF" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "Q_natural_loaded" : "n.a.",
-          "Q_natural_unloaded" : "n.a.",
-          "ResonanceFreqForInductance" : "n.a.",
-          "RfinalMetadata" : "7290",
-          "SelfResonantFreq" : "n.a.",
-          "SelfResonantPeak_dB" : "n.a.",
-          "SeriesQ" : "n.a.",
-          "Temperature" : "22",
-          "TestIntegrity" : "n.a.",
-          "turns" : "",
-          "windingMode" : "Constant Mode",
-          "wireAWG" : "44",
-          "wireTension" : "14"
-        },
-        "metrics" : {
-          "gauss" : 150,
-          "inductanceH" : 2.23,
-          "resistance" : 7290,
-          "temperatureC" : 22
-        },
-        "name" : "Burns Trisonic bridge",
-        "pickupId" : "sample:burns-trisonic-bridge",
-        "points" : 62,
-        "rawPath" : "",
-        "sha256" : "23a6559033eb10544b28d9192c10d2ccfb2aaa1fcd6f260885234cc3df70f5b2",
-        "version" : 1
-      },
-      "dna" : {
-        "attack" : 50,
-        "body" : 57,
-        "brightness" : 50,
-        "clarity" : 50,
-        "compression" : 49
-      },
-      "dnaSource" : "estimated",
-      "pickup" : {
-        "captureIds" : [
-          "23a6559033eb1054"
-        ],
-        "construction" : {
-
-        },
-        "createdAt" : "2026-01-01T00:00:00.000Z",
-        "guitar" : "",
-        "id" : "sample:burns-trisonic-bridge",
-        "maker" : "",
-        "model" : "",
-        "name" : "Burns Trisonic bridge",
-        "notes" : "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted; archive it to take it out of the library.",
-        "serial" : "",
-        "tags" : [
-          "Sample",
-          "Special pickups"
-        ],
-        "updatedAt" : "2026-01-01T00:00:00.000Z"
-      }
-    },
-    {
-      "capture" : {
-        "comments" : "Pending",
-        "deviceConstruction" : {
-          "fillingFactor" : "n.a.",
-          "heightCoil" : "n.a.",
-          "insulation" : "Plain Enamel",
-          "magnetShape" : "barx2+blade",
-          "magnetType" : "Alnico 3",
-          "materialCoil" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "turns" : "n.a.",
-          "windingMode" : "n.a.",
-          "wireAWG" : "38",
-          "wireTension" : "n.a."
-        },
-        "deviceSize" : 2045,
-        "fileName" : "49_CHARLIE_CHRISTIAN_T_STYLE.txt",
-        "hasLoaded" : true,
-        "hasUnloaded" : true,
-        "id" : "49f37d4ae8be2a79",
-        "importedAt" : "2026-01-01T00:00:00.000Z",
-        "inGuitar" : false,
-        "integrity" : [
-
-        ],
-        "meta" : {
-          "Attack" : "",
-          "Body" : "",
-          "Brightness" : "",
-          "CalculatedLoadedResonantFreq" : "n.a.",
-          "Clarity" : "",
-          "comments" : "Pending",
-          "Compression" : "",
-          "date" : "01/01/2026",
-          "fileName1" : "49_CHARLIE_CHRISTIAN_T_STYLE",
-          "fillingFactor" : "n.a.",
-          "heightCoil" : "n.a.",
-          "hour" : "0",
-          "InductancefromScan" : "n.a.",
-          "insulation" : "Plain Enamel",
-          "LoadedPeakLoss_dB" : "n.a.",
-          "LoadedResonantFreq" : "n.a.",
-          "LoadedResonantPeak_dB" : "n.a.",
-          "loadGS" : "400",
-          "magnetShape" : "barx2+blade",
-          "magnetType" : "Alnico 3",
-          "materialCoil" : "n.a.",
-          "ParasiticCapacitanceFromScan_pF" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "Q_natural_loaded" : "n.a.",
-          "Q_natural_unloaded" : "n.a.",
-          "ResonanceFreqForInductance" : "n.a.",
-          "RfinalMetadata" : "2900",
-          "SelfResonantFreq" : "n.a.",
-          "SelfResonantPeak_dB" : "n.a.",
-          "SeriesQ" : "n.a.",
-          "Temperature" : "22",
-          "TestIntegrity" : "n.a.",
-          "turns" : "n.a.",
-          "windingMode" : "n.a.",
-          "wireAWG" : "38",
-          "wireTension" : "n.a."
-        },
-        "metrics" : {
-          "gauss" : 400,
-          "resistance" : 2900,
-          "temperatureC" : 22
-        },
-        "name" : "Charlie Christian T-style",
-        "pickupId" : "sample:charlie-cristian-t-style",
-        "points" : 62,
-        "rawPath" : "",
-        "sha256" : "49f37d4ae8be2a79199b084703a6d192d1897e17fd153bcad0c36eb8573cc652",
-        "version" : 1
-      },
-      "dna" : {
-        "attack" : 43,
-        "body" : 47,
-        "brightness" : 60,
-        "clarity" : 62,
-        "compression" : 16
-      },
-      "dnaSource" : "estimated",
-      "pickup" : {
-        "captureIds" : [
-          "49f37d4ae8be2a79"
-        ],
-        "construction" : {
-
-        },
-        "createdAt" : "2026-01-01T00:00:00.000Z",
-        "guitar" : "",
-        "id" : "sample:charlie-cristian-t-style",
-        "maker" : "",
-        "model" : "",
-        "name" : "Charlie Christian T-style",
-        "notes" : "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted; archive it to take it out of the library.",
-        "serial" : "",
-        "tags" : [
-          "Sample",
-          "Special pickups"
-        ],
-        "updatedAt" : "2026-01-01T00:00:00.000Z"
-      }
-    },
-    {
-      "capture" : {
-        "comments" : "Pending",
-        "deviceConstruction" : {
-          "fillingFactor" : "n.a.",
-          "heightCoil" : "n.a.",
-          "insulation" : "Plain Enamel",
-          "magnetShape" : "bar+blade",
-          "magnetType" : "Alnico 3",
-          "materialCoil" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "turns" : "n.a.",
-          "windingMode" : "n.a.",
-          "wireAWG" : "42",
-          "wireTension" : "n.a."
-        },
-        "deviceSize" : 2043,
-        "fileName" : "50_CHARLIE_CHRISTIAN_H_STYLE.txt",
-        "hasLoaded" : true,
-        "hasUnloaded" : true,
-        "id" : "3dc159ee2c33cba5",
-        "importedAt" : "2026-01-01T00:00:00.000Z",
-        "inGuitar" : false,
-        "integrity" : [
-
-        ],
-        "meta" : {
-          "Attack" : "",
-          "Body" : "",
-          "Brightness" : "",
-          "CalculatedLoadedResonantFreq" : "n.a.",
-          "Clarity" : "",
-          "comments" : "Pending",
-          "Compression" : "",
-          "date" : "01/01/2026",
-          "fileName1" : "50_CHARLIE_CHRISTIAN_H_STYLE",
-          "fillingFactor" : "n.a.",
-          "heightCoil" : "n.a.",
-          "hour" : "0",
-          "InductancefromScan" : "n.a.",
-          "insulation" : "Plain Enamel",
-          "LoadedPeakLoss_dB" : "n.a.",
-          "LoadedResonantFreq" : "n.a.",
-          "LoadedResonantPeak_dB" : "n.a.",
-          "loadGS" : "400",
-          "magnetShape" : "bar+blade",
-          "magnetType" : "Alnico 3",
-          "materialCoil" : "n.a.",
-          "ParasiticCapacitanceFromScan_pF" : "n.a.",
-          "pickup_class" : "SINGLE",
-          "polarity" : "North",
-          "Q_natural_loaded" : "n.a.",
-          "Q_natural_unloaded" : "n.a.",
-          "ResonanceFreqForInductance" : "n.a.",
-          "RfinalMetadata" : "5400",
-          "SelfResonantFreq" : "n.a.",
-          "SelfResonantPeak_dB" : "n.a.",
-          "SeriesQ" : "n.a.",
-          "Temperature" : "22",
-          "TestIntegrity" : "n.a.",
-          "turns" : "n.a.",
-          "windingMode" : "n.a.",
-          "wireAWG" : "42",
-          "wireTension" : "n.a."
-        },
-        "metrics" : {
-          "gauss" : 400,
-          "resistance" : 5400,
-          "temperatureC" : 22
-        },
-        "name" : "Charlie Christian H-style",
-        "pickupId" : "sample:charlie-cristian-h-style",
-        "points" : 62,
-        "rawPath" : "",
-        "sha256" : "3dc159ee2c33cba5f2beffb906718e84206277b4c686aa064f7d39352e077478",
-        "version" : 1
-      },
-      "dna" : {
-        "attack" : 48,
-        "body" : 58,
-        "brightness" : 49,
-        "clarity" : 52,
-        "compression" : 42
-      },
-      "dnaSource" : "estimated",
-      "pickup" : {
-        "captureIds" : [
-          "3dc159ee2c33cba5"
-        ],
-        "construction" : {
-
-        },
-        "createdAt" : "2026-01-01T00:00:00.000Z",
-        "guitar" : "",
-        "id" : "sample:charlie-cristian-h-style",
-        "maker" : "",
-        "model" : "",
-        "name" : "Charlie Christian H-style",
-        "notes" : "Sample data from the Tonefinder reference library, built into Pickup Lab. It can't be edited or deleted; archive it to take it out of the library.",
-        "serial" : "",
-        "tags" : [
-          "Sample",
-          "Special pickups"
         ],
         "updatedAt" : "2026-01-01T00:00:00.000Z"
       }
@@ -6033,8 +5493,8 @@
       "dna" : {
         "attack" : 57,
         "body" : 40,
-        "brightness" : 54,
-        "clarity" : 55,
+        "brightness" : 55,
+        "clarity" : 56,
         "compression" : 49
       },
       "dnaSource" : "estimated",
@@ -6152,7 +5612,7 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 42,
+        "body" : 43,
         "brightness" : 54,
         "clarity" : 54,
         "compression" : 50
@@ -6272,7 +5732,7 @@
       },
       "dna" : {
         "attack" : 56,
-        "body" : 48,
+        "body" : 49,
         "brightness" : 47,
         "clarity" : 51,
         "compression" : 56
@@ -6392,7 +5852,7 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 71,
+        "body" : 72,
         "brightness" : 31,
         "clarity" : 33,
         "compression" : 66
@@ -6512,7 +5972,7 @@
       },
       "dna" : {
         "attack" : 38,
-        "body" : 88,
+        "body" : 89,
         "brightness" : 14,
         "clarity" : 23,
         "compression" : 80
@@ -6633,9 +6093,9 @@
       "dna" : {
         "attack" : 41,
         "body" : 46,
-        "brightness" : 48,
+        "brightness" : 49,
         "clarity" : 44,
-        "compression" : 52
+        "compression" : 51
       },
       "dnaSource" : "estimated",
       "pickup" : {
@@ -6752,7 +6212,7 @@
       },
       "dna" : {
         "attack" : 46,
-        "body" : 57,
+        "body" : 58,
         "brightness" : 36,
         "clarity" : 38,
         "compression" : 66
@@ -6872,7 +6332,7 @@
       },
       "dna" : {
         "attack" : 41,
-        "body" : 88,
+        "body" : 89,
         "brightness" : 16,
         "clarity" : 26,
         "compression" : 76
@@ -6992,7 +6452,7 @@
       },
       "dna" : {
         "attack" : 36,
-        "body" : 97,
+        "body" : 98,
         "brightness" : 8,
         "clarity" : 19,
         "compression" : 82

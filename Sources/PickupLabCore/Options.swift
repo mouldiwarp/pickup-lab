@@ -255,6 +255,20 @@ public struct PairSuggestion: Sendable, Identifiable {
     public var id: String { neck + "|" + bridge }
 }
 
+/// A neck / middle / bridge set (three-pickup guitars such as a Stratocaster).
+public struct SetSuggestion: Sendable, Identifiable {
+    public var neck: String
+    public var middle: String
+    public var bridge: String
+    public var score: Int
+    /// Neck output ÷ bridge output.
+    public var neckRatio: Double
+    /// Middle output ÷ bridge output.
+    public var middleRatio: Double
+    public var notes: [String]
+    public var id: String { neck + "|" + middle + "|" + bridge }
+}
+
 public enum Pairing {
     public struct Candidate: Sendable {
         public var id: String
@@ -290,6 +304,46 @@ public enum Pairing {
                 if b.dna.brightness < n.dna.brightness { notes.append("Bridge darker than neck") }
                 if abs(n.dna.compression - b.dna.compression) > 20 { notes.append("Different compression feel") }
                 res.append(PairSuggestion(neck: n.id, bridge: b.id, score: score, outputRatio: ratio, notes: notes))
+            }
+        }
+        return Array(res.sorted { $0.score > $1.score }.prefix(limit))
+    }
+
+    /// Three-pickup sets, scored like pairs. Output steps down evenly from bridge to neck: neck ≈ 0.88 × bridge as
+    /// for a pair, middle about halfway (≈ 0.94 × bridge, and the neck ≈ 0.94 × the middle). Brightness should rise
+    /// and body fall from neck to middle to bridge; similar compression across all three keeps the set cohesive.
+    public static func suggestSets(_ cands: [Candidate], limit: Int = 12) -> [SetSuggestion] {
+        func out(_ c: Candidate) -> Double? { c.inductanceH.flatMap { $0 > 0 ? $0.squareRoot() : nil } }
+        func near(_ x: Double, _ target: Double, _ width: Double) -> Double { exp(-pow((x - target) / width, 2)) }
+        var res: [SetSuggestion] = []
+        for n in cands where n.position == "Neck" {
+            guard let on = out(n) else { continue }
+            for m in cands where m.position == "Middle" {
+                guard let om = out(m) else { continue }
+                for b in cands where b.position == "Bridge" {
+                    guard let ob = out(b) else { continue }
+                    let nb = on / ob, mb = om / ob, nm = on / om
+                    let balance = (near(nb, 0.88, 0.08) + near(mb, 0.94, 0.06) + near(nm, 0.94, 0.06)) / 3
+                    let comps = [n.dna.compression, m.dna.compression, b.dna.compression]
+                    let spread = comps.max()! - comps.min()!
+                    let comp = 1 - spread / 100
+                    let voice = (max(0, m.dna.brightness - n.dna.brightness) + max(0, b.dna.brightness - m.dna.brightness)
+                                 + max(0, n.dna.body - m.dna.body) + max(0, m.dna.body - b.dna.body)) / 60
+                    let score = Int((100 * (0.55 * balance + 0.25 * comp + 0.2 * min(1, voice))).rounded())
+                    var notes: [String] = []
+                    if nb > 0.97 { notes.append("Neck may sound louder than bridge") }
+                    else if nb < 0.78 { notes.append("Neck noticeably weaker than bridge") }
+                    if mb > 1.03 { notes.append("Middle louder than bridge") }
+                    else if nm > 1.03 { notes.append("Middle weaker than neck") }
+                    if notes.isEmpty { notes.append("Balanced output") }
+                    if b.dna.brightness < n.dna.brightness { notes.append("Bridge darker than neck") }
+                    else if m.dna.brightness < n.dna.brightness || m.dna.brightness > b.dna.brightness {
+                        notes.append("Middle not between neck and bridge in brightness")
+                    }
+                    if spread > 20 { notes.append("Different compression feel") }
+                    res.append(SetSuggestion(neck: n.id, middle: m.id, bridge: b.id, score: score,
+                                             neckRatio: nb, middleRatio: mb, notes: notes))
+                }
             }
         }
         return Array(res.sorted { $0.score > $1.score }.prefix(limit))

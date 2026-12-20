@@ -83,6 +83,15 @@ public class AnalysisGoldenTests
             ["neck"] = p.Neck, ["bridge"] = p.Bridge, ["score"] = p.Score, ["outputRatio"] = p.OutputRatio, ["notes"] = Arr(p.Notes),
         }).ToArray();
         Check("pairing", new JsonArray(pairs));
+
+        var setCands = Caps.SelectMany(c => new[] { "Neck", "Middle", "Bridge" }.Select(pos =>
+            new Pairing.Candidate($"{c.Id}-{pos}", pos, c.Metrics.InductanceH, Lib.Dna[c.Id].Dna))).ToList();
+        var sets = Pairing.SuggestSets(setCands, limit: 50).Select(p => (JsonNode)new JsonObject
+        {
+            ["neck"] = p.Neck, ["middle"] = p.Middle, ["bridge"] = p.Bridge, ["score"] = p.Score,
+            ["neckRatio"] = p.NeckRatio, ["middleRatio"] = p.MiddleRatio, ["notes"] = Arr(p.Notes),
+        }).ToArray();
+        Check("pairingSets", new JsonArray(sets));
     }
 
     [Fact]
@@ -192,7 +201,7 @@ public class AnalysisGoldenTests
     [Fact]
     public void EveryGoldenKeyIsCovered()
     {
-        string[] covered = ["heuristic", "fitted", "similar", "shapes", "similarityGrid", "pairing", "rlc", "trebleBleedPresets",
+        string[] covered = ["heuristic", "fitted", "similar", "shapes", "similarityGrid", "pairing", "pairingSets", "rlc", "trebleBleedPresets",
                             "audioTaper", "toneKnobToKohm500", "logGrid", "responseRange", "toneMapOutputPercent", "views", "query", "points"];
         Assert.Equal(G.Select(kv => kv.Key).Order(StringComparer.Ordinal), covered.Order(StringComparer.Ordinal));
     }

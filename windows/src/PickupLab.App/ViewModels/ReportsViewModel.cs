@@ -42,7 +42,7 @@ public sealed class ReportHistoryRow(ReportSpec spec)
     public bool HasPdf { get; } = spec.Pdf is { Length: > 0 };
 }
 
-/// Reports: pick up to three pickups, fill in the customer details, export a branded PDF.
+/// Reports: pick up to ten pickups, fill in the customer details, export a branded PDF.
 /// Port of ReportsView (ReportViews.swift); the pages themselves come from PickupLab.Reports.
 public sealed partial class ReportsViewModel : PageViewModel
 {
@@ -59,6 +59,10 @@ public sealed partial class ReportsViewModel : PageViewModel
     [ObservableProperty] private bool _includeCover = true;
     [ObservableProperty] private bool _includePerPickup = true;
     [ObservableProperty] private bool _includeComparison = true;
+    /// Comparison page plots unloaded curves instead of loaded ones.
+    [ObservableProperty] private bool _comparisonUnloaded;
+    public bool ComparisonLoaded { get => !ComparisonUnloaded; set { if (value) ComparisonUnloaded = false; } }
+    public bool CanChooseComparisonCurves => CanCompare && IncludeComparison;
     [ObservableProperty] private bool _includeLoadModel = true;
     [ObservableProperty] private bool _includeGlossary = true;
     [ObservableProperty] private bool _includeToneDna = true;
@@ -132,6 +136,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         OnPropertyChanged(nameof(HasPickups));
         OnPropertyChanged(nameof(CanAdd));
         OnPropertyChanged(nameof(CanCompare));
+        OnPropertyChanged(nameof(CanChooseComparisonCurves));
     }
 
     partial void OnAddingChanged(ReportPickupChoice? value)
@@ -168,7 +173,8 @@ public sealed partial class ReportsViewModel : PageViewModel
     partial void OnVoicingChanged(string value) => SchedulePreview();
     partial void OnIncludeCoverChanged(bool value) => SchedulePreview();
     partial void OnIncludePerPickupChanged(bool value) => SchedulePreview();
-    partial void OnIncludeComparisonChanged(bool value) => SchedulePreview();
+    partial void OnIncludeComparisonChanged(bool value) { OnPropertyChanged(nameof(CanChooseComparisonCurves)); SchedulePreview(); }
+    partial void OnComparisonUnloadedChanged(bool value) { OnPropertyChanged(nameof(ComparisonLoaded)); SchedulePreview(); }
     partial void OnIncludeLoadModelChanged(bool value) => SchedulePreview();
     partial void OnIncludeGlossaryChanged(bool value) => SchedulePreview();
     partial void OnIncludeToneDnaChanged(bool value) => SchedulePreview();
@@ -201,7 +207,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         {
             Cover = IncludeCover, PerPickup = IncludePerPickup, Comparison = IncludeComparison,
             LoadModel = IncludeLoadModel, Glossary = IncludeGlossary,
-            ToneDna = IncludeToneDna, QualityControl = IncludeQualityControl,
+            ToneDna = IncludeToneDna, QualityControl = IncludeQualityControl, ComparisonUnloaded = ComparisonUnloaded,
         },
         QcReferenceId = IncludeQualityControl ? QcReferenceId : null,
         QcTolerances = IncludeQualityControl ? QcTolerances() : null,
@@ -316,6 +322,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         IncludeCover = h.Sections.Cover;
         IncludePerPickup = h.Sections.PerPickup;
         IncludeComparison = h.Sections.Comparison;
+        ComparisonUnloaded = h.Sections.ComparisonUnloaded;
         IncludeLoadModel = h.Sections.LoadModel;
         IncludeGlossary = h.Sections.Glossary;
         IncludeToneDna = h.Sections.ToneDna;

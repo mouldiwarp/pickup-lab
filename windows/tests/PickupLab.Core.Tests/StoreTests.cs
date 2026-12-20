@@ -23,7 +23,7 @@ public class SyncTests
         Assert.False(caps.Captures.First(c => c.FileName == "GIBSON_BURST2_#1.txt").InGuitar);
         foreach (var c in caps.Captures)
         {
-            Assert.Matches(@"^raw/\d{4}-\d{2}-\d{2}/[^/\\]+__[0-9a-f]{8}\.txt$", c.RawPath);
+            Assert.Equal($"raw/{c.RawPath.Split('/')[1]}/{c.FileName}", c.RawPath);
             Assert.True(File.Exists(root.Paths.RawFile(c.RawPath)));
             Assert.Equal(c.Sha256, Sync.Sha256(File.ReadAllBytes(root.Paths.RawFile(c.RawPath))));
         }

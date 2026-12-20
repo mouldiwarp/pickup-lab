@@ -13,6 +13,8 @@ public sealed class UiState
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
     /// Pickup page dB range: "standard" (−15 to +25 dB) or "library" (pickupChart.dbRange on the Mac).
     [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
+    /// Pickup Pairing suggests neck / middle / bridge sets instead of neck / bridge pairs (pairingThree on the Mac).
+    [JsonPropertyName("pairingThree")] public bool PairingThree { get; set; }
     /// Pickup page Tone DNA section open (pickup.toneDnaExpanded on the Mac).
     [JsonPropertyName("pickupToneDnaExpanded")] public bool PickupToneDnaExpanded { get; set; } = true;
     /// Quality Control reference and checked pickup ids (qc.reference / qc.unit on the Mac).

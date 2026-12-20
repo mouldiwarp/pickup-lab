@@ -272,36 +272,6 @@
       "group": "Bass pickups"
     },
     {
-      "id": "sample:burns-trisonic-neck",
-      "file": "46_BURNS_TRISONIC_NECK.txt",
-      "name": "Burns Trisonic neck",
-      "group": "Special pickups"
-    },
-    {
-      "id": "sample:burns-trisonic-middle",
-      "file": "47_BURNS_TRISONIC_MIDDLE.txt",
-      "name": "Burns Trisonic middle",
-      "group": "Special pickups"
-    },
-    {
-      "id": "sample:burns-trisonic-bridge",
-      "file": "48_BURNS_TRISONIC_BRIDGE.txt",
-      "name": "Burns Trisonic bridge",
-      "group": "Special pickups"
-    },
-    {
-      "id": "sample:charlie-cristian-t-style",
-      "file": "49_CHARLIE_CHRISTIAN_T_STYLE.txt",
-      "name": "Charlie Christian T-style",
-      "group": "Special pickups"
-    },
-    {
-      "id": "sample:charlie-cristian-h-style",
-      "file": "50_CHARLIE_CHRISTIAN_H_STYLE.txt",
-      "name": "Charlie Christian H-style",
-      "group": "Special pickups"
-    },
-    {
       "id": "sample:strat-special-lollar-neck",
       "file": "51_STRAT_SPECIAL_LOLLAR_NECK.txt",
       "name": "Lollar Special Strat neck",

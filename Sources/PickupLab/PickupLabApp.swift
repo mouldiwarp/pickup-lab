@@ -305,11 +305,11 @@ struct SyncStatusPanel: View {
 
 /// App name at the top of the sidebar, so it's identifiable in full screen where there's no title bar.
 struct AppNameHeader: View {
-    static let version: String = {
-        let info = Bundle.main.infoDictionary
-        let v = info?["CFBundleShortVersionString"] as? String ?? "dev"
-        let b = info?["CFBundleVersion"] as? String
-        return b.map { "Version \(v) (\($0))" } ?? "Version \(v)"
+    /// Shown next to the name, so a screenshot or a bug report always says which version it was.
+    static let version: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
+    static let versionDetail: String = {
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+        return b.map { "Version \(version) (build \($0))" } ?? "Version \(version)"
     }()
 
     var body: some View {
@@ -318,19 +318,23 @@ struct AppNameHeader: View {
                 .resizable()
                 .frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Pickup Lab")
-                    .font(.system(size: 15, weight: .semibold))
-                    .lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text("Pickup Lab")
+                        .font(.system(size: 15, weight: .semibold))
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    Text(Self.version)
+                        .font(.system(size: 10.5).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(.secondary)
+                        .help("\(Self.versionDetail). \(Tips.sidebarAppVersion)")
+                }
                 Text("Built for the Tonefinder")
                     .font(.system(size: 10.5))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .foregroundStyle(.secondary)
-                Text(Self.version)
-                    .font(.system(size: 9.5).monospacedDigit())
-                    .lineLimit(1)
-                    .foregroundStyle(.tertiary)
-                    .help(Tips.sidebarAppVersion)
             }
             Spacer(minLength: 0)
         }

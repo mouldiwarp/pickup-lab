@@ -56,7 +56,7 @@
 <p>In-guitar pickups have an amber <strong>IN GUITAR</strong> badge, and pickups with only in-guitar captures get an amber outline.</p>
 <p>Click a card to open the <a href="#pickup-details">pickup details</a>. Right-click a card to hide or archive it.</p>
 <h3 id="sample-pickups">Sample pickups</h3>
-<p>Pickup Lab comes with 59 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple <strong>SAMPLE</strong> badge on their card and pickup page, and tagged <strong>Sample</strong>.</p>
+<p>Pickup Lab comes with 54 pickups from the Tonefinder reference library (Strat, Tele, Gibson, Gretsch, bass and others), so there's something to compare with before your first sync. They're marked with a purple <strong>SAMPLE</strong> badge on their card and pickup page, and tagged <strong>Sample</strong>.</p>
 <ul>
 <li><strong>They're read-only.</strong> Their name, construction, notes and tags can't be edited, and they're left out of Bulk Edit. They have no raw file, can't be split, merged or re-synced, and don't change your settings' dropdown lists.</li>
 <li><strong>Use them like any other pickup:</strong> in Compare, Find Similar, Sound Target, Pairing and reports. Their Tone DNA is Pickup Lab's estimate (dashed), and they don't change how Pickup Lab estimates your own pickups.</li>
@@ -195,6 +195,7 @@ puts them back together. <strong>Re-sync from Analyser…</strong> makes the pic
 <ul>
 <li><strong>Edit in place:</strong> click a cell to change it.</li>
 <li><strong>Set on N selected:</strong> select rows (⇧-click or ⌘-click; Shift-click or Ctrl-click on Windows), choose a field and a value, then press <strong>Apply</strong>. Choosing an empty value clears your override, so the analyser's value is used again.</li>
+<li><strong>Hide or archive several pickups at once:</strong> select them, then choose <strong>Move…</strong> › <strong>Hide from Library</strong> or <strong>Archive</strong> (or right-click the selection). This happens straight away, with no need to save. They move to the <strong>Hidden &amp; Archived</strong> page, where you can bring them back or delete them for good. With <strong>Include hidden &amp; archived</strong> on, <strong>Back to Library</strong> restores them.</li>
 <li><strong>Unsaved rows</strong> have a gold dot. Nothing is written until you press <strong>Save changes</strong> (⌘S, Ctrl+S on Windows). <strong>Discard</strong> throws away unsaved edits.</li>
 <li><strong>Sort</strong> by any column, as in a spreadsheet: click a column title to sort by it, and click it again to reverse. Numbers sort by value, text in natural order (&quot;Coil 2&quot; before &quot;Coil 10&quot;), and blank cells always go to the bottom. Rows re-sort when you save, not while you type.</li>
 <li><strong>Filter</strong> the table with the search box. The <strong>Include hidden &amp; archived</strong> switch adds those pickups.</li>
@@ -241,7 +242,7 @@ Tonefinder itself, so if you have changed them there, set the same values here.<
 Quality Control page for each pickup in it.</p>
 <h2 id="reports">Reports</h2>
 <p><img src="images/reports.png" alt="Reports" /></p>
-<p>Make a PDF for 1 to 3 pickups, for example to ship with a build.</p>
+<p>Make a PDF for 1 to 10 pickups, for example to ship with a build or to compare a batch.</p>
 <ol>
 <li>Add pickups with the <strong>Report</strong> button on library cards, or on the Reports page.</li>
 <li>Fill in the build details: customer or build name, guitar, serial, and a short voicing note.</li>
@@ -251,7 +252,7 @@ Quality Control page for each pickup in it.</p>
 <ul>
 <li><strong>Cover:</strong> your logo and company name (from Settings), the build details and date</li>
 <li><strong>One page per pickup:</strong> the frequency response across the full width of the page, then a key-figures table (resonant peak, peak boost and Q for unloaded, loaded and in-guitar, plus DC resistance and inductance), the other measurements and the construction details. A small Tone DNA radar sits beside the construction details; untick <strong>Tone DNA on pickup pages</strong> for pages of measured data only.</li>
-<li><strong>Comparison</strong> (2–3 pickups): overlaid curves, radar and a measurement table</li>
+<li><strong>Comparison</strong> (2 to 10 pickups): overlaid curves, a Tone DNA radar and a measurement table. Under the option, choose <strong>Loaded</strong> or <strong>Unloaded</strong> curves. Loaded includes a cable and amp style load and is closest to what you hear; unloaded is the pickup on its own. A pickup measured only in the guitar has no unloaded curve, so it's left off that chart, with a note. With more than four pickups, the measurement table moves to a page of its own, five pickups to a block; with more than five, the chart leaves out its peak labels and the table gives those numbers.</li>
 <li><strong>In a typical guitar:</strong> the pickups modelled with the default guitar circuit from <strong>Settings → Load model</strong></li>
 <li><strong>Glossary</strong> of the measurements, and your sign-off line</li>
 <li><strong>Quality Control</strong> (off unless you turn it on): one page for each pickup in the report, checked against the <strong>Reference</strong> you choose under the option (it starts as the reference on the <a href="#quality-control">Quality Control</a> page and need not be in the report). Each page shows the quality global result (PASS, FAIL or INCOMPLETE), a table of reference and sample values with the tolerance, deviation and acceptance result for each parameter, and both responses overlaid. The tolerances are the ones set on the Quality Control page, and they are saved with the report.</li>
@@ -270,7 +271,7 @@ Quality Control page for each pickup in it.</p>
 <tbody>
 <tr>
 <td><strong>Hide</strong></td>
-<td>Right-click a library card, the pickup page menu, Bulk Edit, Device Files</td>
+<td>Right-click a library card, the pickup page menu, Bulk Edit (<strong>Move…</strong> or right-click, several at once), Device Files</td>
 <td>Removed from the library, Compare, Explore tools and reports. Kept on disk.</td>
 </tr>
 <tr>
@@ -351,9 +352,14 @@ Quality Control page for each pickup in it.</p>
 <h3 id="load-simulator">Load Simulator</h3>
 <p><img src="images/loadsim.png" alt="Load Simulator" /></p>
 <p>Models each pickup in a guitar circuit using its measured R, L and C, so pickups captured under different loads can be compared fairly. Change the cable, pots, tone cap, amp input, knob positions and treble bleed. See <a href="load-simulator.html">Load Simulator</a> for the full model.</p>
-<h3 id="neck--bridge-pairing">Neck / Bridge Pairing</h3>
-<p><img src="images/pairing.png" alt="Neck / Bridge Pairing" /></p>
-<p>Suggests neck and bridge pairs with a score, the output ratio between them and notes on why they match (balanced output, complementary tone).</p>
+<h3 id="pickup-pairing">Pickup Pairing</h3>
+<p><img src="images/pairing.png" alt="Pickup Pairing" /></p>
+<p>Suggests sets of pickups that go well together, with a score, the output ratios and notes on why they match (balanced output, complementary tone). Choose <strong>Two pickups</strong> for neck / bridge pairs, or <strong>Three pickups</strong> for neck / middle / bridge sets, for guitars such as a Stratocaster. Pickups need their <strong>Position</strong> set (Neck, Middle or Bridge); it's inferred from names like _NECK, _MID and _BRIDGE.</p>
+<ul>
+<li><strong>Two pickups:</strong> a neck about 0.88 × the bridge's output (estimated from inductance) counts as balanced.</li>
+<li><strong>Three pickups:</strong> the output should step down evenly from bridge to neck: the middle about 0.94 × the bridge, the neck about 0.88 × the bridge. Brightness should rise, and body fall, from neck to middle to bridge, and all three should have similar compression. <strong>Output N / M</strong> shows the neck's and middle's output as a ratio of the bridge's.</li>
+<li><strong>Compare</strong> opens the pair or set on the Compare page.</li>
+</ul>
 <h2 id="device-pages">Device pages</h2>
 <h3 id="updates">Updates</h3>
 <p><img src="images/updates.png" alt="Updates" /></p>
@@ -373,7 +379,7 @@ Quality Control page for each pickup in it.</p>
 <p>Tone DNA is the analyser's 0–100 rating of <strong>brightness, clarity, compression, attack and body</strong>. The analyser sometimes leaves these blank. When it does, Pickup Lab estimates them from the measured response:</p>
 <ul>
 <li>If enough captures in your library have analyser ratings, Pickup Lab fits a model to them and uses that (typically within ±5–9 points).</li>
-<li>Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy.</li>
+<li>Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy, each compared with the built-in sample pickups. The samples are the same for everyone, so these estimates don't change when you hide, archive or add pickups, or hide the samples.</li>
 </ul>
 <p>Tone DNA is the Tonefinder's own rating scale, so Pickup Lab is careful to show where every rating came from:</p>
 <ul>

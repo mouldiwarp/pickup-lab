@@ -27,7 +27,7 @@ public sealed partial class SidebarItem(AppSection? section, string title, strin
 public sealed partial class AppViewModel : ObservableObject
 {
     public const int MaxCompare = 6;
-    public const int MaxReport = 3;
+    public const int MaxReport = PickupLab.Reports.ReportExporter.MaxPickups;
 
     readonly IDialogService _dialogs;
     readonly Dictionary<AppSection, PageViewModel> _pages = [];
@@ -68,7 +68,7 @@ public sealed partial class AppViewModel : ObservableObject
 
     /// "Version 0.3.2", or "Version 0.3.2-preview.1" for a preview build: the informational version keeps the
     /// pre-release label, which the numeric assembly version drops. The SDK's "+commit" suffix is left off.
-    public string AppVersion { get; } = "Version " + EntryVersion();
+    public string AppVersion { get; } = EntryVersion();
 
     static string EntryVersion()
     {
@@ -128,6 +128,9 @@ public sealed partial class AppViewModel : ObservableObject
 
     public void Reload()
     {
+        // Older libraries' raw file names are brought in line with new ones (once per launch, and after a restore).
+        try { Service.Store.TidyRawNames(); }
+        catch (Exception e) { ShowToast("Could not rename raw files: " + e.Message); }
         var r = Service.Load();
         Library = r.Library;
         SamplesHidden = r.SamplesHidden;
@@ -293,7 +296,7 @@ public sealed partial class AppViewModel : ObservableObject
     {
         if (id is null) return;
         if (ReportIds.Remove(id)) return;
-        if (ReportIds.Count >= MaxReport) { ShowToast("A report covers up to 3 pickups"); return; }
+        if (ReportIds.Count >= MaxReport) { ShowToast($"A report covers up to {MaxReport} pickups"); return; }
         ReportIds.Add(id);
     }
 

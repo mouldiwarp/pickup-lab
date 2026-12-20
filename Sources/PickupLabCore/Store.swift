@@ -47,6 +47,8 @@ public struct SyncProgress: Sendable, Equatable {
 public actor Store {
     public nonisolated let paths: DataPaths
     public var backupsToKeep: Int
+    /// The raw folder has been checked for names from before 0.4.0 since this store was opened.
+    var rawNamesTidied = false
 
     public init(paths: DataPaths, backupsToKeep: Int = 20) {
         self.paths = paths
@@ -613,10 +615,11 @@ public actor Store {
         if let b = try? Data(contentsOf: paths.incoming.appending(path: u.stagedFile)), Sync.sha256(b) == u.sha256 {
             return (b, nil)
         }
-        let suffix = "__\(u.sha256.prefix(8)).txt"
         let base = paths.raw.standardizedFileURL.path
         guard let en = FileManager.default.enumerator(at: paths.raw, includingPropertiesForKeys: nil) else { return nil }
-        for case let url as URL in en where url.lastPathComponent.hasSuffix(suffix) {
+        // Raw copies keep the device's file name ("NAME.txt", "NAME (2).txt"), or older ones "NAME__<8 hex>.txt".
+        for case let url as URL in en where Sync.deviceFileName(fromRaw: url.lastPathComponent) == u.fileName
+            || url.lastPathComponent.hasSuffix("__\(u.sha256.prefix(8)).txt") {
             if let b = try? Data(contentsOf: url), Sync.sha256(b) == u.sha256 {
                 return (b, "raw/" + String(url.standardizedFileURL.path.dropFirst(base.count + 1)))
             }
@@ -632,6 +635,66 @@ public actor Store {
         }
         updates.pending.removeAll { ids.contains($0.id) }
         try saveUpdates(updates)
+    }
+
+    /// Libraries from before 0.4.0 named raw copies "NAME__<8 hex>.txt". Rename every such file in raw/ to the name new
+    /// captures get ("NAME.txt", or "NAME (2).txt" beside a different file of that name, oldest first) and point the
+    /// library at the new names. An identical copy already under the new name is used and the duplicate removed.
+    /// Takes a backup first; if anything fails, the files are moved back. Returns how many files were renamed.
+    @discardableResult
+    public func tidyRawNames() throws -> Int {
+        let old = #"__[0-9a-f]{8}\.txt$"#
+        var caps = try loadCaptures()
+        if rawNamesTidied && !caps.captures.contains(where: { $0.rawPath.range(of: old, options: .regularExpression) != nil }) {
+            return 0
+        }
+        rawNamesTidied = true
+        let fm = FileManager.default
+        let base = paths.raw.standardizedFileURL.path
+        var files: [(rel: String, date: Date)] = []
+        if let en = fm.enumerator(at: paths.raw, includingPropertiesForKeys: [.contentModificationDateKey]) {
+            for case let u as URL in en where u.lastPathComponent.range(of: old, options: .regularExpression) != nil {
+                let date = (try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                files.append(("raw/" + String(u.standardizedFileURL.path.dropFirst(base.count + 1)), date))
+            }
+        }
+        guard !files.isEmpty else { return 0 }
+        files.sort { ($0.date, $0.rel) < ($1.date, $1.rel) }
+        try snapshot(reason: "before renaming raw files")
+
+        var moved: [(from: URL, to: URL)] = [], duplicates: [URL] = [], renamed: [String: String] = [:]
+        do {
+            for f in files {
+                let from = paths.rawFile(f.rel)
+                let dir = f.rel.split(separator: "/").dropLast().joined(separator: "/")
+                let stem = Sync.deviceFileName(fromRaw: from.lastPathComponent).replacingOccurrences(of: #"\.txt$"#, with: "", options: .regularExpression)
+                let hash = Sync.sha256(try Data(contentsOf: from))
+                var n = 1
+                while true {
+                    let rel = "\(dir)/\(stem)\(n == 1 ? "" : " (\(n))").txt"
+                    let to = paths.rawFile(rel)
+                    if !fm.fileExists(atPath: to.path) {
+                        try fm.moveItem(at: from, to: to)
+                        moved.append((from, to)); renamed[f.rel] = rel
+                        break
+                    }
+                    if let b = try? Data(contentsOf: to), Sync.sha256(b) == hash {
+                        duplicates.append(from); renamed[f.rel] = rel
+                        break
+                    }
+                    n += 1
+                }
+            }
+            for i in caps.captures.indices {
+                if let r = renamed[caps.captures[i].rawPath] { caps.captures[i].rawPath = r }
+            }
+            try saveCaptures(caps)
+        } catch {
+            for m in moved.reversed() { try? fm.moveItem(at: m.to, to: m.from) }
+            throw error
+        }
+        for d in duplicates { try? fm.removeItem(at: d) }
+        return moved.count + duplicates.count
     }
 
     /// Import capture files picked by hand (e.g. copied off the device another way).
@@ -681,7 +744,7 @@ public actor Store {
                 let id = Sync.captureId(bytes)
                 let prev = byId[id]
                 let rel = "raw/" + String(u.standardizedFileURL.path.dropFirst(rawBase.count + 1))
-                let fileName = prev?.fileName ?? u.lastPathComponent.replacingOccurrences(of: #"__[0-9a-f]{8}\.txt$"#, with: ".txt", options: .regularExpression)
+                let fileName = prev?.fileName ?? Sync.deviceFileName(fromRaw: u.lastPathComponent)
                 if var cap = try Sync.importBytes(bytes, fileName: fileName, deviceSize: prev?.deviceSize ?? bytes.count,
                                                   caps: &fresh, picks: &picks, paths: paths, rule: rule, existingRawPath: rel),
                    let prev, prev.pickupId != cap.pickupId,
@@ -760,6 +823,31 @@ public enum Sync {
     /// Store raw bytes (never overwritten), parse, and add to the in-memory DBs.
     /// Returns the capture, or nil if those exact bytes are already known.
     @discardableResult
+    /// Keep a capture file in raw/<day measured>/ under the name it had on the Tonefinder. If that day already holds a
+    /// different file by the same name (re-measured), this one is " (2)", " (3)"…; an identical copy is reused.
+    /// Libraries from before 0.4.0 also hold names ending "__<8 hex>.txt"; both kinds are read.
+    static func saveRaw(_ bytes: Data, hash: String, stem: String, day: String, paths: DataPaths) throws -> String {
+        let fm = FileManager.default
+        let safe = stem.replacingOccurrences(of: #"[/\\:]"#, with: "_", options: .regularExpression)
+        var n = 1
+        while true {
+            let rel = "raw/\(day)/\(safe)\(n == 1 ? "" : " (\(n))").txt"
+            let abs = paths.rawFile(rel)
+            if !fm.fileExists(atPath: abs.path) {
+                try fm.createDirectory(at: abs.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try bytes.write(to: abs, options: .withoutOverwriting)
+                return rel
+            }
+            if let b = try? Data(contentsOf: abs), sha256(b) == hash { return rel }
+            n += 1
+        }
+    }
+
+    /// The device file name a raw copy was saved under: "NAME.txt" from "NAME (2).txt" or an older "NAME__1a2b3c4d.txt".
+    public static func deviceFileName(fromRaw name: String) -> String {
+        name.replacingOccurrences(of: #"(__[0-9a-f]{8}| \([0-9]+\))\.txt$"#, with: ".txt", options: .regularExpression)
+    }
+
     public static func importBytes(_ bytes: Data, fileName: String, deviceSize: Int, caps: inout CapturesDb, picks: inout PickupsDb,
                                    paths: DataPaths, rule: InGuitarRule, existingRawPath: String? = nil) throws -> Capture? {
         let hash = sha256(bytes)
@@ -774,14 +862,7 @@ public enum Sync {
         var rawPath = existingRawPath
         if rawPath == nil {
             let day = parsed.measuredAt.map { String($0.prefix(10)) } ?? String(now.prefix(10))
-            let safe = stem.replacingOccurrences(of: #"[/\\:]"#, with: "_", options: .regularExpression)
-            let rel = "raw/\(day)/\(safe)__\(hash.prefix(8)).txt"
-            let abs = paths.rawFile(rel)
-            try FileManager.default.createDirectory(at: abs.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if !FileManager.default.fileExists(atPath: abs.path) {
-                try bytes.write(to: abs, options: .withoutOverwriting)
-            }
-            rawPath = rel
+            rawPath = try saveRaw(bytes, hash: hash, stem: stem, day: day, paths: paths)
         }
 
         let previous = caps.captures.filter { $0.fileName == fileName }.max { $0.version < $1.version }

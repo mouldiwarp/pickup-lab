@@ -70,6 +70,7 @@ public struct Library: Sendable {
             out.append(PickupView(pickup: p, captures: caps, primary: primary, bench: bench, inGuitar: ig, fields: fields,
                                   dna: e?.dna ?? .zero, dnaSource: e?.source ?? .estimated))
         }
+        Library.unifySpelling(&out)
         allViews = out.sorted { Library.newer($0.primary, $1.primary) }
         views = allViews.filter { $0.pickup.isVisible }
     }
@@ -137,6 +138,32 @@ public struct Library: Sendable {
     public func capture(_ id: String) -> Capture? { captures.first { $0.id == id } }
     public func viewForCapture(_ id: String) -> PickupView? { allViews.first { v in v.captures.contains { $0.id == id } } }
     public var dnaById: [String: ToneDna] { dna.mapValues(\.dna) }
+
+    /// Device values that aren't in an option list are shown as the analyser wrote them, and different captures
+    /// spell the same thing differently ("single", "Single", "SINGLE"). Show one spelling per field so filters, the
+    /// Tone Map legend and search treat them as one value: mixed case first, then the commonest, then ordinal order.
+    /// The device value itself (`deviceRaw`) is untouched.
+    static func unifySpelling(_ views: inout [PickupView]) {
+        var counts: [String: [String: Int]] = [:] // "field\u{0}lowercased" -> spelling -> count
+        for v in views { for f in v.fields where f.unmapped && f.source == .device {
+            counts[f.id + "\u{0}" + f.value.lowercased(), default: [:]][f.value, default: 0] += 1
+        } }
+        func mixed(_ s: String) -> Bool { s != s.uppercased() && s != s.lowercased() }
+        var pick: [String: String] = [:]
+        for (k, spellings) in counts where spellings.count > 1 {
+            pick[k] = spellings.min { a, b in
+                if mixed(a.key) != mixed(b.key) { return mixed(a.key) }
+                if a.value != b.value { return a.value > b.value }
+                return a.key.utf8.lexicographicallyPrecedes(b.key.utf8)
+            }!.key
+        }
+        guard !pick.isEmpty else { return }
+        for i in views.indices { for j in views[i].fields.indices {
+            let f = views[i].fields[j]
+            guard f.unmapped, f.source == .device, let s = pick[f.id + "\u{0}" + f.value.lowercased()] else { continue }
+            views[i].fields[j].value = s
+        } }
+    }
 
     /// Distinct values present for a field, for filter menus.
     public func values(for fieldId: String) -> [String] {

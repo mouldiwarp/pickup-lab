@@ -1,16 +1,16 @@
 # Roadmap
 
-What's planned after 0.3.0, roughly in order. Each item ships in both apps in the same release, with docs, tooltips,
+What's planned after 2.0.0, roughly in order. Each item ships in both apps in the same release, with docs, tooltips,
 in-app help, PARITY.md and the changelog updated (see CLAUDE.md), and is tested on a Mac and a Windows PC before
 release.
 
-## Status (0.3.1)
+## Status (2.0.0)
 
 | Item | State |
 | --- | --- |
-| 1. Find Similar ring highlight | Built in both apps. Mac checked; Windows builds, to check on a PC. |
-| 2. Sound Target live radar | Built in both apps. Mac checked; Windows builds, to check on a PC. |
-| 3. Documentation screenshots | Script ready (`tools/demo/screenshots.sh`); the images still need retaking on a Mac with Screen Recording allowed. |
+| 1. Find Similar ring highlight | Done in 0.3.1; checked on a Mac and on Windows. |
+| 2. Sound Target live radar | Done in 0.3.1; checked on a Mac and on Windows. |
+| 3. Documentation screenshots | Retaken for 2.0.0 with `tools/demo/screenshots.sh`. |
 | 4. Save to Tonefinder | Not started: waiting on the Tonefinder team. |
 | 5. Windows signing | Step 1 done (QuestPDF replaced with SkiaSharp). Steps 2 and 3 need the SignPath application. |
 
@@ -72,8 +72,7 @@ sliders move.
 
 ## 3. Refresh documentation screenshots
 
-The images in `docs/images/` date from before 0.3.0, so the charts don't show 20 kHz or peak labels. Retake them from a
-sample library (never the owner's), after items 1 and 2 so `similar.png` and `soundtarget.png` are only taken once.
+Done for 2.0.0. Retake them from a sample library, never the owner's.
 
 `tools/demo/screenshots.sh` does this: it makes twelve made-up pickups, serves them from a stand-in analyser on
 127.0.0.1, syncs them into a scratch library with its own copy of the app, and captures each section's window at

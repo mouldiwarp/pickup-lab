@@ -243,6 +243,11 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         Fields.Clear();
         foreach (var f in baseFields.Where(f => !f.Hidden))
         {
+            // An unlisted device value takes the library's one spelling of it (Library.UnifySpelling), as on the Mac.
+            if (f.Unmapped && f.Source == ResolvedField.SourceKind.Device
+                && _view.Fields.FirstOrDefault(x => x.Id == f.Id) is { Unmapped: true, Source: ResolvedField.SourceKind.Device } vf
+                && string.Equals(vf.Value, f.Value, StringComparison.OrdinalIgnoreCase))
+                f.Value = vf.Value;
             var list = App.Library.Options.Lists.FirstOrDefault(l => l.Id == f.Id);
             Fields.Add(new ConstructionFieldViewModel(f, list, p.Construction.GetValueOrDefault(f.Id) ?? "", UpdateDirty));
         }

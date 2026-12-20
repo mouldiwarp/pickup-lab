@@ -49,7 +49,7 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Listed" Binding="{Binding Listed}" Width="60" />
-                    <DataGridTextColumn Header="Downloaded" Binding="{Binding Downloaded}" Width="90" />
+                    <DataGridTextColumn Header="Downloaded" Binding="{Binding Downloaded}" Width="110" />
                     <DataGridTemplateColumn Header="Files" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

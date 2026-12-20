@@ -53,7 +53,12 @@ public sealed class ReportDocument
         if (Spec.Sections.Cover) pages.Add(Cover);
         if (Spec.Sections.PerPickup)
             for (var i = 0; i < Views.Count; i++) { var idx = i; pages.Add(() => PickupPage(Views[idx], idx)); }
-        if (Spec.Sections.Comparison && Views.Count > 1) pages.Add(Comparison);
+        if (Spec.Sections.Comparison && Views.Count > 1)
+        {
+            pages.Add(Comparison);
+            // More pickups than fit beside the radar: the key figures get a page of their own.
+            if (SplitComparison) pages.Add(ComparisonFigures);
+        }
         if (Spec.Sections.QualityControl)
             foreach (var (reference, unit, i) in QcPairs) pages.Add(() => QcPage(reference, unit, i));
         if (Spec.Sections.LoadModel) pages.Add(LoadPage);
@@ -490,61 +495,110 @@ public sealed class ReportDocument
 
     // MARK: comparison
 
+    /// Up to four pickups fit one comparison page; more (up to ten) split it over two.
+    bool SplitComparison => Views.Count > 4;
+
+    /// The capture whose curve the comparison plots: the bench capture when it has that curve, else the primary.
+    /// Null when the pickup has no such curve (an in-guitar capture has no unloaded response).
+    static Capture? ComparisonCapture(PickupView v, CurveKind kind)
+    {
+        bool Has(Capture c) => kind == CurveKind.Loaded ? c.HasLoaded : c.HasUnloaded;
+        if (v.Bench is { } b && Has(b)) return b;
+        return Has(v.Primary) ? v.Primary : null;
+    }
+
     Section Comparison()
     {
+        var kind = Spec.Sections.ComparisonUnloaded ? CurveKind.Unloaded : CurveKind.Loaded;
         var series = new List<ReportSeries>();
+        var missing = new List<string>();
         for (var i = 0; i < Views.Count; i++)
         {
             var v = Views[i];
-            var c = v.Bench is { HasLoaded: true } b ? b : v.Primary;
-            var refDb = Curves.Sample(c.Data.Freq, c.Data.Loaded, 1000) ?? 0;
+            if (ComparisonCapture(v, kind) is not { } c) { missing.Add(v.Name); continue; }
+            var refDb = Curves.Sample(c.Data.Freq, kind == CurveKind.Loaded ? c.Data.Loaded : c.Data.Unloaded, 1000) ?? 0;
             series.Add(new ReportSeries(v.Name, PickupColor(i),
-                Curves.Points(c.Data, CurveKind.Loaded).Select(p => new Curves.Point(p.F, p.Db - refDb)).ToList(), Dashed: c.InGuitar));
+                Curves.Points(c.Data, kind).Select(p => new Curves.Point(p.F, p.Db - refDb)).ToList(), Dashed: c.InGuitar));
         }
         var entries = Views.Select((v, i) => new RadarEntry(v.Dna, PickupColor(i), v.DnaSource == DnaSource.Estimated)).ToList();
         Block? estimatedNote = Views.Any(v => v.DnaSource == DnaSource.Estimated)
             ? new Text("Dashed: estimated by Pickup Lab from the measured response; not rated by the Tonefinder.", Sans(7.5f, Muted))
             : null;
+        Block? missingNote = missing.Count > 0
+            ? new Text($"Not shown: {string.Join(", ", missing)}, measured only in the guitar, so there is no unloaded curve.", Sans(7.5f, Muted))
+            : null;
+        var labelPeaks = series.Count <= MaxComparisonPeakLabels;
+        Block? peaksNote = labelPeaks ? null
+            : new Text($"With more than {MaxComparisonPeakLabels} pickups the peaks aren't labelled here: see the key figures.", Sans(7.5f, Muted));
+        var radar = new Column(6, SectionTitle("Tone DNA"), Picture.Png(ReportCharts.Radar(entries, 210), 210, 210), estimatedNote);
         return new Section(
         [
             PageTitle("Comparison"),
             Legend(),
-            new Column(6, SectionTitle("Loaded response, normalised at 1 kHz"),
-                Picture.Png(ReportCharts.Bode(series, ContentWidth, 250, yLabel: "dB re 1 kHz", showLegend: false), 250)),
-            new Row(20,
-                (new Sizing.Fixed(210), new Column(6, SectionTitle("Tone DNA"), Picture.Png(ReportCharts.Radar(entries, 210), 210, 210), estimatedNote)),
-                (new Sizing.Relative(), new Column(6, SectionTitle("Key figures"), CompareTable()))),
+            new Column(6, SectionTitle(kind == CurveKind.Unloaded ? "Unloaded response, normalised at 1 kHz" : "Loaded response, normalised at 1 kHz"),
+                Picture.Png(ReportCharts.Bode(series, ContentWidth, 250, yLabel: "dB re 1 kHz", showLegend: false, peakLabels: labelPeaks), 250),
+                missingNote, peaksNote),
+            SplitComparison
+                ? new Row(20, (new Sizing.Fixed(210), radar))
+                : new Row(20,
+                    (new Sizing.Fixed(210), radar),
+                    (new Sizing.Relative(), new Column(6, SectionTitle("Key figures"), CompareTable()))),
         ], 16);
     }
 
-    Block Legend() => new Row(16, Views.Select((v, i) => ((Sizing)new Sizing.Auto(), (Block)new Row(5, VAlign.Middle,
-        (new Sizing.Auto(), new Box(8, PickupColor(i), 8, cornerRadius: 4)),
-        (new Sizing.Auto(), new Text(v.Name, Sans(10.5f).Medium))))).ToArray());
+    /// Above this many curves the comparison chart's peak labels pile up unreadably, so it leaves them off.
+    public const int MaxComparisonPeakLabels = 5;
 
-    Block CompareTable()
+    Section ComparisonFigures() => new([PageTitle("Comparison: key figures"), CompareTable()], 16);
+
+    /// Pickup names with their colours, five to a line.
+    // Five to a line. A full line gives each name an equal share, so a long one is cut short instead of running off
+    // the page (as on the Mac); a short legend keeps its names whole.
+    Block Legend()
+    {
+        var shared = Views.Count >= 5;
+        Sizing Size() => shared ? new Sizing.Relative() : new Sizing.Auto();
+        return new Column(5, Views.Select((v, i) => (v, i)).Chunk(5).Select(line => (Block?)new Row(16, line.Select(x => (Size(), (Block)new Row(5, VAlign.Middle,
+            (new Sizing.Auto(), new Box(8, PickupColor(x.i), 8, cornerRadius: 4)),
+            (Size(), new Text(x.v.Name, Sans(10.5f).Medium, maxLines: 2))))).Concat(Enumerable.Range(0, shared ? 5 - line.Length : 0)
+            .Select(_ => (Size(), Empty()))).ToArray())).ToArray());
+    }
+
+    /// Pickups per key-figures table: more than this and the names and row labels no longer fit, so the table
+    /// carries on in another block underneath.
+    public const int CompareTableColumns = 5;
+
+    Block CompareTable() => new Column(18, Views.Select((v, i) => (v, i)).Chunk(CompareTableColumns)
+        .Select(chunk => (Block?)CompareTable(chunk)).ToArray());
+
+    Block CompareTable(IReadOnlyList<(PickupView V, int I)> chunk)
     {
         MetricKey[] keys = [MetricKey.Resistance20C, MetricKey.InductanceH, MetricKey.CapacitancePf, MetricKey.SelfResonantHz,
                             MetricKey.LoadedResonantHz, MetricKey.LoadedResonantPeakDb, MetricKey.QLoaded];
         static Block Cell(Block b) => new Frame(b) { Bottom = 5, Right = 12 };
-        var sizing = new List<Sizing> { new Sizing.Relative(2.2f) };
-        sizing.AddRange(Views.Select(_ => new Sizing.Relative()));
+        var sizing = new List<Sizing> { new Sizing.Relative(1.6f) };
+        sizing.AddRange(chunk.Select(_ => new Sizing.Relative()));
+        // A short last block keeps the full blocks' column widths.
+        for (var n = chunk.Count; n < CompareTableColumns && Views.Count > CompareTableColumns; n++) sizing.Add(new Sizing.Relative());
         var rows = new List<Block[]>();
         var head = new List<Block> { Empty() };
-        head.AddRange(Views.Select((v, i) => Cell(new Text(v.Name, Sans(8.5f, PickupColor(i)).SemiBold, maxLines: 1))));
+        head.AddRange(chunk.Select(x => Cell(new Text(x.V.Name, Sans(8.5f, PickupColor(x.I)).SemiBold, maxLines: 2))));
+        while (head.Count < sizing.Count) head.Add(Empty());
         rows.Add(head.ToArray());
         void Line(string label, IEnumerable<string> values)
         {
             var row = new List<Block> { Cell(new Text(label, Sans(9, Muted))) };
             row.AddRange(values.Select(s => Cell(new Text(s, Sans(9.5f)))));
+            while (row.Count < sizing.Count) row.Add(Empty());
             rows.Add(row.ToArray());
         }
         foreach (var k in keys)
         {
             var d = Metric.Def(k);
-            Line(d.Label, Views.Select(v => d.Format(v.Primary.Metrics[k])));
+            Line(d.Label, chunk.Select(x => d.Format(x.V.Primary.Metrics[k])));
         }
         foreach (var a in DnaAxes.All)
-            Line(a.Label(), Views.Select(v => ((int)v.Dna[a]).ToString(CultureInfo.InvariantCulture)));
+            Line(a.Label(), chunk.Select(x => ((int)x.V.Dna[a]).ToString(CultureInfo.InvariantCulture)));
         return new Table(sizing.ToArray(), rows);
     }
 

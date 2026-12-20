@@ -355,9 +355,11 @@ public struct ReportSections: Codable, Sendable, Hashable {
     public var toneDna = true
     /// Quality Control page: each other pickup checked against `ReportSpec.qcReferenceId`.
     public var qualityControl = false
+    /// Comparison page: plot the unloaded (pickup on its own) responses instead of the loaded ones.
+    public var comparisonUnloaded = false
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case cover, perPickup, comparison, loadModel, glossary, toneDna, qualityControl }
+    enum CodingKeys: String, CodingKey { case cover, perPickup, comparison, loadModel, glossary, toneDna, qualityControl, comparisonUnloaded }
 
     /// Reports saved before a section existed get its default.
     public init(from decoder: Decoder) throws {
@@ -370,6 +372,7 @@ public struct ReportSections: Codable, Sendable, Hashable {
         glossary = try c.decodeIfPresent(Bool.self, forKey: .glossary) ?? d.glossary
         toneDna = try c.decodeIfPresent(Bool.self, forKey: .toneDna) ?? d.toneDna
         qualityControl = try c.decodeIfPresent(Bool.self, forKey: .qualityControl) ?? d.qualityControl
+        comparisonUnloaded = try c.decodeIfPresent(Bool.self, forKey: .comparisonUnloaded) ?? d.comparisonUnloaded
     }
 }
 

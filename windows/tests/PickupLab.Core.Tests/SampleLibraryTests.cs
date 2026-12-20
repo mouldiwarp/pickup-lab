@@ -12,8 +12,8 @@ public class BuiltInSampleTests
     [Fact]
     public void AllSamplesLoad()
     {
-        Assert.Equal(59, SampleLibrary.Items.Count);
-        Assert.Equal(59, SampleLibrary.Ids.Distinct().Count());
+        Assert.Equal(54, SampleLibrary.Items.Count);
+        Assert.Equal(54, SampleLibrary.Ids.Distinct().Count());
         foreach (var it in SampleLibrary.Items)
         {
             Assert.True(it.Pickup.IsSample);
@@ -21,6 +21,22 @@ public class BuiltInSampleTests
             Assert.Equal(it.Pickup.Id, it.Capture.PickupId);
             Assert.False(it.Capture.InGuitar);
         }
+    }
+
+    /// The reference files spell an unlisted type three ways ("single", "Single", "SINGLE"): the library shows one,
+    /// and keeps the analyser's own text as the device value.
+    [Fact]
+    public void UnlistedValuesShareOneSpelling()
+    {
+        var items = SampleLibrary.Items;
+        var lib = Lib(items.Select(i => i.Capture).ToList(), items.Select(i => i.Pickup).ToList());
+        var types = lib.Views.Select(v => v.Field("pickupType")).Distinct().ToList();
+        Assert.Contains("Single", types);
+        Assert.DoesNotContain("single", types);
+        Assert.DoesNotContain("SINGLE", types);
+        var raws = lib.Views.Select(v => v.Fields.FirstOrDefault(f => f.Id == "pickupType" && f.Value == "Single")?.DeviceRaw)
+            .OfType<string>().ToHashSet();
+        Assert.Equal(new HashSet<string> { "single", "Single", "SINGLE" }, raws);
     }
 
     /// Each sample, built exactly as the Mac app builds it.
@@ -51,8 +67,8 @@ public class BuiltInSampleTests
     {
         using var root = new TempRoot();
         var (caps, picks) = new Store(root.Paths).LoadWithSamples();
-        Assert.Equal(59, picks.Pickups.Count);
-        Assert.Equal(59, caps.Captures.Count);
+        Assert.Equal(54, picks.Pickups.Count);
+        Assert.Equal(54, caps.Captures.Count);
         Assert.False(File.Exists(root.Paths.Pickups));
         Assert.False(File.Exists(root.Paths.Samples));
     }
@@ -70,7 +86,7 @@ public class BuiltInSampleTests
         var (caps, picks) = store.LoadWithSamples();
         Assert.Equal(PickupStatus.Archived, picks.Pickups.First(p => p.Id == id).EffectiveStatus);
         var lib = Lib(caps.Captures, picks.Pickups);
-        Assert.Equal(58, lib.Views.Count);
+        Assert.Equal(53, lib.Views.Count);
         Assert.Equal(0, lib.HiddenOrArchivedCount);
         Assert.False(lib.HasOwnPickups);
         // Hiding a sample archives it; restoring clears the state.
@@ -79,7 +95,7 @@ public class BuiltInSampleTests
         store.SetStatus(PickupStatus.Active, SampleLibrary.Ids.Take(2).ToList());
         Assert.Empty(store.LoadSampleState().Archived);
         (caps, picks) = store.LoadWithSamples();
-        Assert.Equal(59, Lib(caps.Captures, picks.Pickups).Views.Count);
+        Assert.Equal(54, Lib(caps.Captures, picks.Pickups).Views.Count);
     }
 
     /// A user capture with the same file contents replaces the sample.
@@ -90,7 +106,7 @@ public class BuiltInSampleTests
         var cap = s.Capture.Copy();
         cap.PickupId = "my-pickup";
         var m = SampleLibrary.Merged([cap], [], new SampleState());
-        Assert.Equal(58, m.Pickups.Count);
+        Assert.Equal(53, m.Pickups.Count);
         Assert.DoesNotContain(m.Pickups, p => p.Id == s.Pickup.Id);
     }
 
@@ -112,7 +128,7 @@ public class BuiltInSampleTests
         Assert.Equal(2, st.Archived.Count);
         store.SetSamplesHidden(false);
         var picks = store.LoadWithSamples().Pickups.Pickups;
-        Assert.Equal(59, picks.Count);
+        Assert.Equal(54, picks.Count);
         Assert.Equal(2, picks.Count(p => p.EffectiveStatus == PickupStatus.Archived));
         var old = System.Text.Json.JsonSerializer.Deserialize<SampleState>("""{"archived":["x"]}""")!;
         Assert.Equal(["x"], old.Archived);
@@ -127,8 +143,12 @@ public class BuiltInSampleTests
         Assert.Equal(5.097, bb.Capture.Metrics.InductanceH);
         var fr = SampleLibrary.Items.First(i => i.Capture.FileName.StartsWith("59_P90_LINDYFRALIN_BRIDGE"));
         Assert.Equal(2150, fr.Capture.Metrics.LoadedResonantHz);
-        Assert.Contains(SampleLibrary.Items, i => i.Capture.FileName.StartsWith("49_CHARLIE_CHRISTIAN"));
-        Assert.DoesNotContain(SampleLibrary.Items, i => i.Capture.FileName.Contains("CRISTIAN"));
+        // Files with no measurements (Burns Trisonic, Charlie Christian) are left out: every sample has a curve and a peak.
+        Assert.All(SampleLibrary.Items, i =>
+        {
+            Assert.NotNull(i.Capture.Metrics.LoadedResonantHz);
+            Assert.Contains(i.Capture.Data.Loaded, v => (v ?? 0) != 0);
+        });
         Assert.All(SampleLibrary.Items, i => Assert.All(i.Capture.Integrity, f => Assert.True(TonefinderParser.IsIntegrityFlag(f))));
     }
 
@@ -165,6 +185,6 @@ public class BuiltInSampleTests
         using var root = new TempRoot();
         var store = new Store(root.Paths);
         try { store.DeleteFromLibrary(SampleLibrary.Ids.Take(3).ToList()); } catch { }
-        Assert.Equal(59, store.LoadWithSamples().Pickups.Pickups.Count);
+        Assert.Equal(54, store.LoadWithSamples().Pickups.Pickups.Count);
     }
 }

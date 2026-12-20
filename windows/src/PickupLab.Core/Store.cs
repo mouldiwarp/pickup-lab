@@ -97,6 +97,8 @@ public sealed partial class Store
     public ITrash Trash { get; set; } = NoTrash.Instance;
     /// Pause after each device delete (the ESP32 handles one connection at a time).
     internal int DeleteDelayMs { get; set; } = 400;
+    /// The raw folder has been checked for names from before 0.4.0 since this store was opened.
+    bool _rawNamesTidied;
 
     public Store(DataPaths paths, int backupsToKeep = 20)
     {
@@ -740,7 +742,6 @@ public sealed partial class Store
 
     [GeneratedRegex(@"\.txt$", RegexOptions.IgnoreCase)] internal static partial Regex TxtSuffix();
     [GeneratedRegex(@"[/\\:]")] internal static partial Regex UnsafeChars();
-    [GeneratedRegex(@"__[0-9a-f]{8}\.txt$")] private static partial Regex HashedSuffix();
 
     /// Save a changed copy of an existing capture to incoming/ and add it to the pending list.
     /// Returns false if it's already pending, was ignored before, or was deleted from the library.
@@ -853,8 +854,11 @@ public sealed partial class Store
         catch { }
         if (!Directory.Exists(Paths.Raw)) return null;
         var suffix = $"__{u.Sha256[..8]}.txt";
-        foreach (var f in Directory.EnumerateFiles(Paths.Raw, "*" + suffix, new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+        // Raw copies keep the device's file name ("NAME.txt", "NAME (2).txt"), or older ones "NAME__<8 hex>.txt".
+        foreach (var f in Directory.EnumerateFiles(Paths.Raw, "*.txt", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
         {
+            var name = Path.GetFileName(f);
+            if (Sync.DeviceFileName(name) != u.FileName && !name.EndsWith(suffix, StringComparison.Ordinal)) continue;
             try
             {
                 var b = File.ReadAllBytes(f);
@@ -880,6 +884,72 @@ public sealed partial class Store
             SaveUpdates(updates);
         }
     }
+
+    /// Libraries from before 0.4.0 named raw copies "NAME__<8 hex>.txt". Rename every such file in raw/ to the name new
+    /// captures get ("NAME.txt", or "NAME (2).txt" beside a different file of that name, oldest first) and point the
+    /// library at the new names. An identical copy already under the new name is used and the duplicate removed.
+    /// Takes a backup first; if anything fails, the files are moved back. Returns how many files were renamed.
+    public int TidyRawNames()
+    {
+        lock (_gate)
+        {
+            var caps = LoadCaptures();
+            if (_rawNamesTidied && !caps.Captures.Any(c => OldRawName().IsMatch(c.RawPath))) return 0;
+            _rawNamesTidied = true;
+            if (!Directory.Exists(Paths.Raw)) return 0;
+            var files = Directory.EnumerateFiles(Paths.Raw, "*.txt", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
+                .Where(f => OldRawName().IsMatch(Path.GetFileName(f)))
+                .Select(f => (Rel: "raw/" + Path.GetRelativePath(Paths.Raw, f).Replace('\\', '/'), Date: File.GetLastWriteTimeUtc(f)))
+                .OrderBy(f => f.Date).ThenBy(f => f.Rel, StringComparer.Ordinal)
+                .ToList();
+            if (files.Count == 0) return 0;
+            Snapshot("before renaming raw files");
+
+            var moved = new List<(string From, string To)>();
+            var duplicates = new List<string>();
+            var renamed = new Dictionary<string, string>();
+            try
+            {
+                foreach (var f in files)
+                {
+                    var from = Paths.RawFile(f.Rel);
+                    var dir = f.Rel[..f.Rel.LastIndexOf('/')];
+                    var stem = TxtSuffix().Replace(Sync.DeviceFileName(Path.GetFileName(from)), "");
+                    var hash = Sync.Sha256(File.ReadAllBytes(from));
+                    for (var n = 1; ; n++)
+                    {
+                        var rel = $"{dir}/{stem}{(n == 1 ? "" : $" ({n})")}.txt";
+                        var to = Paths.RawFile(rel);
+                        if (!File.Exists(to))
+                        {
+                            File.Move(from, to);
+                            moved.Add((from, to));
+                            renamed[f.Rel] = rel;
+                            break;
+                        }
+                        if (Sync.Sha256(File.ReadAllBytes(to)) == hash)
+                        {
+                            duplicates.Add(from);
+                            renamed[f.Rel] = rel;
+                            break;
+                        }
+                    }
+                }
+                foreach (var c in caps.Captures)
+                    if (renamed.TryGetValue(c.RawPath, out var r)) c.RawPath = r;
+                SaveCaptures(caps);
+            }
+            catch
+            {
+                for (var i = moved.Count - 1; i >= 0; i--) { try { File.Move(moved[i].To, moved[i].From); } catch { } }
+                throw;
+            }
+            foreach (var d in duplicates) { try { File.Delete(d); } catch { } }
+            return moved.Count + duplicates.Count;
+        }
+    }
+
+    [GeneratedRegex(@"__[0-9a-f]{8}\.txt$")] private static partial Regex OldRawName();
 
     /// Import capture files picked by hand (e.g. copied off the device another way).
     public (int Added, int Skipped, List<string> Errors) ImportFiles(IEnumerable<string> files, InGuitarRule rule)
@@ -947,7 +1017,7 @@ public sealed partial class Store
                     var id = Sync.CaptureId(bytes);
                     var prev = byId.GetValueOrDefault(id);
                     var lastName = relPath[(relPath.LastIndexOf('/') + 1)..];
-                    var fileName = prev?.FileName ?? HashedSuffix().Replace(lastName, ".txt");
+                    var fileName = prev?.FileName ?? Sync.DeviceFileName(lastName);
                     var cap = Sync.ImportBytes(bytes, fileName, prev?.DeviceSize ?? bytes.Length, fresh, picks, Paths, rule, existingRawPath: rel);
                     if (cap is not null && prev is not null && prev.PickupId != cap.PickupId
                         && picks.Pickups.FirstOrDefault(p => p.Id == prev.PickupId) is { } keep)

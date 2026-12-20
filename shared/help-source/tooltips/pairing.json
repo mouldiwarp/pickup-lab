@@ -1,5 +1,7 @@
 {
-  "pairing.score": "Pairing score (100 = best match). Mostly balanced output, then similar compression and a brighter bridge with more body at the neck.",
+  "pairing.score": "Pairing score (100 = best match). Mostly balanced output, then similar compression and tone that gets brighter, with less body, from neck to bridge.",
   "pairing.outputRatio": "Neck output divided by bridge output, estimated from inductance (√L). About 0.88 is balanced. It doesn't include magnet strength.",
-  "pairing.compare": "Show both pickups on the Compare page, in place of what's there."
+  "pairing.compare": "Show these pickups on the Compare page, in place of what's there.",
+  "pairing.setOutputRatio": "Neck (N) and middle (M) output divided by bridge output, estimated from inductance (√L). About 0.88 for the neck and 0.94 for the middle is an even step down from the bridge. It doesn't include magnet strength.",
+  "pairing.pickups": "Suggest neck / bridge pairs, or neck / middle / bridge sets for three-pickup guitars such as a Stratocaster."
 }

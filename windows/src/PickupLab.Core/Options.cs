@@ -224,6 +224,13 @@ public sealed record PairSuggestion(string Neck, string Bridge, int Score, doubl
     public string Id => Neck + "|" + Bridge;
 }
 
+/// A neck / middle / bridge set (three-pickup guitars such as a Stratocaster). NeckRatio = neck ÷ bridge output,
+/// MiddleRatio = middle ÷ bridge output.
+public sealed record SetSuggestion(string Neck, string Middle, string Bridge, int Score, double NeckRatio, double MiddleRatio, IReadOnlyList<string> Notes)
+{
+    public string Id => Neck + "|" + Middle + "|" + Bridge;
+}
+
 public static class Pairing
 {
     public sealed record Candidate(string Id, string Position, double? InductanceH, ToneDna Dna);
@@ -252,6 +259,48 @@ public static class Pairing
                 if (b.Dna.Brightness < n.Dna.Brightness) notes.Add("Bridge darker than neck");
                 if (Math.Abs(n.Dna.Compression - b.Dna.Compression) > 20) notes.Add("Different compression feel");
                 res.Add(new(n.Id, b.Id, score, ratio, notes));
+            }
+        }
+        return res.OrderByDescending(r => r.Score).Take(limit).ToList();
+    }
+
+    /// Three-pickup sets, scored like pairs. Output steps down evenly from bridge to neck: neck ≈ 0.88 × bridge as
+    /// for a pair, middle about halfway (≈ 0.94 × bridge, and the neck ≈ 0.94 × the middle). Brightness should rise
+    /// and body fall from neck to middle to bridge; similar compression across all three keeps the set cohesive.
+    public static List<SetSuggestion> SuggestSets(IReadOnlyList<Candidate> cands, int limit = 12)
+    {
+        static double? Out(Candidate c) => c.InductanceH is { } l && l > 0 ? Math.Sqrt(l) : null;
+        static double Near(double x, double target, double width) => Math.Exp(-Math.Pow((x - target) / width, 2));
+        var res = new List<SetSuggestion>();
+        foreach (var n in cands.Where(c => c.Position == "Neck"))
+        {
+            if (Out(n) is not { } on) continue;
+            foreach (var m in cands.Where(c => c.Position == "Middle"))
+            {
+                if (Out(m) is not { } om) continue;
+                foreach (var b in cands.Where(c => c.Position == "Bridge"))
+                {
+                    if (Out(b) is not { } ob) continue;
+                    double nb = on / ob, mb = om / ob, nm = on / om;
+                    var balance = (Near(nb, 0.88, 0.08) + Near(mb, 0.94, 0.06) + Near(nm, 0.94, 0.06)) / 3;
+                    var spread = Math.Max(n.Dna.Compression, Math.Max(m.Dna.Compression, b.Dna.Compression))
+                               - Math.Min(n.Dna.Compression, Math.Min(m.Dna.Compression, b.Dna.Compression));
+                    var comp = 1 - spread / 100;
+                    var voice = (Math.Max(0, m.Dna.Brightness - n.Dna.Brightness) + Math.Max(0, b.Dna.Brightness - m.Dna.Brightness)
+                               + Math.Max(0, n.Dna.Body - m.Dna.Body) + Math.Max(0, m.Dna.Body - b.Dna.Body)) / 60;
+                    var score = (int)Math.Round(100 * (0.55 * balance + 0.25 * comp + 0.2 * Math.Min(1, voice)), MidpointRounding.AwayFromZero);
+                    var notes = new List<string>();
+                    if (nb > 0.97) notes.Add("Neck may sound louder than bridge");
+                    else if (nb < 0.78) notes.Add("Neck noticeably weaker than bridge");
+                    if (mb > 1.03) notes.Add("Middle louder than bridge");
+                    else if (nm > 1.03) notes.Add("Middle weaker than neck");
+                    if (notes.Count == 0) notes.Add("Balanced output");
+                    if (b.Dna.Brightness < n.Dna.Brightness) notes.Add("Bridge darker than neck");
+                    else if (m.Dna.Brightness < n.Dna.Brightness || m.Dna.Brightness > b.Dna.Brightness)
+                        notes.Add("Middle not between neck and bridge in brightness");
+                    if (spread > 20) notes.Add("Different compression feel");
+                    res.Add(new(n.Id, m.Id, b.Id, score, nb, mb, notes));
+                }
             }
         }
         return res.OrderByDescending(r => r.Score).Take(limit).ToList();

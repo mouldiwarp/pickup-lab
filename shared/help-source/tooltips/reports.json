@@ -1,5 +1,5 @@
 {
-  "reports.add": "Add a pickup to the report (up to 3).",
+  "reports.add": "Add a pickup to the report (up to 10).",
   "reports.remove": "Remove from the report.",
   "reports.title": "Shown on the cover and used in the PDF's file name.",
   "reports.customer": "Shown on the cover as \"Prepared for\".",
@@ -10,7 +10,8 @@
   "reports.cover": "Your logo and company name from Settings, the build details and the date.",
   "reports.perPickup": "One page per pickup: key figures, construction details, frequency response and Tone DNA.",
   "reports.toneDna": "A small Tone DNA radar beside the construction details on each pickup page. Turn it off for a report of measured data only.",
-  "reports.comparison": "Overlaid curves, radar and a measurement table. Needs two or three pickups.",
+  "reports.comparison": "Overlaid curves, radar and a measurement table. Needs at least two pickups. With more than four, the table goes on a second page.",
+  "reports.comparisonCurves": "Which response the Comparison page overlays: loaded (with a cable and amp style load, closest to what you hear) or unloaded (the pickup on its own). Pickups measured only in the guitar have no unloaded curve and are left off that chart.",
   "reports.loadModel": "The pickups modelled in the default guitar circuit from Settings → Load model.",
   "reports.glossary": "Explains the measurements, followed by your sign-off line.",
   "reports.qualityControl": "A Quality Control page for each pickup in the report, checked against the reference pickup with the tolerances set on the Quality Control page. Shows each deviation and the PASS / FAIL result.",

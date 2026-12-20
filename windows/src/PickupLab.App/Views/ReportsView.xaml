@@ -25,7 +25,7 @@
                 <!-- Pickups -->
                 <Border Style="{StaticResource FormCard}">
                     <StackPanel>
-                        <TextBlock Text="Pickups (up to 3)" Style="{StaticResource SectionHeader}" />
+                        <TextBlock Text="Pickups (up to 10)" Style="{StaticResource SectionHeader}" />
                         <ItemsControl ItemsSource="{Binding Pickups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:ReportPickupRow}">
@@ -84,6 +84,12 @@
                                   Margin="20,2,0,2" ToolTip="{x:Static app:Tips.ReportsToneDna}" ToolTipService.ShowOnDisabled="True" />
                         <CheckBox Content="Comparison" IsChecked="{Binding IncludeComparison}" IsEnabled="{Binding CanCompare}" Margin="0,2"
                                   ToolTip="{x:Static app:Tips.ReportsComparison}" ToolTipService.ShowOnDisabled="True" />
+                        <StackPanel Orientation="Horizontal" Margin="20,2,0,2" IsEnabled="{Binding CanChooseComparisonCurves}"
+                                    Background="Transparent" ToolTip="{x:Static app:Tips.ReportsComparisonCurves}" ToolTipService.ShowOnDisabled="True">
+                            <TextBlock Text="Curves" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <RadioButton Content="Loaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonLoaded}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <RadioButton Content="Unloaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonUnloaded}" VerticalAlignment="Center" />
+                        </StackPanel>
                         <CheckBox Content="In a typical guitar (modelled)" IsChecked="{Binding IncludeLoadModel}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsLoadModel}" />
                         <CheckBox Content="Glossary" IsChecked="{Binding IncludeGlossary}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsGlossary}" />
                         <CheckBox Content="Quality Control" IsChecked="{Binding IncludeQualityControl}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsQualityControl}" />
@@ -159,7 +165,7 @@
                     <TextBlock Text="&#xE8A5;" Style="{StaticResource IconText}" FontSize="36" HorizontalAlignment="Center"
                                Foreground="{StaticResource SteelBrush}" />
                     <TextBlock Text="No pickups chosen" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
-                    <TextBlock Text="Add up to three pickups to build a report." Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Add up to 10 pickups to build a report." Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
                 </StackPanel>
                 <DockPanel Visibility="{Binding HasPickups, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewError}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap"

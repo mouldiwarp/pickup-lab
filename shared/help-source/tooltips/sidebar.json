@@ -10,5 +10,5 @@
   "sidebar.testAddress": "Check that the Tonefinder answers at this address. Nothing is downloaded.",
   "sidebar.saveAndSync": "Save the address and sync straight away.",
   "sidebar.settingsWindows": "Settings (Ctrl+,).",
-  "sidebar.appVersion": "Pickup Lab version and build number."
+  "sidebar.appVersion": "The version of Pickup Lab you are running. Please include it when you report a problem."
 }

@@ -1227,7 +1227,7 @@
       "hasLoaded" : true,
       "hasUnloaded" : false,
       "id" : "6837916ddc708675",
-      "importedAt" : "2026-12-13T22:48:28.750Z",
+      "importedAt" : "2026-12-20T17:56:19.933Z",
       "inGuitar" : true,
       "integrity" : [
         "[P2]Q FULL BW",
@@ -1295,7 +1295,7 @@
       },
       "name" : "G_PAF",
       "pickupId" : "g-paf",
-      "rawPath" : "raw/2026-12-01/G_PAF__6837916d.txt",
+      "rawPath" : "raw/2026-12-01/G_PAF.txt",
       "sha256" : "6837916ddc708675cf6d7ecf1b411d5cf3bc4d644bd792e16ec86f9265ca23c3",
       "version" : 1
     },
@@ -2526,7 +2526,7 @@
       "hasLoaded" : true,
       "hasUnloaded" : true,
       "id" : "6e35e8882e734bdf",
-      "importedAt" : "2026-12-13T22:48:28.754Z",
+      "importedAt" : "2026-12-20T17:56:19.938Z",
       "inGuitar" : false,
       "integrity" : [
         "[P1]Q FULL BW",
@@ -2601,7 +2601,7 @@
       },
       "name" : "PAF_BRIDGE",
       "pickupId" : "paf-bridge",
-      "rawPath" : "raw/2026-12-01/PAF_BRIDGE__6e35e888.txt",
+      "rawPath" : "raw/2026-12-01/PAF_BRIDGE.txt",
       "sha256" : "6e35e8882e734bdf32cd97fd339205a54f56a932799de01750fa7a439c5ea15f",
       "version" : 1
     },
@@ -3834,7 +3834,7 @@
       "hasLoaded" : true,
       "hasUnloaded" : true,
       "id" : "a2f869caea7e78d1",
-      "importedAt" : "2026-12-13T22:48:28.757Z",
+      "importedAt" : "2026-12-20T17:56:19.943Z",
       "inGuitar" : false,
       "integrity" : [
         "[P1]Q FULL BW",
@@ -3909,7 +3909,7 @@
       },
       "name" : "GIBSON_BURST2_#1",
       "pickupId" : "gibson-burst2-1",
-      "rawPath" : "raw/2026-12-02/GIBSON_BURST2_#1__a2f869ca.txt",
+      "rawPath" : "raw/2026-12-02/GIBSON_BURST2_#1.txt",
       "sha256" : "a2f869caea7e78d1b5b4f29f1baa591299f798e9a6d26f992dbd652ad9d5db21",
       "version" : 1
     },
@@ -5148,7 +5148,7 @@
       "hasLoaded" : true,
       "hasUnloaded" : true,
       "id" : "bfede4cddf474170",
-      "importedAt" : "2026-12-13T22:48:28.761Z",
+      "importedAt" : "2026-12-20T17:56:19.946Z",
       "inGuitar" : false,
       "integrity" : [
         "[P1]Q FULL BW",
@@ -5223,7 +5223,7 @@
       },
       "name" : "SEYMOUR_-_JB",
       "pickupId" : "seymour-jb",
-      "rawPath" : "raw/2026-12-02/SEYMOUR_-_JB__bfede4cd.txt",
+      "rawPath" : "raw/2026-12-02/SEYMOUR_-_JB.txt",
       "sha256" : "bfede4cddf474170053f91b2471544c77456f3b616b8445a15f96942c857dfb1",
       "version" : 1
     }

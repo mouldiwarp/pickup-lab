@@ -16,7 +16,7 @@ public static class ReportStyle
     public const string InGuitarPrint = "#D08400";
 
     /// Pickup colours on paper, in report order (Theme.print).
-    public static readonly string[] Print = ["#A8823A", "#2F8A96", "#C0574E", "#7462C8", "#5A9A3C", "#B8609A"];
+    public static readonly string[] Print = ["#A8823A", "#2F8A96", "#C0574E", "#7462C8", "#5A9A3C", "#B8609A", "#3B6FB6", "#8C5A2B", "#3A3A3A", "#9A9A2E"];
 
     public static string PickupColor(int i) => Print[i % Print.Length];
 

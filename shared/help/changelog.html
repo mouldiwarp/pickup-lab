@@ -31,8 +31,10 @@
   <article id="content">
 <h1 id="changelog">Changelog</h1>
 <h2 id="unreleased">Unreleased</h2>
+<h2 id="200">2.0.0</h2>
+<p>The first full release of the Windows app, and of the work shared as the 0.4.0 previews.</p>
 <ul>
-<li><p><strong>Sample pickups built in.</strong> Both apps now come with 59 pickups from the Tonefinder reference library, so a new
+<li><p><strong>Sample pickups built in.</strong> Both apps now come with 54 pickups from the Tonefinder reference library, so a new
 library has something to compare with before the first sync. They have a purple <strong>SAMPLE</strong> badge, are read-only
 (no editing, Bulk Edit, split, merge or re-sync) and can't be hidden or deleted. Archive them one at a time from
 the pickup page, or all at once from the <strong>Samples</strong> menu on <strong>Hidden &amp; Archived</strong> (<strong>Restore samples</strong> brings
@@ -42,6 +44,37 @@ Tone Map's Output scale is based on them alone, and capture counts and dropdown 
 <strong>Hide sample data</strong> on the Library page leaves all of them out of every page until you untick it, as an
 alternative to archiving.</p>
 </li>
+<li><p><strong>Raw captures keep their analyser file name.</strong> A downloaded capture is saved as <code>raw/&lt;date measured&gt;/G_PAF.txt</code>
+instead of <code>G_PAF__3f9a1c2b.txt</code>. A re-measurement with the same name on the same day is saved as
+<code>G_PAF (2).txt</code>. Raw files saved by earlier versions are renamed the same way when the library is opened (a
+backup of the library is taken first; the files' contents are untouched).</p>
+</li>
+<li><p><strong>The version is shown next to the name</strong> at the top of the sidebar, and the Windows downloads now carry it in
+their file names too (<code>PickupLab-Windows-x64-&lt;version&gt;.zip</code>), as the Mac's already did. The unversioned names are
+still attached to each release, so existing download links keep working.</p>
+</li>
+<li><p><strong>Pairing for three-pickup guitars.</strong> <strong>Neck / Bridge Pairing</strong> is now <strong>Pickup Pairing</strong>, with a <strong>Two pickups /
+Three pickups</strong> switch. Three pickups suggests neck / middle / bridge sets (for a Stratocaster, say), scored on an
+even step in output from bridge to neck, tone that brightens towards the bridge, and matching compression.</p>
+</li>
+<li><p><strong>Reports take up to ten pickups.</strong> The Comparison page has four more colours, the key lines up five names to a row,
+and with more than four pickups the measurement table moves to a page of its own, in blocks of five pickups, so
+everything stays readable; long names wrap onto a second line instead of being cut short. With more than five pickups the chart leaves out its peak labels (they'd pile up on top of
+each other); the key figures give the same numbers.</p>
+</li>
+<li><p><strong>Loaded or unloaded curves on the report's Comparison page.</strong> Choose <strong>Curves: Loaded / Unloaded</strong> under
+<strong>Comparison</strong>. Pickups measured only in the guitar have no unloaded curve; they're listed under the chart instead.</p>
+</li>
+<li><p><strong>Hide or archive several pickups from Bulk Edit.</strong> Select rows, then choose <strong>Move…</strong> › <strong>Hide from Library</strong> or
+<strong>Archive</strong>, or right-click the selection. They go to Hidden &amp; Archived straight away, where they can be brought
+back or deleted.</p>
+</li>
+<li><p><strong>Estimated Tone DNA no longer changes when the samples are hidden.</strong> When fewer than four of your captures have
+analyser ratings, Pickup Lab estimates Tone DNA with a fixed formula. That formula compared each pickup with the
+rest of the library, so hiding the samples (or adding a pickup) moved every estimate. It now compares with the
+built-in sample pickups, which never change, so an estimate stays put. Estimates in such libraries will differ
+from earlier versions. Libraries with enough rated captures are calibrated against those as before.</p>
+</li>
 <li><p><strong>Tone Map with nothing to plot</strong> now says so (and why) instead of showing an empty chart; on Windows the empty
 chart's axis was a stack of overlapping labels.</p>
 </li>
@@ -49,6 +82,11 @@ chart's axis was a stack of overlapping labels.</p>
 construction field (a fill factor of &quot;by hand&quot;), now count as not set, shown as &quot;—&quot; and left out of
 calculations, instead of appearing as values or as values missing from your dropdown lists. Notes that aren't the
 analyser's own checks are no longer listed as test integrity flags. Raw files are unchanged.</p>
+</li>
+<li><p><strong>One spelling per value.</strong> An analyser value that isn't in your dropdown list (such as a pickup type of &quot;single&quot;,
+&quot;Single&quot; or &quot;SINGLE&quot;) is now shown with one spelling across the library, so the Library filters and the Tone Map
+key list it once instead of three times. The analyser's own text is kept, and the pickup page's &quot;not in the list&quot;
+note still quotes it.</p>
 </li>
 <li><p><strong>Re-sync a pickup from the analyser.</strong> <strong>Re-sync from Analyser…</strong> on a pickup's page downloads its file again,
 adds the analyser's copy as the newest version if it differs, and clears the construction values you've entered so
@@ -85,6 +123,9 @@ points are crowded. A name with no room is left off; hover over its point to see
 </li>
 <li><p><strong>Windows:</strong> the main window now fits on the screen when it opens on a small screen or with large display
 scaling (150% and up). Before, its title bar could start above the top of the screen.</p>
+</li>
+<li><p><strong>Windows:</strong> on a narrow window the Load Simulator's results table now fits: its columns share the width, so
+<strong>Peak level</strong> is no longer cut off. The Sync Log's <strong>Downloaded</strong> heading shows in full at 150% scaling.</p>
 </li>
 <li><p><strong>Pickup page chart:</strong> now runs from 100 Hz to 20 kHz, and a new <strong>dB range</strong> menu under it chooses the level
 range: <strong>−15 to +25 dB</strong> (the new standard view, suggested by the Tonefinder's makers) or <strong>Fit library</strong> (the

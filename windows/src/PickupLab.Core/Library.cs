@@ -91,8 +91,34 @@ public sealed class Library
                 Dna = e?.Dna ?? ToneDna.Zero, DnaSource = e?.Source ?? DnaSource.Estimated,
             });
         }
+        UnifySpelling(output);
         AllViews = output.OrderBy(v => v.Primary, NewerFirst).ToList();
         Views = AllViews.Where(v => v.Pickup.IsVisible).ToList();
+    }
+
+    /// Device values that aren't in an option list are shown as the analyser wrote them, and different captures
+    /// spell the same thing differently ("single", "Single", "SINGLE"). Show one spelling per field so filters, the
+    /// Tone Map legend and search treat them as one value: mixed case first, then the commonest, then ordinal order.
+    /// The device value itself (DeviceRaw) is untouched.
+    internal static void UnifySpelling(List<PickupView> views)
+    {
+        static bool Unify(ResolvedField f) => f.Unmapped && f.Source == ResolvedField.SourceKind.Device;
+        static string Key(ResolvedField f) => f.Id + "\0" + f.Value.ToLowerInvariant();
+        static bool Mixed(string s) => s != s.ToUpperInvariant() && s != s.ToLowerInvariant();
+        var counts = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+        foreach (var v in views)
+            foreach (var f in v.Fields.Where(Unify))
+            {
+                if (!counts.TryGetValue(Key(f), out var m)) counts[Key(f)] = m = new(StringComparer.Ordinal);
+                m[f.Value] = m.GetValueOrDefault(f.Value) + 1;
+            }
+        var pick = counts.Where(kv => kv.Value.Count > 1).ToDictionary(kv => kv.Key, kv => kv.Value
+            .OrderByDescending(e => Mixed(e.Key)).ThenByDescending(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal)
+            .First().Key, StringComparer.Ordinal);
+        if (pick.Count == 0) return;
+        foreach (var v in views)
+            foreach (var f in v.Fields.Where(Unify))
+                if (pick.TryGetValue(Key(f), out var s)) f.Value = s;
     }
 
     /// Highest frequency on the response charts. The Tonefinder measures to about 22 kHz; the charts show the

@@ -24,9 +24,9 @@ Full documentation is in [docs/](docs/README.md):
 
 ## Download
 
-Download `PickupLab.zip` from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
+Download `PickupLab-<version>.zip` (also attached as `PickupLab.zip`) from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
 
-On Windows 10 or 11, download `PickupLab-Windows-x64.zip` (or `PickupLab-Windows-arm64.zip` on an Arm PC) from the same release; see [Windows](docs/windows.md). Both apps read and write the same data folder, so a library or backup moves between a Mac and a PC.
+On Windows 10 or 11, download `PickupLab-Windows-x64-<version>.zip` (or `PickupLab-Windows-arm64-<version>.zip` on an Arm PC) from the same release; see [Windows](docs/windows.md). Both apps read and write the same data folder, so a library or backup moves between a Mac and a PC.
 
 ## Features
 
@@ -50,7 +50,7 @@ On Windows 10 or 11, download `PickupLab-Windows-x64.zip` (or `PickupLab-Windows
   - **Find Similar:** curve and metric distance.
   - **Sound Target:** rank pickups against DNA sliders.
   - **Load Simulator:** an RLC model with cable, pots, tone cap and amp input. The volume pot is modelled as an audio-taper divider, with optional treble bleed networks across it: capacitor only, capacitor + resistor in series (Kinman style), or series resistor + capacitor with a resistor across it (Fender American Professional style), each with typical values. The Y axis stays fixed while you change values.
-  - **Neck/Bridge Pairing:** suggests matched pairs.
+  - **Pickup Pairing:** suggests matched neck / bridge pairs, or neck / middle / bridge sets.
 - **Reports.** 1–3 pickups, exported as an A4 or US Letter PDF. Includes a cover, a page per pickup (with a key-figures table: unloaded, loaded and in-guitar resonant peak, peak boost and Q, plus DC resistance and inductance), a comparison, an "in a typical guitar" model and a glossary. Company name, logo, footer and sign-off are set in Settings. Every export gets its own date-and-time-stamped file.
 - **Estimated Tone DNA.** When the analyser leaves the Tone DNA ratings blank, they are estimated from the measured response and clearly marked "est.".
 
@@ -142,7 +142,7 @@ xcrun notarytool store-credentials pickuplab --apple-id <apple-id> --team-id <TE
 SIGN_IDENTITY="Developer ID Application: <Name> (<TEAMID>)" \
 NOTARY_PROFILE=pickuplab \
 BUNDLE_ID=com.yourdomain.pickuplab \
-VERSION=1.0.0 \
+VERSION=2.0.0 \
 scripts/build-app.sh
 ```
 

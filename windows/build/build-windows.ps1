@@ -6,8 +6,11 @@
     Publishes the WPF app as a self-contained, single-file PickupLab.exe (no .NET install needed) for
     x64 and Arm64 Windows, and zips each one:
 
-        windows/publish/PickupLab-Windows-x64.zip
-        windows/publish/PickupLab-Windows-arm64.zip
+        windows/publish/PickupLab-Windows-x64-<version>.zip
+        windows/publish/PickupLab-Windows-arm64-<version>.zip
+
+    and copies each to the same name without the version (PickupLab-Windows-x64.zip), which a full release
+    also uploads so the website's releases/latest/download links keep working.
 
     The version comes from windows/Directory.Build.props unless -Version is given (the release workflow
     passes the tag, e.g. 0.2.0 for v0.2.0, or 0.3.2-preview.1 for a preview build's v0.3.2-preview.1).
@@ -51,9 +54,10 @@ New-Item -ItemType Directory -Force -Path $outRoot | Out-Null
 foreach ($rid in $Runtimes) {
     $arch = $rid -replace '^win-', ''
     $dir = Join-Path $outRoot $rid
-    $zip = Join-Path $outRoot "PickupLab-Windows-$arch.zip"
+    $zip = Join-Path $outRoot "PickupLab-Windows-$arch-$Version.zip"
+    $latest = Join-Path $outRoot "PickupLab-Windows-$arch.zip"
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
-    if (Test-Path $zip) { Remove-Item -Force $zip }
+    Get-ChildItem $outRoot -Filter "PickupLab-Windows-$arch*.zip" | Remove-Item -Force
 
     Write-Host "Publishing $rid"
     dotnet publish $project -c $Configuration -r $rid --self-contained true `
@@ -70,5 +74,6 @@ foreach ($rid in $Runtimes) {
     Get-ChildItem $dir -Filter '*.pdb' | Remove-Item -Force
     Compress-Archive -Path (Join-Path $dir '*') -DestinationPath $zip
     $size = '{0:N1} MB' -f ((Get-Item $zip).Length / 1MB)
-    Write-Host "  $zip ($size)"
+    Copy-Item $zip $latest
+    Write-Host "  $zip ($size), copied to $latest"
 }

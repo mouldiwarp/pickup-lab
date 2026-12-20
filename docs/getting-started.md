@@ -42,7 +42,7 @@ If you deny Local Network access, macOS will not ask again. Press **Allow networ
 ![Sidebar and Library](images/library.png)
 
 - **Pickups:** Library, Bulk Edit, Compare, Reports, Hidden & Archived
-- **Explore:** Tone Map, Find Similar, Sound Target, Load Simulator, Neck / Bridge Pairing
+- **Explore:** Tone Map, Find Similar, Sound Target, Load Simulator, Pickup Pairing
 - **Device:** Device Files, Sync Log
 - **Status panel** (bottom of the sidebar): device address (click it to change the address or port, test it and sync), result of the last check, when the next check is due, the **Sync now** button and the number of captures in your library.
 

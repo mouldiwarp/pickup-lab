@@ -11,8 +11,8 @@
 #   3. Creates a GitHub *pre-release* for the tag with the Mac zip and the notes below. A pre-release is never
 #      "latest", so the website's Download button (releases/latest/download/PickupLab.zip) keeps giving the
 #      last real release.
-#   4. Pushing the tag starts .github/workflows/release.yml, which adds PickupLab-Windows-x64.zip and
-#      PickupLab-Windows-arm64.zip to the pre-release about 10 minutes later.
+#   4. Pushing the tag starts .github/workflows/release.yml, which adds PickupLab-Windows-x64-<version>.zip and
+#      PickupLab-Windows-arm64-<version>.zip to the pre-release about 10 minutes later.
 #
 # Share the pre-release's link (printed at the end). The notes are the changelog's "## Unreleased" section.
 # Remove an old preview with: gh release delete v0.3.2-preview.1 --cleanup-tag
@@ -52,7 +52,7 @@ NOTES="$DIST/notes.md"
   echo "Keep a backup of your library (File → Export Backup on the Mac, Ctrl+Shift+B on Windows) before trying it."
   echo
   echo "- **Mac:** \`$(basename "$MAC_ZIP")\`. Unzip it, then drag Pickup Lab into Applications to replace the installed copy."
-  echo "- **Windows:** \`PickupLab-Windows-x64.zip\` (most PCs) or \`PickupLab-Windows-arm64.zip\` (Arm PCs), added"
+  echo "- **Windows:** \`PickupLab-Windows-x64-$VERSION.zip\` (most PCs) or \`PickupLab-Windows-arm64-$VERSION.zip\` (Arm PCs), added"
   echo "  about 10 minutes after this page appears. Unzip and run PickupLab.exe; if Windows says it protected your PC,"
   echo "  click More info, then Run anyway."
   echo

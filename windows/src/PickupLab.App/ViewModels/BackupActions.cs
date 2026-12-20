@@ -16,7 +16,7 @@ public sealed partial class BackupActions(AppViewModel app) : ObservableObject
     DataPaths Paths => app.Service.Paths;
 
     /// "Version 1.2.3" → "1.2.3", as the Mac writes into the manifest.
-    string AppVersionNumber => app.AppVersion.StartsWith("Version ", StringComparison.Ordinal) ? app.AppVersion[8..] : app.AppVersion;
+    string AppVersionNumber => app.AppVersion;
 
     /// Save a date-and-time-stamped backup zip where the user chooses (the backups folder by default).
     public async Task ExportBackup()
