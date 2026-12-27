@@ -19,6 +19,7 @@ Full documentation is in [docs/](docs/README.md):
 - [Windows](docs/windows.md): installing on Windows 10/11 and where it differs
 - [Settings](docs/settings.md) · [Data and files](docs/data-and-files.md) · [Troubleshooting](docs/troubleshooting.md)
 - [Building from source](docs/building.md) · [Changelog](CHANGELOG.md)
+- [Contributing with an AI assistant](COLLABORATORS.md): instructions for you and your AI tool
 
 ![Library](docs/images/library.png)
 
