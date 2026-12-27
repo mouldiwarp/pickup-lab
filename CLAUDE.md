@@ -5,6 +5,14 @@ Pickup Lab is a native macOS app (SwiftPM, Swift 6.2, macOS 15+, no Xcode projec
 gives a library, comparisons, modelling tools and PDF reports. User docs are in `docs/` (start at `docs/README.md`);
 `docs/building.md` covers building, signing and releasing.
 
+## First: who are you working for?
+
+If `gh api user -q .login` (or the Git identity) isn't **mouldiwarp**, you're helping a contributor. Read
+[COLLABORATORS.md](COLLABORATORS.md) now and follow it where the two differ: the release, preview, signing and
+"user's copy" notes below are for the owner's Mac. Do the Git and GitHub work for them, explaining each step in a plain
+sentence, because they may be new to it. The project's skills cover the usual jobs: `start-change`, `try-windows-app`,
+`share-change` and `import-tonefinder-source`.
+
 ## Who uses it (why changes are careful)
 
 - **It's public and shared.** The Tonefinder's makers link to it from their website. This repo is the only home of
