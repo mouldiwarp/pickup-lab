@@ -18,6 +18,16 @@ The first part is for you. The rest is written for the assistant.
 
    Say this even if your tool normally loads its own instructions file: not every tool reads these two.
    If it can't open files (a web chat, for example), attach or paste both.
+
+   **With Claude Code** the instructions load by themselves, and these commands do the usual jobs:
+
+   | Type | What it does |
+   | --- | --- |
+   | `/start-change` *(what you want)* | Gets the newest version, checks nobody is already doing it, plans it with you, then builds it on its own branch |
+   | `/try-windows-app` | Opens your version with a separate test library |
+   | `/share-change` | Runs the checks, sends the work to GitHub, opens the pull request and follows the results |
+
+   They're plain instructions in `.claude/skills/`, so another assistant can read and follow the same files.
 4. **Check the work before you open the pull request.** Read the diff, try the change in the app, and make sure you can
    explain it. You're responsible for what you submit, whichever tool wrote it.
 
@@ -37,8 +47,11 @@ follow this one.
 - **Push to `main`, merge a pull request, or bypass a branch rule.** Work on a branch.
 - **Create or push `v*` tags, publish or edit releases, or run `scripts/preview.sh`.**
 - **Use the person's real library for testing.** See [Running the app safely](#running-the-app-safely).
-- **Contact a real Tonefinder analyser** unless the person asks. Even then, only read from it. Never widen the list of
-  requests that `DeviceClient` allows: other pages on the device can reset it or change its firmware.
+- **Contact a real Tonefinder analyser** unless the person asks. Even then, only read from it, unless they
+  click the button themselves. Never widen the list of requests that `DeviceClient` allows: other pages on the device can
+  reset it or change its firmware. The one exception is a command that Tonefinder, who make the device, designed for the
+  app: it can be added in its own client with tests, once Tonefinder and @mouldiwarp have both agreed. Don't remove such
+  commands from Tonefinder's own work.
 - **Commit private data:** real customer captures, device addresses, personal paths, `scripts/local.env`, or signing
   details. Check screenshots too.
 - **Edit generated files by hand:** `shared/help/`, `shared/golden/*.json` and the `Generated/` folders.
@@ -94,7 +107,7 @@ echo '{"dataRoot": "~/pickuplab-scratch/library"}' > ~/pickuplab-scratch/config.
 PICKUPLAB_CONFIG=~/pickuplab-scratch/config.json swift run PickupLab
 ```
 
-On Windows, make the same kind of file with a full path for `dataRoot` (such as `C:/pickuplab-scratch/library`), set
+On Windows, `windows/build/try-app.ps1` does all of this. By hand, make the same kind of file with a full path for `dataRoot` (such as `C:/pickuplab-scratch/library`), set
 `$env:PICKUPLAB_CONFIG` to the file's path in PowerShell, then start the app from that window.
 
 The apps have built-in sample pickups, so a scratch library isn't empty. Leave the device address blank. If the person
@@ -106,7 +119,7 @@ has their own copy of the app open, don't close it.
 - Read the whole diff with `git diff origin/main...HEAD` and remove anything unrelated or private.
 - Use the contributor's own Git identity. GitHub's noreply address keeps their email private.
 
-Then open the pull request against `main` in `mouldiwarp/pickup-lab`. In the description, say:
+Then open the pull request against `main` in `mouldiwarp/pickup-lab`. Fill in the template, and say:
 
 - what changed and why
 - which tests you ran, and their results
