@@ -70,7 +70,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Batch Measurement: setup with reference, tolerances, names and details; measure, retest, space bar; carries on after the app was closed; previous batches | ✅ | ✅ checked in the Windows test VM |
 | Syncing, device deletes and address changes wait while a measurement runs; a warning before closing the app | ✅ | ✅ checked in the Windows test VM |
 | Batch summary page, batch link on the pickup page, "Include batch pickups" in the Library and on the Explore pages | ✅ | ✅ checked in the Windows test VM |
-| Batch summary: chart of how the readings are spread | ✅ | ✅ not yet seen on a Windows screen |
+| Batch summary: chart of how the readings are spread | ✅ | ✅ checked in the Windows test VM |
 | One PDF report for a whole batch | ✅ | ✅ checked in the Windows test VM |
 | Labels on Avery sheets and certificates with QR codes; serial numbers saved on export (Windows keeps the position adjustment behind a button) | ✅ | ✅ checked in the Windows test VM |
 | Reports: one PDF for each pickup in a batch, in a folder of its own | ✅ | ✅ checked in the Windows test VM |
