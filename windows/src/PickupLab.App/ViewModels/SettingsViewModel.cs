@@ -116,15 +116,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     async Task TestConnection()
     {
-        Testing = true;
+        if (_app.Measuring) { TestResult = AppViewModel.MeasuringNote; return; }
+        Testing = _app.DeviceBusy = true;
         TestResult = "Connecting…";
         try { TestResult = await LibraryService.TestConnectionAsync(Draft.DeviceHost, Draft.DevicePort, Draft.ListTimeoutSeconds); }
-        finally { Testing = false; }
+        finally { Testing = _app.DeviceBusy = false; }
     }
 
     [RelayCommand]
     async Task FullCheckNow()
     {
+        if (_app.Measuring) { Status = AppViewModel.MeasuringNote; return; }
         if (_app.Syncing || !_app.DeviceConfigured) return;
         Status = "Running a full check…";
         await _app.RunSync(full: true);
@@ -242,10 +244,11 @@ public sealed partial class DeviceAddressViewModel : ObservableObject
     async Task Test()
     {
         var (h, p) = Parsed();
-        Testing = true;
+        if (_app.Measuring) { TestResult = AppViewModel.MeasuringNote; return; }
+        Testing = _app.DeviceBusy = true;
         TestResult = "Connecting…";
         try { TestResult = await LibraryService.TestConnectionAsync(h, p, _app.Config.ListTimeoutSeconds); }
-        finally { Testing = false; }
+        finally { Testing = _app.DeviceBusy = false; }
     }
 
     [RelayCommand]

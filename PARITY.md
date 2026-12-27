@@ -31,6 +31,8 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Repeats saved as raw/<day>/versions/N/NAME.txt, numbered with any old "NAME (N).txt" | ✅ | ✅ | RawFileNameTests |
 | Rebuild from raw keeps repeats in order; no backup when a sync adds nothing; tidy skips real names ending __<8 hex> | ✅ | ✅ | RawFileNameTests |
 | Batches: batches/<date>_<name>/batch.json, results, search, snapshots and backup files (more measurements wins) | ✅ | ✅ | batch.json, BatchTests |
+| Direct Control protocol, batch plan, names and running job; 3.0.x batches copied in once | ✅ | ✅ | batch.json, BatchTests, MeasuringTests |
+| Label sheets, serial numbers and QR code text | ✅ | ✅ | labels.json, MeasuringTests |
 | Radar maths with a start angle and axis name positions | ✅ | ✅ | radar-axes.json |
 | Built-in sample library (shared/sample-library, merged in memory, archive state in db/samples.json) | ✅ | ✅ | samples.json, BuiltInSampleTests |
 
@@ -63,7 +65,13 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Reports: up to 10 pickups; Comparison page loaded / unloaded curves, key figures on a second page above 4 pickups in blocks of 5, no peak labels above 5, names wrap to two lines | ✅ | ✅ checked in the Windows test VM |
 | Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ checked in the Windows test VM |
 | Tone DNA radars laid out as on the Tonefinder, small ones labelled, values on hover in the Library (app and PDF) | ✅ | ✅ checked in the Windows test VM |
-| Batch card and page in the Library, batch link on the pickup page, "Include batch pickups" on the Explore pages | ✅ | ✅ checked in the Windows test VM |
+| Sidebar groups: Pickups, Explore, Paperwork (Reports, Labels), Device (Direct Control, Batch Measurement, Updates, Device Files, Sync Log) | ✅ | ✅ checked in the Windows test VM |
+| Direct Control: check, start a pickup or guitar measurement, fetch the result; one start per press, lost answers resolved by status | ✅ | ✅ checked in the Windows test VM |
+| Batch Measurement: setup with reference, tolerances, names and details; measure, retest, space bar; carries on after the app was closed; previous batches | ✅ | ✅ checked in the Windows test VM |
+| Syncing, device deletes and address changes wait while a measurement runs; a warning before closing the app | ✅ | ✅ checked in the Windows test VM |
+| Batch summary page, batch link on the pickup page, "Include batch pickups" in the Library and on the Explore pages | ✅ | ✅ checked in the Windows test VM |
+| One PDF report for a whole batch | ✅ | ✅ checked in the Windows test VM |
+| Labels on Avery sheets and certificates with QR codes; serial numbers saved on export (Windows keeps the position adjustment behind a button) | ✅ | ✅ checked in the Windows test VM |
 | Reports: one PDF for each pickup in a batch, in a folder of its own | ✅ | ✅ checked in the Windows test VM |
 | Pickup chooser: search, groups for own pickups / each batch / samples, tick several in Reports, Compare and Load Simulator | ✅ | ✅ checked in the Windows test VM |
 | Sync Log | ✅ | ✅ |
@@ -85,4 +93,4 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Help window (bundled docs, search) | ✅ | ✅ |
 | Help menu | ✅ | ✅ |
 | ? help buttons on each page | ✅ | ✅ |
-| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`) | ✅ | ✅ |
+| Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`, `_OPEN_BATCH`, `_REPORT_BATCH`, `_LABELS_BATCH`, `_POLL`) | ✅ | ✅ |

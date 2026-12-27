@@ -415,6 +415,7 @@ struct PreviewPage: View {
             .frame(width: size.width, height: size.height)
             .scaleEffect(scale)
             .frame(width: size.width * scale, height: size.height * scale)
+            .compositingGroup() // or every word on the page gets a shadow of its own
             .shadow(radius: 4)
     }
 }

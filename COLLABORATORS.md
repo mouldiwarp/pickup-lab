@@ -49,9 +49,10 @@ follow this one.
 - **Use the person's real library for testing.** See [Running the app safely](#running-the-app-safely).
 - **Contact a real Tonefinder analyser** unless the person asks. Even then, only read from it, unless they
   click the button themselves. Never widen the list of requests that `DeviceClient` allows: other pages on the device can
-  reset it or change its firmware. The one exception is a command that Tonefinder, who make the device, designed for the
-  app: it can be added in its own client with tests, once Tonefinder and @mouldiwarp have both agreed. Don't remove such
-  commands from Tonefinder's own work.
+  reset it or change its firmware. Commands that Tonefinder, who make the device, designed for the
+  app are different. The three Direct Control ones live in their own client (`DirectControl`), and starting a measurement
+  from the app is fine when the person asks for it. Any more need Tonefinder and @mouldiwarp to agree, and tests. Don't
+  remove such commands from Tonefinder's own work. Test with `tools/demo/fakedevice.py --direct`, not a real analyser.
 - **Commit private data:** real customer captures, device addresses, personal paths, `scripts/local.env`, or signing
   details. Check screenshots too.
 - **Edit generated files by hand:** `shared/help/`, `shared/golden/*.json` and the `Generated/` folders.

@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: - Batches
 //
-// A batch is one card in the Library. Its page shows the master, and every pickup with its results and retests.
+// A batch's summary: the master, and every pickup with its results and retests. It opens from Batch Measurement.
 
 extension QcVerdict {
     /// PASS / FAIL / INCOMPLETE, as on the Quality Control page.
@@ -65,34 +65,7 @@ struct BatchStrip: View {
     }
 }
 
-struct BatchCard: View {
-    var batch: BatchView
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(batch.title).font(.headline).lineLimit(1)
-                Spacer()
-                Text("BATCH")
-                    .font(.system(size: 9, weight: .bold))
-                    .padding(.horizontal, 5).padding(.vertical, 2)
-                    .background(Theme.gold.opacity(0.2), in: RoundedRectangle(cornerRadius: 3))
-                    .foregroundStyle(Theme.gold)
-            }
-            Text("\(batch.countText) · master \(batch.batch.referenceName)")
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            BatchStrip(batch: batch).frame(height: 14)
-            BatchCounts(batch: batch).font(.caption.weight(.medium))
-            Text(Fmt.day(batch.batch.startedAt)).font(.caption2).foregroundStyle(.secondary)
-        }
-        .padding(12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.gold.opacity(0.45)))
-        .contentShape(Rectangle())
-    }
-}
-
-/// "Include batch pickups" on the Explore pages. Hidden when there are no batches.
+/// "Include batch pickups" on the Library and Explore pages. Hidden when there are no batches.
 struct IncludeBatchToggle: View {
     static let storageKey = "includeBatchPickups"
     @Environment(AppModel.self) private var model
@@ -164,12 +137,22 @@ struct BatchDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(batch.title).font(.largeTitle.weight(.semibold))
                 Spacer()
+                if batch.count(nil) > 0, model.batchRunner.job == nil {
+                    Button("Continue batch") { model.batchRunner.carryOn(batch) }.help(Tips.batchContinue)
+                }
+                if model.batchRunner.job == nil { Button("New batch") { model.selectedBatch = nil }.help(Tips.batchNew) }
+                if batch.count(.pass) > 0 {
+                    Button { model.openLabels(batch: batch.id) } label: { Label("Labels for PASS", systemImage: "qrcode") }.help(Tips.labelsOpenPassed)
+                }
                 Button { model.openBatchReports(batch.id) } label: { Label("Report for each pickup…", systemImage: "doc.on.doc") }
                     .disabled(batch.measured == 0).help(Tips.reportsBatchEach)
+                Button { model.exportBatchReport(batch) } label: { Label("Export PDF report", systemImage: "doc.richtext") }
+                    .buttonStyle(.borderedProminent).disabled(batch.measured == 0).help(Tips.batchExport)
             }
             Text("Batch · \(Fmt.date(batch.batch.startedAt)) · \(batch.countText)").foregroundStyle(.secondary)
             BatchCounts(batch: batch).font(.callout.weight(.medium))
             BatchStrip(batch: batch).frame(height: 18).padding(.top, 4)
+            if !batch.commonFailuresText.isEmpty { Text(batch.commonFailuresText).font(.callout).foregroundStyle(.secondary) }
         }
     }
 

@@ -48,6 +48,8 @@
 │   └── options.json                  dropdown lists and aliases
 ├── reports/
 │   ├── YYYY-MM-DD_HHmm_&lt;title&gt;.pdf   exported reports (never overwritten)
+│   ├── labels_….pdf, certificates_….pdf
+│   ├── &lt;batch folder&gt;_batch-report.pdf
 │   ├── YYYY-MM-DD_HHmm_&lt;batch&gt;/      one PDF for each pickup in a batch
 │   └── specs/                        the settings used for each report
 └── backups/db-&lt;timestamp&gt;/           snapshots of db/, config/ and batches/
@@ -59,7 +61,7 @@
 <ul>
 <li>Every file downloaded from the analyser is saved <strong>byte for byte</strong> in <code>raw/&lt;date it was measured&gt;/</code> under the name it has on the analyser, e.g. <code>raw/2026-12-20/G_PAF.txt</code>. Files with no measurement date go in the folder for the day they were downloaded.</li>
 <li>Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved as <code>versions/2/G_PAF.txt</code> in that day's folder, then <code>versions/3/</code> and so on; one on another day goes in that day's folder.</li>
-<li>Version 2.0.0 saved such repeats beside the first as <code>G_PAF (2).txt</code>, and the Windows app still does for now. Those files stay where they are, and both kinds are read.</li>
+<li>Version 2.0.0 saved such repeats beside the first as <code>G_PAF (2).txt</code>. Those files stay where they are, and both kinds are read.</li>
 <li>Libraries started before version 2.0.0 named raw files with a hash, e.g. <code>G_PAF__3f9a1c2b.txt</code>. When such a library is opened (or restored from a backup), Pickup Lab renames them the new way, oldest first, and updates the library to match. It takes a backup of the library first, and the file contents are never changed.</li>
 <li>Deleting a pickup from the library keeps its raw files, unless you tick <strong>Also move the raw backup files to the Trash</strong>.</li>
 </ul>
@@ -75,7 +77,7 @@
 <li>Each batch is one folder. Its pickups' captures stay in <code>raw/</code> like any other; <code>batch.json</code> links to them by capture ID, and keeps a copy of their measurements so a result survives if the pickup is deleted.</li>
 <li>Results aren't stored. Pickup Lab works them out from the measurements, the master's values and the tolerances saved in the batch.</li>
 <li>There are no customer details in a batch.</li>
-<li>The Windows app doesn't show batches yet, and <strong>a backup file made on Windows leaves them out</strong>.</li>
+<li>While a batch is being measured, its progress is also kept in <code>batch-job.json</code> beside the app's settings file, so it can carry on after a restart. It's removed when the batch ends.</li>
 </ul>
 <h2 id="capture-file-format">Capture file format</h2>
 <p>The analyser writes one <code>.txt</code> file per measurement, in two sections.</p>

@@ -59,7 +59,7 @@ public sealed partial class DeviceFilesViewModel(AppViewModel app) : PageViewMod
 
     partial void OnRowsChanged(IReadOnlyList<DeviceFileRow> value) => NotifyState();
     partial void OnErrorChanged(string? value) => NotifyState();
-    partial void OnBusyChanged(bool value) => NotifyState();
+    partial void OnBusyChanged(bool value) { App.DeviceBusy = value; NotifyState(); }
     partial void OnResultsChanged(IReadOnlyList<DeviceDeleteLine> value) => OnPropertyChanged(nameof(HasResults));
 
     void NotifyState()
@@ -96,6 +96,7 @@ public sealed partial class DeviceFilesViewModel(AppViewModel app) : PageViewMod
             Error = "Set the device address in Settings > Device";
             return;
         }
+        if (App.Measuring) { Error = AppViewModel.MeasuringNote; return; }
         Busy = true;
         try
         {
@@ -147,6 +148,7 @@ public sealed partial class DeviceFilesViewModel(AppViewModel app) : PageViewMod
     {
         var chosen = Selected.Select(r => r.File).ToList();
         if (chosen.Count == 0) return;
+        if (App.Measuring) { App.ShowToast(AppViewModel.MeasuringNote); return; }
         var ok = chosen.Where(f => _verified.Contains(f.Name)).ToList();
         var lines = chosen.Select(f => _verified.Contains(f.Name)
             ? new PromptLine(f.Name)

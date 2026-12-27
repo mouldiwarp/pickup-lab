@@ -1,0 +1,136 @@
+<UserControl x:Class="PickupLab.App.Views.BatchSetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls"
+             xmlns:app="clr-namespace:PickupLab.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,16,20,20" MaxWidth="1000">
+            <TextBlock Text="Batch Measurement" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Measure a run of pickups and check each one against a reference." Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,2,0,16" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="What to check against" Style="{StaticResource SectionHeader}" />
+                        <TextBlock Text="Reference pickup" Style="{StaticResource Caption}" Margin="0,2,0,4" />
+                        <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding ReferenceId}" MaxWidth="340" ToolTip="{x:Static app:Tips.BatchReference}" />
+                        <DockPanel Margin="0,10,0,0">
+                            <Button DockPanel.Dock="Right" Content="Edit tolerances" Command="{Binding EditTolerancesCommand}" Padding="8,3" Margin="10,0,0,0"
+                                    VerticalAlignment="Top" ToolTip="{x:Static app:Tips.BatchEditTolerances}" />
+                            <TextBlock Text="{Binding ToleranceText}" Style="{StaticResource Caption}" />
+                        </DockPanel>
+                        <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14" />
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="Name starts with" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding BaseName, UpdateSourceTrigger=PropertyChanged}" Width="150" ToolTip="{x:Static app:Tips.BatchBaseName}"
+                                         AutomationProperties.Name="Name starts with" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,14,6">
+                                <TextBlock Text="First number" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <controls:NumberField Value="{Binding FirstNumber}" Minimum="0" Maximum="999" Step="1" ToolTip="{x:Static app:Tips.BatchFirstNumber}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="Pickups" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <controls:NumberField Value="{Binding Count}" Minimum="1" Maximum="100" Step="1" ToolTip="{x:Static app:Tips.BatchPickups}" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding NamesProblem}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Visibility="{Binding NamesProblem, Converter={StaticResource NullToVisibility}}" />
+                        <StackPanel Margin="0,6,0,0" Visibility="{Binding NamesProblem, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}">
+                            <TextBlock Text="{Binding Names}" FontFamily="{StaticResource MonoFont}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource OffWhiteBrush}" />
+                            <TextBlock Text="{Binding NamesNote}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+                    <StackPanel Background="Transparent" ToolTip="{x:Static app:Tips.BatchDetails}">
+                        <TextBlock Text="Details for every pickup" Style="{StaticResource SectionHeader}" />
+                        <ItemsControl ItemsSource="{Binding Lists}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:BatchDetailField}">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Label}" Width="100" VerticalAlignment="Center" />
+                                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Value}"
+                                                  AutomationProperties.Name="{Binding Label}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock Text="Turns" Width="100" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding Turns.Value, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Turns" />
+                        </DockPanel>
+                        <WrapPanel>
+                            <Button Content="Copy from reference" Command="{Binding CopyReferenceCommand}" IsEnabled="{Binding HasReference}" Padding="8,3" Margin="0,0,8,6"
+                                    ToolTip="{x:Static app:Tips.BatchCopyReference}" />
+                            <Button Content="Save as template" Command="{Binding SaveTemplateCommand}" Padding="8,3" Margin="0,0,0,6" ToolTip="{x:Static app:Tips.BatchSaveTemplate}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <DockPanel Margin="0,16,0,0">
+                <Button DockPanel.Dock="Left" Content="Start batch" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}" Style="{DynamicResource AccentButtonStyle}"
+                        Padding="20,8" FontSize="14" ToolTip="{x:Static app:Tips.BatchStart}" ToolTipService.ShowOnDisabled="True" />
+                <Button DockPanel.Dock="Right" Content="Check Tonefinder" Command="{Binding CheckDeviceCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
+                        IsEnabled="{Binding Run.CheckingDevice, Converter={StaticResource InverseBool}}" ToolTip="{x:Static app:Tips.BatchCheckDevice}" />
+                <Ellipse Width="8" Height="8" Margin="14,0,8,0" VerticalAlignment="Center" Fill="{Binding DeviceColor}" />
+                <TextBlock Text="{Binding Run.DeviceText}" Style="{StaticResource Secondary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{Binding Problem}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding Problem, Converter={StaticResource NullToVisibility}}" />
+
+            <Border Style="{StaticResource Card}" Padding="16" Margin="0,18,0,0" Visibility="{Binding HasPrevious, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Previous batches" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="Every batch is kept in your data folder with its measurements." Style="{StaticResource Secondary}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Previous}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BatchListRow}">
+                                <Border x:Name="Line" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="4,8" Background="Transparent" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}" />
+                                    </Border.InputBindings>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontWeight="Medium" Foreground="{StaticResource OffWhiteBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Date}" Style="{StaticResource Caption}" TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                        <controls:BatchStrip Grid.Column="1" Height="12" Verdicts="{Binding Summary.Verdicts}" Margin="0,0,14,0" />
+                                        <ContentControl Grid.Column="2" Content="{Binding Summary}" ContentTemplate="{StaticResource BatchCounts}" Focusable="False" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Against}" Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <Button Grid.Column="4" Content="Open" Command="{Binding OpenCommand}" Padding="8,3" Margin="0,0,6,0" ToolTip="{x:Static app:Tips.BatchOpen}" />
+                                        <Button Grid.Column="5" Content="PDF report" Command="{Binding ReportCommand}" IsEnabled="{Binding HasReport}" Padding="8,3"
+                                                ToolTip="{x:Static app:Tips.BatchOpenPdf}" ToolTipService.ShowOnDisabled="True" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Line" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Line" Property="Background" Value="#0FFFFFFF" />
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

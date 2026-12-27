@@ -40,6 +40,12 @@ public class BatchTests
             {
                 ["metric"] = t.Metric.Id(), ["mean"] = J(v.Mean(t.Metric)), ["failures"] = v.Failures(t.Metric),
             }).ToArray()),
+            ["statistics"] = new JsonArray(b.Plan.Tolerances.SelectMany(t => new[] { false, true }.Select(passed =>
+            {
+                var r = v.Statistics(t.Metric, passed);
+                return (JsonNode)new JsonObject { ["metric"] = t.Metric.Id(), ["passedOnly"] = passed, ["count"] = r.Count, ["mean"] = J(r.Mean), ["rsd"] = J(r.Rsd) };
+            })).ToArray()),
+            ["commonFailures"] = v.CommonFailuresText,
             ["search"] = new JsonArray(G["search"]!.AsArray().Select(q => (JsonNode)new JsonObject
             {
                 ["query"] = q!["query"]!.GetValue<string>(), ["matches"] = v.Matches(q["query"]!.GetValue<string>()),

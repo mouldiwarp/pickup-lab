@@ -6,6 +6,7 @@
 - [Compare](#compare)
 - [Quality Control](#quality-control)
 - [Reports](#reports)
+- [Labels and certificates](#labels-and-certificates)
 - [Hide, archive and delete](#hide-archive-and-delete)
 - [Explore tools](#explore-tools)
 - [Device pages](#device-pages)
@@ -44,23 +45,11 @@ Samples are built into the app and are never written to your data folder: backup
 
 Some sample files are incomplete. Where a field holds text instead of a value ("n.a.", "Pending", a fill factor of "by hand"), Pickup Lab treats it as not set: it shows "—" and is left out of averages, the Tone Map, similarity and Quality Control. It isn't read as 0, which would look like a real measurement. The same goes for your own captures.
 
-### Batches
+### Pickups from a batch
 
-A **batch** is a run of the same pickup, each one checked against the same **master**. It has one card in the **Batches** section at the top of the Library, whatever its size. The card shows the number of pickups, the master, how many passed, failed or are incomplete, and a strip with one block per pickup in serial order. The section only appears when your library has a batch. Click its heading to fold it away.
+A [batch](#batch-measurement) can hold dozens of nearly identical pickups, which would hide everything else. So the Library and the [Explore tools](#explore-tools) leave them out until you tick **Include batch pickups**; the setting is shared by all of these pages. **Searching or filtering** the Library always finds them, and Compare, Quality Control, Reports and Labels can all use them. The reference the batch was checked against stays in the Library.
 
-Click the card to open the batch:
-
-- **Master** lists the values and tolerances the batch started with, the batch's average, and how many pickups are outside each tolerance. Later changes to the master don't change the results.
-- **Pickups** lists every pickup with its result, and why it didn't pass. A pickup that was measured more than once shows each measurement, and **the latest one counts**. Use the buttons above the list to see only the failures, for example.
-- Click a pickup (or one of its measurements) to open its page. Right-click it to add it to Compare or a report. Its page has a link back to the batch.
-
-A batch's pickups don't have cards of their own among the rest, because 50 nearly identical cards would hide everything else. **Searching or filtering** the Library does find them, and Compare, Quality Control and Reports can all use them. The master keeps its own card.
-
-The [Explore tools](#explore-tools) leave them out too, until you tick **Include batch pickups** there. The Tone Map's Output scale never counts them unless you have no other pickups.
-
-Deleting a pickup from the library keeps its result in the batch. Batches are included in [backup files](#backup-files).
-
-This version shows batches but can't start one: measuring a batch from the app comes in a later update.
+A batch pickup's page has a link to its batch.
 
 ### Sorting
 
@@ -239,7 +228,7 @@ The PDF contains:
 
 ### One report for each pickup in a batch
 
-Makes a separate PDF for every pickup in a [batch](#batches), so each one can go out with its own pickup.
+Makes a separate PDF for every pickup in a [batch](#batch-measurement), so each one can go out with its own pickup.
 
 1. Open the batch and press **Report for each pickup…**. Or on the Reports page, open the batch under **Choose pickups…** and choose **One report for each pickup…**.
 2. Choose **All measured** or **Passed only**. A pickup that was measured more than once gets one report, from its latest measurement, under its own name (`STRAT_002`, not `STRAT_002_R2`).
@@ -253,6 +242,57 @@ The PDFs are named after the pickups and saved in a new folder, such as `2026-12
 Every export gets its own date-and-time-stamped file in the reports folder, so earlier reports are never overwritten. **Previous reports** lists them.
 
 Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in **Settings → Reports**. New installs have no branding. Until a logo is set, the Reports page shows a reminder with an **Open Settings** button that goes straight there.
+
+## Labels and certificates
+
+Makes box labels with a QR code, or a certificate for each pickup, as a PDF to print. It works like a mail merge: choose the pickups, choose the sheet, and each pickup gets its own label.
+
+1. Under **Show**, choose a batch, or leave it on **All pickups**. For a batch, **Passed only** leaves out the rest.
+2. Press **Select shown** to tick everything in the list, or tick pickups one by one. **Labels for PASS** on a batch's summary does both steps for you, and **Label** on a pickup's page starts with that pickup.
+3. Check the **serial numbers**. A pickup without one gets its name; a batch pickup gets its number in the batch (`STRAT_002`, also when it was measured again as `STRAT_002_R2`). You can type over them. They're saved with the pickups when you export, after a backup of the library.
+4. Choose the sheet and press **Export labels**.
+
+**Print at 100 % or "actual size".** "Fit to page" shrinks the sheet and the labels no longer line up.
+
+### Label sheets
+
+Choose the product number on your pack. Many other makers print the matching Avery number.
+
+| A4 | Size | Per sheet |
+| --- | --- | --- |
+| L7159 | 63.5 × 33.9 mm | 24 |
+| L7160 | 63.5 × 38.1 mm | 21 |
+| 3474 | 70 × 37 mm | 24 |
+| L7161 | 63.5 × 46.6 mm | 18 |
+| L7162 | 99.1 × 33.9 mm | 16 |
+| L7163 | 99.1 × 38.1 mm | 14 |
+| L7173 | 99.1 × 57 mm | 10 |
+| 3425 | 105 × 57 mm | 10 |
+| L7165 | 99.1 × 67.7 mm | 8 |
+
+| US Letter | Size | Per sheet |
+| --- | --- | --- |
+| 5160 | 2⅝ × 1 in | 30 |
+| 5161 | 4 × 1 in | 20 |
+| 5162 | 4 × 1⅓ in | 14 |
+| 5163 | 4 × 2 in | 10 |
+| 5164 | 4 × 3⅓ in | 6 |
+
+- **Start at label** uses up a part-used sheet. Count along each row from the top left.
+- **Outlines** draws the edge of each label. Print one sheet on plain paper first and hold it against your labels.
+- **Move right / down** corrects a printer that's slightly out, up to 20 mm. It's remembered, and so is the sheet.
+
+### What's on a label
+
+Your logo (or company name), the model, serial number, DC resistance, inductance, loaded peak, date measured and a QR code. The text is made as large as the label allows. If a pickup has no model, the label shows the **Model** you type on this page, or else its type and position.
+
+The **QR code** holds the same figures as plain text, so any phone can show them without an app, an account or a website. Nothing about the customer is in it.
+
+Set your logo and company name in **Settings → Reports**.
+
+### Certificates
+
+One page per pickup, for its box: the serial number, QR code, frequency response and key figures, with your sign-off line. **Include construction details** adds the magnet, wire and turns. The paper size comes from **Settings → Reports**.
 
 ## Hide, archive and delete
 
@@ -304,7 +344,7 @@ A snapshot is taken before importing, so **Settings → Maintenance → Restore*
 
 ## Explore tools
 
-Pickups measured in a [batch](#batches) are left out of these pages. Tick **Include batch pickups** on the Tone Map, Find Similar, Sound Target or Pickup Pairing to use them as well; the setting is shared by all four.
+Pickups measured in a [batch](#batch-measurement) are left out of these pages. Tick **Include batch pickups** on the Tone Map, Find Similar, Sound Target or Pickup Pairing to use them as well; the setting is shared with the Library.
 
 ### Tone Map
 
@@ -361,6 +401,52 @@ Suggests sets of pickups that go well together, with a score, the output ratios 
 - **Compare** opens the pair or set on the Compare page.
 
 ## Device pages
+
+### Direct Control
+
+Starts a measurement on the Tonefinder from your computer and brings the result straight into your library. It needs Tonefinder's **Direct Control firmware**.
+
+1. Press **Check Tonefinder**.
+2. Choose **Pickup** (full test, on the bench) or **Guitar** (guitar test, with the pickup installed).
+3. Type a name: 1 to 20 letters, numbers, underscores or hyphens. It must be new, because the Tonefinder never overwrites a file.
+4. Connect the pickup or guitar, place the exciter, and press **Start measurement**.
+
+The Tonefinder **turns its Wi-Fi off while it measures**, so the page can only wait. When the Tonefinder is back, Pickup Lab downloads the capture, checks that its curves are complete and saves it. Syncing waits until then. **To stop a measurement, use the Tonefinder's touchscreen.**
+
+If the result doesn't arrive, press **Check Tonefinder** again later. A start is only ever sent once, so nothing is measured twice. You can close Pickup Lab meanwhile: the result stays on the Tonefinder.
+
+### Batch Measurement
+
+Measures a run of the same pickup and checks each one against a **reference** (the batch's master). It also needs the Direct Control firmware.
+
+**Set up the batch**
+
+- **Reference pickup:** a pickup with a bench measurement. The tolerances are the ones on the [Quality Control](#quality-control) page, and the batch keeps the ones it starts with.
+- **Names:** `STRAT_`, first number 9 and 8 pickups make `STRAT_009` to `STRAT_016`. The number carries on from the last one you used. Pickup Lab checks that no name is already on the Tonefinder or in your library, and that the Tonefinder has room (it holds 100 files).
+- **Details for every pickup:** type, position, magnet, wire and turns, written to each pickup. **Copy from reference** fills them in; **Save as template** keeps them for next time.
+
+**Measure**
+
+1. Place a pickup and the exciter, then press **Measure** or the space bar.
+2. Keep both still until the result appears. You see **PASS**, **FAIL** or **INCOMPLETE**, the reasons, and where each value sits within its tolerance.
+3. Press the space bar for the next pickup. Or press **Measure again** to repeat it under a new name (`STRAT_009_R2`). **The last measurement counts.**
+
+You start every measurement yourself, so there's time to change the pickup. The numbered squares show the results so far; click one to look at it again. If you close Pickup Lab, the batch opens where you left it. **End batch** goes to the summary, and **Continue batch** there carries on later.
+
+The library is backed up once, before the batch's first result.
+
+**Previous batches** lists every batch you've measured. **Open** shows its summary, and **PDF report** opens its report.
+
+### Batch summary
+
+- The totals, and which parameters were outside tolerance most often.
+- **Master** lists the values and tolerances the batch started with, the batch's average, and how many pickups are outside each tolerance. Later changes to the master don't change the results.
+- **Pickups** lists every pickup with its result, and why it didn't pass. A pickup that was measured more than once shows each measurement, and **the latest one counts**. Use the buttons above the list to see only the failures, for example. Click a pickup to open its page.
+- **Export PDF report** makes one PDF for the whole batch: every pickup's result, then all checked values with their average and spread. Spread is the relative standard deviation, for all the pickups and for only those that passed.
+- **Report for each pickup…** makes [a separate PDF for each one](#one-report-for-each-pickup-in-a-batch).
+- **Labels for PASS** opens [Labels](#labels-and-certificates) with the pickups that passed.
+
+Deleting a pickup from the library keeps its result in the batch. Batches are kept in your data folder and included in [backup files](#backup-files).
 
 ### Updates
 

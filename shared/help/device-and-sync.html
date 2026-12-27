@@ -43,6 +43,7 @@
 </li>
 <li>The result is written to the Sync Log, and a notification lists any new captures.</li>
 </ol>
+<p>Syncing waits while a measurement started from <a href="user-guide.html#direct-control">Direct Control or Batch Measurement</a> is running.</p>
 <p>Syncs run when the app opens, every 10 minutes while it's open (configurable), and when you press <strong>Sync now</strong>.</p>
 <p>While a sync runs, the sidebar shows how long it has been going, how many files it has checked out of how many, and how many are new. <strong>Cancel</strong> stops it after the file being downloaded: what's already downloaded is kept, and the Sync Log says how many files weren't checked. The next sync picks them up. Opening Settings or changing the device address also cancels a sync, so it never carries on against the old address. Checks that find nothing new, or find the analyser switched off, are shown in the sidebar but not added to the Sync Log.</p>
 <h2 id="changed-files">Changed files</h2>
@@ -97,7 +98,7 @@ another pickup (after a split, say), it says so; use <strong>Merge into this pic
 </ul>
 <p>The capture count can be higher than the number of files on the analyser. Your library keeps captures whose files you've since deleted from the device, including hidden and archived ones.</p>
 <h2 id="what-pickup-lab-sends-to-the-analyser">What Pickup Lab sends to the analyser</h2>
-<p>The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never calls them. Its device client only allows three requests, and refuses everything else in code:</p>
+<p>The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never calls them. It can only send the six requests below, and refuses everything else in code. Syncing uses the first two.</p>
 <table>
 <thead>
 <tr>
@@ -118,8 +119,21 @@ another pickup (after a split, say), it says so; use <strong>Merge into this pic
 <td><code>POST /delete</code> with one file name</td>
 <td>Deleting a file, only from the Device Files page, after you confirm</td>
 </tr>
+<tr>
+<td><code>GET /pickupLab/control</code></td>
+<td>Asking whether the Tonefinder is free, or what became of a measurement</td>
+</tr>
+<tr>
+<td><code>POST /pickupLab/start</code></td>
+<td>Starting one measurement, only when you press the button on Direct Control or Batch Measurement</td>
+</tr>
+<tr>
+<td><code>POST /pickupLab/ack</code></td>
+<td>Telling the Tonefinder that a result has arrived</td>
+</tr>
 </tbody>
 </table>
+<p>The last three are Tonefinder's own Direct Control commands, made for Pickup Lab. They need its Direct Control firmware; with other firmware, Pickup Lab says so and starts nothing. A start is sent once and never repeated, even if the answer is lost.</p>
 <p>The analyser's login page is only checked inside the browser, so Pickup Lab sends no username or password.</p>
 <p>Some capture names contain <code>#</code> (for example <code>GIBSON_BURST2_#1.txt</code>). The analyser only serves these when <code>#</code> is sent as-is, which standard URL libraries won't do. Pickup Lab therefore speaks plain HTTP/1.0 over a socket.</p>
 <h2 id="deleting-files-from-the-analyser">Deleting files from the analyser</h2>

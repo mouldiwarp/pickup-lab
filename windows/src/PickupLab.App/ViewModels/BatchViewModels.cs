@@ -21,7 +21,7 @@ public static class VerdictStyle
 /// "11 pass", with its icon and colour.
 public sealed record BatchCount(string Text, string Glyph, Brush Color);
 
-/// What the Library card and the batch page both show about a batch.
+/// What the list of batches and the batch's own page both show about a batch.
 public sealed class BatchSummary(BatchView b)
 {
     public string Title { get; } = b.Title;
@@ -34,16 +34,6 @@ public sealed class BatchSummary(BatchView b)
             return new BatchCount($"{b.Count(v)} {label.ToLowerInvariant()}", glyph, ThemeColors.Brush(color));
         }).ToList();
     public bool NothingMeasured { get; } = b.Measured == 0;
-}
-
-/// One batch in the Library (BatchCard in BatchViews.swift).
-public sealed partial class BatchCardViewModel(AppViewModel app, BatchView b)
-{
-    public BatchSummary Summary { get; } = new(b);
-    public string Title => Summary.Title;
-    public string Subtitle { get; } = $"{b.CountText} · master {b.Batch.ReferenceName}";
-    public string Day { get; } = Fmt.Day(b.Batch.StartedAt);
-    [RelayCommand] void Open() => app.OpenBatch(b.Id);
 }
 
 /// A line of the master's table: the master's value, the tolerance and how the batch did.
@@ -94,6 +84,12 @@ public sealed partial class BatchDetailViewModel : PageViewModel
     [ObservableProperty] private string _masterName = "";
     [ObservableProperty] private bool _hasMaster;
     [ObservableProperty] private bool _canReport;
+    /// "Outside tolerance most often: …", or "".
+    [ObservableProperty] private string _commonFailures = "";
+    [ObservableProperty] private bool _hasPassed;
+    /// One batch is measured at a time.
+    public bool CanStartNew => App.BatchRunner.Job is null;
+    public bool CanContinue => CanStartNew && _batch.Count(null) > 0;
     [ObservableProperty] private IReadOnlyList<BatchParameterRow> _parameters = [];
     [ObservableProperty] private IReadOnlyList<BatchFilter> _filters = [];
     [ObservableProperty] private BatchFilter? _filter;
@@ -101,7 +97,7 @@ public sealed partial class BatchDetailViewModel : PageViewModel
 
     bool _loading;
 
-    public BatchDetailViewModel(AppViewModel app, BatchView batch) : base(app, AppSection.Library)
+    public BatchDetailViewModel(AppViewModel app, BatchView batch) : base(app, AppSection.BatchMeasurement)
     {
         _batch = batch;
         _summary = new BatchSummary(batch);
@@ -115,6 +111,8 @@ public sealed partial class BatchDetailViewModel : PageViewModel
         Load();
     }
 
+    public override void OnShown() { OnPropertyChanged(nameof(CanStartNew)); OnPropertyChanged(nameof(CanContinue)); }
+
     void Load()
     {
         var b = _batch;
@@ -123,6 +121,9 @@ public sealed partial class BatchDetailViewModel : PageViewModel
         MasterName = b.Batch.ReferenceName;
         HasMaster = App.Library.View(b.ReferencePickupId ?? "") is not null;
         CanReport = b.Measured > 0;
+        HasPassed = b.Count(QcVerdict.Pass) > 0;
+        CommonFailures = b.CommonFailuresText;
+        OnShown();
         // The batch's tolerances in the Quality Control page's order.
         Parameters = QualityControl.RowOrder.Select(m => b.Batch.Plan.Tolerances.FirstOrDefault(t => t.Metric == m)).OfType<QcTolerance>().Select(t =>
         {
@@ -172,5 +173,9 @@ public sealed partial class BatchDetailViewModel : PageViewModel
 
     [RelayCommand] void Back() => App.SelectedBatchId = null;
     [RelayCommand] void OpenMaster() { if (HasMaster) App.SelectedPickupId = _batch.ReferencePickupId; }
+    [RelayCommand] void Continue() => App.BatchRunner.CarryOn(_batch);
+    [RelayCommand] void StartNew() => App.ShowBatches();
+    [RelayCommand] void Labels() => App.OpenBatchLabels(BatchId);
+    [RelayCommand] Task ExportReport() => App.ExportBatchReport(_batch);
     [RelayCommand] void Reports() => App.OpenBatchReports(BatchId);
 }

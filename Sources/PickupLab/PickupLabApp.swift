@@ -5,13 +5,14 @@ import SwiftUI
 @main
 struct PickupLabApp: App {
     @State private var model = AppModel()
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
         WindowGroup("Pickup Lab", id: "main") {
             RootView()
                 .environment(model)
                 .frame(minWidth: 1050, minHeight: 680)
-                .task { await model.start() }
+                .task { delegate.model = model; await model.start() }
         }
         .commands {
             CommandGroup(after: .newItem) {
@@ -31,8 +32,11 @@ struct PickupLabApp: App {
             }
             CommandMenu("Go") {
                 ForEach(Array(Section.allCases.enumerated()), id: \.element) { i, s in
-                    Button(s.title) { model.goTo(s) }
-                        .keyboardShortcut(KeyEquivalent(Character("\(min(i + 1, 9))")), modifiers: .command)
+                    if i < 9 {
+                        Button(s.title) { model.goTo(s) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
+                    } else {
+                        Button(s.title) { model.goTo(s) }
+                    }
                 }
             }
             CommandGroup(replacing: .help) {
@@ -77,11 +81,10 @@ struct RootView: View {
             // Choosing Library in the sidebar always shows the library, not the pickup left open there.
             List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.goTo(s) } })) {
                 SwiftUI.Section("Pickups") {
-                    ForEach([Section.library, .bulkEdit, .compare, .qualityControl, .reports, .hidden]) { s in
+                    ForEach([Section.library, .bulkEdit, .compare, .qualityControl, .hidden]) { s in
                         // .tag must be the outermost modifier or List selection ignores the row.
                         Label(s.title, systemImage: s.icon)
-                            .badge(s == .compare ? model.compareIds.count : s == .reports ? model.reportIds.count
-                                   : s == .hidden ? model.library.hiddenOrArchivedCount : 0)
+                            .badge(s == .compare ? model.compareIds.count : s == .hidden ? model.library.hiddenOrArchivedCount : 0)
                             // Clicking Library while it's already selected doesn't change the selection, so the
                             // row catches the click itself. Only that row: on the others the gesture would
                             // swallow the click and stop them being selected.
@@ -95,7 +98,17 @@ struct RootView: View {
                         Label(s.title, systemImage: s.icon).tag(s)
                     }
                 }
+                // Making documents from the pickups, apart from working with the pickups themselves.
+                SwiftUI.Section("Paperwork") {
+                    Label(Section.reports.title, systemImage: Section.reports.icon).badge(model.reportIds.count).tag(Section.reports)
+                    Label(Section.labels.title, systemImage: Section.labels.icon).tag(Section.labels)
+                }
                 SwiftUI.Section("Device") {
+                    Label(Section.directControl.title, systemImage: Section.directControl.icon).tag(Section.directControl)
+                    Label(Section.batchMeasurement.title, systemImage: Section.batchMeasurement.icon)
+                        // As for Library: a click while it's selected goes back to its first page.
+                        .simultaneousGesture(TapGesture().onEnded { model.goTo(.batchMeasurement) })
+                        .tag(Section.batchMeasurement)
                     Label(Section.updates.title, systemImage: Section.updates.icon)
                         .badge(model.pendingUpdates.count)
                         .tag(Section.updates)
@@ -125,6 +138,9 @@ struct RootView: View {
                     case .loadSim: LoadSimView()
                     case .pairing: PairingView()
                     case .reports: ReportsView()
+                    case .labels: LabelsView()
+                    case .directControl: DirectControlView()
+                    case .batchMeasurement: BatchMeasurementView()
                     case .syncLog: SyncLogView()
                     case .hidden: HiddenArchivedView()
                     case .bulkEdit: BulkEditView()
@@ -242,6 +258,10 @@ struct SyncStatusPanel: View {
                 .controlSize(.small)
                 .tint(Theme.gold)
                 .help(Tips.sidebarUpdatesWaiting)
+            }
+            if model.measuring {
+                Text("Measuring: syncing waits until it has finished.").font(.caption2).foregroundStyle(Theme.gold)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if model.fullChecking {
                 Text("Full check: comparing every file…").font(.caption2).foregroundStyle(Theme.gold)

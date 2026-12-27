@@ -52,16 +52,20 @@ On Windows 10 or 11, download `PickupLab-Windows-x64-<version>.zip` (or `PickupL
   - **Sound Target:** rank pickups against DNA sliders.
   - **Load Simulator:** an RLC model with cable, pots, tone cap and amp input. The volume pot is modelled as an audio-taper divider, with optional treble bleed networks across it: capacitor only, capacitor + resistor in series (Kinman style), or series resistor + capacitor with a resistor across it (Fender American Professional style), each with typical values. The Y axis stays fixed while you change values.
   - **Pickup Pairing:** suggests matched neck / bridge pairs, or neck / middle / bridge sets.
-- **Reports.** 1–3 pickups, exported as an A4 or US Letter PDF. Includes a cover, a page per pickup (with a key-figures table: unloaded, loaded and in-guitar resonant peak, peak boost and Q, plus DC resistance and inductance), a comparison, an "in a typical guitar" model and a glossary. Company name, logo, footer and sign-off are set in Settings. Every export gets its own date-and-time-stamped file.
+- **Batch measurement.** With Tonefinder's Direct Control firmware, start measurements from your computer and check a run of pickups against a reference, with PASS / FAIL, retests and a report on the batch.
+- **Labels and certificates.** Box labels with a QR code on Avery sheets, and a certificate for each pickup.
+- **Reports.** 1–10 pickups, exported as an A4 or US Letter PDF. Includes a cover, a page per pickup (with a key-figures table: unloaded, loaded and in-guitar resonant peak, peak boost and Q, plus DC resistance and inductance), a comparison, an "in a typical guitar" model and a glossary. Company name, logo, footer and sign-off are set in Settings. Every export gets its own date-and-time-stamped file.
 - **Estimated Tone DNA.** When the analyser leaves the Tone DNA ratings blank, they are estimated from the measured response and clearly marked "est.".
 
 ## Device safety
 
-Syncing only reads from the analyser. The device client is limited to three requests:
+Syncing only reads from the analyser. The app is limited to these requests:
 
 - `GET /serverFiles`: the file list
 - `GET /<name>.txt`: a single capture file
 - `POST /delete` with one file name: used only from the Device Files page, after you confirm, and only for files whose local copy has been checked byte for byte against the capture's hash. The device is re-listed afterwards to confirm the file has gone.
+
+- `GET /pickupLab/control`, `POST /pickupLab/start` and `POST /pickupLab/ack`: Tonefinder's own Direct Control commands, for measurements you start from the app. A start is sent once and never repeated.
 
 Any other request is refused in code, which covers the device's reset, upgrade, OTA and date-sync pages.
 

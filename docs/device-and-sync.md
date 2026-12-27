@@ -10,6 +10,8 @@
    - **Same name, different contents** (the file was edited or re-measured on the analyser): held on the **Updates** page for you to accept or ignore. See [Changed files](#changed-files). If you turn off **Ask before applying changed files**, it's added straight away as a **new version** linked to the old one. Nothing is ever overwritten.
 4. The result is written to the Sync Log, and a notification lists any new captures.
 
+Syncing waits while a measurement started from [Direct Control or Batch Measurement](user-guide.md#direct-control) is running.
+
 Syncs run when the app opens, every 10 minutes while it's open (configurable), and when you press **Sync now**.
 
 While a sync runs, the sidebar shows how long it has been going, how many files it has checked out of how many, and how many are new. **Cancel** stops it after the file being downloaded: what's already downloaded is kept, and the Sync Log says how many files weren't checked. The next sync picks them up. Opening Settings or changing the device address also cancels a sync, so it never carries on against the old address. Checks that find nothing new, or find the analyser switched off, are shown in the sidebar but not added to the Sync Log.
@@ -79,13 +81,18 @@ The capture count can be higher than the number of files on the analyser. Your l
 
 ## What Pickup Lab sends to the analyser
 
-The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never calls them. Its device client only allows three requests, and refuses everything else in code:
+The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never calls them. It can only send the six requests below, and refuses everything else in code. Syncing uses the first two.
 
 | Request | Used for |
 | --- | --- |
 | `GET /serverFiles` | Reading the file list |
 | `GET /<name>.txt` | Downloading one capture |
 | `POST /delete` with one file name | Deleting a file, only from the Device Files page, after you confirm |
+| `GET /pickupLab/control` | Asking whether the Tonefinder is free, or what became of a measurement |
+| `POST /pickupLab/start` | Starting one measurement, only when you press the button on Direct Control or Batch Measurement |
+| `POST /pickupLab/ack` | Telling the Tonefinder that a result has arrived |
+
+The last three are Tonefinder's own Direct Control commands, made for Pickup Lab. They need its Direct Control firmware; with other firmware, Pickup Lab says so and starts nothing. A start is sent once and never repeated, even if the answer is lost.
 
 The analyser's login page is only checked inside the browser, so Pickup Lab sends no username or password.
 

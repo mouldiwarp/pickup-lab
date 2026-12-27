@@ -27,16 +27,18 @@ public partial class MainWindow : Window
     }
 
     /// The sidebar's Help button opens its menu on a normal click, above the button.
-    /// Clicking Library in the sidebar always shows the library itself, not a pickup left open there. Done before
-    /// the click selects the row, so there's no flash of the old pickup, and it works when Library is already selected
-    /// (which doesn't change the selection).
+    /// Clicking Library or Batch Measurement while it's already selected goes back to its first page: the selection
+    /// doesn't change then, so the click is caught here.
     void Sidebar_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         var d = e.OriginalSource as DependencyObject;
         while (d is not null and not System.Windows.Controls.ListBoxItem)
             d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
-        if (DataContext is AppViewModel vm && (d as FrameworkElement)?.DataContext is SidebarItem { Section: AppSection.Library })
-            vm.ShowLibrary();
+        if (DataContext is AppViewModel vm && (d as FrameworkElement)?.DataContext is SidebarItem { Section: { } s } && s == vm.Section)
+        {
+            if (s == AppSection.Library) vm.ShowLibrary();
+            else if (s == AppSection.BatchMeasurement) vm.ShowBatches();
+        }
     }
 
     void HelpMenu_Click(object sender, RoutedEventArgs e)
@@ -54,6 +56,9 @@ public partial class MainWindow : Window
         if (DataContext is AppViewModel { CurrentPage: PickupDetailViewModel { IsDirty: true } d } &&
             MessageBox.Show(this, $"Discard your unsaved changes to {d.Name}?", "Unsaved changes",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            e.Cancel = true;
+        else if (DataContext is AppViewModel { ClosingWarning: { } warning } &&
+            MessageBox.Show(this, warning, "The Tonefinder is still measuring", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             e.Cancel = true;
         base.OnClosing(e);
     }

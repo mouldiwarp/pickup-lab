@@ -9,9 +9,10 @@ struct LibraryView: View {
     @AppStorage("librarySort") private var sortKey = "captured"
     @AppStorage("librarySortAscending") private var sortAscending = false
     @State private var showHelp = false
-    @AppStorage("libraryBatchesExpanded") private var batchesExpanded = true
+    @AppStorage(IncludeBatchToggle.storageKey) private var includeBatches = false
 
-    /// A search or filter looks at every pickup. Otherwise a batch's pickups are behind its card.
+    /// A search or filter looks at every pickup. Otherwise a batch's pickups are left out unless they're asked for:
+    /// they're nearly identical, and Batch Measurement lists them.
     private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || filtering }
     private var filtering: Bool { only != .all || facet.values.contains { !$0.isEmpty } }
 
@@ -24,8 +25,7 @@ struct LibraryView: View {
         @Bindable var model = model
         let compiled = Query.compile(query)
         let key = sortKey
-        let pool = model.library.views(includingBatchPickups: searching)
-        let batches = filtering ? [] : model.library.batches.filter { $0.matches(query) }
+        let pool = model.library.views(includingBatchPickups: searching || includeBatches)
         let filtered = pool.filter { v in
             switch only {
             case .all: break
@@ -44,23 +44,15 @@ struct LibraryView: View {
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         Button { model.selectedPickup = nil } label: {
-                            Label(model.selectedBatch.flatMap { model.library.batch($0)?.title } ?? "Library", systemImage: "chevron.left")
+                            Label("Library", systemImage: "chevron.left")
                         }
-                    }
-                }
-        } else if let id = model.selectedBatch, let b = model.library.batch(id) {
-            BatchDetailView(batch: b)
-                .id(b.id)
-                .toolbar {
-                    ToolbarItem(placement: .navigation) {
-                        Button { model.selectedBatch = nil } label: { Label("Library", systemImage: "chevron.left") }
                     }
                 }
         } else {
             VStack(spacing: 0) {
                 filterBar(errors: compiled.errors, count: filtered.count, total: pool.count)
                 Divider()
-                if model.library.views.isEmpty && model.library.batches.isEmpty {
+                if model.library.views.isEmpty {
                     EmptyHint(title: "No captures yet",
                               message: (model.deviceConfigured ? "Press Sync now to download captures from the Tonefinder." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I).")
                                   + (model.samplesHidden && !model.library.hasOwnPickups ? " Untick Hide sample data to see the built-in sample pickups." : ""),
@@ -70,10 +62,6 @@ struct LibraryView: View {
                     ScrollView {
                         if !model.library.hasOwnPickups { samplesHint.padding([.horizontal, .top]) }
                         if !model.library.suggestions.isEmpty { suggestions.padding([.horizontal, .top]) }
-                        if !batches.isEmpty {
-                            batchCards(batches).padding([.horizontal, .top])
-                            Text("Pickups").font(.headline).frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .top])
-                        }
                         LazyVGrid(columns: Self.columns, spacing: 14) {
                             ForEach(filtered) { v in
                                 PickupCard(view: v, highlight: highlight.cardLabel == nil ? nil : (highlight.cardLabel!, highlight.cardValue(v) ?? "—"))
@@ -91,30 +79,6 @@ struct LibraryView: View {
     }
 
     static let columns = [GridItem(.adaptive(minimum: 260), spacing: 14)]
-
-    func batchCards(_ batches: [BatchView]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button { withAnimation(.snappy(duration: 0.2)) { batchesExpanded.toggle() } } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(batchesExpanded ? 90 : 0))
-                    Text("Batches").font(.headline)
-                    Text("\(batches.count)").font(.callout).foregroundStyle(.secondary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help(Tips.batchCollapse)
-            if batchesExpanded {
-                LazyVGrid(columns: Self.columns, spacing: 14) {
-                    ForEach(batches) { b in
-                        BatchCard(batch: b).onTapGesture { model.openBatch(b.id) }
-                    }
-                }
-            }
-        }
-    }
 
     @ToolbarContentBuilder var libraryToolbar: some ToolbarContent {
         ToolbarItemGroup {
@@ -151,6 +115,7 @@ struct LibraryView: View {
                     .labelsHidden().frame(maxWidth: 150)
                 }
                 Spacer()
+                IncludeBatchToggle()
                 Toggle("Hide sample data", isOn: Binding(get: { model.samplesHidden },
                                                          set: { v in Task { await model.setSamplesHidden(v) } }))
                     .toggleStyle(.checkbox)

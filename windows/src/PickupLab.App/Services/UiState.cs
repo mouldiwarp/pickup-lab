@@ -11,9 +11,7 @@ public sealed class UiState
     [JsonPropertyName("librarySort")] public string LibrarySort { get; set; } = "captured";
     [JsonPropertyName("librarySortAscending")] public bool LibrarySortAscending { get; set; }
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
-    /// The Library's batch cards are showing (libraryBatchesExpanded on the Mac).
-    [JsonPropertyName("libraryBatchesExpanded")] public bool LibraryBatchesExpanded { get; set; } = true;
-    /// The Explore pages also use pickups measured in a batch (includeBatchPickups on the Mac).
+    /// The Library and Explore pages also use pickups measured in a batch (includeBatchPickups on the Mac).
     [JsonPropertyName("includeBatchPickups")] public bool IncludeBatchPickups { get; set; }
     /// Pickup page dB range: "standard" (−15 to +25 dB) or "library" (pickupChart.dbRange on the Mac).
     [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
@@ -26,6 +24,20 @@ public sealed class UiState
     [JsonPropertyName("qcUnit")] public string QcUnit { get; set; } = "";
     /// Quality Control tolerances (qc.tolerances on the Mac). Null = Pickup Lab's starting values.
     [JsonPropertyName("qcTolerances")] public List<QcToleranceState>? QcTolerances { get; set; }
+    /// The tolerances as chosen, or the starting values. Used by Quality Control, reports and new batches.
+    [JsonIgnore] public List<QcTolerance> Tolerances =>
+        QcTolerances is { } saved
+            ? saved.Select(s => MetricKeys.FromId(s.Metric) is { } k ? new QcTolerance(k, s.Kind, s.Value) : null).OfType<QcTolerance>().ToList()
+            : [.. QualityControl.DefaultTolerances];
+    /// Setting up a batch (batch.* on the Mac). Details are the saved template, by field id.
+    [JsonPropertyName("batchReference")] public string BatchReference { get; set; } = "";
+    [JsonPropertyName("batchBaseName")] public string BatchBaseName { get; set; } = "STRAT_";
+    [JsonPropertyName("batchCount")] public int BatchCount { get; set; } = 8;
+    [JsonPropertyName("batchDetails")] public Dictionary<string, string>? BatchDetails { get; set; }
+    /// Label sheet and printer adjustment in mm (labels.* on the Mac). "" = the usual sheet for the paper size.
+    [JsonPropertyName("labelsSheet")] public string LabelsSheet { get; set; } = "";
+    [JsonPropertyName("labelsOffsetX")] public double LabelsOffsetX { get; set; }
+    [JsonPropertyName("labelsOffsetY")] public double LabelsOffsetY { get; set; }
     /// Tone Map X axis: "output", "metric:<MetricKey id>" or "dna:<DnaAxis id>" (toneMap.xAxis on the Mac).
     [JsonPropertyName("toneMapX")] public string ToneMapX { get; set; } = "output";
     [JsonPropertyName("toneMapY")] public string ToneMapY { get; set; } = "loadedResonantHz";

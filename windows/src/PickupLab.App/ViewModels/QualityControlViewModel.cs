@@ -106,7 +106,7 @@ public sealed partial class QualityControlViewModel : PageViewModel
 
     public QualityControlViewModel(AppViewModel app) : base(app, AppSection.QualityControl)
     {
-        Tolerances = Load();
+        Tolerances = App.Ui.Tolerances;
         CustomTolerances = App.Ui.QcTolerances is not null;
         _referenceId = App.Ui.QcReference;
         _unitId = App.Ui.QcUnit;
@@ -133,12 +133,6 @@ public sealed partial class QualityControlViewModel : PageViewModel
         CustomTolerances = false;
         Refresh(rebuild: false);
     }
-
-    List<QcTolerance> Load() =>
-        App.Ui.QcTolerances is { } saved
-            ? saved.Select(s => MetricKeys.FromId(s.Metric) is { } k ? new QcTolerance(k, s.Kind, s.Value) : null)
-                   .OfType<QcTolerance>().ToList()
-            : [.. QualityControl.DefaultTolerances];
 
     internal void SetTolerance(MetricKey metric, QcTolerance? t)
     {

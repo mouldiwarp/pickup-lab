@@ -30,6 +30,7 @@ public sealed partial class AppViewModel
     public async Task Resync(string pickupId)
     {
         if (!DeviceConfigured) { ShowToast("Set the device address in Settings > Device"); return; }
+        if (Measuring) { ShowToast(MeasuringNote); return; }
         if (Syncing || ResyncingPickup is not null) { ShowToast("Wait for the sync to finish, then try again"); return; }
         ResyncingPickup = pickupId;
         try

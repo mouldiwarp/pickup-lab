@@ -5,7 +5,7 @@ import SwiftUI
 import UserNotifications
 
 enum Section: String, CaseIterable, Identifiable, Hashable {
-    case library, bulkEdit, compare, qualityControl, toneMap, similar, soundTarget, loadSim, pairing, reports, syncLog, hidden, deviceFiles, updates
+    case library, bulkEdit, compare, qualityControl, toneMap, similar, soundTarget, loadSim, pairing, reports, labels, directControl, batchMeasurement, updates, deviceFiles, syncLog, hidden
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -19,6 +19,9 @@ enum Section: String, CaseIterable, Identifiable, Hashable {
         case .loadSim: "Load Simulator"
         case .pairing: "Pickup Pairing"
         case .reports: "Reports"
+        case .labels: "Labels"
+        case .directControl: "Direct Control"
+        case .batchMeasurement: "Batch Measurement"
         case .syncLog: "Sync Log"
         case .hidden: "Hidden & Archived"
         case .deviceFiles: "Device Files"
@@ -37,6 +40,9 @@ enum Section: String, CaseIterable, Identifiable, Hashable {
         case .loadSim: "cable.connector"
         case .pairing: "link"
         case .reports: "doc.richtext"
+        case .labels: "qrcode"
+        case .directControl: "dot.radiowaves.left.and.right"
+        case .batchMeasurement: "square.stack.3d.up"
         case .syncLog: "clock.arrow.circlepath"
         case .hidden: "eye.slash"
         case .deviceFiles: "externaldrive.badge.minus"
@@ -58,7 +64,7 @@ final class AppModel {
 
     var section: Section? = .library
     var selectedPickup: String?
-    /// The batch page open in the Library (under the pickup page, if one was opened from it).
+    /// The batch summary open in Batch Measurement (under the pickup page, if one was opened from it).
     var selectedBatch: String?
     /// Pickups chosen for Compare (max 6) and Reports (max 3).
     var compareIds: [String] = []
@@ -131,6 +137,13 @@ final class AppModel {
     private var fullCheckTask: Task<Void, Never>?
     private var fullCheckRetryAt: Date?
 
+    /// Measurements started from the app. Nothing else uses the device while one is going.
+    let direct = DirectRunner()
+    let batchRunner = BatchRunner()
+    var measuring: Bool { direct.active || batchRunner.active }
+    /// The Labels page's choices, kept while you move around the app.
+    let labels = LabelsModel()
+
     static let maxCompare = 6
     static let maxReport = 10
 
@@ -138,6 +151,8 @@ final class AppModel {
         let cfg = AppConfigStore.load()
         config = cfg
         store = Store(paths: DataPaths(cfg), backupsToKeep: cfg.backupsToKeep)
+        direct.model = self
+        batchRunner.model = self
     }
 
     var paths: DataPaths { DataPaths(config) }
@@ -147,6 +162,7 @@ final class AppModel {
 
     func start() async {
         await reload()
+        batchRunner.resume()
         // For demos and testing: PICKUPLAB_OPEN_BACKUP=/path/backup.zip opens the import review on launch.
         if let b = ProcessInfo.processInfo.environment["PICKUPLAB_OPEN_BACKUP"], !b.isEmpty {
             openBackupForImport(URL(filePath: b))
@@ -158,8 +174,7 @@ final class AppModel {
         }
         // For testing: PICKUPLAB_OPEN_BATCH=<folder name> opens that batch's page on launch.
         if let id = ProcessInfo.processInfo.environment["PICKUPLAB_OPEN_BATCH"], library.batch(id) != nil {
-            section = .library
-            selectedBatch = id
+            openBatch(id)
         }
         // For testing: PICKUPLAB_SECTION=<Section raw value> opens that section.
         if let raw = ProcessInfo.processInfo.environment["PICKUPLAB_SECTION"], let sec = Section(rawValue: raw) { section = sec }
@@ -179,6 +194,8 @@ final class AppModel {
         }
         // For testing: PICKUPLAB_REPORT_BATCH=<folder name> opens Reports with one report for each of its pickups.
         if let id = ProcessInfo.processInfo.environment["PICKUPLAB_REPORT_BATCH"], library.batch(id) != nil { openBatchReports(id) }
+        // For testing: PICKUPLAB_LABELS_BATCH=<folder name> opens Labels with the pickups that passed in a batch.
+        if let id = ProcessInfo.processInfo.environment["PICKUPLAB_LABELS_BATCH"], library.batch(id) != nil { openLabels(batch: id) }
         // For documentation screenshots: PICKUPLAB_WINDOW_SIZE=1440x900 sizes the window on launch.
         let env = ProcessInfo.processInfo.environment
         if let spec = env["PICKUPLAB_WINDOW_SIZE"] ?? (env["PICKUPLAB_SNAPSHOT"] != nil ? "1440x900" : nil) {
@@ -252,7 +269,7 @@ final class AppModel {
         do { try AppConfigStore.save(config) } catch { toast = "Could not save settings: \(error.localizedDescription)" }
         if store.paths != DataPaths(config) {
             store = Store(paths: DataPaths(config), backupsToKeep: config.backupsToKeep)
-            Task { await reload() }
+            Task { await reload(); batchRunner.resume() }
         } else {
             let n = config.backupsToKeep
             Task { await store.setBackupsToKeep(n) }
@@ -316,6 +333,8 @@ final class AppModel {
     /// A full check downloads every file and compares checksums, to catch changes that kept the same size.
     func sync(background: Bool = false, full: Bool = false) async {
         guard !syncing, resyncingPickup == nil else { return }
+        // The Tonefinder's Wi-Fi is off while it measures, and it takes one connection at a time. The next sync catches up.
+        guard !measuring else { if !background { toast = Self.measuringNote }; return }
         guard deviceConfigured else {
             lastSyncMessage = "Set the device address in Settings > Device"
             return
@@ -335,6 +354,8 @@ final class AppModel {
         fullChecking = false
         syncing = false
     }
+
+    static let measuringNote = "The Tonefinder is being used for a measurement. Try again when it has finished."
 
     /// Stops the running sync after the file it's on. What it has downloaded so far is kept.
     func cancelSync() {
@@ -424,6 +445,7 @@ final class AppModel {
     }
 
     func testConnection() async {
+        guard !measuring else { connectionTest = Self.measuringNote; return }
         connectionTest = "Testing…"
         do {
             let files = try await DeviceClient(config: config).list()
@@ -469,6 +491,7 @@ final class AppModel {
     func resync(_ pickupId: String) async {
         guard deviceConfigured else { toast = "Set the device address in Settings > Device"; return }
         guard !syncing, resyncingPickup == nil else { toast = "Wait for the sync to finish, then try again"; return }
+        guard !measuring else { toast = Self.measuringNote; return }
         resyncingPickup = pickupId
         defer { resyncingPickup = nil }
         let r = await store.resyncPickup(pickupId, from: DeviceClient(config: config), rule: config.inGuitar)
@@ -505,7 +528,7 @@ final class AppModel {
             if status != .active {
                 compareIds.removeAll { ids.contains($0) }
                 reportIds.removeAll { ids.contains($0) }
-                if let s = selectedPickup, ids.contains(s), section == .library { selectedPickup = nil }
+                if let s = selectedPickup, ids.contains(s), section == .library || section == .batchMeasurement { selectedPickup = nil }
             }
             await reload()
             let n = ids.count == 1 ? (library.view(ids[0])?.name ?? "1 pickup") : "\(ids.count) pickups"
@@ -547,6 +570,7 @@ final class AppModel {
 
     func refreshDeviceFiles() async {
         guard deviceConfigured else { deviceFilesError = "Set the device address in Settings > Device"; return }
+        guard !measuring else { deviceFilesError = Self.measuringNote; return }
         deviceBusy = true
         defer { deviceBusy = false }
         do {
@@ -568,6 +592,7 @@ final class AppModel {
 
     /// Deletes the given files from the Tonefinder (only those with a verified local backup).
     func deleteFromDevice(_ files: [DeviceFile], thenMark status: PickupStatus?) async -> [DeviceDeleteResult] {
+        guard !measuring else { toast = Self.measuringNote; return [] }
         deviceBusy = true
         let results = await store.deleteFromDevice(files, device: DeviceClient(config: config))
         deviceBusy = false
@@ -638,14 +663,14 @@ final class AppModel {
     /// The help page for what's on screen: the pickup page, or the sidebar section's topic.
     var helpTopic: String? {
         let s = section ?? .library
-        if s == .library, let id = selectedPickup, library.view(id) != nil { return HelpTopics.pickup }
-        if s == .library, selectedBatch != nil { return HelpTopics.batch }
+        if s == .library || s == .batchMeasurement, let id = selectedPickup, library.view(id) != nil { return HelpTopics.pickup }
+        if s == .batchMeasurement, selectedBatch != nil { return HelpTopics.batch }
         return HelpTopics.byKey[s.rawValue]
     }
 
-    /// The sidebar and the Go menu: Library always shows the library itself, not a pickup left open there.
+    /// The sidebar and the Go menu: Library and Batch Measurement open at their first page, not a pickup left open there.
     func goTo(_ s: Section) {
-        if s == .library { selectedPickup = nil; selectedBatch = nil }
+        if s == .library || s == .batchMeasurement { selectedPickup = nil; selectedBatch = nil }
         section = s
     }
 
@@ -656,7 +681,7 @@ final class AppModel {
     }
 
     func openBatch(_ id: String) {
-        section = .library
+        section = .batchMeasurement
         selectedPickup = nil
         selectedBatch = id
     }
@@ -665,6 +690,17 @@ final class AppModel {
     func openBatchReports(_ id: String) {
         reportBatch = id
         section = .reports
+    }
+
+    /// Opens Labels with a batch's pickups ticked: by default the ones that passed.
+    func openLabels(batch id: String) {
+        labels.choose(batch: id, passedOnly: true, library)
+        section = .labels
+    }
+
+    func openLabels(pickup id: String) {
+        labels.choose(pickup: id)
+        section = .labels
     }
 
     func reveal(_ url: URL) {

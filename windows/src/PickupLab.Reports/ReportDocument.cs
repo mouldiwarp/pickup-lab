@@ -175,44 +175,14 @@ public sealed class ReportDocument
     public void GeneratePdf(string path)
     {
         var pages = Paginate();
-        using var stream = File.Create(path);
-        var metadata = new SKDocumentPdfMetadata
-        {
-            Title = Spec.Title,
-            Author = Config.CompanyName.Length > 0 ? Config.CompanyName : "Pickup Lab",
-            Creator = "Pickup Lab",
-            Producer = "Pickup Lab",
-            Creation = DateTime.Now,
-            Modified = DateTime.Now,
-            RasterDpi = 300,
-            EncodingQuality = 101,
-        };
-        using var doc = SKDocument.CreatePdf(stream, metadata);
-        for (var i = 0; i < pages.Count; i++)
-        {
-            var canvas = doc.BeginPage(_pageWidth, _pageHeight);
-            DrawPage(canvas, pages[i], i + 1, pages.Count);
-            doc.EndPage();
-        }
-        doc.Close();
+        PageWriter.Pdf(path, Spec.Title, Config.CompanyName, _pageWidth, _pageHeight, pages.Count, (canvas, i) => DrawPage(canvas, pages[i], i + 1, pages.Count));
     }
 
     /// The pages as PNG images at the given resolution, for the on-screen preview.
     public IReadOnlyList<byte[]> GenerateImages(int dpi)
     {
         var pages = Paginate();
-        var scale = dpi / 72f;
-        var images = new List<byte[]>();
-        for (var i = 0; i < pages.Count; i++)
-        {
-            using var bitmap = new SKBitmap((int)Math.Ceiling(_pageWidth * scale), (int)Math.Ceiling(_pageHeight * scale));
-            using var canvas = new SKCanvas(bitmap);
-            canvas.Scale(scale);
-            DrawPage(canvas, pages[i], i + 1, pages.Count);
-            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-            images.Add(data.ToArray());
-        }
-        return images;
+        return PageWriter.Images(dpi, _pageWidth, _pageHeight, pages.Count, (canvas, i) => DrawPage(canvas, pages[i], i + 1, pages.Count));
     }
 
     // MARK: cover
@@ -350,7 +320,7 @@ public sealed class ReportDocument
 
     /// Resonance, peak boost and Q for the unloaded and loaded bench response (and in-guitar, if captured),
     /// with DC resistance and inductance underneath.
-    static Block KeyFigures(PickupView view)
+    internal static Block KeyFigures(PickupView view)
     {
         var cols = new List<(string Title, double? Hz, double? Db, double? Q)>();
         if (view.Bench is { } b)
@@ -403,7 +373,7 @@ public sealed class ReportDocument
 
     // MARK: quality control
 
-    const string PassColor = "#3F8F48", FailColor = "#C0574E", WarnColor = "#B07A10";
+    internal const string PassColor = "#3F8F48", FailColor = "#C0574E", WarnColor = "#B07A10";
 
     /// Each report pickup other than the reference, checked against it.
     List<QcSheet> QcSheets
@@ -688,15 +658,15 @@ public sealed class ReportDocument
 
     // MARK: shared pieces
 
-    static TextStyle Sans(float size, string color = Ink) => new(ReportStyle.Sans, size, Color: color);
-    static TextStyle Serif(float size, string color = Ink) => new(ReportStyle.Serif, size, Color: color);
+    internal static TextStyle Sans(float size, string color = Ink) => new(ReportStyle.Sans, size, Color: color);
+    internal static TextStyle Serif(float size, string color = Ink) => new(ReportStyle.Serif, size, Color: color);
 
-    static Block PageTitle(string text) => new Column(6, new Text(text, Serif(22).SemiBold), new Box(1.5f, Gold, 40));
+    internal static Block PageTitle(string text) => new Column(6, new Text(text, Serif(22).SemiBold), new Box(1.5f, Gold, 40));
 
-    static Block SectionTitle(string text) =>
+    internal static Block SectionTitle(string text) =>
         new Text(text.ToUpperInvariant(), Sans(8.5f, Accent).Bold with { LetterSpacing = 1.2f / 8.5f });
 
-    static Block SpecTable(IReadOnlyList<(string Label, string Value)> rows, int columns = 1)
+    internal static Block SpecTable(IReadOnlyList<(string Label, string Value)> rows, int columns = 1)
     {
         var per = (int)Math.Ceiling(rows.Count / (double)columns);
         var tables = new List<(Sizing, Block)>();

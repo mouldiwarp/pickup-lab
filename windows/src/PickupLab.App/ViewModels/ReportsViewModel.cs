@@ -292,13 +292,6 @@ public sealed partial class ReportsViewModel : PageViewModel
     partial void OnIncludeQualityControlChanged(bool value) => SchedulePreview();
     partial void OnQcReferenceIdChanged(string? value) { OnPropertyChanged(nameof(QcNote)); SchedulePreview(); }
 
-    /// The Quality Control page's tolerances, recorded with the report.
-    List<QcTolerance> QcTolerances() =>
-        App.Ui.QcTolerances is { } saved
-            ? saved.Select(s => MetricKeys.FromId(s.Metric) is { } k ? new QcTolerance(k, s.Kind, s.Value) : null)
-                   .OfType<QcTolerance>().ToList()
-            : [.. QualityControl.DefaultTolerances];
-
     [RelayCommand]
     void OpenReportSettings() => App.OpenSettingsCommand.Execute("Reports");
 
@@ -321,7 +314,7 @@ public sealed partial class ReportsViewModel : PageViewModel
             ToneDna = IncludeToneDna, QualityControl = IncludeQualityControl, ComparisonUnloaded = ComparisonUnloaded,
         },
         QcReferenceId = IncludeQualityControl ? QcReferenceId : null,
-        QcTolerances = IncludeQualityControl ? QcTolerances() : null,
+        QcTolerances = IncludeQualityControl ? App.Ui.Tolerances : null,
     };
 
     void SchedulePreview()
@@ -374,7 +367,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         }
     }
 
-    static ImageSource ToImage(byte[] png)
+    internal static ImageSource ToImage(byte[] png)
     {
         var bmp = new BitmapImage();
         bmp.BeginInit();

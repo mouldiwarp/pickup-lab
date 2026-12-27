@@ -64,6 +64,8 @@
             </Button>
             <CheckBox Content="Hide sample data" IsChecked="{Binding HideSamples}" VerticalAlignment="Center"
                       Margin="16,0,0,4" ToolTip="{x:Static app:Tips.LibraryHideSamples}" />
+            <CheckBox Content="Include batch pickups" IsChecked="{Binding App.IncludeBatchPickups}" VerticalAlignment="Center" Margin="16,0,0,4"
+                      ToolTip="{x:Static app:Tips.BatchInclude}" Visibility="{Binding App.HasBatchPickups, Converter={StaticResource BoolToVisibility}}" />
         </WrapPanel>
 
         <Grid>
@@ -116,67 +118,6 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
-                    <!-- Batches: one card each; their pickups are on the batch's page -->
-                    <StackPanel Margin="0,0,0,4" Visibility="{Binding HasBatches, Converter={StaticResource BoolToVisibility}}">
-                        <ToggleButton IsChecked="{Binding BatchesExpanded}" HorizontalAlignment="Left" Margin="0,0,0,8" ToolTip="{x:Static app:Tips.BatchCollapse}"
-                                      AutomationProperties.Name="Batches">
-                            <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="Transparent" Padding="0,2,8,2">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" Style="{StaticResource IconText}" FontSize="10" Width="18"
-                                                       Foreground="{StaticResource SteelBrush}" />
-                                            <TextBlock Text="Batches" Style="{StaticResource SectionHeader}" Margin="0,0,8,0" />
-                                            <TextBlock Text="{Binding Batches.Count}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsChecked" Value="True">
-                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70D;" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </ToggleButton.Template>
-                        </ToggleButton>
-                        <ItemsControl ItemsSource="{Binding Batches}" Focusable="False"
-                                      Visibility="{Binding BatchesExpanded, Converter={StaticResource BoolToVisibility}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:BatchCardViewModel}">
-                                    <Border x:Name="BatchBorder" Style="{StaticResource Card}" Width="300" Margin="0,0,12,12" Padding="12"
-                                            Cursor="Hand" BorderBrush="#73C5A059">
-                                        <Border.InputBindings>
-                                            <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}" />
-                                        </Border.InputBindings>
-                                        <StackPanel>
-                                            <DockPanel>
-                                                <Border DockPanel.Dock="Right" Style="{StaticResource BatchBadge}" VerticalAlignment="Top">
-                                                    <TextBlock Text="BATCH" FontSize="9" FontWeight="Bold" Foreground="{StaticResource GoldBrush}" />
-                                                </Border>
-                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                           Foreground="{StaticResource OffWhiteBrush}" ToolTip="{Binding Title}" />
-                                            </DockPanel>
-                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Secondary}" FontSize="11"
-                                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,8" />
-                                            <controls:BatchStrip Height="14" Verdicts="{Binding Summary.Verdicts}" Margin="0,0,0,8" />
-                                            <ContentControl Content="{Binding Summary}" ContentTemplate="{StaticResource BatchCounts}" FontSize="11.5" Focusable="False" />
-                                            <TextBlock Text="{Binding Day}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                                        </StackPanel>
-                                    </Border>
-                                    <DataTemplate.Triggers>
-                                        <Trigger SourceName="BatchBorder" Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="BatchBorder" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
-                                        </Trigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="Pickups" Style="{StaticResource SectionHeader}" Margin="0,4,0,8" />
-                    </StackPanel>
                     <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,16">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

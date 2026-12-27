@@ -135,6 +135,30 @@ public static class ReportExporter
         return (folder, made.Count);
     }
 
+    // MARK: labels, certificates and batch reports
+
+    /// Writes the PDF into the reports folder under a free name ("name.pdf", then "name-2.pdf"…). Returns its path.
+    public static string Write(Store store, PrintedDocument doc, string name)
+    {
+        Directory.CreateDirectory(store.Paths.Reports);
+        var path = Path.Combine(store.Paths.Reports, UniqueFileName(store.Paths.Reports, name));
+        doc.GeneratePdf(path);
+        return path;
+    }
+
+    static string BatchReportName(BatchView b) => BatchView.SafeFileName(b.Id) + "_batch-report";
+
+    public static string ExportBatchReport(Store store, BatchView b, AppConfig config) =>
+        Write(store, new BatchReportDocument(b, config, LoadLogo(config)), BatchReportName(b));
+
+    /// The newest report on a batch made since its results last changed, or null.
+    public static string? LatestBatchReport(Store store, BatchView b)
+    {
+        if (!Directory.Exists(store.Paths.Reports)) return null;
+        var newest = Directory.EnumerateFiles(store.Paths.Reports, BatchReportName(b) + "*.pdf").MaxBy(File.GetLastWriteTimeUtc);
+        return newest is not null && File.GetLastWriteTimeUtc(newest) > File.GetLastWriteTimeUtc(Path.Combine(store.Paths.Batches, b.Id, "batch.json")) ? newest : null;
+    }
+
     /// Page images (PNG) for an on-screen preview. Empty when no page would be printed.
     public static IReadOnlyList<byte[]> Preview(ReportDocument doc, int dpi = 72)
     {

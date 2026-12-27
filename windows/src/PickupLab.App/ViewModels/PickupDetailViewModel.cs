@@ -338,8 +338,12 @@ public sealed partial class PickupDetailViewModel : PageViewModel
     /// "Batch STRAT_N, 14 Dec 2026", or null when the pickup wasn't measured in one.
     public string? BatchText => InBatch is { } b ? $"Batch {b.Title}, {Fmt.Day(b.Batch.StartedAt)}" : null;
     /// Back goes to the batch page when the pickup was opened from one.
-    public string BackText => App.Library.Batch(App.SelectedBatchId)?.Title ?? "Library";
-    public string BackHelp => App.Library.Batch(App.SelectedBatchId) is null ? Tips.PickupBack : Tips.BatchBack;
+    public string BackText => App.Section == AppSection.BatchMeasurement ? App.Library.Batch(App.SelectedBatchId)?.Title ?? "Batch Measurement" : "Library";
+    public string BackHelp => App.Section == AppSection.BatchMeasurement ? Tips.BatchBack : Tips.PickupBack;
+
+    /// Labels, with this pickup ticked.
+    [RelayCommand]
+    void MakeLabel() => App.OpenPickupLabel(PickupId);
 
     [RelayCommand]
     void OpenBatch() { if (InBatch is { } b) App.OpenBatch(b.Id); }

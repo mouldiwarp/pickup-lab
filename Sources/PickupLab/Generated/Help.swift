@@ -21,22 +21,62 @@ enum Tips {
     static let backupsUseAllBackup = "Use the backup's copy of every conflicting pickup."
     /// `batch.back`
     static let batchBack = "Back to the batch."
-    /// `batch.collapse`
-    static let batchCollapse = "Show or hide the batch cards."
+    /// `batch.baseName`
+    static let batchBaseName = "Each pickup is named with this and three digits, on the Tonefinder and in your library. Up to 14 characters."
+    /// `batch.checkDevice`
+    static let batchCheckDevice = "Ask the Tonefinder whether it is free, and which names it already has."
+    /// `batch.continue`
+    static let batchContinue = "Carry on with the pickups that have not been measured."
+    /// `batch.copyReference`
+    static let batchCopyReference = "Fill these in from the reference pickup."
     /// `batch.counts`
     static let batchCounts = "Each pickup counts once, by its latest measurement."
+    /// `batch.details`
+    static let batchDetails = "Construction details written to every pickup in the batch. You can change any pickup later."
+    /// `batch.editTolerances`
+    static let batchEditTolerances = "Opens Quality Control, where the tolerances are set. A batch keeps the ones it started with."
+    /// `batch.end`
+    static let batchEnd = "Finish here and show the summary. You can continue the batch later."
+    /// `batch.export`
+    static let batchExport = "One PDF for the whole batch: the result of every pickup, then all checked values with their average and spread."
     /// `batch.filter`
     static let batchFilter = "Show every pickup in the batch, or only those with one result."
+    /// `batch.firstNumber`
+    static let batchFirstNumber = "The first pickup's number. Carry on from your last batch so that no two pickups share a name."
     /// `batch.fromPickup`
     static let batchFromPickup = "Open the batch this pickup was measured in."
     /// `batch.include`
-    static let batchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Explore pages."
+    static let batchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Library and the Explore pages; a search in the Library always finds them."
+    /// `batch.measure`
+    static let batchMeasure = "Start this pickup's measurement on the Tonefinder. The space bar does the same."
+    /// `batch.measureAgain`
+    static let batchMeasureAgain = "Measure this pickup once more under a new name ending _R2, _R3 and so on. The last measurement counts."
+    /// `batch.new`
+    static let batchNew = "Set up another batch."
+    /// `batch.open`
+    static let batchOpen = "Open this batch's summary: every pickup with its result."
     /// `batch.openMaster`
     static let batchOpenMaster = "Open the master's page."
+    /// `batch.openPdf`
+    static let batchOpenPdf = "Open this batch's PDF report. It is made if there is none, or if the batch has changed since."
     /// `batch.pickupGone`
     static let batchPickupGone = "This pickup was deleted from the library. Its result is kept with the batch."
+    /// `batch.pickups`
+    static let batchPickups = "How many pickups are in this batch, from 1 to 100."
+    /// `batch.position`
+    static let batchPosition = "Where the value sits within its tolerance: the middle is the reference, the ends are the limits."
+    /// `batch.reference`
+    static let batchReference = "The pickup every other one is checked against. It needs a bench measurement."
+    /// `batch.saveTemplate`
+    static let batchSaveTemplate = "Start every new batch with these details."
+    /// `batch.start`
+    static let batchStart = "Set the batch up. Nothing is measured until you press Measure for each pickup."
+    /// `batch.stopWaiting`
+    static let batchStopWaiting = "Stop looking for the result. The Tonefinder carries on; only its touchscreen can stop it."
     /// `batch.strip`
     static let batchStrip = "One block per pickup, in serial order, coloured by its latest result."
+    /// `batch.unit`
+    static let batchUnit = "One square per pickup, coloured by its latest result. Click a measured one to see its values."
     /// `bulkEdit.apply`
     static let bulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes."
     /// `bulkEdit.applyField`
@@ -105,6 +145,20 @@ enum Tips {
     static let deviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device."
     /// `deviceFiles.verified`
     static let deviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device."
+    /// `direct.check`
+    static let directCheck = "Ask the Tonefinder whether it is free. If a measurement has finished, its result is brought into your library."
+    /// `direct.guitar`
+    static let directGuitar = "A test of a pickup installed in a guitar, through its own controls. It has no unloaded curve."
+    /// `direct.name`
+    static let directName = "The capture's name on the Tonefinder and in your library. The Tonefinder never overwrites a file, so use a new name."
+    /// `direct.openResult`
+    static let directOpenResult = "Open the pickup that was just measured."
+    /// `direct.pickup`
+    static let directPickup = "A full test of a pickup on the bench, with loaded and unloaded curves."
+    /// `direct.start`
+    static let directStart = "Start the measurement on the Tonefinder."
+    /// `direct.stopWaiting`
+    static let directStopWaiting = "Stop looking for the result. The Tonefinder carries on; only its touchscreen can stop it."
     /// `help.back`
     static let helpBack = "Go back to the previous help page"
     /// `help.forward`
@@ -137,6 +191,40 @@ enum Tips {
     static let hiddenSet = "Change this pickup's status, or delete it from the library."
     /// `hidden.unhide`
     static let hiddenUnhide = "Put the selected pickups back in the library."
+    /// `labels.clear`
+    static let labelsClear = "Untick every pickup."
+    /// `labels.construction`
+    static let labelsConstruction = "List the magnet, wire, turns and other construction details on each certificate."
+    /// `labels.copies`
+    static let labelsCopies = "Print each label this many times."
+    /// `labels.export`
+    static let labelsExport = "Save a PDF in the reports folder. Print it at 100 %, or \"actual size\": \"fit to page\" moves the labels."
+    /// `labels.first`
+    static let labelsFirst = "Start further down a part-used sheet: count along each row from the top left."
+    /// `labels.fromPickup`
+    static let labelsFromPickup = "Make a box label or a certificate for this pickup."
+    /// `labels.kind`
+    static let labelsKind = "Labels print many to a sheet, for boxes. A certificate is one page per pickup, with its response curve and key figures."
+    /// `labels.model`
+    static let labelsModel = "Printed on labels of pickups that have no model of their own. It is not saved with them."
+    /// `labels.offset`
+    static let labelsOffset = "Move everything right or down if your printer is slightly out. Use minus for left or up."
+    /// `labels.openPassed`
+    static let labelsOpenPassed = "Make labels for the pickups that passed. You can choose others there."
+    /// `labels.outlines`
+    static let labelsOutlines = "Draw the edge of each label. Print one sheet on plain paper and hold it against your labels to check the fit."
+    /// `labels.passedOnly`
+    static let labelsPassedOnly = "Leave out pickups that failed, could not be judged or were not measured."
+    /// `labels.search`
+    static let labelsSearch = "Find pickups by name, serial number, model or anything else on them."
+    /// `labels.selectShown`
+    static let labelsSelectShown = "Tick every pickup in the list below."
+    /// `labels.serial`
+    static let labelsSerial = "Printed on the label and in its QR code, and saved with the pickup when you export."
+    /// `labels.sheet`
+    static let labelsSheet = "Choose the product number on your pack of labels. Many other makers print the matching Avery number."
+    /// `labels.show`
+    static let labelsShow = "List every pickup, or only those from one batch."
     /// `library.captureFilter`
     static let libraryCaptureFilter = "Show every pickup, only pickups with a bench capture, or only pickups captured in a guitar."
     /// `library.cardStats`
@@ -498,13 +586,16 @@ enum Tips {
 /// Help pages (relative to the help folder) that the app can open.
 enum HelpTopics {
     static let backups = "user-guide.html#backup-files"
-    static let batch = "user-guide.html#batches"
+    static let batch = "user-guide.html#batch-summary"
+    static let batchMeasurement = "user-guide.html#batch-measurement"
     static let bulkEdit = "user-guide.html#bulk-edit"
     static let compare = "user-guide.html#compare"
     static let contents = "index.html"
     static let deviceFiles = "user-guide.html#device-files"
     static let deviceStatus = "device-and-sync.html#the-status-panel"
+    static let directControl = "user-guide.html#direct-control"
     static let hidden = "user-guide.html#hide-archive-and-delete"
+    static let labels = "user-guide.html#labels-and-certificates"
     static let library = "user-guide.html#library"
     static let loadSim = "load-simulator.html"
     static let pairing = "user-guide.html#pickup-pairing"
@@ -533,13 +624,16 @@ enum HelpTopics {
     /// Topic for a sidebar section's ? button, by `Section.rawValue`.
     static let byKey: [String: String] = [
         "backups": "user-guide.html#backup-files",
-        "batch": "user-guide.html#batches",
+        "batch": "user-guide.html#batch-summary",
+        "batchMeasurement": "user-guide.html#batch-measurement",
         "bulkEdit": "user-guide.html#bulk-edit",
         "compare": "user-guide.html#compare",
         "contents": "index.html",
         "deviceFiles": "user-guide.html#device-files",
         "deviceStatus": "device-and-sync.html#the-status-panel",
+        "directControl": "user-guide.html#direct-control",
         "hidden": "user-guide.html#hide-archive-and-delete",
+        "labels": "user-guide.html#labels-and-certificates",
         "library": "user-guide.html#library",
         "loadSim": "load-simulator.html",
         "pairing": "user-guide.html#pickup-pairing",

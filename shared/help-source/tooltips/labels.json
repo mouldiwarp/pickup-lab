@@ -1,0 +1,19 @@
+{
+  "labels.kind": "Labels print many to a sheet, for boxes. A certificate is one page per pickup, with its response curve and key figures.",
+  "labels.show": "List every pickup, or only those from one batch.",
+  "labels.passedOnly": "Leave out pickups that failed, could not be judged or were not measured.",
+  "labels.search": "Find pickups by name, serial number, model or anything else on them.",
+  "labels.selectShown": "Tick every pickup in the list below.",
+  "labels.clear": "Untick every pickup.",
+  "labels.serial": "Printed on the label and in its QR code, and saved with the pickup when you export.",
+  "labels.model": "Printed on labels of pickups that have no model of their own. It is not saved with them.",
+  "labels.sheet": "Choose the product number on your pack of labels. Many other makers print the matching Avery number.",
+  "labels.first": "Start further down a part-used sheet: count along each row from the top left.",
+  "labels.copies": "Print each label this many times.",
+  "labels.offset": "Move everything right or down if your printer is slightly out. Use minus for left or up.",
+  "labels.outlines": "Draw the edge of each label. Print one sheet on plain paper and hold it against your labels to check the fit.",
+  "labels.construction": "List the magnet, wire, turns and other construction details on each certificate.",
+  "labels.export": "Save a PDF in the reports folder. Print it at 100 %, or \"actual size\": \"fit to page\" moves the labels.",
+  "labels.openPassed": "Make labels for the pickups that passed. You can choose others there.",
+  "labels.fromPickup": "Make a box label or a certificate for this pickup."
+}

@@ -59,6 +59,9 @@ struct PickupDetailView: View {
                     Label("Find similar", systemImage: "point.3.connected.trianglepath.dotted")
                 }
                 .help(Tips.pickupFindSimilar)
+                if !view.isSample {
+                    Button { model.openLabels(pickup: view.id) } label: { Label("Label", systemImage: "qrcode") }.help(Tips.labelsFromPickup)
+                }
                 if view.isSample {
                     Button { setStatus(view.pickup.isVisible ? .archived : .active) } label: {
                         Label(view.pickup.isVisible ? "Archive" : "Unarchive", systemImage: "archivebox")

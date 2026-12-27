@@ -73,6 +73,8 @@
                         </Button>
                         <TextBlock Text="{Binding SyncProgressText}" FontSize="11" Foreground="{StaticResource GoldBrush}" Margin="0,4,0,0"
                                    Visibility="{Binding SyncProgressText, Converter={StaticResource NullToVisibility}}" />
+                        <TextBlock Text="Measuring: syncing waits until it has finished." FontSize="11" Foreground="{StaticResource GoldBrush}" TextWrapping="Wrap"
+                                   Margin="0,4,0,0" Visibility="{Binding Measuring, Converter={StaticResource BoolToVisibility}}" />
                         <DockPanel Margin="0,8,0,0" Visibility="{Binding Syncing, Converter={StaticResource BoolToVisibility}}">
                             <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelSyncCommand}" MinWidth="70" Margin="8,0,0,0"
                                     ToolTip="{x:Static app:Tips.SidebarCancelSync}" />
@@ -226,6 +228,18 @@
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
                         <views:ReportsView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:LabelsViewModel}">
+                        <views:LabelsView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:DirectControlViewModel}">
+                        <views:DirectControlView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:BatchSetupViewModel}">
+                        <views:BatchSetupView />
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:BatchRunViewModel}">
+                        <views:BatchRunView />
                     </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
                         <views:PlaceholderView />

@@ -1,0 +1,553 @@
+{
+  "labels" : [
+    {
+      "company" : "Example Pickups",
+      "date" : "2026-12-01",
+      "inductance" : "6.38 H",
+      "loadedPeak" : "3.95 kHz",
+      "model" : "",
+      "pickup" : "g-paf",
+      "qr" : "Serial number SN-1\nHumbucker\nExample Pickups\nResistance 8.39 kOhm\nInductance 6.38 H\nLoaded peak 3.95 kHz\nMeasured 2026-12-01",
+      "resistance" : "8.39 kΩ",
+      "serial" : "SN-1",
+      "title" : "Humbucker"
+    },
+    {
+      "company" : "Example Pickups",
+      "date" : "2026-12-02",
+      "inductance" : "4.61 H",
+      "loadedPeak" : "2.54 kHz",
+      "model" : "",
+      "pickup" : "gibson-burst2-1",
+      "qr" : "Serial number SN-1\nHumbucker\nExample Pickups\nResistance 7.81 kOhm\nInductance 4.61 H\nLoaded peak 2.54 kHz\nMeasured 2026-12-02",
+      "resistance" : "7.81 kΩ",
+      "serial" : "SN-1",
+      "title" : "Humbucker"
+    },
+    {
+      "company" : "Example Pickups",
+      "date" : "2026-12-01",
+      "inductance" : "5.56 H",
+      "loadedPeak" : "2.10 kHz",
+      "model" : "",
+      "pickup" : "paf-bridge",
+      "qr" : "Serial number SN-1\nHumbucker · Bridge\nExample Pickups\nResistance 8.37 kOhm\nInductance 5.56 H\nLoaded peak 2.10 kHz\nMeasured 2026-12-01",
+      "resistance" : "8.37 kΩ",
+      "serial" : "SN-1",
+      "title" : "Humbucker · Bridge"
+    },
+    {
+      "company" : "Example Pickups",
+      "date" : "2026-12-02",
+      "inductance" : "8.58 H",
+      "loadedPeak" : "1.79 kHz",
+      "model" : "",
+      "pickup" : "seymour-jb",
+      "qr" : "Serial number SN-1\nHumbucker\nExample Pickups\nResistance 16.63 kOhm\nInductance 8.58 H\nLoaded peak 1.79 kHz\nMeasured 2026-12-02",
+      "resistance" : "16.63 kΩ",
+      "serial" : "SN-1",
+      "title" : "Humbucker"
+    },
+    {
+      "company" : "Company Company Company Company Company Company Company Company Company Company Company Company ",
+      "date" : "2026-12-01",
+      "inductance" : "6.38 H",
+      "loadedPeak" : "3.95 kHz",
+      "model" : "Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω ",
+      "pickup" : "g-paf",
+      "qr" : "Serial number G_PAF\nLong model Ω Long model Ω Long model Ω Long model Ω Long mod\nCompany Company Company Company Company Company Company Comp\nResistance 8.39 kOhm\nInductance 6.38 H\nLoaded peak 3.95 kHz",
+      "resistance" : "8.39 kΩ",
+      "serial" : "G_PAF",
+      "title" : "Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω Long model Ω "
+    }
+  ],
+  "layouts" : [
+    {
+      "copies" : 1,
+      "first" : 1,
+      "firstPage" : [
+        0,
+        1,
+        2,
+        3,
+        4,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "labels" : 5,
+      "pages" : 1
+    },
+    {
+      "copies" : 2,
+      "first" : 20,
+      "firstPage" : [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      "labels" : 2,
+      "pages" : 2
+    },
+    {
+      "copies" : 5,
+      "first" : 21,
+      "firstPage" : [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0
+      ],
+      "labels" : 9,
+      "pages" : 4
+    }
+  ],
+  "names" : [
+    {
+      "name" : "STRAT_001",
+      "ok" : true
+    },
+    {
+      "name" : "a-b",
+      "ok" : true
+    },
+    {
+      "name" : "",
+      "ok" : false
+    },
+    {
+      "name" : "A B",
+      "ok" : false
+    },
+    {
+      "name" : "A.txt",
+      "ok" : false
+    },
+    {
+      "name" : "con",
+      "ok" : false
+    },
+    {
+      "name" : "COM1",
+      "ok" : false
+    },
+    {
+      "name" : "COMET",
+      "ok" : true
+    }
+  ],
+  "sheets" : [
+    {
+      "height" : 33.899999999999999,
+      "id" : "63x34",
+      "name" : "Avery L7159: 63.5 × 33.9 mm, 24 per sheet",
+      "paper" : "a4",
+      "perPage" : 24,
+      "positions" : [
+        [
+          7.21,
+          12.900000000000006
+        ],
+        [
+          73.25,
+          12.900000000000006
+        ],
+        [
+          7.21,
+          46.800000000000004
+        ],
+        [
+          139.29000000000002,
+          250.19999999999999
+        ]
+      ],
+      "width" : 63.5
+    },
+    {
+      "height" : 38.100000000000001,
+      "id" : "63x38",
+      "name" : "Avery L7160: 63.5 × 38.1 mm, 21 per sheet",
+      "paper" : "a4",
+      "perPage" : 21,
+      "positions" : [
+        [
+          7.21,
+          15.150000000000006
+        ],
+        [
+          73.25,
+          15.150000000000006
+        ],
+        [
+          7.21,
+          53.250000000000007
+        ],
+        [
+          139.29000000000002,
+          243.75000000000003
+        ]
+      ],
+      "width" : 63.5
+    },
+    {
+      "height" : 37,
+      "id" : "70x37",
+      "name" : "Avery 3474: 70 × 37 mm, 24 per sheet",
+      "paper" : "a4",
+      "perPage" : 24,
+      "positions" : [
+        [
+          0,
+          0.5
+        ],
+        [
+          70,
+          0.5
+        ],
+        [
+          0,
+          37.5
+        ],
+        [
+          140,
+          259.5
+        ]
+      ],
+      "width" : 70
+    },
+    {
+      "height" : 46.600000000000001,
+      "id" : "63x47",
+      "name" : "Avery L7161: 63.5 × 46.6 mm, 18 per sheet",
+      "paper" : "a4",
+      "perPage" : 18,
+      "positions" : [
+        [
+          7.21,
+          8.6999999999999886
+        ],
+        [
+          73.25,
+          8.6999999999999886
+        ],
+        [
+          7.21,
+          55.29999999999999
+        ],
+        [
+          139.29000000000002,
+          241.69999999999999
+        ]
+      ],
+      "width" : 63.5
+    },
+    {
+      "height" : 33.899999999999999,
+      "id" : "99x34",
+      "name" : "Avery L7162: 99.1 × 33.9 mm, 16 per sheet",
+      "paper" : "a4",
+      "perPage" : 16,
+      "positions" : [
+        [
+          4.6500000000000057,
+          12.900000000000006
+        ],
+        [
+          106.25,
+          12.900000000000006
+        ],
+        [
+          4.6500000000000057,
+          46.800000000000004
+        ],
+        [
+          106.25,
+          250.19999999999999
+        ]
+      ],
+      "width" : 99.099999999999994
+    },
+    {
+      "height" : 38.100000000000001,
+      "id" : "99x38",
+      "name" : "Avery L7163: 99.1 × 38.1 mm, 14 per sheet",
+      "paper" : "a4",
+      "perPage" : 14,
+      "positions" : [
+        [
+          4.6500000000000057,
+          15.150000000000006
+        ],
+        [
+          106.25,
+          15.150000000000006
+        ],
+        [
+          4.6500000000000057,
+          53.250000000000007
+        ],
+        [
+          106.25,
+          243.75000000000003
+        ]
+      ],
+      "width" : 99.099999999999994
+    },
+    {
+      "height" : 57,
+      "id" : "99x57",
+      "name" : "Avery L7173: 99.1 × 57 mm, 10 per sheet",
+      "paper" : "a4",
+      "perPage" : 10,
+      "positions" : [
+        [
+          4.6500000000000057,
+          6
+        ],
+        [
+          106.25,
+          6
+        ],
+        [
+          4.6500000000000057,
+          63
+        ],
+        [
+          106.25,
+          234
+        ]
+      ],
+      "width" : 99.099999999999994
+    },
+    {
+      "height" : 57,
+      "id" : "105x57",
+      "name" : "Avery 3425: 105 × 57 mm, 10 per sheet",
+      "paper" : "a4",
+      "perPage" : 10,
+      "positions" : [
+        [
+          0,
+          6
+        ],
+        [
+          105,
+          6
+        ],
+        [
+          0,
+          63
+        ],
+        [
+          105,
+          234
+        ]
+      ],
+      "width" : 105
+    },
+    {
+      "height" : 67.700000000000003,
+      "id" : "99x67",
+      "name" : "Avery L7165: 99.1 × 67.7 mm, 8 per sheet",
+      "paper" : "a4",
+      "perPage" : 8,
+      "positions" : [
+        [
+          4.6500000000000057,
+          13.099999999999994
+        ],
+        [
+          106.25,
+          13.099999999999994
+        ],
+        [
+          4.6500000000000057,
+          80.799999999999997
+        ],
+        [
+          106.25,
+          216.20000000000002
+        ]
+      ],
+      "width" : 99.099999999999994
+    },
+    {
+      "height" : 25.399999999999999,
+      "id" : "avery-5160",
+      "name" : "Avery 5160: 2⅝ × 1 in, 30 per sheet",
+      "paper" : "letter",
+      "perPage" : 30,
+      "positions" : [
+        [
+          4.7625000000000144,
+          12.699999999999989
+        ],
+        [
+          74.612500000000011,
+          12.699999999999989
+        ],
+        [
+          4.7625000000000144,
+          38.099999999999987
+        ],
+        [
+          144.46250000000001,
+          241.29999999999998
+        ]
+      ],
+      "width" : 66.674999999999997
+    },
+    {
+      "height" : 25.399999999999999,
+      "id" : "avery-5161",
+      "name" : "Avery 5161: 4 × 1 in, 20 per sheet",
+      "paper" : "letter",
+      "perPage" : 20,
+      "positions" : [
+        [
+          3.9687500000000089,
+          12.699999999999989
+        ],
+        [
+          110.33125000000001,
+          12.699999999999989
+        ],
+        [
+          3.9687500000000089,
+          38.099999999999987
+        ],
+        [
+          110.33125000000001,
+          241.29999999999998
+        ]
+      ],
+      "width" : 101.59999999999999
+    },
+    {
+      "height" : 33.86666666666666,
+      "id" : "avery-5162",
+      "name" : "Avery 5162: 4 × 1⅓ in, 14 per sheet",
+      "paper" : "letter",
+      "perPage" : 14,
+      "positions" : [
+        [
+          3.9687500000000089,
+          21.166666666666686
+        ],
+        [
+          110.33125000000001,
+          21.166666666666686
+        ],
+        [
+          3.9687500000000089,
+          55.033333333333346
+        ],
+        [
+          110.33125000000001,
+          224.36666666666665
+        ]
+      ],
+      "width" : 101.59999999999999
+    },
+    {
+      "height" : 50.799999999999997,
+      "id" : "avery-5163",
+      "name" : "Avery 5163: 4 × 2 in, 10 per sheet",
+      "paper" : "letter",
+      "perPage" : 10,
+      "positions" : [
+        [
+          3.9687500000000089,
+          12.699999999999989
+        ],
+        [
+          110.33125000000001,
+          12.699999999999989
+        ],
+        [
+          3.9687500000000089,
+          63.499999999999986
+        ],
+        [
+          110.33125000000001,
+          215.89999999999998
+        ]
+      ],
+      "width" : 101.59999999999999
+    },
+    {
+      "height" : 84.666666666666671,
+      "id" : "avery-5164",
+      "name" : "Avery 5164: 4 × 3⅓ in, 6 per sheet",
+      "paper" : "letter",
+      "perPage" : 6,
+      "positions" : [
+        [
+          3.9687500000000089,
+          12.699999999999989
+        ],
+        [
+          110.33125000000001,
+          12.699999999999989
+        ],
+        [
+          3.9687500000000089,
+          97.36666666666666
+        ],
+        [
+          110.33125000000001,
+          182.03333333333333
+        ]
+      ],
+      "width" : 101.59999999999999
+    }
+  ]
+}

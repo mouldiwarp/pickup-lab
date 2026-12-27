@@ -4,9 +4,11 @@
 // folder in the data folder, batches/<date>_<name>/, holding batch.json (`Batch`) and reference.txt (a copy of the
 // master's capture). Pickups are linked by capture id; their files stay in raw/. The PascalCase keys of Tonefinder's
 // own Windows builds (3.0.x) can be read too. Results aren't stored: they're worked out from the saved measurements.
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace PickupLab.Core;
 
@@ -29,7 +31,7 @@ public sealed class BatchUnit
     [JsonPropertyName("runs"), JsonRequired] public List<BatchRun> Runs { get; set; } = [];
 }
 
-public sealed class BatchPlan
+public sealed partial class BatchPlan
 {
     /// Pickup id of the master.
     [JsonPropertyName("referenceId"), JsonRequired] public string ReferenceId { get; set; } = "";
@@ -39,6 +41,43 @@ public sealed class BatchPlan
     /// Construction details given to every pickup in the batch.
     [JsonPropertyName("details"), JsonRequired] public Dictionary<string, string> Details { get; set; } = [];
     [JsonPropertyName("tolerances"), JsonRequired] public List<QcTolerance> Tolerances { get; set; } = [];
+
+    public const int MaxCount = 100;
+    /// Leaves room for three digits and "_R2" in the Tonefinder's 20 characters.
+    public const int MaxBaseLength = 14;
+
+    /// "STRAT_" and 9 make "STRAT_009".
+    [JsonIgnore] public List<string> Names => Enumerable.Range(0, Math.Max(Count, 0))
+        .Select(i => BaseName + (FirstNumber + i).ToString("000", CultureInfo.InvariantCulture)).ToList();
+
+    [GeneratedRegex(@"\A[A-Za-z0-9_-]+\z")] private static partial Regex AllowedName();
+
+    /// What's wrong with the names, apart from being in use. Null when they're fine.
+    public string? NameProblem(InGuitarRule rule)
+    {
+        if (!AllowedName().IsMatch(BaseName)) return "Use only letters, numbers, underscores or hyphens in the name.";
+        if (BaseName.Length > MaxBaseLength) return $"Shorten the name to {MaxBaseLength} characters, so a retest suffix still fits.";
+        if (FirstNumber is < 0 or > 999) return "The first number must be from 0 to 999.";
+        if (Count is < 1 or > MaxCount) return $"A batch can have 1 to {MaxCount} pickups.";
+        if (FirstNumber + Count - 1 > 999) return "The last number would go past 999.";
+        if (rule.Matches(Names[0] + ".txt", [])) return "Pickup Lab reads names that start like this as in-guitar captures. Choose another name.";
+        return null;
+    }
+
+    /// Names already used, or no room for the batch on the device. `deviceFiles` is null before the device has answered.
+    public string? SpaceProblem(IReadOnlyCollection<string>? deviceFiles, IEnumerable<string> libraryFiles)
+    {
+        List<string> Used(IEnumerable<string> files)
+        {
+            var stems = files.Select(f => f.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ? f[..^4] : f).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return Names.Where(stems.Contains).ToList();
+        }
+        static string Few(List<string> n) => string.Join(", ", n.Take(3)) + (n.Count > 3 ? $" and {n.Count - 3} more" : "");
+        if (Used(deviceFiles ?? []) is { Count: > 0 } there) return $"Already on the Tonefinder: {Few(there)}. Change the name or the first number.";
+        if (Used(libraryFiles) is { Count: > 0 } here) return $"Already in your library: {Few(here)}. Change the name or the first number.";
+        var room = Math.Max(0, DirectControlClient.DeviceCapacity - (deviceFiles?.Count ?? 0));
+        return Count <= room ? null : $"The Tonefinder has room for {room} more capture{(room == 1 ? "" : "s")}, and this batch needs {Count}. Free some space on Device Files, or measure fewer pickups.";
+    }
 }
 
 /// batch.json.
@@ -59,6 +98,17 @@ public sealed class Batch
 
     /// Measurements made, counting retests. When two copies of a batch differ, the one with more wins.
     [JsonIgnore] public int Measurements => Units.Sum(u => u.Runs.Count);
+
+    /// A new batch, checked against `reference`'s bench measurement.
+    public static Batch Start(BatchPlan plan, PickupView reference)
+    {
+        var c = reference.Bench ?? reference.Primary;
+        return new Batch
+        {
+            Plan = plan, ReferenceName = reference.Name, ReferenceCaptureId = c.Id, ReferenceMetrics = c.Metrics, StartedAt = Iso.Now(),
+            Units = plan.Names.Select(n => new BatchUnit { Name = n }).ToList(), Finished = false,
+        };
+    }
 
     /// Reads batch.json, with keys as Pickup Lab writes them ("startedAt") or as 3.0.x did ("StartedAt").
     public static Batch Read(string json)
@@ -103,7 +153,7 @@ public sealed class Batch
             .Select(x => $"{QualityControl.Label(x.Metric)} {DeviationText(x)}").ToList();
 
     /// "+5.2 %". A failure that would round to exactly its limit gets a second decimal, so it doesn't look like a pass.
-    static string DeviationText(QcRow row)
+    public static string DeviationText(QcRow row)
     {
         if (row.DeviationPercent is not { } p) return "no data";
         var decimals = row is { Status: QcStatus.Fail, Tolerance: { Kind: QcToleranceKind.Percent } t }
@@ -159,6 +209,29 @@ public sealed class BatchView
     {
         var v = Units.Select(u => u.Last?.Run.Metrics[m]).OfType<double>().Where(double.IsFinite).ToList();
         return v.Count == 0 ? null : v.Sum() / v.Count;
+    }
+
+    /// Mean and spread of the latest results that have a value. The spread is the relative standard deviation: the
+    /// sample standard deviation as a percentage of the mean. Null with fewer than two values.
+    public (int Count, double? Mean, double? Rsd) Statistics(MetricKey m, bool passedOnly)
+    {
+        var v = Units.Select(u => u.Last).OfType<Attempt>().Where(a => !passedOnly || a.Result.Verdict == QcVerdict.Pass)
+            .Select(a => a.Run.Metrics[m]).OfType<double>().Where(double.IsFinite).ToList();
+        if (v.Count == 0) return (0, null, null);
+        var mean = v.Sum() / v.Count;
+        if (v.Count == 1 || mean == 0) return (v.Count, mean, null);
+        var variance = v.Aggregate(0.0, (s, x) => s + (x - mean) * (x - mean)) / (v.Count - 1);
+        return (v.Count, mean, Math.Sqrt(variance) / Math.Abs(mean) * 100);
+    }
+
+    /// "Outside tolerance most often: Inductance (3), Resistance (1)." Empty when nothing failed.
+    public string CommonFailuresText
+    {
+        get
+        {
+            var f = QualityControl.RowOrder.Select(m => (Metric: m, Count: Failures(m))).Where(x => x.Count > 0).OrderByDescending(x => x.Count).ToList();
+            return f.Count == 0 ? "" : "Outside tolerance most often: " + string.Join(", ", f.Select(x => $"{QualityControl.Label(x.Metric)} ({x.Count})")) + ".";
+        }
     }
 
     /// Library search: every word is in the batch's name, date, master or pickup names. A search with a measurement
@@ -243,6 +316,158 @@ public sealed class BatchFolder
 public sealed partial class Store
 {
     public BatchFolder LoadBatches() { lock (_gate) return BatchFolder.Load(Paths.Batches); }
+
+    /// The folder a new batch gets: "2026-12-27_STRAT", with "-2" if there is one already.
+    public string NewBatchId(Batch b)
+    {
+        lock (_gate)
+        {
+            var day = Iso.Date(b.StartedAt) is { } d ? Iso.FileStamp(d)[..10] : b.StartedAt[..Math.Min(10, b.StartedAt.Length)];
+            var root = $"{day}_{b.Title}";
+            var id = root;
+            for (var n = 2; Path.Exists(Path.Combine(Paths.Batches, id)); n++) id = $"{root}-{n}";
+            return id;
+        }
+    }
+
+    /// Writes a batch's results, with a copy of the master's capture file the first time.
+    public void SaveBatch(Batch b, string id)
+    {
+        lock (_gate)
+        {
+            var dir = Path.Combine(Paths.Batches, id);
+            JsonFile.Write(b, Path.Combine(dir, "batch.json"));
+            var copy = Path.Combine(dir, "reference.txt");
+            if (File.Exists(copy) || b.ReferenceCaptureId is not { } r
+                || LoadWithSamples().Captures.Captures.FirstOrDefault(c => c.Id == r) is not { } reference) return;
+            try { File.Copy(Paths.RawFile(reference.RawPath), copy); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// Adds a measurement this app started. A backup is made first when `backupReason` is given. `details` fill in
+    /// construction fields the user hasn't set. Measuring again after a crash finds the capture that's already there.
+    public Capture ImportMeasured(byte[] bytes, string fileName, InGuitarRule rule, IReadOnlyDictionary<string, string>? details = null, string? backupReason = null)
+    {
+        lock (_gate)
+        {
+            var caps = LoadCaptures();
+            var picks = LoadPickups();
+            if (backupReason is not null) Snapshot(backupReason);
+            var id = Sync.CaptureId(bytes);
+            caps.DeletedIds?.RemoveAll(x => x == id);
+            var capture = Sync.ImportBytes(bytes, fileName, bytes.Length, caps, picks, Paths, rule) ?? caps.Captures.First(c => c.Id == id);
+            if (picks.Pickups.FirstOrDefault(p => p.Id == capture.PickupId) is { } pickup)
+                foreach (var (k, v) in details ?? new Dictionary<string, string>())
+                    if (v.Length > 0 && string.IsNullOrEmpty(pickup.Construction.GetValueOrDefault(k))) pickup.Construction[k] = v;
+            SaveCaptures(caps);
+            SavePickups(picks);
+            return capture;
+        }
+    }
+
+    /// Tonefinder's 3.0.x builds kept batches beside the settings file, one JSON file each. Copies the ones with pickups
+    /// from this library into batches/, once: a batch already here, or opened before and since removed, is left alone.
+    /// The old files stay where they are.
+    public int CopyOldBatches(string folder)
+    {
+        lock (_gate)
+        {
+            if (!Directory.Exists(folder)) return 0;
+            var done = Path.Combine(folder, "copied-to-library.txt");
+            var known = File.Exists(done) ? File.ReadAllLines(done).ToHashSet() : [];
+            var files = Directory.EnumerateFiles(folder, "*.json").Order(StringComparer.Ordinal).ToList();
+            if (files.All(f => known.Contains(Path.GetFileName(f)))) return 0;
+            var here = LoadBatches().Batches.Values.Select(b => (b.StartedAt, b.Plan.BaseName)).ToHashSet();
+            var captures = LoadCaptures().Captures.ToDictionary(c => c.Id);
+            var copied = 0;
+            foreach (var f in files.Where(f => !known.Contains(Path.GetFileName(f))))
+            {
+                try
+                {
+                    var b = Batch.Read(File.ReadAllText(f));
+                    if (!b.Units.Any(u => u.Runs.Any(r => captures.ContainsKey(r.CaptureId)))) continue;
+                    if (here.Add((b.StartedAt, b.Plan.BaseName)))
+                    {
+                        b.Finished = true;
+                        SaveBatch(b, NewBatchId(b));
+                        copied++;
+                    }
+                    File.AppendAllLines(done, [Path.GetFileName(f)]);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException or FormatException) { }
+            }
+            return copied;
+        }
+    }
+}
+
+// MARK: - A batch being measured
+
+/// The batch being measured on this computer, kept beside config.json as `batch-job.json` so it can carry on after a
+/// restart. The results themselves go into the data folder, from the first one.
+public sealed class BatchJob
+{
+    /// The data folder it belongs to. If the app is pointed at another one, this job is left alone.
+    [JsonPropertyName("dataRoot"), JsonRequired] public string DataRoot { get; set; } = "";
+    /// The batch's folder name.
+    [JsonPropertyName("id"), JsonRequired] public string Id { get; set; } = "";
+    [JsonPropertyName("batch"), JsonRequired] public Batch Batch { get; set; } = new();
+    /// Which pickup is on the bench.
+    [JsonPropertyName("current"), JsonRequired] public int Current { get; set; }
+    /// The measurement whose result hasn't arrived.
+    [JsonPropertyName("pending")] public DirectJob? Pending { get; set; }
+    /// The last measurement whose result was saved.
+    [JsonPropertyName("finishedJob")] public string? FinishedJob { get; set; }
+    /// The library was backed up before the batch's first result.
+    [JsonPropertyName("backedUp")] public bool BackedUp { get; set; }
+    /// Names that can't be used: taken on the device, or a measurement without complete curves.
+    [JsonPropertyName("skipped")] public List<string> Skipped { get; set; } = [];
+
+    public static BatchJob Create(string dataRoot, string id, Batch batch)
+    {
+        var j = new BatchJob { DataRoot = dataRoot, Id = id, Batch = batch };
+        j.Current = Math.Max(0, j.NextUnmeasured ?? 0);
+        return j;
+    }
+
+    public static string FilePath => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(AppConfigStore.Path))!, "batch-job.json");
+
+    public static BatchJob? Load(string dataRoot, string? path = null)
+    {
+        try
+        {
+            return JsonFile.Read<BatchJob>(path ?? FilePath) is { Batch.Units: not null, Skipped: not null } j
+                && j.DataRoot == dataRoot && j.Current >= 0 && j.Current < j.Batch.Units.Count ? j : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+    public void Save(string? path = null) => JsonFile.Write(this, path ?? FilePath);
+
+    [JsonIgnore] public BatchUnit Unit => Batch.Units[Current];
+    /// The name for the current pickup's next measurement: "STRAT_009", then "STRAT_009_R2", "_R3"…
+    /// Null when it no longer fits the device's 20 characters.
+    [JsonIgnore]
+    public string? NextName
+    {
+        get
+        {
+            var used = Unit.Runs.Select(r => r.Name).Concat(Skipped).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var name = Unit.Name;
+            for (var n = 2; used.Contains(name); n++) name = $"{Unit.Name}_R{n}";
+            return DirectControlClient.IsCaptureName(name) ? name : null;
+        }
+    }
+    /// The next pickup without a measurement.
+    [JsonIgnore] public int? NextUnmeasured => Batch.Units.FindIndex(u => u.Runs.Count == 0) is >= 0 and var i ? i : null;
+
+    public void Record(Capture c, string name)
+    {
+        Unit.Runs.Add(new BatchRun { Name = name, CaptureId = c.Id, PickupId = c.PickupId, MeasuredAt = c.MeasuredAt, Metrics = c.Metrics });
+        FinishedJob = Pending?.Id ?? FinishedJob;
+        Pending = null;
+        BackedUp = true;
+    }
 }
 
 // MARK: - Choosing a pickup

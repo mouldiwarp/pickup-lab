@@ -45,6 +45,44 @@ public struct BatchPlan: Codable, Sendable, Hashable {
         self.referenceId = referenceId; self.baseName = baseName; self.firstNumber = firstNumber
         self.count = count; self.details = details; self.tolerances = tolerances
     }
+
+    public static let maxCount = 100
+    /// Leaves room for three digits and "_R2" in the Tonefinder's 20 characters.
+    public static let maxBaseLength = 14
+
+    /// "STRAT_" and 9 make "STRAT_009".
+    public var names: [String] { (0..<max(count, 0)).map { baseName + String(format: "%03d", firstNumber + $0) } }
+
+    /// What's wrong with the names, apart from being in use. Nil when they're fine.
+    public func nameProblem(_ rule: InGuitarRule) -> String? {
+        if baseName.range(of: #"\A[A-Za-z0-9_-]+\z"#, options: .regularExpression) == nil {
+            return "Use only letters, numbers, underscores or hyphens in the name."
+        }
+        if baseName.count > Self.maxBaseLength { return "Shorten the name to \(Self.maxBaseLength) characters, so a retest suffix still fits." }
+        if !(0...999).contains(firstNumber) { return "The first number must be from 0 to 999." }
+        if !(1...Self.maxCount).contains(count) { return "A batch can have 1 to \(Self.maxCount) pickups." }
+        if firstNumber + count - 1 > 999 { return "The last number would go past 999." }
+        if rule.matches(fileName: names[0] + ".txt", integrity: []) {
+            return "Pickup Lab reads names that start like this as in-guitar captures. Choose another name."
+        }
+        return nil
+    }
+
+    /// Names already used, or no room for the batch on the device. `deviceFiles` is nil before the device has answered.
+    public func spaceProblem(deviceFiles: [String]?, libraryFiles: [String]) -> String? {
+        func used(_ files: [String]) -> [String] {
+            let stems = Set(files.map { $0.lowercased().hasSuffix(".txt") ? $0.lowercased().dropLast(4) : $0.lowercased()[...] })
+            return names.filter { stems.contains($0.lowercased()[...]) }
+        }
+        func few(_ n: [String]) -> String { n.prefix(3).joined(separator: ", ") + (n.count > 3 ? " and \(n.count - 3) more" : "") }
+        let there = used(deviceFiles ?? [])
+        if !there.isEmpty { return "Already on the Tonefinder: \(few(there)). Change the name or the first number." }
+        let here = used(libraryFiles)
+        if !here.isEmpty { return "Already in your library: \(few(here)). Change the name or the first number." }
+        let room = max(0, DirectControl.deviceCapacity - (deviceFiles?.count ?? 0))
+        if count <= room { return nil }
+        return "The Tonefinder has room for \(room) more capture\(room == 1 ? "" : "s"), and this batch needs \(count). Free some space on Device Files, or measure fewer pickups."
+    }
 }
 
 /// `batch.json`.
@@ -102,11 +140,20 @@ public struct Batch: Codable, Sendable, Hashable {
     }
 
     /// "+5.2 %". A failure that would round to exactly its limit gets a second decimal, so it doesn't look like a pass.
-    static func deviationText(_ row: QcRow) -> String {
+    public static func deviationText(_ row: QcRow) -> String {
         guard let p = row.deviationPercent else { return "no data" }
         var decimals = 1
         if row.status == .fail, let t = row.tolerance, t.kind == .percent, (abs(p) * 10).rounded() / 10 <= t.value { decimals = 2 }
         return (p > 0 ? "+" : p < 0 ? "−" : "") + String(format: "%.\(decimals)f %%", abs(p))
+    }
+}
+
+extension QcRow {
+    /// The deviation as a share of the tolerance: 0 is the reference, ±1 the limits. Nil without a value or a tolerance.
+    public var position: Double? {
+        guard let d = deviation, let t = tolerance else { return nil }
+        let limit = t.kind == .percent ? t.value * abs(reference ?? 0) / 100 : t.value
+        return d == 0 ? 0 : limit > 0 ? d / limit : d.sign == .minus ? -.infinity : .infinity
     }
 }
 
@@ -151,6 +198,28 @@ public struct BatchView: Sendable, Identifiable {
         return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)
     }
 
+    /// Mean and spread of the latest results that have a value. The spread is the relative standard deviation: the
+    /// sample standard deviation as a percentage of the mean. Nil with fewer than two values.
+    public func statistics(_ m: MetricKey, passedOnly: Bool) -> (count: Int, mean: Double?, rsd: Double?) {
+        let v = units.compactMap(\.last).filter { !passedOnly || $0.result.verdict == .pass }.compactMap { $0.run.metrics[m] }.filter(\.isFinite)
+        guard !v.isEmpty else { return (0, nil, nil) }
+        let mean = v.reduce(0, +) / Double(v.count)
+        guard v.count > 1, mean != 0 else { return (v.count, mean, nil) }
+        let variance = v.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(v.count - 1)
+        return (v.count, mean, variance.squareRoot() / abs(mean) * 100)
+    }
+
+    /// Measurements that were out of tolerance, the most frequent first.
+    public var commonFailures: [(metric: MetricKey, count: Int)] {
+        QualityControl.rowOrder.map { ($0, failures($0)) }.filter { $0.1 > 0 }.enumerated()
+            .sorted { ($1.element.1, $0.offset) < ($0.element.1, $1.offset) }.map { (metric: $0.element.0, count: $0.element.1) }
+    }
+    /// "Outside tolerance most often: Inductance (3), Resistance (1)." Empty when nothing failed.
+    public var commonFailuresText: String {
+        let f = commonFailures
+        return f.isEmpty ? "" : "Outside tolerance most often: " + f.map { "\(QualityControl.label($0.metric)) (\($0.count))" }.joined(separator: ", ") + "."
+    }
+
     /// Library search: every word is in the batch's name, date, master or pickup names. A search with a measurement
     /// comparison (L>5) is about single pickups, so it never matches a batch.
     public func matches(_ query: String) -> Bool {
@@ -161,7 +230,7 @@ public struct BatchView: Sendable, Identifiable {
         return words.allSatisfy { hay.contains($0) }
     }
 
-    init(id: String, batch: Batch, owner: [String: String], pickupIds: Set<String>) {
+    public init(id: String, batch: Batch, owner: [String: String], pickupIds: Set<String>) {
         self.id = id
         self.batch = batch
         units = batch.units.map { u in
@@ -196,6 +265,109 @@ public struct BatchFolder: Sendable {
 
 extension Store {
     public func loadBatches() -> BatchFolder { BatchFolder(paths.batches) }
+
+    /// The folder a new batch gets: "2026-12-27_STRAT", with "-2" if there is one already.
+    public func newBatchId(_ b: Batch) -> String {
+        let day = ISO.date(b.startedAt).map { String(ISO.fileStamp($0).prefix(10)) } ?? String(b.startedAt.prefix(10))
+        let base = "\(day)_\(b.title)"
+        var id = base
+        var n = 2
+        while FileManager.default.fileExists(atPath: paths.batches.appending(path: id).path) { id = "\(base)-\(n)"; n += 1 }
+        return id
+    }
+
+    /// Writes a batch's results, with a copy of the master's capture file the first time.
+    public func saveBatch(_ b: Batch, id: String) throws {
+        let dir = paths.batches.appending(path: id)
+        try JSONFile.write(b, to: dir.appending(path: "batch.json"))
+        let copy = dir.appending(path: "reference.txt")
+        guard !FileManager.default.fileExists(atPath: copy.path), let r = b.referenceCaptureId,
+              let c = try loadWithSamples().captures.captures.first(where: { $0.id == r }) else { return }
+        try? FileManager.default.copyItem(at: paths.rawFile(c.rawPath), to: copy)
+    }
+
+    /// Adds a measurement this app started. A backup is made first when `backupReason` is given. `details` fill in
+    /// construction fields the user hasn't set. Measuring again after a crash finds the capture that's already there.
+    public func importMeasured(_ bytes: Data, fileName: String, rule: InGuitarRule, details: [String: String] = [:],
+                               backupReason: String? = nil) throws -> Capture {
+        var caps = try loadCaptures()
+        var picks = try loadPickups()
+        if let backupReason { try snapshot(reason: backupReason) }
+        let id = Sync.captureId(bytes)
+        caps.deletedIds?.removeAll { $0 == id }
+        let new = try Sync.importBytes(bytes, fileName: fileName, deviceSize: bytes.count, caps: &caps, picks: &picks, paths: paths, rule: rule)
+        guard let capture = new ?? caps.captures.first(where: { $0.id == id }) else { throw CocoaError(.fileReadCorruptFile) }
+        if let i = picks.pickups.firstIndex(where: { $0.id == capture.pickupId }) {
+            for (k, v) in details where !v.isEmpty && (picks.pickups[i].construction[k] ?? "").isEmpty { picks.pickups[i].construction[k] = v }
+        }
+        try saveCaptures(caps)
+        try savePickups(picks)
+        return capture
+    }
+}
+
+// MARK: - A batch being measured
+
+/// The batch being measured on this computer, kept beside config.json as `batch-job.json` so it can carry on after a
+/// restart. The results themselves go into the data folder, from the first one.
+public struct BatchJob: Codable, Sendable, Equatable {
+    /// The data folder it belongs to. If the app is pointed at another one, this job is left alone.
+    public var dataRoot: String
+    /// The batch's folder name.
+    public var id: String
+    public var batch: Batch
+    /// Which pickup is on the bench.
+    public var current: Int
+    /// The measurement whose result hasn't arrived.
+    public var pending: DirectJob?
+    /// The last measurement whose result was saved.
+    public var finishedJob: String?
+    /// The library was backed up before the batch's first result.
+    public var backedUp = false
+    /// Names that can't be used: taken on the device, or a measurement without complete curves.
+    public var skipped: [String] = []
+
+    public init(dataRoot: String, id: String, batch: Batch) {
+        self.dataRoot = dataRoot; self.id = id; self.batch = batch
+        current = batch.units.firstIndex { $0.runs.isEmpty } ?? 0
+    }
+
+    public static var url: URL { AppConfigStore.url.deletingLastPathComponent().appending(path: "batch-job.json") }
+
+    public static func load(dataRoot: String, from url: URL = BatchJob.url) -> BatchJob? {
+        guard let j = try? JSONFile.read(BatchJob.self, from: url), j.dataRoot == dataRoot, j.batch.units.indices.contains(j.current) else { return nil }
+        return j
+    }
+    public func save(to url: URL = BatchJob.url) throws { try JSONFile.write(self, to: url) }
+
+    public var unit: BatchUnit { batch.units[current] }
+    /// The name for the current pickup's next measurement: "STRAT_009", then "STRAT_009_R2", "_R3"…
+    /// Nil when it no longer fits the device's 20 characters.
+    public var nextName: String? {
+        let used = Set((unit.runs.map(\.name) + skipped).map { $0.lowercased() })
+        var name = unit.name
+        var n = 2
+        while used.contains(name.lowercased()) { name = "\(unit.name)_R\(n)"; n += 1 }
+        return DirectControl.isCaptureName(name) ? name : nil
+    }
+    /// The next pickup without a measurement.
+    public var nextUnmeasured: Int? { batch.units.firstIndex { $0.runs.isEmpty } }
+
+    public mutating func record(_ c: Capture, name: String) {
+        batch.units[current].runs.append(BatchRun(name: name, captureId: c.id, pickupId: c.pickupId, measuredAt: c.measuredAt, metrics: c.metrics))
+        finishedJob = pending?.id ?? finishedJob
+        pending = nil
+        backedUp = true
+    }
+}
+
+extension Batch {
+    /// A new batch, checked against `reference`'s bench measurement.
+    public static func start(_ plan: BatchPlan, reference: PickupView) -> Batch {
+        let c = reference.bench ?? reference.primary
+        return Batch(plan: plan, referenceName: reference.name, referenceCaptureId: c.id, referenceMetrics: c.metrics,
+                     startedAt: ISO.now(), units: plan.names.map { BatchUnit(name: $0) }, finished: false)
+    }
 }
 
 // MARK: - Choosing a pickup

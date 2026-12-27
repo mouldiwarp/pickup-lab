@@ -8,17 +8,42 @@
         <!-- Toolbar -->
         <Border DockPanel.Dock="Top" Padding="20,12,20,8">
             <DockPanel>
-                <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" ToolTip="{x:Static app:Tips.PickupBack}" Padding="8,4" Margin="0,0,12,0">
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,-6">
+                    <Button Command="{Binding ExportReportCommand}" ToolTip="{x:Static app:Tips.BatchExport}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" IsEnabled="{Binding CanReport}" Style="{DynamicResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Export PDF report" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ReportsCommand}" ToolTip="{x:Static app:Tips.ReportsBatchEach}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" IsEnabled="{Binding CanReport}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8C8;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Report for each pickup…" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding LabelsCommand}" ToolTip="{x:Static app:Tips.LabelsOpenPassed}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding HasPassed, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xED14;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Labels for PASS" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ContinueCommand}" ToolTip="{x:Static app:Tips.BatchContinue}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding CanContinue, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Continue batch" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding StartNewCommand}" ToolTip="{x:Static app:Tips.BatchNew}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding CanStartNew, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="New batch" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+                <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" AutomationProperties.Name="Back to Batch Measurement" Padding="8,4" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72B;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
-                        <TextBlock Text="Library" />
-                    </StackPanel>
-                </Button>
-                <Button DockPanel.Dock="Right" Command="{Binding ReportsCommand}" IsEnabled="{Binding CanReport}" Padding="10,4"
-                        ToolTip="{x:Static app:Tips.ReportsBatchEach}" ToolTipService.ShowOnDisabled="True">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE8C8;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
-                        <TextBlock Text="Report for each pickup…" />
+                        <TextBlock Text="Batch Measurement" />
                     </StackPanel>
                 </Button>
                 <StackPanel VerticalAlignment="Center">
@@ -36,7 +61,10 @@
             </Grid.ColumnDefinitions>
             <StackPanel Margin="20,4,20,20">
                 <ContentControl Content="{Binding Summary}" ContentTemplate="{StaticResource BatchCounts}" FontSize="13" Focusable="False" Margin="0,0,0,8" />
-                <controls:BatchStrip Height="18" Verdicts="{Binding Summary.Verdicts}" Margin="0,0,0,16" />
+                <controls:BatchStrip Height="18" Verdicts="{Binding Summary.Verdicts}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding CommonFailures}" Style="{StaticResource Secondary}" TextWrapping="Wrap"
+                           Visibility="{Binding CommonFailures, Converter={StaticResource NullToVisibility}}" />
+                <Border Height="10" />
 
                 <!-- Master -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,18">

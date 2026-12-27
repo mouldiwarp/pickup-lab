@@ -9,15 +9,22 @@ from 2.0.0 to 3.1.0 to avoid confusion with those builds.
 - **Tone DNA radars match the Tonefinder's screen**. Brightness points right, then Clarity,
   Compression, Attack and Body follow clockwise. The ratings are the same as before. Small radars now have
   three-letter axis names, and hovering over a library card's radar shows all five values.
-- **Batches in the Library**. Each batch run is one card, showing how many pickups passed, failed or
-  are incomplete. It opens a page with the master, its tolerances, and every pickup with its result, the reason it
-  failed and any retests. The pickup page links back to its batch. Batches are kept in the data folder
-  (`batches/`), in backup files and in the automatic snapshots. This version shows batches; measuring one from the app
-  comes later.
-- **Batch pickups stay out of the way**. They don't have cards of their own among your other pickups,
-  and the Tone Map, Find Similar, Sound Target and Pickup Pairing leave them out unless you tick **Include batch
-  pickups**. Searching or filtering the Library still finds them.
-- **A report for each pickup in a batch**. Press **Report for each pickup…** on a batch's page, or
+- **Direct Control**. Start a pickup or guitar test on the Tonefinder from your computer; the result comes straight into
+  your library. Needs Tonefinder's Direct Control firmware. A start is sent only once, syncing waits meanwhile, and a
+  result that's late can be fetched later. If the Tonefinder refuses to start, you see its own reason, such as "Connect
+  the exciter before measuring."
+- **Batch Measurement**. Measure a run of pickups against a reference, one after another with the space bar, and see PASS
+  or FAIL for each. Pickups can be measured again, and a batch can be stopped and continued. **Previous batches**
+  opens the summary of every batch: the master, its tolerances, and every pickup with its result, the reason it failed
+  and any retests. Batches are kept in the data folder (`batches/`), in backup files and in the automatic snapshots.
+- **A PDF report on a whole batch**, with every result, then all checked values with their average and spread.
+- **Labels and certificates**. Print box labels with a QR code on Avery sheets (nine A4 and five US Letter sizes), or a
+  certificate for each pickup. Choose a batch, or only its passes, for one label per pickup. You can start part-way
+  down a used sheet.
+- **A Paperwork section in the sidebar** holds Reports and Labels.
+- **Batch pickups stay out of the way**. The Library, Tone Map, Find Similar, Sound Target and Pickup Pairing leave
+  them out unless you tick **Include batch pickups**. Searching or filtering the Library still finds them.
+- **A report for each pickup in a batch**. Press **Report for each pickup…** on a batch's summary, or
   choose it under the batch on the Reports page, to save a separate PDF for every pickup, or only for those that passed.
   Each has the pickup's result against the batch's own master and tolerances. They go in a folder of their own.
 - **Easier to choose a pickup**. Reports, Compare, Quality Control, Find Similar, Sound Target and

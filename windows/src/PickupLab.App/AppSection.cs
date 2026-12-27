@@ -4,7 +4,7 @@ namespace PickupLab.App;
 /// (AppModel.swift). The raw value (camelCase) is what PICKUPLAB_SECTION takes.
 public enum AppSection
 {
-    Library, BulkEdit, Compare, QualityControl, ToneMap, Similar, SoundTarget, LoadSim, Pairing, Reports, SyncLog, Hidden, DeviceFiles, Updates,
+    Library, BulkEdit, Compare, QualityControl, ToneMap, Similar, SoundTarget, LoadSim, Pairing, Reports, Labels, DirectControl, BatchMeasurement, Updates, DeviceFiles, SyncLog, Hidden,
 }
 
 public static class AppSections
@@ -28,6 +28,9 @@ public static class AppSections
         AppSection.LoadSim => "Load Simulator",
         AppSection.Pairing => "Pickup Pairing",
         AppSection.Reports => "Reports",
+        AppSection.Labels => "Labels",
+        AppSection.DirectControl => "Direct Control",
+        AppSection.BatchMeasurement => "Batch Measurement",
         AppSection.SyncLog => "Sync Log",
         AppSection.Hidden => "Hidden & Archived",
         AppSection.DeviceFiles => "Device Files",
@@ -48,6 +51,9 @@ public static class AppSections
         AppSection.LoadSim => "",     // Lightning bolt
         AppSection.Pairing => "",     // Link
         AppSection.Reports => "",     // Document
+        AppSection.Labels => "\uED14",         // QRCode
+        AppSection.DirectControl => "\uE704",  // NetworkTower
+        AppSection.BatchMeasurement => "\uE81E", // MapLayers
         AppSection.SyncLog => "",     // History
         AppSection.Hidden => "",      // Hide
         AppSection.DeviceFiles => "", // HardDrive
@@ -58,8 +64,10 @@ public static class AppSections
     /// Sidebar groups, as in the Mac sidebar.
     public static readonly (string Title, AppSection[] Sections)[] Groups =
     [
-        ("Pickups", [AppSection.Library, AppSection.BulkEdit, AppSection.Compare, AppSection.QualityControl, AppSection.Reports, AppSection.Hidden]),
+        ("Pickups", [AppSection.Library, AppSection.BulkEdit, AppSection.Compare, AppSection.QualityControl, AppSection.Hidden]),
         ("Explore", [AppSection.ToneMap, AppSection.Similar, AppSection.SoundTarget, AppSection.LoadSim, AppSection.Pairing]),
-        ("Device", [AppSection.Updates, AppSection.DeviceFiles, AppSection.SyncLog]),
+        // Making documents from the pickups, apart from working with the pickups themselves.
+        ("Paperwork", [AppSection.Reports, AppSection.Labels]),
+        ("Device", [AppSection.DirectControl, AppSection.BatchMeasurement, AppSection.Updates, AppSection.DeviceFiles, AppSection.SyncLog]),
     ];
 }

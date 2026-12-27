@@ -1,0 +1,192 @@
+<UserControl x:Class="PickupLab.App.Views.LabelsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls"
+             xmlns:app="clr-namespace:PickupLab.App">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <DockPanel Margin="20,16,12,12">
+            <TextBlock DockPanel.Dock="Top" Text="Labels" Style="{StaticResource PageTitle}" Margin="0,0,0,8" />
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8" ToolTip="{x:Static app:Tips.LabelsKind}">
+                <RadioButton Content="Labels" GroupName="LabelKind" IsChecked="{Binding IsLabels}" Margin="0,0,18,0" />
+                <RadioButton Content="Certificates" GroupName="LabelKind" IsChecked="{Binding Certificates}" />
+            </StackPanel>
+
+            <!-- Export -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <TextBlock Text="{Binding RepeatedText}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Visibility="{Binding RepeatedText, Converter={StaticResource NullToVisibility}}" />
+                <DockPanel Margin="0,0,0,6" Visibility="{Binding NoBrand, Converter={StaticResource BoolToVisibility}}">
+                    <Button DockPanel.Dock="Right" Content="Open Settings" Command="{Binding OpenReportSettingsCommand}" Padding="8,2" ToolTip="{x:Static app:Tips.ReportsOpenSettings}" />
+                    <TextBlock Text="No logo or company name set." Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}" IsEnabled="{Binding CanExport}"
+                            Style="{DynamicResource AccentButtonStyle}" ToolTip="{x:Static app:Tips.LabelsExport}" ToolTipService.ShowOnDisabled="True" />
+                    <TextBlock Text="{Binding CountText}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="Serial numbers are saved with each pickup when you export." Style="{StaticResource Caption}" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <!-- Options -->
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,10,0,0">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8" Background="Transparent" ToolTip="{x:Static app:Tips.LabelsModel}">
+                        <TextBlock Text="Model if not set" Width="125" VerticalAlignment="Center" />
+                        <Grid>
+                            <TextBox x:Name="Model" Text="{Binding DefaultModel, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Model if not set" />
+                            <TextBlock Text="Type and position" Style="{StaticResource Secondary}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,0,0,0"
+                                       Visibility="{Binding Text, ElementName=Model, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                        </Grid>
+                    </DockPanel>
+                    <CheckBox Content="Include construction details" IsChecked="{Binding Construction}" ToolTip="{x:Static app:Tips.LabelsConstruction}"
+                              Visibility="{Binding Certificates, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Visibility="{Binding IsLabels, Converter={StaticResource BoolToVisibility}}">
+                        <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" DisplayMemberPath="Label" IsSynchronizedWithCurrentItem="False"
+                                  Margin="0,0,0,8" ToolTip="{x:Static app:Tips.LabelsSheet}" AutomationProperties.Name="Sheet">
+                            <ComboBox.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="10,8,0,4" />
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ComboBox.GroupStyle>
+                        </ComboBox>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Background="Transparent" ToolTip="{x:Static app:Tips.LabelsFirst}">
+                                <TextBlock Text="Start at label" Style="{StaticResource Caption}" Margin="0,0,0,3" />
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:NumberField Value="{Binding First}" Minimum="1" Maximum="{Binding PerPage}" Step="1" />
+                                    <TextBlock Text="{Binding PerPageText}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Background="Transparent" ToolTip="{x:Static app:Tips.LabelsCopies}">
+                                <TextBlock Text="Copies of each" Style="{StaticResource Caption}" Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding CopyChoices}" SelectedItem="{Binding Copies}" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Copies of each" />
+                            </StackPanel>
+                        </Grid>
+                        <!-- The adjustment is needed once per printer, so it stays closed unless it's in use: the list needs the room -->
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Right" Content="Adjust position" IsChecked="{Binding ShowOffsets}" Padding="8,3" ToolTip="{x:Static app:Tips.LabelsOffset}" />
+                            <CheckBox Content="Outlines, for a test print" IsChecked="{Binding Outlines}" ToolTip="{x:Static app:Tips.LabelsOutlines}" />
+                        </DockPanel>
+                        <Grid Margin="0,8,0,0" Background="Transparent" ToolTip="{x:Static app:Tips.LabelsOffset}"
+                              Visibility="{Binding ShowOffsets, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Move right" Style="{StaticResource Caption}" Margin="0,0,0,3" />
+                                <controls:NumberField Value="{Binding OffsetX}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Step="0.5" Unit="mm" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Move down" Style="{StaticResource Caption}" Margin="0,0,0,3" />
+                                <controls:NumberField Value="{Binding OffsetY}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Step="0.5" Unit="mm" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Pickups -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <CheckBox DockPanel.Dock="Right" Content="Passed only" IsChecked="{Binding PassedOnly}" Margin="10,0,0,0" ToolTip="{x:Static app:Tips.LabelsPassedOnly}"
+                          Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}}" />
+                <ComboBox ItemsSource="{Binding Batches}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding BatchId}"
+                          ToolTip="{x:Static app:Tips.LabelsShow}" AutomationProperties.Name="Show" />
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}" IsEnabled="{Binding HasLabels}" Padding="8,3" Margin="6,0,0,0" ToolTip="{x:Static app:Tips.LabelsClear}" />
+                <Button DockPanel.Dock="Right" Content="Select shown" Command="{Binding SelectShownCommand}" Padding="8,3" Margin="6,0,0,0" ToolTip="{x:Static app:Tips.LabelsSelectShown}" />
+                <Grid>
+                    <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" ToolTip="{x:Static app:Tips.LabelsSearch}" AutomationProperties.Name="Search" />
+                    <TextBlock Text="Search" Style="{StaticResource Secondary}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,0,0,0"
+                               Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                </Grid>
+            </DockPanel>
+            <Grid>
+                <TextBlock Text="No pickups here. Sync or measure some pickups first, or change the search." Style="{StaticResource Secondary}" TextWrapping="Wrap"
+                           TextAlignment="Center" VerticalAlignment="Center" Margin="30,0" Visibility="{Binding NoRows, Converter={StaticResource BoolToVisibility}}" />
+                <ListBox ItemsSource="{Binding Rows}" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                         Visibility="{Binding NoRows, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Padding="0,2,6,2" Background="Transparent">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:LabelRow}">
+                            <DockPanel>
+                                <TextBox DockPanel.Dock="Right" Text="{Binding Serial, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="8,3" MinHeight="0"
+                                         ToolTip="{x:Static app:Tips.LabelsSerial}" AutomationProperties.Name="Serial number" />
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding VerdictGlyph}" Style="{StaticResource IconText}" FontSize="12" Width="24"
+                                           Foreground="{Binding VerdictColor}" ToolTip="{Binding VerdictLabel}" Margin="4,0,0,0" />
+                                <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" MinHeight="0" Padding="8,0,0,0" VerticalContentAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                </CheckBox>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </DockPanel>
+
+        <!-- Preview -->
+        <Border Grid.Column="1" Background="#40000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1,0,0,0">
+            <Grid>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380" Margin="20"
+                            Visibility="{Binding HasLabels, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                    <TextBlock Text="&#xED14;" Style="{StaticResource IconText}" FontSize="36" HorizontalAlignment="Center" Foreground="{StaticResource SteelBrush}" />
+                    <TextBlock Text="Tick the pickups to print" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                    <TextBlock Text="Choose a batch under All pickups and press Select shown for one label per pickup, or tick pickups one by one."
+                               Style="{StaticResource Secondary}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+                <DockPanel Visibility="{Binding HasLabels, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewError}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" Margin="20,12,20,0"
+                               Visibility="{Binding PreviewError, Converter={StaticResource NullToVisibility}}" />
+                    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3" Visibility="{Binding PreviewBusy, Converter={StaticResource BoolToVisibility}}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="20">
+                            <ItemsControl ItemsSource="{Binding PreviewPages}" HorizontalAlignment="Center" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,18" Background="White" HorizontalAlignment="Center">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.5" />
+                                            </Border.Effect>
+                                            <Image Source="{Binding}" Stretch="Uniform" MaxWidth="640" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding MoreText}" Style="{StaticResource Secondary}" HorizontalAlignment="Center"
+                                       Visibility="{Binding MoreText, Converter={StaticResource NullToVisibility}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -511,6 +511,7 @@ struct ReportDocument {
 
 struct ReportPage<Content: View>: View {
     var number: Int
+    /// 0 leaves out the page number.
     var total: Int
     var footer: String
     @ViewBuilder var content: Content
@@ -525,7 +526,7 @@ struct ReportPage<Content: View>: View {
             HStack {
                 Text(footer).lineLimit(1)
                 Spacer()
-                Text("\(number) / \(total)").monospacedDigit()
+                if total > 0 { Text("\(number) / \(total)").monospacedDigit() }
             }
             .font(.system(size: 8))
             .foregroundStyle(ReportDocument.muted)

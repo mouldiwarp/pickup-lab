@@ -410,6 +410,28 @@ import Testing
         ] as [String: Any])
     }
 
+    /// Label sheets, and what a label and its QR code say.
+    @Test func labels() throws {
+        let views = try build().library.views.filter { !$0.isSample }.sorted { $0.id < $1.id }
+        let texts = views.map { PickupLabel(view: $0, serial: "SN-1", model: "", company: "Example Pickups") }
+            + [PickupLabel(view: views[0], serial: views[0].name, model: String(repeating: "Long model Ω ", count: 12), company: String(repeating: "Company ", count: 12))]
+        try golden("labels.json", [
+            "sheets": LabelSheet.all.map { s in
+                ["id": s.id, "name": s.name, "paper": s.paper.rawValue, "width": s.width, "height": s.height, "perPage": s.perPage,
+                 "positions": [0, 1, s.columns, s.perPage - 1].map { [s.position($0).x, s.position($0).y] }] as [String: Any]
+            },
+            "layouts": [(1, 1, 5), (20, 2, 2), (21, 5, 9)].map { f, c, n in
+                let l = LabelLayout(sheet: .find("63x38"), first: f, copies: c)
+                return ["first": f, "copies": c, "labels": n, "pages": l.pageCount(n), "firstPage": (0..<21).map { l.label(page: 0, place: $0, of: n) ?? -1 }] as [String: Any]
+            },
+            "labels": texts.map { l in
+                ["pickup": l.view.id, "serial": l.serial, "model": l.model, "company": l.company, "title": l.title, "resistance": j(l.resistance),
+                 "inductance": j(l.inductance), "loadedPeak": j(l.loadedPeak), "date": l.date, "qr": l.qrText] as [String: Any]
+            },
+            "names": ["STRAT_001", "a-b", "", "A B", "A.txt", "con", "COM1", "COMET"].map { ["name": $0, "ok": DirectControl.isCaptureName($0)] as [String: Any] },
+        ] as [String: Any])
+    }
+
     /// A batch as batch.json holds it, and the results both apps should work out from it.
     @Test func batch() throws {
         let b = BatchTests.sample()
@@ -424,6 +446,11 @@ import Testing
                  "attempts": u.attempts.map { ["verdict": $0.result.verdict.rawValue, "reasons": Batch.reasons($0.result)] as [String: Any] }] as [String: Any]
             },
             "metrics": b.plan.tolerances.map { ["metric": $0.metric.rawValue, "mean": j(v.mean($0.metric)), "failures": v.failures($0.metric)] as [String: Any] },
+            "statistics": b.plan.tolerances.flatMap { t in [false, true].map { passed in
+                let r = v.statistics(t.metric, passedOnly: passed)
+                return ["metric": t.metric.rawValue, "passedOnly": passed, "count": r.count, "mean": j(r.mean), "rsd": j(r.rsd)] as [String: Any]
+            } },
+            "commonFailures": v.commonFailuresText,
             "search": ["", "strat", "golden 2026-12", "STRAT_002_R2", "tele", "strat L>2"].map { ["query": $0, "matches": v.matches($0)] as [String: Any] },
         ] as [String: Any])
     }

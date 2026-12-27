@@ -45,7 +45,7 @@ public sealed partial class AppViewModel : ObservableObject
     [ObservableProperty] private AppSection _section = AppSection.Library;
     /// Pickup open in the Library's detail page (null = the grid).
     [ObservableProperty] private string? _selectedPickupId;
-    /// The batch page open in the Library (under the pickup page, if one was opened from it).
+    /// The batch summary open in Batch Measurement (under the pickup page, if one was opened from it).
     [ObservableProperty] private string? _selectedBatchId;
     /// Set when Reports makes one PDF for each pickup in this batch, instead of one report on ReportIds.
     [ObservableProperty] private string? _reportBatchId;
@@ -99,6 +99,8 @@ public sealed partial class AppViewModel : ObservableObject
         CompareIds.CollectionChanged += (_, _) => { UpdateBadges(); NotifySelections(); };
         ReportIds.CollectionChanged += (_, _) => { UpdateBadges(); NotifySelections(); };
         LoadBackground();
+        Direct = new DirectRunner(this);
+        BatchRunner = new BatchRunner(this);
     }
 
     // MARK: Startup
@@ -106,7 +108,9 @@ public sealed partial class AppViewModel : ObservableObject
     /// Reads the library and applies the launch hooks. Never writes to the data folder.
     public void Start()
     {
+        CopyOldBatches();
         Reload();
+        BatchRunner.Resume();
         // PICKUPLAB_OPEN_BACKUP=<file>: opens the Import backup review (nothing changes unless the user clicks Import).
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_BACKUP") is { Length: > 0 } backup)
             _ = Backups.OpenBackupForImport(backup);
@@ -127,10 +131,23 @@ public sealed partial class AppViewModel : ObservableObject
         }
         // PICKUPLAB_REPORT_BATCH=<folder name> opens Reports with one report for each of its pickups.
         if (Environment.GetEnvironmentVariable("PICKUPLAB_REPORT_BATCH") is { Length: > 0 } each && Library.Batch(each) is not null) OpenBatchReports(each);
+        // PICKUPLAB_LABELS_BATCH=<folder name> opens Labels with the pickups that passed in a batch.
+        if (Environment.GetEnvironmentVariable("PICKUPLAB_LABELS_BATCH") is { Length: > 0 } boxes && Library.Batch(boxes) is not null) OpenBatchLabels(boxes);
         ShowPage();
         if (Config.SyncOnLaunch && DeviceConfigured) _ = RunSync();
         ScheduleAutoSync();
         ScheduleFullCheck();
+    }
+
+    /// Batches made with Tonefinder's own 3.0.x builds are brought into the data folder, once.
+    void CopyOldBatches()
+    {
+        try
+        {
+            var n = Service.Store.CopyOldBatches(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(AppConfigStore.Path))!, "batches"));
+            if (n > 0) ShowToast($"{n} earlier batch{(n == 1 ? "" : "es")} added to Batch Measurement");
+        }
+        catch (Exception e) { ShowToast("Could not bring in earlier batches: " + e.Message); }
     }
 
     public void Reload()
@@ -172,18 +189,20 @@ public sealed partial class AppViewModel : ObservableObject
     partial void OnSectionChanged(AppSection value)
     {
         var item = SidebarItems.FirstOrDefault(i => i.Section == value);
-        if (!ReferenceEquals(item, SelectedSidebarItem)) SelectedSidebarItem = item;
+        if (!ReferenceEquals(item, SelectedSidebarItem))
+        {
+            _fromSection = true;
+            try { SelectedSidebarItem = item; }
+            finally { _fromSection = false; }
+        }
         ShowPage();
     }
 
     partial void OnSelectedSidebarItemChanged(SidebarItem? value)
     {
-        if (value?.Section is { } s)
-        {
-            // Clicking Library again goes back to the grid.
-            if (s == AppSection.Library && Section == AppSection.Library && !_restoring && !_navigating) ShowLibrary();
-            Section = s;
-        }
+        if (value?.Section is not { } s || _fromSection || _restoring) return;
+        if (s is AppSection.Library or AppSection.BatchMeasurement) Navigate(s, null, null); // not a pickup left open there
+        else Section = s;
     }
 
     partial void OnSelectedPickupIdChanged(string? value) => ShowPage();
@@ -191,6 +210,9 @@ public sealed partial class AppViewModel : ObservableObject
 
     bool _restoring;
     bool _navigating;
+    /// The sidebar is following a change of section, not the user.
+    bool _fromSection;
+    AppSection _shownSection = AppSection.Library;
     /// The batch under the page that's showing, to go back to if the user keeps their unsaved edits.
     string? _shownBatchId;
     BatchDetailViewModel? _batchPage;
@@ -215,9 +237,10 @@ public sealed partial class AppViewModel : ObservableObject
     void ShowPage()
     {
         if (_restoring || _navigating) return;
-        PageViewModel page = Section == AppSection.Library && SelectedPickupId is { } id && Library.View(id) is not null
+        PageViewModel page = Section is AppSection.Library or AppSection.BatchMeasurement && SelectedPickupId is { } id && Library.View(id) is not null
             ? CurrentPage is PickupDetailViewModel d && d.PickupId == id ? d : new PickupDetailViewModel(this, id)
-            : Section == AppSection.Library && Library.Batch(SelectedBatchId) is { } batch ? BatchPage(batch)
+            : Section == AppSection.BatchMeasurement && Library.Batch(SelectedBatchId) is { } batch ? BatchPage(batch)
+            : Section == AppSection.BatchMeasurement && BatchRunner.Job is not null ? _runPage ??= new BatchRunViewModel(this)
             : Page(Section);
         if (!ReferenceEquals(page, CurrentPage))
         {
@@ -231,8 +254,8 @@ public sealed partial class AppViewModel : ObservableObject
                     {
                         SelectedPickupId = old.PickupId;
                         SelectedBatchId = _shownBatchId;
-                        Section = AppSection.Library;
-                        SelectedSidebarItem = SidebarItems.First(i => i.Section == AppSection.Library);
+                        Section = _shownSection;
+                        SelectedSidebarItem = SidebarItems.First(i => i.Section == _shownSection);
                     }
                     finally { _restoring = false; }
                     // The sidebar is still handling the click and keeps its own highlight, so clear and set it afterwards.
@@ -253,7 +276,7 @@ public sealed partial class AppViewModel : ObservableObject
             CurrentPage = page;
             page.OnShown();
         }
-        _shownBatchId = SelectedBatchId;
+        (_shownBatchId, _shownSection) = (SelectedBatchId, Section);
     }
 
     PageViewModel Page(AppSection s)
@@ -279,6 +302,9 @@ public sealed partial class AppViewModel : ObservableObject
         AppSection.DeviceFiles => new DeviceFilesViewModel(this),
         AppSection.Updates => new UpdatesViewModel(this),
         AppSection.Reports => new ReportsViewModel(this),
+        AppSection.Labels => new LabelsViewModel(this),
+        AppSection.DirectControl => new DirectControlViewModel(this),
+        AppSection.BatchMeasurement => new BatchSetupViewModel(this),
         _ => new PlaceholderViewModel(this, s),
     };
 
@@ -288,7 +314,58 @@ public sealed partial class AppViewModel : ObservableObject
         if (id is not null) Navigate(AppSection.Library, id, null);
     }
 
-    public void OpenBatch(string id) => Navigate(AppSection.Library, null, id);
+    public void OpenBatch(string id) => Navigate(AppSection.BatchMeasurement, null, id);
+
+    /// Setting up a batch, or the one being measured.
+    public void ShowBatches() => Navigate(AppSection.BatchMeasurement, null, null);
+    BatchRunViewModel? _runPage;
+    /// A batch was started or ended, so Batch Measurement shows another page.
+    internal void BatchJobChanged() => ShowPage();
+
+    LabelsViewModel LabelsPage => (LabelsViewModel)Page(AppSection.Labels);
+    /// Opens Labels with a batch's pickups ticked: the ones that passed.
+    public void OpenBatchLabels(string id) { LabelsPage.ChooseBatch(id); Section = AppSection.Labels; }
+    public void OpenPickupLabel(string id) { LabelsPage.ChoosePickup(id); Section = AppSection.Labels; }
+
+    /// Opens Quality Control to set the tolerances for a batch with this reference.
+    public void EditTolerances(string referenceId)
+    {
+        var qc = (QualityControlViewModel)Page(AppSection.QualityControl);
+        if (Library.View(referenceId) is not null)
+        {
+            qc.ReferenceId = referenceId;
+            if (string.IsNullOrEmpty(qc.UnitId)) qc.UnitId = referenceId;
+        }
+        Section = AppSection.QualityControl;
+    }
+
+    /// Makes a new PDF report on a whole batch, and opens it.
+    public async Task ExportBatchReport(BatchView b)
+    {
+        var (store, config) = (Service.Store, Config);
+        try { ShowReport(await Task.Run(() => PickupLab.Reports.ReportExporter.ExportBatchReport(store, b, config))); }
+        catch (Exception e) { ShowToast("PDF export failed: " + e.Message); }
+    }
+
+    /// Opens the newest report made since the batch last changed, or makes one.
+    public async Task OpenBatchReport(BatchView b)
+    {
+        var store = Service.Store;
+        try
+        {
+            if (await Task.Run(() => PickupLab.Reports.ReportExporter.LatestBatchReport(store, b)) is not { } made) { await ExportBatchReport(b); return; }
+            if (Shell.Open(made) is { } error) ShowToast($"Couldn't open {Path.GetFileName(made)}: {error}");
+        }
+        catch (Exception e) { ShowToast("Couldn't open the report: " + e.Message); }
+    }
+
+    /// Opens a PDF just made, or shows it in its folder, as chosen in Settings.
+    internal void ShowReport(string path)
+    {
+        var name = Path.GetFileName(path);
+        var error = Config.OpenPdfAfterExport ? Shell.Open(path) : Shell.Reveal(path);
+        ShowToast(error is null ? $"Saved {name}" : $"Saved {name}, but couldn't open it: {error}");
+    }
 
     /// Opens Reports, set to make one PDF for each pickup in a batch.
     [RelayCommand]
@@ -302,12 +379,12 @@ public sealed partial class AppViewModel : ObservableObject
     /// The Library itself, not a pickup or batch left open there.
     public void ShowLibrary() => Navigate(AppSection.Library, null, null);
 
-    // MARK: Batch pickups on the Explore pages
+    // MARK: Batch pickups in the Library and on the Explore pages
 
     /// Hides "Include batch pickups" while there are no batches.
     public bool HasBatchPickups => Library.BatchOfPickup.Count > 0;
 
-    /// One setting for all the Explore pages.
+    /// One setting for all of them.
     public bool IncludeBatchPickups
     {
         get => Ui.IncludeBatchPickups;
@@ -317,7 +394,7 @@ public sealed partial class AppViewModel : ObservableObject
             Ui.IncludeBatchPickups = value;
             Ui.Save();
             OnPropertyChanged();
-            foreach (var s in new[] { AppSection.ToneMap, AppSection.Similar, AppSection.SoundTarget, AppSection.Pairing })
+            foreach (var s in new[] { AppSection.Library, AppSection.ToneMap, AppSection.Similar, AppSection.SoundTarget, AppSection.Pairing })
                 if (_pages.TryGetValue(s, out var p)) p.OnLibraryChanged();
         }
     }
@@ -452,6 +529,7 @@ public sealed partial class AppViewModel : ObservableObject
         OnPropertyChanged(nameof(StatusState));
         OnPropertyChanged(nameof(ShowSyncNow));
         OnPropertyChanged(nameof(SyncProgressText));
+        Direct.Changed();
     }
 
     /// "Sync now" shows when a device is set and no sync is running; Cancel takes its place during a sync.
@@ -495,6 +573,8 @@ public sealed partial class AppViewModel : ObservableObject
     public async Task RunSync(bool background = false, bool full = false)
     {
         if (Syncing || ResyncingPickup is not null) return;
+        // The Tonefinder's Wi-Fi is off while it measures, and it takes one connection at a time. The next sync catches up.
+        if (Measuring) { if (!background) ShowToast(MeasuringNote); return; }
         if (!DeviceConfigured) { LastSyncMessage = "Set the device address in Settings > Device"; return; }
         using var cts = _syncCts = new CancellationTokenSource();
         _syncStartedAt = DateTime.Now;
@@ -599,7 +679,7 @@ public sealed partial class AppViewModel : ObservableObject
                         await Task.Delay(wait < TimeSpan.FromMinutes(15) ? wait : TimeSpan.FromMinutes(15), cts.Token);
                         continue;
                     }
-                    if (Syncing || !DeviceConfigured)
+                    if (Syncing || Measuring || !DeviceConfigured)
                     {
                         await Task.Delay(TimeSpan.FromMinutes(1), cts.Token);
                         continue;
@@ -639,7 +719,8 @@ public sealed partial class AppViewModel : ObservableObject
         LoadBackground();
         ScheduleAutoSync();
         ScheduleFullCheck();
-        if (foldersChanged) Reload();
+        if (foldersChanged) { Reload(); BatchRunner.Resume(); }
+        Direct.Changed();
         OnPropertyChanged(nameof(DeviceConfigured));
         OnPropertyChanged(nameof(ShowSyncNow));
         OnPropertyChanged(nameof(DeviceAddressText));

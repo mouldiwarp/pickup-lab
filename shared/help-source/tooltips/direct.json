@@ -1,0 +1,9 @@
+{
+  "direct.check": "Ask the Tonefinder whether it is free. If a measurement has finished, its result is brought into your library.",
+  "direct.pickup": "A full test of a pickup on the bench, with loaded and unloaded curves.",
+  "direct.guitar": "A test of a pickup installed in a guitar, through its own controls. It has no unloaded curve.",
+  "direct.name": "The capture's name on the Tonefinder and in your library. The Tonefinder never overwrites a file, so use a new name.",
+  "direct.start": "Start the measurement on the Tonefinder.",
+  "direct.stopWaiting": "Stop looking for the result. The Tonefinder carries on; only its touchscreen can stop it.",
+  "direct.openResult": "Open the pickup that was just measured."
+}

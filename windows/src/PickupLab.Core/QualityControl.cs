@@ -46,7 +46,19 @@ public static class QcNames
 }
 
 public sealed record QcRow(MetricKey Metric, double? Reference, double? Measured, double? Deviation, double? DeviationPercent,
-                           QcTolerance? Tolerance, QcStatus Status);
+                           QcTolerance? Tolerance, QcStatus Status)
+{
+    /// The deviation as a share of the tolerance: 0 is the reference, ±1 the limits. Null without a value or a tolerance.
+    public double? Position
+    {
+        get
+        {
+            if (Deviation is not { } d || Tolerance is not { } t) return null;
+            var limit = t.Kind == QcToleranceKind.Percent ? t.Value * Math.Abs(Reference ?? 0) / 100 : t.Value;
+            return d == 0 ? 0 : limit > 0 ? d / limit : d < 0 ? double.NegativeInfinity : double.PositiveInfinity;
+        }
+    }
+}
 
 public sealed record QcResult(string ReferenceCaptureId, string UnitCaptureId, bool MixedSetups, IReadOnlyList<QcRow> Rows,
                               QcVerdict Verdict)

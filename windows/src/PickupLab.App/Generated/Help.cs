@@ -25,22 +25,62 @@ public static class Tips
     public const string BackupsUseAllBackup = "Use the backup's copy of every conflicting pickup.";
     /// <summary><c>batch.back</c></summary>
     public const string BatchBack = "Back to the batch.";
-    /// <summary><c>batch.collapse</c></summary>
-    public const string BatchCollapse = "Show or hide the batch cards.";
+    /// <summary><c>batch.baseName</c></summary>
+    public const string BatchBaseName = "Each pickup is named with this and three digits, on the Tonefinder and in your library. Up to 14 characters.";
+    /// <summary><c>batch.checkDevice</c></summary>
+    public const string BatchCheckDevice = "Ask the Tonefinder whether it is free, and which names it already has.";
+    /// <summary><c>batch.continue</c></summary>
+    public const string BatchContinue = "Carry on with the pickups that have not been measured.";
+    /// <summary><c>batch.copyReference</c></summary>
+    public const string BatchCopyReference = "Fill these in from the reference pickup.";
     /// <summary><c>batch.counts</c></summary>
     public const string BatchCounts = "Each pickup counts once, by its latest measurement.";
+    /// <summary><c>batch.details</c></summary>
+    public const string BatchDetails = "Construction details written to every pickup in the batch. You can change any pickup later.";
+    /// <summary><c>batch.editTolerances</c></summary>
+    public const string BatchEditTolerances = "Opens Quality Control, where the tolerances are set. A batch keeps the ones it started with.";
+    /// <summary><c>batch.end</c></summary>
+    public const string BatchEnd = "Finish here and show the summary. You can continue the batch later.";
+    /// <summary><c>batch.export</c></summary>
+    public const string BatchExport = "One PDF for the whole batch: the result of every pickup, then all checked values with their average and spread.";
     /// <summary><c>batch.filter</c></summary>
     public const string BatchFilter = "Show every pickup in the batch, or only those with one result.";
+    /// <summary><c>batch.firstNumber</c></summary>
+    public const string BatchFirstNumber = "The first pickup's number. Carry on from your last batch so that no two pickups share a name.";
     /// <summary><c>batch.fromPickup</c></summary>
     public const string BatchFromPickup = "Open the batch this pickup was measured in.";
     /// <summary><c>batch.include</c></summary>
-    public const string BatchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Explore pages.";
+    public const string BatchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Library and the Explore pages; a search in the Library always finds them.";
+    /// <summary><c>batch.measure</c></summary>
+    public const string BatchMeasure = "Start this pickup's measurement on the Tonefinder. The space bar does the same.";
+    /// <summary><c>batch.measureAgain</c></summary>
+    public const string BatchMeasureAgain = "Measure this pickup once more under a new name ending _R2, _R3 and so on. The last measurement counts.";
+    /// <summary><c>batch.new</c></summary>
+    public const string BatchNew = "Set up another batch.";
+    /// <summary><c>batch.open</c></summary>
+    public const string BatchOpen = "Open this batch's summary: every pickup with its result.";
     /// <summary><c>batch.openMaster</c></summary>
     public const string BatchOpenMaster = "Open the master's page.";
+    /// <summary><c>batch.openPdf</c></summary>
+    public const string BatchOpenPdf = "Open this batch's PDF report. It is made if there is none, or if the batch has changed since.";
     /// <summary><c>batch.pickupGone</c></summary>
     public const string BatchPickupGone = "This pickup was deleted from the library. Its result is kept with the batch.";
+    /// <summary><c>batch.pickups</c></summary>
+    public const string BatchPickups = "How many pickups are in this batch, from 1 to 100.";
+    /// <summary><c>batch.position</c></summary>
+    public const string BatchPosition = "Where the value sits within its tolerance: the middle is the reference, the ends are the limits.";
+    /// <summary><c>batch.reference</c></summary>
+    public const string BatchReference = "The pickup every other one is checked against. It needs a bench measurement.";
+    /// <summary><c>batch.saveTemplate</c></summary>
+    public const string BatchSaveTemplate = "Start every new batch with these details.";
+    /// <summary><c>batch.start</c></summary>
+    public const string BatchStart = "Set the batch up. Nothing is measured until you press Measure for each pickup.";
+    /// <summary><c>batch.stopWaiting</c></summary>
+    public const string BatchStopWaiting = "Stop looking for the result. The Tonefinder carries on; only its touchscreen can stop it.";
     /// <summary><c>batch.strip</c></summary>
     public const string BatchStrip = "One block per pickup, in serial order, coloured by its latest result.";
+    /// <summary><c>batch.unit</c></summary>
+    public const string BatchUnit = "One square per pickup, coloured by its latest result. Click a measured one to see its values.";
     /// <summary><c>bulkEdit.apply</c></summary>
     public const string BulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes.";
     /// <summary><c>bulkEdit.applyField</c></summary>
@@ -109,6 +149,20 @@ public static class Tips
     public const string DeviceFilesThen = "What to do with the matching pickups in the library once the files are deleted from the device.";
     /// <summary><c>deviceFiles.verified</c></summary>
     public const string DeviceFilesVerified = "A byte-identical copy is saved on this computer, so the file can be deleted from the device.";
+    /// <summary><c>direct.check</c></summary>
+    public const string DirectCheck = "Ask the Tonefinder whether it is free. If a measurement has finished, its result is brought into your library.";
+    /// <summary><c>direct.guitar</c></summary>
+    public const string DirectGuitar = "A test of a pickup installed in a guitar, through its own controls. It has no unloaded curve.";
+    /// <summary><c>direct.name</c></summary>
+    public const string DirectName = "The capture's name on the Tonefinder and in your library. The Tonefinder never overwrites a file, so use a new name.";
+    /// <summary><c>direct.openResult</c></summary>
+    public const string DirectOpenResult = "Open the pickup that was just measured.";
+    /// <summary><c>direct.pickup</c></summary>
+    public const string DirectPickup = "A full test of a pickup on the bench, with loaded and unloaded curves.";
+    /// <summary><c>direct.start</c></summary>
+    public const string DirectStart = "Start the measurement on the Tonefinder.";
+    /// <summary><c>direct.stopWaiting</c></summary>
+    public const string DirectStopWaiting = "Stop looking for the result. The Tonefinder carries on; only its touchscreen can stop it.";
     /// <summary><c>help.back</c></summary>
     public const string HelpBack = "Go back to the previous help page";
     /// <summary><c>help.forward</c></summary>
@@ -141,6 +195,40 @@ public static class Tips
     public const string HiddenSet = "Change this pickup's status, or delete it from the library.";
     /// <summary><c>hidden.unhide</c></summary>
     public const string HiddenUnhide = "Put the selected pickups back in the library.";
+    /// <summary><c>labels.clear</c></summary>
+    public const string LabelsClear = "Untick every pickup.";
+    /// <summary><c>labels.construction</c></summary>
+    public const string LabelsConstruction = "List the magnet, wire, turns and other construction details on each certificate.";
+    /// <summary><c>labels.copies</c></summary>
+    public const string LabelsCopies = "Print each label this many times.";
+    /// <summary><c>labels.export</c></summary>
+    public const string LabelsExport = "Save a PDF in the reports folder. Print it at 100 %, or \"actual size\": \"fit to page\" moves the labels.";
+    /// <summary><c>labels.first</c></summary>
+    public const string LabelsFirst = "Start further down a part-used sheet: count along each row from the top left.";
+    /// <summary><c>labels.fromPickup</c></summary>
+    public const string LabelsFromPickup = "Make a box label or a certificate for this pickup.";
+    /// <summary><c>labels.kind</c></summary>
+    public const string LabelsKind = "Labels print many to a sheet, for boxes. A certificate is one page per pickup, with its response curve and key figures.";
+    /// <summary><c>labels.model</c></summary>
+    public const string LabelsModel = "Printed on labels of pickups that have no model of their own. It is not saved with them.";
+    /// <summary><c>labels.offset</c></summary>
+    public const string LabelsOffset = "Move everything right or down if your printer is slightly out. Use minus for left or up.";
+    /// <summary><c>labels.openPassed</c></summary>
+    public const string LabelsOpenPassed = "Make labels for the pickups that passed. You can choose others there.";
+    /// <summary><c>labels.outlines</c></summary>
+    public const string LabelsOutlines = "Draw the edge of each label. Print one sheet on plain paper and hold it against your labels to check the fit.";
+    /// <summary><c>labels.passedOnly</c></summary>
+    public const string LabelsPassedOnly = "Leave out pickups that failed, could not be judged or were not measured.";
+    /// <summary><c>labels.search</c></summary>
+    public const string LabelsSearch = "Find pickups by name, serial number, model or anything else on them.";
+    /// <summary><c>labels.selectShown</c></summary>
+    public const string LabelsSelectShown = "Tick every pickup in the list below.";
+    /// <summary><c>labels.serial</c></summary>
+    public const string LabelsSerial = "Printed on the label and in its QR code, and saved with the pickup when you export.";
+    /// <summary><c>labels.sheet</c></summary>
+    public const string LabelsSheet = "Choose the product number on your pack of labels. Many other makers print the matching Avery number.";
+    /// <summary><c>labels.show</c></summary>
+    public const string LabelsShow = "List every pickup, or only those from one batch.";
     /// <summary><c>library.captureFilter</c></summary>
     public const string LibraryCaptureFilter = "Show every pickup, only pickups with a bench capture, or only pickups captured in a guitar.";
     /// <summary><c>library.cardStats</c></summary>
@@ -503,13 +591,16 @@ public static class Tips
 public static class HelpTopics
 {
     public const string Backups = "user-guide.html#backup-files";
-    public const string Batch = "user-guide.html#batches";
+    public const string Batch = "user-guide.html#batch-summary";
+    public const string BatchMeasurement = "user-guide.html#batch-measurement";
     public const string BulkEdit = "user-guide.html#bulk-edit";
     public const string Compare = "user-guide.html#compare";
     public const string Contents = "index.html";
     public const string DeviceFiles = "user-guide.html#device-files";
     public const string DeviceStatus = "device-and-sync.html#the-status-panel";
+    public const string DirectControl = "user-guide.html#direct-control";
     public const string Hidden = "user-guide.html#hide-archive-and-delete";
+    public const string Labels = "user-guide.html#labels-and-certificates";
     public const string Library = "user-guide.html#library";
     public const string LoadSim = "load-simulator.html";
     public const string Pairing = "user-guide.html#pickup-pairing";
@@ -539,13 +630,16 @@ public static class HelpTopics
     public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
     {
         ["backups"] = "user-guide.html#backup-files",
-        ["batch"] = "user-guide.html#batches",
+        ["batch"] = "user-guide.html#batch-summary",
+        ["batchMeasurement"] = "user-guide.html#batch-measurement",
         ["bulkEdit"] = "user-guide.html#bulk-edit",
         ["compare"] = "user-guide.html#compare",
         ["contents"] = "index.html",
         ["deviceFiles"] = "user-guide.html#device-files",
         ["deviceStatus"] = "device-and-sync.html#the-status-panel",
+        ["directControl"] = "user-guide.html#direct-control",
         ["hidden"] = "user-guide.html#hide-archive-and-delete",
+        ["labels"] = "user-guide.html#labels-and-certificates",
         ["library"] = "user-guide.html#library",
         ["loadSim"] = "load-simulator.html",
         ["pairing"] = "user-guide.html#pickup-pairing",

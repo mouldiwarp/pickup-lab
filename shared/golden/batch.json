@@ -107,6 +107,7 @@
       }
     ]
   },
+  "commonFailures" : "Outside tolerance most often: Resistance (1).",
   "counts" : {
     "fail" : 1,
     "incomplete" : 1,
@@ -150,6 +151,36 @@
     {
       "matches" : false,
       "query" : "strat L>2"
+    }
+  ],
+  "statistics" : [
+    {
+      "count" : 4,
+      "mean" : 6097.75,
+      "metric" : "resistance20C",
+      "passedOnly" : false,
+      "rsd" : 2.2581480648250931
+    },
+    {
+      "count" : 2,
+      "mean" : 6045,
+      "metric" : "resistance20C",
+      "passedOnly" : true,
+      "rsd" : 0.35092147949704594
+    },
+    {
+      "count" : 3,
+      "mean" : 2.4933333333333336,
+      "metric" : "inductanceH",
+      "passedOnly" : false,
+      "rsd" : 0.46311518918953976
+    },
+    {
+      "count" : 2,
+      "mean" : 2.4900000000000002,
+      "metric" : "inductanceH",
+      "passedOnly" : true,
+      "rsd" : 0.56795725396509888
     }
   ],
   "title" : "STRAT",

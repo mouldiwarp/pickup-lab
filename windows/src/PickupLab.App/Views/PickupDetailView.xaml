@@ -28,6 +28,13 @@
                                   Command="{Binding ToggleCompareCommand}" Margin="0,0,6,0" ToolTip="{x:Static app:Tips.LibraryCompareToggle}" />
                     <ToggleButton Content="{Binding ReportLabel}" IsChecked="{Binding InReport, Mode=OneWay}"
                                   Command="{Binding ToggleReportCommand}" ToolTip="{x:Static app:Tips.LibraryReportToggle}" />
+                    <Button Command="{Binding MakeLabelCommand}" ToolTip="{x:Static app:Tips.LabelsFromPickup}" Margin="6,0,0,0" Padding="8,4"
+                            Visibility="{Binding IsSample, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xED14;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Label" />
+                        </StackPanel>
+                    </Button>
                     <Button Command="{Binding ChangeStatusCommand}" ToolTip="{Binding StatusButtonHelp}" Margin="6,0,0,0" Padding="8,4">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7B8;" Style="{StaticResource IconText}" Margin="0,0,6,0" />

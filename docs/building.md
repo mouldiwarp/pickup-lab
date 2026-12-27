@@ -190,7 +190,11 @@ doesn't exist, so renaming a heading in the docs may mean updating `topics.json`
 
 ## Device safety for contributors
 
-The analyser has pages that reset it, upgrade its firmware and change its clock. `DeviceClient` only allows `GET /serverFiles`, `GET /<name>.txt` and `POST /delete`, and refuses anything else. Please keep it that way: a test checks the allow-list.
+The analyser has pages that reset it, upgrade its firmware and change its clock. `DeviceClient` only allows `GET /serverFiles`, `GET /<name>.txt` and `POST /delete`, and refuses anything else. `DirectControl` (`DirectControlClient` on Windows) is separate and sends only Tonefinder's three Direct Control commands: status, start and acknowledge. Please keep both that way: tests check them.
+
+The rules for Direct Control: a start is sent only when the user asks, exactly once, after the job has been saved; a lost answer is resolved by asking for the status, never by starting again; and a result is acknowledged only once it's in the library.
+
+To try these pages without an analyser, run `python3 tools/demo/fakedevice.py <folder of captures> <port> --direct` and set the address to `127.0.0.1` with that port. `PICKUPLAB_POLL=1` makes the app look every second instead of every five.
 
 ## Contributing
 

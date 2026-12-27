@@ -72,15 +72,23 @@ changes `releases/latest`. See docs/building.md.
 - **Never write to the user's library while testing.** Point a copy at a scratch library with
   `PICKUPLAB_CONFIG=<config.json>` (its `dataRoot` a scratch folder). Other launch hooks (environment variables,
   AppModel.swift): `PICKUPLAB_SECTION=<Section rawValue>`, `PICKUPLAB_OPEN_PICKUP=<id>`, `PICKUPLAB_COMPARE=<ids>`, `PICKUPLAB_REPORT=<ids>`,
-  `PICKUPLAB_OPEN_BACKUP=<file>`, `PICKUPLAB_OPEN_BATCH=<batch folder name>`, `PICKUPLAB_REPORT_BATCH=<batch folder name>`.
+  `PICKUPLAB_OPEN_BACKUP=<file>`, `PICKUPLAB_OPEN_BATCH=<batch folder name>`, `PICKUPLAB_REPORT_BATCH=<batch folder name>`,
+  `PICKUPLAB_LABELS_BATCH=<batch folder name>`, `PICKUPLAB_POLL=<seconds between looks for a measurement>`.
 - The bare `.build/release/PickupLab` binary uses the "PickupLab" defaults domain, separate from the bundled app's.
 - Public screenshots (README, website) must not show the owner's paths or anything else personal.
-- Don't poke the device beyond read-only GETs without asking; it's the user's analyser.
+- Don't poke the device beyond read-only GETs without asking; it's the user's analyser. That includes starting a
+  measurement: test Direct Control and Batch Measurement with `python3 tools/demo/fakedevice.py <captures> <port> --direct`.
 
 ## Decisions worth remembering
 
 - **Device values are never changed.** User edits are overrides in `Pickup.construction`; clearing one goes back to
   the analyser's value. Raw capture files and backups stay untouched.
+- **The app may start measurements** with Tonefinder's three Direct Control commands (`DirectControl.swift`), and only when
+  the user presses the button. A start is sent once and never repeated: a lost answer is resolved by asking for the status.
+  Reset, firmware upgrade and clock stay blocked, and `DeviceClient`'s own allow-list is unchanged. Tonefinder is happy
+  for these commands to be public.
+- **Batches belong to Device → Batch Measurement**, not the Library, which leaves batch pickups out unless asked. Reports
+  and Labels are under **Paperwork**: documents made from pickups, apart from working with them.
 - **Tone DNA of all 100s is "not rated"**, not real data (`Parser.swift`): such captures show Pickup Lab's estimate
   and don't calibrate it.
 - **Output on the Tone Map** is √(inductance) as a percentage of the library median (voltage follows turns, L follows
