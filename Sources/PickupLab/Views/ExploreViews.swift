@@ -496,7 +496,7 @@ struct SoundTargetView: View {
                         HStack(spacing: 12) {
                             Text("\(i + 1)").foregroundStyle(.secondary).monospacedDigit().frame(width: 22)
                             DnaRadar(entries: [.init(id: "t", dna: target, color: .secondary, dashed: true),
-                                               .init(id: v.id, dna: v.dna, color: Theme.gold)], showLabels: false).frame(width: 52, height: 52)
+                                               .init(id: v.id, dna: v.dna, color: Theme.gold)], labels: .short).frame(width: 96, height: 80)
                             VStack(alignment: .leading) {
                                 HStack { Text(v.name).font(.headline); DnaSourceBadge(source: v.dnaSource); if v.primary.inGuitar { InGuitarBadge(compact: true) } }
                                 Text(DnaAxis.allCases.map { "\($0.label.prefix(3)) \(Int(v.dna[$0]))" }.joined(separator: "  "))
@@ -530,14 +530,14 @@ struct TargetRadar: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let radius = DnaRadar.radius(size, showLabels: true)
-            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let (centre, radius) = DnaRadar.layout(size)
+            let start = DnaRadar.start
             let values = DnaAxis.allCases.map { target[$0] }
             ZStack {
                 DnaRadar(entries: entries)
                 Canvas { ctx, _ in
                     for (i, v) in values.enumerated() {
-                        let h = RadarMath.handle(value: v, axis: i, count: values.count, radius: radius)
+                        let h = RadarMath.handle(value: v, axis: i, count: values.count, radius: radius, start: start)
                         let active = i == dragging || i == hoverHandle
                         let r: CGFloat = active ? 6.5 : 4.5
                         let rect = CGRect(x: centre.x + h.x - r, y: centre.y + h.y - r, width: 2 * r, height: 2 * r)
@@ -551,24 +551,24 @@ struct TargetRadar: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { g in
-                        let start = (dx: g.startLocation.x - centre.x, dy: g.startLocation.y - centre.y)
                         if dragging == nil {
-                            dragging = RadarMath.nearestHandle(dx: start.dx, dy: start.dy, values: values, radius: radius, reach: 18)
+                            dragging = RadarMath.nearestHandle(dx: g.startLocation.x - centre.x, dy: g.startLocation.y - centre.y,
+                                                               values: values, radius: radius, reach: 18, start: start)
                         }
                         guard let i = dragging else { return }
                         let a = DnaAxis.allCases[i]
                         target[a] = RadarMath.value(dx: g.location.x - centre.x, dy: g.location.y - centre.y,
-                                                    axis: i, count: values.count, radius: radius)
+                                                    axis: i, count: values.count, radius: radius, start: start)
                     }
                     .onEnded { _ in dragging = nil }
             )
             .onContinuousHover { phase in
                 if case .active(let p) = phase {
-                    hoverHandle = RadarMath.nearestHandle(dx: p.x - centre.x, dy: p.y - centre.y, values: values, radius: radius, reach: 18)
+                    hoverHandle = RadarMath.nearestHandle(dx: p.x - centre.x, dy: p.y - centre.y, values: values, radius: radius,
+                                                          reach: 18, start: start)
                 } else { hoverHandle = nil }
             }
         }
-        .aspectRatio(1, contentMode: .fit)
         .help(Tips.soundTargetRadar)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Target Tone DNA")
@@ -844,8 +844,8 @@ struct PairingView: View {
                 Text(notes.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            DnaRadar(entries: members.enumerated().map { i, member in .init(id: "\(i)", dna: member.0.dna, color: colors[i]) }, showLabels: false)
-                .frame(width: 56, height: 56)
+            DnaRadar(entries: members.enumerated().map { i, member in .init(id: "\(i)", dna: member.0.dna, color: colors[i]) }, labels: .short)
+                .frame(width: 96, height: 80)
             Text(output).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 .help(outputHelp)
             Button("Compare") { model.compareIds = members.map(\.0.id); model.section = .compare }

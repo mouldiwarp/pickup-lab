@@ -175,10 +175,11 @@ struct PickupCard: View {
             Text([view.field("pickupType"), view.field("position"), view.field("magnetType")].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             HStack(spacing: 10) {
-                MiniBode(view: view).frame(height: 70)
-                DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)], showLabels: false)
-                    .frame(width: 70, height: 70)
-                    .help(view.dnaSource == .estimated ? Tips.libraryDnaEstimated : Tips.libraryDnaDevice)
+                MiniBode(view: view).frame(height: 88)
+                DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)], labels: .short)
+                    .frame(width: 102, height: 88)
+                    .help(DnaAxis.allCases.map { "\($0.label) \(Int(view.dna[$0].rounded()))" }.joined(separator: " · ") + "\n"
+                          + (view.dnaSource == .estimated ? Tips.libraryDnaEstimated : Tips.libraryDnaDevice))
             }
             HStack(spacing: 12) {
                 stat("R", Fmt.ohm(c.metrics.resistance20C ?? c.metrics.resistance))

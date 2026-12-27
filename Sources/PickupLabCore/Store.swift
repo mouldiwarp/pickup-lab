@@ -475,8 +475,9 @@ public actor Store {
                 do {
                     let id = Sync.captureId(bytes)
                     let known = caps.index[f.name]
-                    if let known, known.captureId == id || caps.captures.contains(where: { $0.id == id }) {
-                        // Same bytes as a capture we already have.
+                    if known?.captureId == id || caps.captures.contains(where: { $0.id == id }) {
+                        // Same bytes as a capture we already have, even if this file name is new to the index (a file
+                        // imported by hand): nothing to add, so no library backup either.
                         caps.index[f.name] = IndexEntry(size: f.size, captureId: id)
                         continue
                     }
@@ -638,8 +639,8 @@ public actor Store {
     }
 
     /// Libraries from before 0.4.0 named raw copies "NAME__<8 hex>.txt". Rename every such file in raw/ to the name new
-    /// captures get ("NAME.txt", or "NAME (2).txt" beside a different file of that name, oldest first) and point the
-    /// library at the new names. An identical copy already under the new name is used and the duplicate removed.
+    /// captures get ("NAME.txt", or "versions/2/NAME.txt" when a different file has that name, oldest first) and point the
+    /// library at the new names. A capture whose own device name ends that way is left alone. An identical copy already under the new name is used and the duplicate removed.
     /// Takes a backup first; if anything fails, the files are moved back. Returns how many files were renamed.
     @discardableResult
     public func tidyRawNames() throws -> Int {
@@ -655,7 +656,9 @@ public actor Store {
         if let en = fm.enumerator(at: paths.raw, includingPropertiesForKeys: [.contentModificationDateKey]) {
             for case let u as URL in en where u.lastPathComponent.range(of: old, options: .regularExpression) != nil {
                 let date = (try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                files.append(("raw/" + String(u.standardizedFileURL.path.dropFirst(base.count + 1)), date))
+                let rel = "raw/" + String(u.standardizedFileURL.path.dropFirst(base.count + 1))
+                if caps.captures.contains(where: { $0.rawPath == rel && $0.fileName == u.lastPathComponent }) { continue }
+                files.append((rel, date))
             }
         }
         guard !files.isEmpty else { return 0 }
@@ -669,21 +672,16 @@ public actor Store {
                 let dir = f.rel.split(separator: "/").dropLast().joined(separator: "/")
                 let stem = Sync.deviceFileName(fromRaw: from.lastPathComponent).replacingOccurrences(of: #"\.txt$"#, with: "", options: .regularExpression)
                 let hash = Sync.sha256(try Data(contentsOf: from))
-                var n = 1
-                while true {
-                    let rel = "\(dir)/\(stem)\(n == 1 ? "" : " (\(n))").txt"
-                    let to = paths.rawFile(rel)
-                    if !fm.fileExists(atPath: to.path) {
-                        try fm.moveItem(at: from, to: to)
-                        moved.append((from, to)); renamed[f.rel] = rel
-                        break
-                    }
-                    if let b = try? Data(contentsOf: to), Sync.sha256(b) == hash {
-                        duplicates.append(from); renamed[f.rel] = rel
-                        break
-                    }
-                    n += 1
+                let spot = Sync.rawSpot(hash: hash, stem: stem, dir: dir, paths: paths)
+                if spot.exists {
+                    duplicates.append(from)
+                } else {
+                    let to = paths.rawFile(spot.rel)
+                    try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try fm.moveItem(at: from, to: to)
+                    moved.append((from, to))
                 }
+                renamed[f.rel] = spot.rel
             }
             for i in caps.captures.indices {
                 if let r = renamed[caps.captures[i].rawPath] { caps.captures[i].rawPath = r }
@@ -731,8 +729,8 @@ public actor Store {
         if let en = FileManager.default.enumerator(at: paths.raw, includingPropertiesForKeys: nil) {
             for case let u as URL in en where u.pathExtension.lowercased() == "txt" { files.append(u) }
         }
-        // Oldest raw folders first so versions are numbered in order.
-        files.sort { $0.path < $1.path }
+        // Oldest raw folders first, and repeats in the order they were saved, so versions are numbered in order.
+        files = files.map { (key: Sync.rawOrder($0.path), url: $0) }.sorted { $0.key < $1.key }.map(\.url)
 
         var fresh = CapturesDb(captures: [], index: old.index, deletedIds: old.deletedIds)
         for i in picks.pickups.indices { picks.pickups[i].captureIds = [] }
@@ -824,22 +822,54 @@ public enum Sync {
     /// Returns the capture, or nil if those exact bytes are already known.
     @discardableResult
     /// Keep a capture file in raw/<day measured>/ under the name it had on the Tonefinder. If that day already holds a
-    /// different file by the same name (re-measured), this one is " (2)", " (3)"…; an identical copy is reused.
-    /// Libraries from before 0.4.0 also hold names ending "__<8 hex>.txt"; both kinds are read.
+    /// different file by the same name (re-measured), this one goes in versions/2/, versions/3/…; an identical copy is
+    /// reused. Libraries from 2.0.0 also hold repeats named "NAME (2).txt", and those from before 0.4.0 names ending
+    /// "__<8 hex>.txt"; all are read.
     static func saveRaw(_ bytes: Data, hash: String, stem: String, day: String, paths: DataPaths) throws -> String {
-        let fm = FileManager.default
         let safe = stem.replacingOccurrences(of: #"[/\\:]"#, with: "_", options: .regularExpression)
+        let spot = rawSpot(hash: hash, stem: safe, dir: "raw/\(day)", paths: paths)
+        if !spot.exists {
+            let abs = paths.rawFile(spot.rel)
+            try FileManager.default.createDirectory(at: abs.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try bytes.write(to: abs, options: .withoutOverwriting)
+        }
+        return spot.rel
+    }
+
+    /// Where a raw file named `stem`.txt belongs in `dir` ("raw/<day>"): an identical copy that's already there, or the
+    /// first free place. A number is taken if either style of repeat uses it, so old and new repeats stay in one order.
+    static func rawSpot(hash: String, stem: String, dir: String, paths: DataPaths) -> (rel: String, exists: Bool) {
         var n = 1
         while true {
-            let rel = "raw/\(day)/\(safe)\(n == 1 ? "" : " (\(n))").txt"
-            let abs = paths.rawFile(rel)
-            if !fm.fileExists(atPath: abs.path) {
-                try fm.createDirectory(at: abs.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try bytes.write(to: abs, options: .withoutOverwriting)
-                return rel
+            let places = n == 1 ? ["\(dir)/\(stem).txt"] : ["\(dir)/versions/\(n)/\(stem).txt", "\(dir)/\(stem) (\(n)).txt"]
+            let taken = places.filter { FileManager.default.fileExists(atPath: paths.rawFile($0).path) }
+            if taken.isEmpty { return (places[0], false) }
+            for rel in taken {
+                if let b = try? Data(contentsOf: paths.rawFile(rel)), sha256(b) == hash { return (rel, true) }
             }
-            if let b = try? Data(contentsOf: abs), sha256(b) == hash { return rel }
             n += 1
+        }
+    }
+
+    /// Sort key for raw files: folder, device file name, then repeat number, whichever way the repeat was saved
+    /// ("versions/2/NAME.txt" or "NAME (2).txt"). The path itself settles ties.
+    static func rawOrder(_ path: String) -> RawOrder {
+        var dirs = path.split(separator: "/").map(String.init)
+        let file = dirs.popLast() ?? ""
+        var number = 1
+        if dirs.count >= 2, dirs[dirs.count - 2] == "versions", let n = Int(dirs[dirs.count - 1]) {
+            number = n
+            dirs.removeLast(2)
+        } else if let r = file.range(of: #" \([0-9]+\)\.txt$"#, options: .regularExpression) {
+            number = Int(file[r].filter { $0.isASCII && $0.isNumber }) ?? 1
+        }
+        return RawOrder(dir: dirs.joined(separator: "/"), name: deviceFileName(fromRaw: file), number: number, path: path)
+    }
+
+    struct RawOrder: Comparable {
+        var dir: String, name: String, number: Int, path: String
+        static func < (a: RawOrder, b: RawOrder) -> Bool {
+            (a.dir, a.name, a.number, a.path) < (b.dir, b.name, b.number, b.path)
         }
     }
 

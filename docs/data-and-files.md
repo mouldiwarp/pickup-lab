@@ -31,7 +31,8 @@ All JSON files are written **atomically**: to a temporary file first, then renam
 ## Raw captures
 
 - Every file downloaded from the analyser is saved **byte for byte** in `raw/<date it was measured>/` under the name it has on the analyser, e.g. `raw/2026-12-20/G_PAF.txt`. Files with no measurement date go in the folder for the day they were downloaded.
-- Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved beside the first as `G_PAF (2).txt`, then `(3)` and so on; one on another day goes in that day's folder.
+- Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved as `versions/2/G_PAF.txt` in that day's folder, then `versions/3/` and so on; one on another day goes in that day's folder.
+- Version 2.0.0 saved such repeats beside the first as `G_PAF (2).txt`, and the Windows app still does for now. Those files stay where they are, and both kinds are read.
 - Libraries started before version 2.0.0 named raw files with a hash, e.g. `G_PAF__3f9a1c2b.txt`. When such a library is opened (or restored from a backup), Pickup Lab renames them the new way, oldest first, and updates the library to match. It takes a backup of the library first, and the file contents are never changed.
 - Deleting a pickup from the library keeps its raw files, unless you tick **Also move the raw backup files to the Trash**.
 

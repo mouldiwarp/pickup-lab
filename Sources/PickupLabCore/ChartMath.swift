@@ -99,32 +99,65 @@ public enum ChartMath {
 /// Positions are offsets from the radar's centre in points, x to the right and y downwards. The first axis points
 /// straight up and the rest follow clockwise, as the radar draws them.
 public enum RadarMath {
-    /// Direction of axis `index` of `count`, in radians.
-    public static func angle(_ index: Int, count: Int) -> Double {
-        -Double.pi / 2 + Double(index) * 2 * .pi / Double(max(count, 1))
+    /// First axis straight up.
+    public static let topStart = -Double.pi / 2
+    /// First axis to the right, as on the Tonefinder's Tone DNA screen. Every Tone DNA radar uses this.
+    public static let tonefinderStart = 0.0
+
+    /// Direction of axis `index` of `count`, in radians, clockwise from `start`.
+    public static func angle(_ index: Int, count: Int, start: Double = topStart) -> Double {
+        start + Double(index) * 2 * .pi / Double(max(count, 1))
+    }
+
+    /// The centre of an axis name, measured from the radar's centre, so the whole name clears the outer ring.
+    public static func labelCentre(_ index: Int, count: Int, radius: Double, halfWidth: Double, halfHeight: Double,
+                                   gap: Double, start: Double) -> (x: Double, y: Double) {
+        let a = angle(index, count: count, start: start)
+        return (cos(a) * (radius + halfWidth + gap), sin(a) * (radius + halfHeight + gap))
+    }
+
+    /// The largest radar whose axis names (`halfWidths`, one per axis) fit in `width` × `height`: its centre and radius.
+    /// The names differ in length, so the centre can be off the middle sideways.
+    public static func fit(width: Double, height: Double, halfWidths: [Double], halfHeight: Double, gap: Double,
+                           start: Double) -> (x: Double, y: Double, radius: Double) {
+        var left = 0.0, right = 0.0, leftReach = 0.0, rightReach = 0.0, r = Double.infinity
+        for (i, half) in halfWidths.enumerated() {
+            let a = angle(i, count: halfWidths.count, start: start)
+            let c = cos(a), s = abs(sin(a))
+            let extra = abs(c) * (half + gap) + half
+            if c < 0 { left = max(left, extra); leftReach = max(leftReach, -c) } else { right = max(right, extra); rightReach = max(rightReach, c) }
+            if s > 0.01 { r = min(r, (height / 2 - s * (halfHeight + gap) - halfHeight - 1) / s) }
+        }
+        let reach = leftReach + rightReach
+        if reach > 0 { r = min(r, (width - left - right) / reach) }
+        r = max(4, r.isFinite ? r : 4)
+        return ((width - left - right - r * reach) / 2 + left + r * leftReach, height / 2, r)
     }
 
     /// The value (0–100, whole numbers) a pointer at (`dx`, `dy`) sets on axis `index`: how far along that axis it
     /// lies, as a share of the radius. Pointers beyond the end or behind the centre are clamped.
-    public static func value(dx: Double, dy: Double, axis index: Int, count: Int, radius: Double) -> Double {
+    public static func value(dx: Double, dy: Double, axis index: Int, count: Int, radius: Double,
+                             start: Double = topStart) -> Double {
         guard radius > 0, dx.isFinite, dy.isFinite else { return 0 }
-        let a = angle(index, count: count)
+        let a = angle(index, count: count, start: start)
         let along = (dx * cos(a) + dy * sin(a)) / radius * 100
         return min(max(along, 0), 100).rounded()
     }
 
     /// Where the handle for axis `index` sits when it has `value` (0–100).
-    public static func handle(value: Double, axis index: Int, count: Int, radius: Double) -> (x: Double, y: Double) {
-        let a = angle(index, count: count)
+    public static func handle(value: Double, axis index: Int, count: Int, radius: Double,
+                              start: Double = topStart) -> (x: Double, y: Double) {
+        let a = angle(index, count: count, start: start)
         let v = min(max(value, 0), 100) / 100 * radius
         return (cos(a) * v, sin(a) * v)
     }
 
     /// The axis whose handle is nearest the pointer, if one is within `reach` points. The first wins a tie.
-    public static func nearestHandle(dx: Double, dy: Double, values: [Double], radius: Double, reach: Double) -> Int? {
+    public static func nearestHandle(dx: Double, dy: Double, values: [Double], radius: Double, reach: Double,
+                                     start: Double = topStart) -> Int? {
         var best: Int?, bestDist = Double.infinity
         for (i, v) in values.enumerated() {
-            let h = handle(value: v, axis: i, count: values.count, radius: radius)
+            let h = handle(value: v, axis: i, count: values.count, radius: radius, start: start)
             let d = hypot(dx - h.x, dy - h.y)
             if d < bestDist { best = i; bestDist = d }
         }

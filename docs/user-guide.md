@@ -347,6 +347,8 @@ Tone DNA is the analyser's 0–100 rating of **brightness, clarity, compression,
 - If enough captures in your library have analyser ratings, Pickup Lab fits a model to them and uses that (typically within ±5–9 points).
 - Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy, each compared with the built-in sample pickups. The samples are the same for everyone, so these estimates don't change when you hide, archive or add pickups, or hide the samples.
 
+On the Mac, the radars are laid out as on the Tonefinder's screen: Brightness points right, then Clarity, Compression, Attack and Body follow clockwise. (The Windows app still has Brightness at the top.) Small radars use three-letter names; hover over a library card's radar to see all five values.
+
 Tone DNA is the Tonefinder's own rating scale, so Pickup Lab is careful to show where every rating came from:
 
 - Estimated ratings are always drawn **dashed** and marked **est. DNA**. Hover over the badge for an explanation.

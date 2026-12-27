@@ -1120,10 +1120,10 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
         let day = cap.rawPath.split(separator: "/")[1]
         #expect(cap.rawPath == "raw/\(day)/G_PAF.txt")
 
-        // A changed file with the same name, measured the same day, sits beside it as " (2)"; the first is untouched.
+        // A changed file with the same name, measured the same day, goes in versions/2/; the first is untouched.
         let b = try fixture("PAF_BRIDGE.txt")
         let path2 = try Sync.saveRaw(b, hash: Sync.sha256(b), stem: "G_PAF", day: String(day), paths: paths)
-        #expect(path2 == "raw/\(day)/G_PAF (2).txt")
+        #expect(path2 == "raw/\(day)/versions/2/G_PAF.txt")
         #expect(try Data(contentsOf: paths.rawFile(cap.rawPath)) == a)
         // The same bytes again reuse their copy.
         #expect(try Sync.saveRaw(b, hash: Sync.sha256(b), stem: "G_PAF", day: String(day), paths: paths) == path2)
@@ -1155,15 +1155,90 @@ final class FakeDeletingDevice: DeletingDeviceSource, @unchecked Sendable {
 
         #expect(try await store.tidyRawNames() == 3)
         let after = try await store.loadCaptures().captures.sorted { $0.version < $1.version }
-        #expect(after.map(\.rawPath) == ["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/G_PAF (2).txt"])
+        #expect(after.map(\.rawPath) == ["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/versions/2/G_PAF.txt"])
         #expect(try Data(contentsOf: paths.rawFile(after[0].rawPath)) == a)
         #expect(try Data(contentsOf: paths.rawFile(after[1].rawPath)) == b)
         #expect(fm.fileExists(atPath: dir.appending(path: "OLD.txt").path))
-        #expect(try fm.contentsOfDirectory(atPath: dir.path).sorted() == ["G_PAF (2).txt", "G_PAF.txt", "OLD.txt"])
+        #expect(try fm.contentsOfDirectory(atPath: dir.path).sorted() == ["G_PAF.txt", "OLD.txt", "versions"])
         #expect(try await store.tidyRawNames() == 0)
         // Rebuilding from raw keeps the device file names.
         _ = try await store.reimportFromRaw(rule: InGuitarRule())
         #expect(try await store.loadCaptures().captures.allSatisfy { $0.fileName == "G_PAF.txt" })
+    }
+
+    /// A library with 2.0.0's "NAME (2).txt": it stays, the next repeat is version 3, and identical bytes reuse it.
+    @Test func bothStylesOfRepeatShareOneNumbering() throws {
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let base = try fixture("G_PAF.txt")
+        func bytes(_ n: Int) -> Data { base + Data(repeating: 10, count: n) }
+        func save(_ n: Int) throws -> String {
+            try Sync.saveRaw(bytes(n), hash: Sync.sha256(bytes(n)), stem: "G_PAF", day: "2026-12-27", paths: paths)
+        }
+        #expect(try save(1) == "raw/2026-12-27/G_PAF.txt")
+        try bytes(2).write(to: paths.rawFile("raw/2026-12-27/G_PAF (2).txt"))
+        #expect(try save(3) == "raw/2026-12-27/versions/3/G_PAF.txt")
+        #expect(try save(2) == "raw/2026-12-27/G_PAF (2).txt")
+        #expect(try save(3) == "raw/2026-12-27/versions/3/G_PAF.txt")
+    }
+
+    /// Rebuilding numbers repeats in the order they were saved, past 9 and for names after "versions" in the alphabet.
+    @Test(arguments: ["AAA", "xyz"], ["old", "new", "mixed"])
+    func rebuildKeepsRepeatsInOrder(stem: String, style: String) async throws {
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let base = try fixture("PAF_BRIDGE.txt")
+        var want: [String] = []
+        for n in 1...11 {
+            let old = style == "old" || (style == "mixed" && n < 6)
+            let rel = n == 1 ? "raw/2026-12-27/\(stem).txt"
+                : old ? "raw/2026-12-27/\(stem) (\(n)).txt" : "raw/2026-12-27/versions/\(n)/\(stem).txt"
+            let url = paths.rawFile(rel)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try (base + Data(repeating: 10, count: n)).write(to: url)
+            want.append(rel)
+        }
+        let store = Store(paths: paths)
+        let r = try await store.reimportFromRaw(rule: InGuitarRule())
+        #expect(r.captures == 11 && r.errors == 0)
+        #expect(try await store.loadPickups().pickups.count == 1)
+        #expect(try await store.loadCaptures().captures.sorted { $0.version < $1.version }.map(\.rawPath) == want)
+    }
+
+    /// A device file whose own name looks like a pre-0.4.0 raw copy keeps it.
+    @Test func tidyLeavesRealNamesAlone() async throws {
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        var caps = CapturesDb(), picks = PickupsDb()
+        let cap = try #require(try Sync.importBytes(try fixture("G_PAF.txt"), fileName: "X__1a2b3c4d.txt", deviceSize: 1, caps: &caps,
+                                                    picks: &picks, paths: paths, rule: InGuitarRule()))
+        let store = Store(paths: paths)
+        try await store.saveCaptures(caps)
+        try await store.savePickups(picks)
+        #expect(try await store.tidyRawNames() == 0)
+        #expect(FileManager.default.fileExists(atPath: paths.rawFile(cap.rawPath).path))
+    }
+
+    /// The first sync after importing a file by hand has nothing to add, so it takes no library backup.
+    @Test func syncAfterManualImportTakesNoBackup() async throws {
+        struct Device: DeviceSource {
+            var bytes: Data
+            func list() async throws -> [DeviceFile] { [DeviceFile(name: "AAA.txt", size: bytes.count)] }
+            func download(_ name: String) async throws -> Data { bytes }
+        }
+        let paths = DataPaths(root: tempRoot())
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let bytes = try fixture("PAF_BRIDGE.txt")
+        let file = paths.root.appending(path: "AAA.txt")
+        try FileManager.default.createDirectory(at: paths.root, withIntermediateDirectories: true)
+        try bytes.write(to: file)
+        let store = Store(paths: paths)
+        #expect(try await store.importFiles([file], rule: InGuitarRule()).added == 1)
+        let before = await store.listBackups()
+        let r = await store.sync(from: Device(bytes: bytes))
+        #expect(r.ok && r.newCaptures.isEmpty && r.unchanged == 1)
+        #expect(await store.listBackups() == before)
+        #expect(try await store.loadCaptures().index["AAA.txt"]?.size == bytes.count)
     }
 
     @Test func deviceNameFromRawName() {

@@ -136,13 +136,13 @@ struct ReportDocument {
                     VStack(alignment: .leading, spacing: 4) {
                         SectionTitle("Tone DNA" + (v.dnaSource == .estimated ? " (estimated)" : ""))
                         DnaRadar(entries: [.init(id: v.id, dna: v.dna, color: color(i), dashed: v.dnaSource == .estimated)],
-                                 labelColor: Self.muted, compact: true)
-                            .frame(width: Self.smallRadar, height: Self.smallRadar)
+                                 labels: .compact, labelColor: Self.muted)
+                            .frame(width: Self.smallRadar.width, height: Self.smallRadar.height)
                         Text(v.dnaSource == .estimated
                              ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
                              : "Rated by the Tonefinder analyser.")
                             .font(.system(size: 7)).foregroundStyle(Self.muted)
-                            .frame(width: Self.smallRadar, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                            .frame(width: Self.smallRadar.width, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -156,7 +156,7 @@ struct ReportDocument {
     /// The response chart leads the pickup page; shorter on US Letter, which is 50 pt shorter than A4.
     var pickupChartHeight: CGFloat { config.paper == .letter ? 220 : 260 }
     /// Size of the compact Tone DNA radar on pickup pages.
-    static let smallRadar: CGFloat = 130
+    static let smallRadar = CGSize(width: 160, height: 130)
 
     func printSeries(_ v: PickupView, _ i: Int) -> [BodeSeries] {
         BodeSeries.forView(v, color: color(i)).map { s in
@@ -337,7 +337,7 @@ struct ReportDocument {
                     SectionTitle("Tone DNA")
                     DnaRadar(entries: views.enumerated().map { i, v in .init(id: v.id, dna: v.dna, color: color(i), dashed: v.dnaSource == .estimated) },
                              labelColor: Self.muted)
-                        .frame(width: 210, height: 210)
+                        .frame(width: 210, height: 170)
                     if views.contains(where: { $0.dnaSource == .estimated }) {
                         Text("Dashed: estimated by Pickup Lab from the measured response; not rated by the Tonefinder.")
                             .font(.system(size: 7.5)).foregroundStyle(Self.muted)

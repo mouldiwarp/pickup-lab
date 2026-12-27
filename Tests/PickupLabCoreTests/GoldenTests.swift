@@ -509,5 +509,46 @@ import Testing
             "ring": [0, 49, 50, 74, 75, 100].map { ["score": $0, "opacity": ScoreRingStyle.opacity($0), "spoken": ScoreRingStyle.spoken($0)] },
         ] as [String: Any])
     }
-}
 
+    /// Tone DNA radars with Brightness to the right, as on the Tonefinder (RadarMath with a start angle).
+    @Test func radarAxes() throws {
+        let start = RadarMath.tonefinderStart
+        let points: [(Double, Double)] = [(80, 0), (200, 0), (-40, 0), (25, 76), (-65, 47), (-65, -47), (25, -76), (10, -10), (0, 0)]
+        let sets: [[Double]] = [[50, 50, 50, 50, 50], [0, 100, 25, 75, 10], [100, 0, 0, 0, 100]]
+        let axes = 0..<5
+        try golden("radar-axes.json", [
+            "start": start,
+            "angle": axes.map { RadarMath.angle($0, count: 5, start: start) },
+            "value": points.flatMap { p in axes.map { a in
+                ["dx": p.0, "dy": p.1, "axis": a, "radius": 100.0,
+                 "result": RadarMath.value(dx: p.0, dy: p.1, axis: a, count: 5, radius: 100, start: start)] as [String: Any]
+            } },
+            "handle": sets.flatMap { v in axes.map { a -> [String: Any] in
+                let h = RadarMath.handle(value: v[a], axis: a, count: 5, radius: 120, start: start)
+                return ["values": v, "axis": a, "radius": 120.0, "x": h.x, "y": h.y]
+            } },
+            "nearest": sets.flatMap { v in points.map { p -> [String: Any] in
+                let n = RadarMath.nearestHandle(dx: p.0, dy: p.1, values: v, radius: 100, reach: 14, start: start)
+                return ["values": v, "dx": p.0, "dy": p.1, "radius": 100.0, "reach": 14.0, "result": n.map { $0 as Any } ?? NSNull()]
+            } },
+            "labelCentre": axes.map { a -> [String: Any] in
+                let l = RadarMath.labelCentre(a, count: 5, radius: 70, halfWidth: 25, halfHeight: 6, gap: 4, start: start)
+                return ["axis": a, "radius": 70.0, "halfWidth": 25.0, "halfHeight": 6.0, "gap": 4.0, "x": l.x, "y": l.y]
+            },
+        ] as [String: Any])
+    }
+
+    /// Axis names never leave the space a radar is given.
+    @Test(arguments: [(280.0, 180.0), (102, 88), (96, 80), (160, 130), (210, 170), (300, 260)])
+    func radarFits(size: (Double, Double)) {
+        let half = size.0 < 110 ? [7.0, 7, 9, 7, 9] : size.0 < 170 ? [19.0, 13, 23, 12, 9] : [25.0, 17, 30, 16, 12]
+        let hh = 6.0, gap = 4.0
+        let f = RadarMath.fit(width: size.0, height: size.1, halfWidths: half, halfHeight: hh, gap: gap, start: 0)
+        #expect(f.radius > 15)
+        for i in half.indices {
+            let l = RadarMath.labelCentre(i, count: 5, radius: f.radius, halfWidth: half[i], halfHeight: hh, gap: gap, start: 0)
+            #expect(f.x + l.x - half[i] >= -0.001 && f.x + l.x + half[i] <= size.0 + 0.001)
+            #expect(f.y + l.y - hh >= 0 && f.y + l.y + hh <= size.1)
+        }
+    }
+}

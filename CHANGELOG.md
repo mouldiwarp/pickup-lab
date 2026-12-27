@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+The first step towards 3.1.0, which brings the features of Tonefinder's own Windows builds (3.0.0 to 3.0.8) into the
+shared app. **There is no shared 3.0:** the number goes from 2.0.0 to 3.1.0 to avoid confusion with those builds. In
+the Mac app only so far; the Windows app hasn't changed since 2.0.0.
+
+- **Tone DNA radars match the Tonefinder's screen** (Mac only for now). Brightness points right, then Clarity,
+  Compression, Attack and Body follow clockwise. The ratings are the same as before. Small radars now have
+  three-letter axis names, and hovering over a library card's radar shows all five values.
+- **Repeat captures are filed the way Tonefinder's builds do it** (Mac only for now). A different capture with the same
+  name and measurement day is saved as `raw/<date>/versions/2/G_PAF.txt` instead of `G_PAF (2).txt`. Files already in
+  your library aren't moved or renamed, and both kinds are read.
+- **Fixed: rebuilding from the raw files could number versions in the wrong order** when a capture had repeats from the
+  same day (Mac only for now).
+- **Fixed: an unnecessary library backup** when syncing a file you had already imported by hand (Mac only for now).
+- **Fixed: a raw file whose real name ends like `__1a2b3c4d`** is no longer renamed when the library is opened (Mac only
+  for now).
+
 ## 2.0.0
 
 The first full release of the Windows app, and of the work shared as the 0.4.0 previews.

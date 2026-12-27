@@ -54,7 +54,8 @@
 <h2 id="raw-captures">Raw captures</h2>
 <ul>
 <li>Every file downloaded from the analyser is saved <strong>byte for byte</strong> in <code>raw/&lt;date it was measured&gt;/</code> under the name it has on the analyser, e.g. <code>raw/2026-12-20/G_PAF.txt</code>. Files with no measurement date go in the folder for the day they were downloaded.</li>
-<li>Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved beside the first as <code>G_PAF (2).txt</code>, then <code>(3)</code> and so on; one on another day goes in that day's folder.</li>
+<li>Raw files are never edited or overwritten. A re-measurement with the same name on the same day is saved as <code>versions/2/G_PAF.txt</code> in that day's folder, then <code>versions/3/</code> and so on; one on another day goes in that day's folder.</li>
+<li>Version 2.0.0 saved such repeats beside the first as <code>G_PAF (2).txt</code>, and the Windows app still does for now. Those files stay where they are, and both kinds are read.</li>
 <li>Libraries started before version 2.0.0 named raw files with a hash, e.g. <code>G_PAF__3f9a1c2b.txt</code>. When such a library is opened (or restored from a backup), Pickup Lab renames them the new way, oldest first, and updates the library to match. It takes a backup of the library first, and the file contents are never changed.</li>
 <li>Deleting a pickup from the library keeps its raw files, unless you tick <strong>Also move the raw backup files to the Trash</strong>.</li>
 </ul>

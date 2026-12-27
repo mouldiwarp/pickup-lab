@@ -160,7 +160,7 @@ struct PickupDetailView: View {
                 GroupBox {
                     HStack(alignment: .center, spacing: 20) {
                         DnaRadar(entries: [.init(id: view.id, dna: view.dna, color: Theme.gold, dashed: view.dnaSource == .estimated)])
-                            .frame(width: 220, height: 170)
+                            .frame(width: 280, height: 180)
                         VStack(alignment: .leading, spacing: 8) {
                             DnaBars(dna: view.dna)
                             DnaSourceNote(estimated: view.dnaSource == .estimated)

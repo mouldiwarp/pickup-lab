@@ -399,25 +399,49 @@ struct DnaRadar: View {
         var dashed = false
     }
 
-    var entries: [Entry]
-    var showLabels = true
-    var labelColor: Color = .secondary
-    /// Smaller labels, for the compact radar on report pickup pages.
-    var compact = false
+    /// How the axes are named.
+    enum Labels {
+        /// Full names.
+        case full
+        /// Full names in smaller type, for report pickup pages.
+        case compact
+        /// The first three letters, for list rows and library cards.
+        case short
 
-    /// The radius of the outer ring for a radar drawn at `size`.
-    static func radius(_ size: CGSize, showLabels: Bool, compact: Bool = false) -> CGFloat {
-        max(4, min(size.width, size.height) / 2 - (showLabels ? (compact ? 26 : 34) : 4))
+        var fontSize: CGFloat { switch self { case .full: 10; case .compact: 7.5; case .short: 8.5 } }
+        var gap: Double { self == .short ? 2 : 4 }
+        func text(_ a: DnaAxis) -> String { self == .short ? String(a.label.prefix(3)) : a.label }
+
+        /// Half the width of each axis name. Measured once: radars are drawn on every library card.
+        var halfWidths: [Double] { switch self { case .full: Self.fullWidths; case .compact: Self.compactWidths; case .short: Self.shortWidths } }
+        private static let fullWidths = measure(.full), compactWidths = measure(.compact), shortWidths = measure(.short)
+        private static func measure(_ l: Labels) -> [Double] {
+            let font = NSFont.systemFont(ofSize: l.fontSize, weight: .medium)
+            return DnaAxis.allCases.map { Double((l.text($0) as NSString).size(withAttributes: [.font: font]).width) / 2 }
+        }
+    }
+
+    var entries: [Entry]
+    var labels: Labels = .full
+    var labelColor: Color = .secondary
+
+    /// Brightness points right, then clockwise, as on the Tonefinder.
+    nonisolated static let start = RadarMath.tonefinderStart
+
+    /// Centre and outer radius of a radar drawn at `size`.
+    static func layout(_ size: CGSize, labels: Labels = .full) -> (centre: CGPoint, radius: CGFloat) {
+        let f = RadarMath.fit(width: size.width, height: size.height, halfWidths: labels.halfWidths,
+                              halfHeight: labels.fontSize * 0.6, gap: labels.gap, start: start)
+        return (CGPoint(x: f.x, y: f.y), f.radius)
     }
 
     var body: some View {
         Canvas { ctx, size in
             let axes = DnaAxis.allCases
-            let r = Self.radius(size, showLabels: showLabels, compact: compact)
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let (c, r) = Self.layout(size, labels: labels)
             func pt(_ i: Int, _ v: Double) -> CGPoint {
-                let a = -Double.pi / 2 + Double(i) * 2 * .pi / Double(axes.count)
-                return CGPoint(x: c.x + CGFloat(cos(a) * v / 100) * r, y: c.y + CGFloat(sin(a) * v / 100) * r)
+                let h = RadarMath.handle(value: v, axis: i, count: axes.count, radius: r, start: Self.start)
+                return CGPoint(x: c.x + h.x, y: c.y + h.y)
             }
             for ring in [25.0, 50, 75, 100] {
                 var p = Path()
@@ -427,7 +451,7 @@ struct DnaRadar: View {
             }
             for i in axes.indices {
                 var p = Path(); p.move(to: c); p.addLine(to: pt(i, 100))
-                ctx.stroke(p, with: .color(.gray.opacity(0.25)), lineWidth: 0.7)
+                ctx.stroke(p, with: .color(.gray.opacity(0.7)), style: StrokeStyle(lineWidth: 0.7, dash: [2.5, 2.5]))
             }
             for e in entries {
                 var p = Path()
@@ -436,14 +460,14 @@ struct DnaRadar: View {
                 ctx.fill(p, with: .color(e.color.opacity(0.18)))
                 ctx.stroke(p, with: .color(e.color), style: StrokeStyle(lineWidth: 1.8, dash: e.dashed ? [4, 3] : []))
             }
-            if showLabels {
-                for (i, a) in axes.enumerated() {
-                    let lp = pt(i, 122)
-                    ctx.draw(Text(a.label).font(.system(size: compact ? 7.5 : 10, weight: .medium)).foregroundStyle(labelColor), at: lp)
-                }
+            let half = labels.halfWidths
+            for (i, a) in axes.enumerated() {
+                let l = RadarMath.labelCentre(i, count: axes.count, radius: r, halfWidth: half[i], halfHeight: labels.fontSize * 0.6,
+                                              gap: labels.gap, start: Self.start)
+                ctx.draw(Text(labels.text(a)).font(.system(size: labels.fontSize, weight: .medium)).foregroundStyle(labelColor),
+                         at: CGPoint(x: c.x + l.x, y: c.y + l.y))
             }
         }
-        .aspectRatio(1, contentMode: .fit)
     }
 }
 
