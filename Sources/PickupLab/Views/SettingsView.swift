@@ -185,6 +185,10 @@ struct DeviceSettings: View {
                 Toggle("Sync when the app opens", isOn: $c.syncOnLaunch)
                 Toggle("Notify when new captures arrive", isOn: $c.notifyOnNewCaptures)
             }
+            SwiftUI.Section("Measuring") {
+                Toggle("Play a sound when a measurement ends", isOn: $c.measuringSounds)
+                    .help(Tips.settingsMeasuringSounds)
+            }
             SwiftUI.Section {
                 Picker("Full check", selection: $c.fullCheckHours) {
                     Text("Off").tag(0)

@@ -187,6 +187,10 @@
                                 <TextBlock Text="{Binding SyncHelp}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Measuring" Style="{StaticResource Group}">
+                            <CheckBox Content="Play a sound when a measurement ends" IsChecked="{Binding Draft.MeasuringSounds}"
+                                      ToolTip="{x:Static app:Tips.SettingsMeasuringSounds}" />
+                        </GroupBox>
                         <GroupBox Header="Full check" Style="{StaticResource Group}">
                             <StackPanel>
                                 <DockPanel>

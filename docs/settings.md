@@ -30,6 +30,7 @@ App settings are stored in `~/Library/Application Support/PickupLab/config.json`
 | Check for new files | Every 10 min | **Off** disables automatic checks. Checks only run while the app is open. |
 | Sync when the app opens | On | |
 | Notify when new captures arrive | On | A notification listing the new captures, and one when a changed file is waiting. On Windows it appears inside the app. |
+| Play a sound when a measurement ends | On | For Direct Control and Batch Measurement. The [user guide](user-guide.md#batch-measurement) lists the sounds. |
 | Full check | Every day | Downloads every file and compares checksums, to catch edits that kept the same size. 6, 12, 24 or 48 hours, weekly, or **Off**. **Full check now** runs one straight away. |
 | Ask before applying changed files | On | Holds changed copies of captures you already have on the Updates page until you accept them. Off adds them straight away as new versions. |
 | macOS permission | | Mac only. Shows whether Local Network access is allowed. **Check / ask macOS** asks for it; **Open System Settings** opens the right page if it was denied. |

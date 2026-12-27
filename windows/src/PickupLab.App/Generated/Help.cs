@@ -469,6 +469,8 @@ public static class Tips
     public const string SettingsListTimeout = "How long to wait for the analyser's file list. A device that's switched off is reported quietly.";
     /// <summary><c>settings.logo</c></summary>
     public const string SettingsLogo = "PNG, JPEG or PDF, shown on the report cover.";
+    /// <summary><c>settings.measuringSounds</c></summary>
+    public const string SettingsMeasuringSounds = "In Direct Control and Batch Measurement. Two rising notes: pass. Two falling notes: fail, or values are missing. One note: done. Three low notes: no result, so look at the screen.";
     /// <summary><c>settings.namePrefixes</c></summary>
     public const string SettingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored.";
     /// <summary><c>settings.optionAliases</c></summary>

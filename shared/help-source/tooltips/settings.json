@@ -10,6 +10,7 @@
   "settings.retries": "How many more times to try a file that fails to download.",
   "settings.pauseBetweenDownloads": "Wait this long between files. Increase it if the analyser struggles with back-to-back downloads.",
   "settings.autoSync": "How often to look for new captures while Pickup Lab is open. Off stops automatic checks.",
+  "settings.measuringSounds": "In Direct Control and Batch Measurement. Two rising notes: pass. Two falling notes: fail, or values are missing. One note: done. Three low notes: no result, so look at the screen.",
   "settings.fullCheck": "How often to download every file and compare checksums, to catch edits that kept the same size.",
   "settings.askBeforeApplying": "Hold changed copies of captures you already have on the Updates page until you accept them. Off adds them straight away as new versions.",
   "settings.fullCheckNow": "Run a full check now. It only reads from the analyser.",

@@ -90,6 +90,8 @@ public sealed class AppConfig
     [JsonPropertyName("autoSyncMinutes")] public int AutoSyncMinutes { get; set; } = 10; // 0 = off
     [JsonPropertyName("syncOnLaunch")] public bool SyncOnLaunch { get; set; } = true;
     [JsonPropertyName("notifyOnNewCaptures")] public bool NotifyOnNewCaptures { get; set; } = true;
+    /// Play a sound when a measurement started from the app ends.
+    [JsonPropertyName("measuringSounds")] public bool MeasuringSounds { get; set; } = true;
     /// Hours between full checks (every file downloaded and compared by checksum). 0 = off.
     [JsonPropertyName("fullCheckHours")] public int FullCheckHours { get; set; } = 24;
     /// Hold changed copies of existing captures until the user accepts them.

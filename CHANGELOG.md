@@ -17,6 +17,8 @@ from 2.0.0 to 3.1.0 to avoid confusion with those builds.
   or FAIL for each. Pickups can be measured again, and a batch can be stopped and continued. **Previous batches**
   opens the summary of every batch: the master, its tolerances, and every pickup with its result, the reason it failed
   and any retests. A chart shows how each reading is spread across the batch. Batches are kept in the data folder (`batches/`), in backup files and in the automatic snapshots.
+- **A sound when a measurement ends**, in Batch Measurement and Direct Control, so you needn't watch the screen: rising
+  notes for a pass, falling notes for a fail, and three low notes if there's no result. You can turn it off in Settings.
 - **A PDF report on a whole batch**, with every result, then all checked values with their average and spread.
 - **Labels and certificates**. Print box labels with a QR code on Avery sheets (nine A4 and five US Letter sizes), or a
   certificate for each pickup. Choose a batch, or only its passes, for one label per pickup. You can start part-way

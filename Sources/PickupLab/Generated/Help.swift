@@ -465,6 +465,8 @@ enum Tips {
     static let settingsListTimeout = "How long to wait for the analyser's file list. A device that's switched off is reported quietly."
     /// `settings.logo`
     static let settingsLogo = "PNG, JPEG or PDF, shown on the report cover."
+    /// `settings.measuringSounds`
+    static let settingsMeasuringSounds = "In Direct Control and Batch Measurement. Two rising notes: pass. Two falling notes: fail, or values are missing. One note: done. Three low notes: no result, so look at the screen."
     /// `settings.namePrefixes`
     static let settingsNamePrefixes = "Captures whose file name starts with one of these are in-guitar captures. Separate them with commas; case is ignored."
     /// `settings.optionAliases`

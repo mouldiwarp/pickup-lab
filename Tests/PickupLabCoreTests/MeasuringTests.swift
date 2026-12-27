@@ -201,4 +201,13 @@ actor Saved { var files: [String] = []; func add(_ f: String) { files.append(f) 
         #expect(l.label(page: 0, place: 18, of: 2) == nil && l.label(page: 0, place: 20, of: 2) == 0)
         #expect(l.label(page: 1, place: 1, of: 2) == 1 && l.label(page: 1, place: 2, of: 2) == nil)
     }
+
+    @Test func sounds() {
+        // The same lengths as MeasuringTests.cs.
+        let sizes = Dictionary(uniqueKeysWithValues: MeasuringSound.allCases.map { ($0, $0.wav.count) })
+        #expect(sizes == [.pass: 48554, .fail: 61784, .done: 44144, .problem: 66194])
+        #expect(MeasuringSound.pass.wav.prefix(4) == Data("RIFF".utf8))
+        #expect(MeasuringSound(verdict: .pass) == .pass && MeasuringSound(verdict: .fail) == .fail)
+        #expect(MeasuringSound(verdict: .incomplete) == .fail && MeasuringSound(verdict: nil) == .problem)
+    }
 }

@@ -62,6 +62,9 @@ final class AppModel {
     /// Batch folders that couldn't be read, so the message shows once and not after every change.
     private var unreadableBatches: [String] = []
 
+    /// Kept while it plays.
+    @ObservationIgnored var sound: NSSound?
+
     var section: Section? = .library
     var selectedPickup: String?
     /// The batch summary open in Batch Measurement (under the pickup page, if one was opened from it).

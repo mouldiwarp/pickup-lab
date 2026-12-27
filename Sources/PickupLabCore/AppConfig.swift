@@ -24,6 +24,8 @@ public struct AppConfig: Codable, Sendable, Hashable {
     public var autoSyncMinutes: Int = 10 // 0 = off
     public var syncOnLaunch: Bool = true
     public var notifyOnNewCaptures: Bool = true
+    /// Play a sound when a measurement started from the app ends.
+    public var measuringSounds: Bool = true
     /// Hours between full checks (every file downloaded and compared by checksum). 0 = off.
     public var fullCheckHours: Int = 24
     /// Hold changed copies of existing captures until the user accepts them.
@@ -86,6 +88,7 @@ public struct AppConfig: Codable, Sendable, Hashable {
         autoSyncMinutes = v(.autoSyncMinutes, d.autoSyncMinutes)
         syncOnLaunch = v(.syncOnLaunch, d.syncOnLaunch)
         notifyOnNewCaptures = v(.notifyOnNewCaptures, d.notifyOnNewCaptures)
+        measuringSounds = v(.measuringSounds, d.measuringSounds)
         fullCheckHours = v(.fullCheckHours, d.fullCheckHours)
         askBeforeApplyingUpdates = v(.askBeforeApplyingUpdates, d.askBeforeApplyingUpdates)
         inGuitar = v(.inGuitar, d.inGuitar)

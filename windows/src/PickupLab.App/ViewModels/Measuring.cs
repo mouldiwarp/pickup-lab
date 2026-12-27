@@ -44,6 +44,21 @@ public sealed partial class AppViewModel
         return new DirectMeasurement(new DirectControlClient(Config), new DeviceClient(Config), poll, limit);
     }
 
+    /// Tells someone away from the screen that a measurement has ended.
+    internal void Play(MeasuringSound s)
+    {
+        if (!Config.MeasuringSounds) return;
+        // A PC without a sound device isn't an error.
+        try
+        {
+            _sound?.Dispose();
+            _sound = new System.Media.SoundPlayer(new MemoryStream(MeasuringSounds.Wav(s)));
+            _sound.Play();
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException or ExternalException) { }
+    }
+    System.Media.SoundPlayer? _sound;
+
     internal void MeasuringChanged() => OnPropertyChanged(nameof(Measuring));
 
     /// What closing the app now would leave behind, or null. The result isn't lost: it stays on the Tonefinder.
@@ -105,7 +120,7 @@ public sealed class DirectRunner(AppViewModel app) : ObservableObject
                 // Started before the app was opened, or by another computer.
                 if (Job is null && s.State != DirectState.Idle)
                     Job = new DirectJob(s.Boot, s.Id, s.Mode ?? DirectMode.Pickup, s.File.Length > 4 ? s.File[..^4] : "");
-                if (Job is { } j) { await Wait(j, false, ct); return; }
+                if (Job is { } j) { await Wait(j, false, ct); Chime(ct); return; }
                 Ready = !s.Busy;
                 Say(Ready ? "Ready. Connect the pickup or guitar and place the exciter, then start."
                           : "The Tonefinder is busy. Finish what it's doing, then check again.", !Ready);
@@ -134,7 +149,14 @@ public sealed class DirectRunner(AppViewModel app) : ObservableObject
                 await Wait(j, true, ct);
             }
             catch (Exception e) { Say(e.Message, true); }
+            finally { Chime(ct); }
         });
+    }
+
+    /// Not after Stop waiting: the user is at the screen, and nothing has ended.
+    void Chime(CancellationToken ct)
+    {
+        if (!ct.IsCancellationRequested) app.Play(IsError ? MeasuringSound.Problem : MeasuringSound.Done);
     }
 
     /// Stops looking. The Tonefinder carries on: only its touchscreen can stop it.
@@ -177,6 +199,7 @@ public enum BatchPhase { Ready, Checking, Measuring, Problem, Result }
 public sealed class BatchRunner(AppViewModel app) : ObservableObject
 {
     CancellationTokenSource? _cts;
+    bool _stopped;
     int? _shown;
 
     public BatchJob? Job { get; private set; }
@@ -268,10 +291,11 @@ public sealed class BatchRunner(AppViewModel app) : ObservableObject
     {
         if (Job is not { } j) return;
         _shown = null;
+        _stopped = false;
         switch (Phase)
         {
-            case BatchPhase.Ready: await Measure(); break;
-            case BatchPhase.Problem: await CheckAgain(); break;
+            case BatchPhase.Ready: await Measure(); Chime(); break;
+            case BatchPhase.Problem: await CheckAgain(); Chime(); break;
             case BatchPhase.Result:
                 if (j.NextUnmeasured is not { } next) { await Finish(); return; }
                 j.Current = next;
@@ -288,8 +312,15 @@ public sealed class BatchRunner(AppViewModel app) : ObservableObject
         Set(BatchPhase.Ready);
     }
 
+    /// The current pickup's result, or that there isn't one. Not after Stop waiting: the user is at the screen.
+    void Chime()
+    {
+        if (_stopped || Job is not { } j) return;
+        app.Play(MeasuringSounds.For(Phase == BatchPhase.Result && Notice == "" ? View?.Units[j.Current].Verdict : null));
+    }
+
     /// Stops looking, not the Tonefinder.
-    public void StopWaiting() => _cts?.Cancel();
+    public void StopWaiting() { _stopped = true; _cts?.Cancel(); }
 
     async Task Measure()
     {

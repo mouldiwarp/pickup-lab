@@ -328,4 +328,14 @@ public class MeasuringTests
         foreach (var u in b.Units) u.Runs = [];
         Assert.InRange(new BatchReportDocument(new BatchView("x", b, new Dictionary<string, string>(), new HashSet<string>()), config, null).PageCount, 2, 4);
     }
+
+    [Fact]
+    public void Sounds()
+    {
+        // The same lengths as MeasuringTests.swift.
+        Assert.Equal([48554, 61784, 44144, 66194], Enum.GetValues<MeasuringSound>().Select(s => MeasuringSounds.Wav(s).Length));
+        Assert.Equal("RIFF"u8.ToArray(), MeasuringSounds.Wav(MeasuringSound.Pass)[..4]);
+        Assert.Equal([MeasuringSound.Pass, MeasuringSound.Fail, MeasuringSound.Fail, MeasuringSound.Problem],
+            new QcVerdict?[] { QcVerdict.Pass, QcVerdict.Fail, QcVerdict.Incomplete, null }.Select(MeasuringSounds.For));
+    }
 }

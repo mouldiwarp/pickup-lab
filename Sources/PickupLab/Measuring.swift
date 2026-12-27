@@ -25,6 +25,13 @@ extension AppModel {
         let poll = ProcessInfo.processInfo.environment["PICKUPLAB_POLL"].flatMap(Double.init).map { Duration.seconds($0) } ?? poll
         return DirectMeasurement(control: DirectControl(config: config), files: DeviceClient(config: config), poll: poll, limit: limit)
     }
+
+    /// Tells someone away from the screen that a measurement has ended.
+    func play(_ s: MeasuringSound) {
+        guard config.measuringSounds else { return }
+        sound = NSSound(data: s.wav)
+        sound?.play()
+    }
 }
 
 /// The Direct Control page: one measurement at a time, straight into the library.
@@ -67,7 +74,11 @@ extension AppModel {
                     // Started before the app was opened, or by another computer.
                     job = DirectJob(boot: s.boot, id: s.id, mode: s.mode ?? .pickup, name: String(s.file.dropLast(s.file.isEmpty ? 0 : 4)))
                 }
-                if let job { await wait(job, justStarted: false); return }
+                if let job {
+                    await wait(job, justStarted: false)
+                    chime()
+                    return
+                }
                 ready = !s.busy
                 say(ready ? "Ready. Connect the pickup or guitar and place the exciter, then start."
                           : "The Tonefinder is busy. Finish what it's doing, then check again.", error: !ready)
@@ -87,7 +98,7 @@ extension AppModel {
         say("Asking the Tonefinder…")
         let name = name, mode = mode
         task = Task {
-            defer { working = false; startedAt = nil }
+            defer { working = false; startedAt = nil; chime() }
             do {
                 let direct = model.measurement()
                 let boot: String
@@ -106,6 +117,11 @@ extension AppModel {
                 say(error.localizedDescription, error: true)
             }
         }
+    }
+
+    /// Not after Stop waiting: the user is at the screen, and nothing has ended.
+    private func chime() {
+        if !Task.isCancelled { model.play(isError ? .problem : .done) }
     }
 
     /// Stops looking. The Tonefinder carries on: only its touchscreen can stop it.
@@ -234,8 +250,8 @@ private nonisolated final class PickupBox: @unchecked Sendable {
     func primary() {
         shown = nil
         switch phase {
-        case .ready: task = Task { await measure() }
-        case .problem: task = Task { await checkAgain() }
+        case .ready: task = Task { await measure(); chime(); await model.reload() }
+        case .problem: task = Task { await checkAgain(); chime(); await model.reload() }
         case .result:
             guard let next = job?.nextUnmeasured else { finish(); return }
             job?.current = next
@@ -248,6 +264,12 @@ private nonisolated final class PickupBox: @unchecked Sendable {
     func measureAgain() {
         guard phase == .result else { return }
         (phase, notice, shown) = (.ready, "", nil)
+    }
+
+    /// The current pickup's result, or that there isn't one. Not after Stop waiting: the user is at the screen.
+    private func chime() {
+        guard !Task.isCancelled, let job else { return }
+        model.play(MeasuringSound(verdict: phase == .result && notice.isEmpty ? view?.units[job.current].verdict : nil))
     }
 
     /// Stops looking, not the Tonefinder.
@@ -327,7 +349,6 @@ private nonisolated final class PickupBox: @unchecked Sendable {
             notice = "The result couldn't be saved: \(error.localizedDescription)"
         }
         startedAt = nil
-        await model.reload()
     }
 
     /// Runs before the Tonefinder is told the result arrived.

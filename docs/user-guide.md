@@ -433,6 +433,16 @@ Measures a run of the same pickup and checks each one against a **reference** (t
 
 You start every measurement yourself, so there's time to change the pickup. The numbered squares show the results so far; click one to look at it again. If you close Pickup Lab, the batch opens where you left it. **End batch** goes to the summary, and **Continue batch** there carries on later.
 
+**Listen for the result.** A sound plays when each measurement ends, so you needn't watch the screen:
+
+| Sound | Meaning |
+| --- | --- |
+| Two rising notes | PASS |
+| Two falling notes | FAIL, or INCOMPLETE because values are missing |
+| Three low notes | No result. Look at the screen |
+
+Direct Control plays one note when the result is saved, or the three low notes. Turn the sounds off in Settings, under **Measuring**.
+
 The library is backed up once, before the batch's first result.
 
 **Previous batches** lists every batch you've measured. **Open** shows its summary, and **PDF report** opens its report.
