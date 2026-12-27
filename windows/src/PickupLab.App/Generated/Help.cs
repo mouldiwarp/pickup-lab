@@ -29,6 +29,12 @@ public static class Tips
     public const string BatchBaseName = "Each pickup is named with this and three digits, on the Tonefinder and in your library. Up to 14 characters.";
     /// <summary><c>batch.checkDevice</c></summary>
     public const string BatchCheckDevice = "Ask the Tonefinder whether it is free, and which names it already has.";
+    /// <summary><c>batch.cleanup</c></summary>
+    public const string BatchCleanup = "Delete a finished batch's files from the Tonefinder, its pickups from your library, or both. You choose what goes, and see every name first.";
+    /// <summary><c>batch.cleanupDevice</c></summary>
+    public const string BatchCleanupDevice = "Makes room on the Tonefinder. Only files with a verified copy in your library are deleted. This can't be undone on the Tonefinder.";
+    /// <summary><c>batch.cleanupLibrary</c></summary>
+    public const string BatchCleanupLibrary = "Results are the batch's summary: every pickup's values and whether it passed. They can be kept without the pickups. The master always stays.";
     /// <summary><c>batch.continue</c></summary>
     public const string BatchContinue = "Carry on with the pickups that have not been measured.";
     /// <summary><c>batch.copyReference</c></summary>

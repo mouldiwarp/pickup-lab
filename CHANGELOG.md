@@ -19,6 +19,8 @@ from 2.0.0 to 3.1.0 to avoid confusion with those builds.
   and any retests. A chart shows how each reading is spread across the batch. Batches are kept in the data folder (`batches/`), in backup files and in the automatic snapshots.
 - **A sound when a measurement ends**, in Batch Measurement and Direct Control, so you needn't watch the screen: rising
   notes for a pass, falling notes for a fail, and three low notes if there's no result. You can turn it off in Settings.
+- **Clean up batches**. Delete a batch's files from the Tonefinder, its pickups from your library, or both, for one batch
+  or several. You see every name first, masters are never deleted, and the library is backed up before it changes.
 - **A PDF report on a whole batch**, with every result, then all checked values with their average and spread.
 - **Labels and certificates**. Print box labels with a QR code on Avery sheets (nine A4 and five US Letter sizes), or a
   certificate for each pickup. Choose a batch, or only its passes, for one label per pickup. You can start part-way

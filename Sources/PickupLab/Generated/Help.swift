@@ -25,6 +25,12 @@ enum Tips {
     static let batchBaseName = "Each pickup is named with this and three digits, on the Tonefinder and in your library. Up to 14 characters."
     /// `batch.checkDevice`
     static let batchCheckDevice = "Ask the Tonefinder whether it is free, and which names it already has."
+    /// `batch.cleanup`
+    static let batchCleanup = "Delete a finished batch's files from the Tonefinder, its pickups from your library, or both. You choose what goes, and see every name first."
+    /// `batch.cleanupDevice`
+    static let batchCleanupDevice = "Makes room on the Tonefinder. Only files with a verified copy in your library are deleted. This can't be undone on the Tonefinder."
+    /// `batch.cleanupLibrary`
+    static let batchCleanupLibrary = "Results are the batch's summary: every pickup's values and whether it passed. They can be kept without the pickups. The master always stays."
     /// `batch.continue`
     static let batchContinue = "Carry on with the pickups that have not been measured."
     /// `batch.copyReference`

@@ -31,6 +31,8 @@ public interface IDialogService
     string? PickSaveFile(string filter, string? initialDir, string defaultName);
     /// The Import backup review window, modal. True if the user clicked Import.
     bool ShowImportBackup(ViewModels.ImportBackupViewModel review);
+    /// The Clean up window for one batch or several, modal.
+    void ShowBatchCleanup(ViewModels.BatchCleanupViewModel cleanup);
 }
 
 public enum UpdatePromptChoice { Accept, Review, Later }

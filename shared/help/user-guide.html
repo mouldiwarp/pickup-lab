@@ -550,7 +550,7 @@ Quality Control page for each pickup in it.</p>
 </table>
 <p>Direct Control plays one note when the result is saved, or the three low notes. Turn the sounds off in Settings, under <strong>Measuring</strong>.</p>
 <p>The library is backed up once, before the batch's first result.</p>
-<p><strong>Previous batches</strong> lists every batch you've measured. <strong>Open</strong> shows its summary, and <strong>PDF report</strong> opens its report.</p>
+<p><strong>Previous batches</strong> lists every batch you've measured. <strong>Open</strong> shows its summary, and <strong>PDF report</strong> opens its report. <strong>Clean up…</strong> <a href="#clean-up-batches">deletes batches you no longer need</a>.</p>
 <h3 id="batch-summary">Batch summary</h3>
 <ul>
 <li>The totals, and which parameters were outside tolerance most often.</li>
@@ -562,6 +562,21 @@ Quality Control page for each pickup in it.</p>
 <li><strong>Labels for PASS</strong> opens <a href="#labels-and-certificates">Labels</a> with the pickups that passed.</li>
 </ul>
 <p>Deleting a pickup from the library keeps its result in the batch. Batches are kept in your data folder and included in <a href="#backup-files">backup files</a>.</p>
+<h3 id="clean-up-batches">Clean up batches</h3>
+<p>Trial runs and finished batches fill up the Tonefinder and your library. Press <strong>Clean up…</strong> on a batch's summary, or beside <strong>Previous batches</strong> to do several at once. Choose what goes:</p>
+<ul>
+<li><strong>On the Tonefinder:</strong> delete the batches' files, retests included. Only files with a verified copy in your library are deleted, and this can't be undone on the Tonefinder.</li>
+<li><strong>In your library:</strong>
+<ul>
+<li><strong>Leave everything</strong> (default) makes room on the Tonefinder only.</li>
+<li><strong>Delete the pickups, keep the results</strong> removes them from the library. The batch's summary and its PDF report still work, but reports and labels for single pickups need the pickups.</li>
+<li><strong>Delete the pickups and the results</strong> removes the batch as well. Its folder goes to the Trash (the Recycle Bin on Windows).</li>
+</ul>
+</li>
+<li><strong>Also move the raw backup files to the Trash</strong> removes the capture files from the data folder too.</li>
+</ul>
+<p>Every name is listed before you confirm. The master always stays, and so does any pickup that has other measurements or is the master of another batch. Your library is backed up first, so you can undo the library's part from <strong>Settings → Maintenance → Restore</strong>.</p>
+<p>The Tonefinder's files are deleted first. If any can't be, nothing in your library is changed and you can try again. Do both together when you want both: a file left on the Tonefinder can't be deleted from Pickup Lab once its pickup is gone.</p>
 <h3 id="updates">Updates</h3>
 <p><img src="images/updates.png" alt="Updates" /></p>
 <p>Changed copies of captures already in your library, found by a sync or by the daily full check. Each one shows the values that changed (<em>in your library → on the device</em>) and whether the measured curve changed. <strong>Accept update</strong> adds it as a new version of the same pickup and keeps your details; <strong>Ignore</strong> leaves the library unchanged. When one arrives you're asked &quot;Data change detected on NAME. Accept update?&quot;, unless you have unsaved Bulk Edit changes, in which case it waits. <strong>Full check now</strong> downloads every file and compares checksums. See <a href="device-and-sync.html#changed-files">Device and sync</a>.</p>

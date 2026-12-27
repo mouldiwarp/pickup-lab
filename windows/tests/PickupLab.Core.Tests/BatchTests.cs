@@ -128,6 +128,77 @@ public class BatchTests
     static string Json(Batch b) => JsonFile.Serialize(b);
     static Dictionary<string, string> Saved(Store s) => s.LoadBatches().Batches.ToDictionary(kv => kv.Key, kv => Json(kv.Value));
 
+    sealed class FolderTrash : ITrash
+    {
+        public List<string> Moved { get; } = [];
+        public void MoveToTrash(string path) { Moved.Add(path); if (Directory.Exists(path)) Directory.Delete(path, true); else File.Delete(path); }
+    }
+
+    /// Only the chosen batches' own pickups and files go. Masters, merged pickups and other files stay.
+    [Fact]
+    public async Task CleaningUpBatches()
+    {
+        using var root = new TempRoot();
+        var s = new Store(root.Paths);
+        var fake = new FakeDevice("PAF_BRIDGE.txt", "SEYMOUR_-_JB.txt", "GIBSON_BURST2_#1.txt");
+        await s.SyncAsync(fake);
+        Write(NewBatch(s, "PAF_BRIDGE", ["SEYMOUR_-_JB", "GIBSON_BURST2_#1"]), s, "A");
+        Write(NewBatch(s, "GIBSON_BURST2_#1", ["PAF_BRIDGE"], "2026-12-01T09:00:00.000Z"), s, "B");
+
+        // GIBSON is the master of B, which isn't chosen. With both chosen, nothing holds it back.
+        var lib = Lib(s);
+        var a = new BatchCleanup(new HashSet<string> { "A" }, lib);
+        Assert.Equal(["SEYMOUR_-_JB"], a.Pickups.Select(v => v.Name));
+        Assert.Equal(["GIBSON_BURST2_#1"], a.Kept.Select(k => k.Name));
+        Assert.Equal(3, new BatchCleanup(new HashSet<string> { "A", "B" }, lib).Pickups.Count);
+        Assert.Empty(new BatchCleanup(new HashSet<string>(), lib).CaptureIds);
+
+        // The device's files are found by what was synced, and only verified ones can go.
+        var listing = await fake.ListAsync();
+        Assert.Equal(["GIBSON_BURST2_#1.txt", "SEYMOUR_-_JB.txt"], s.DeviceFilesOf(a.CaptureIds, listing).Verified.Select(f => f.Name));
+        var r = s.DeviceFilesOf(a.CaptureIds, listing.Select(f => new DeviceFile(f.Name, f.Size + 1)).ToList());
+        Assert.Empty(r.Verified);
+        Assert.Equal(2, r.Unverified.Count);
+
+        // Merged with the user's own pickup: it stays.
+        string Id(string n) => lib.AllViews.First(v => v.Name == n).Id;
+        s.MergePickups(Id("SEYMOUR_-_JB"), Id("PAF_BRIDGE"));
+        var merged = new BatchCleanup(new HashSet<string> { "A" }, Lib(s));
+        Assert.Empty(merged.Pickups);
+        Assert.Equal(2, merged.Kept.Count);
+    }
+
+    /// The results outlive the pickups, and a deleted batch comes back with the snapshot taken first.
+    [Fact]
+    public void DeletingBatchPickupsAndRecords()
+    {
+        using var root = new TempRoot();
+        var s = NewStore(root, "PAF_BRIDGE.txt", "SEYMOUR_-_JB.txt");
+        var trash = new FolderTrash();
+        Write(NewBatch(s, "PAF_BRIDGE", ["SEYMOUR_-_JB"]), s, "A");
+        var plan = new BatchCleanup(new HashSet<string> { "A" }, Lib(s));
+        // No Recycle Bin: it fails before anything is changed.
+        Assert.ThrowsAny<Exception>(() => s.DeleteFromLibrary(plan.Pickups.Select(v => v.Id).ToList(), batches: ["A"]));
+        Assert.Equal(2, Lib(s).AllViews.Count);
+        s.Trash = trash;
+        Assert.Equal(1, s.DeleteFromLibrary(plan.Pickups.Select(v => v.Id).ToList()).Pickups);
+        Assert.Equal(["PAF_BRIDGE"], Lib(s).AllViews.Select(v => v.Name));
+        Assert.Equal(1, Lib(s).Batches[0].Measured);
+
+        // Unknown names, including ones that point elsewhere, do nothing.
+        var before = s.ListBackups().Count;
+        s.DeleteFromLibrary([], batches: ["nope", "..", "../db"]);
+        Assert.Equal(before, s.ListBackups().Count);
+        Assert.Empty(trash.Moved);
+
+        s.DeleteFromLibrary([], batches: ["A"]);
+        Assert.Empty(Lib(s).Batches);
+        Assert.Single(Lib(s).AllViews);
+        Assert.Single(trash.Moved);
+        s.RestoreBackup(s.ListBackups()[0]);
+        Assert.Single(s.LoadBatches().Batches);
+    }
+
     [Fact]
     public void OneReportPerPickup()
     {

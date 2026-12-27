@@ -157,6 +157,7 @@ public sealed partial class BatchSetupViewModel : PageViewModel
 
     [RelayCommand] async Task Start() { if (CanStart && Reference is { } r) await Run.Start(Plan, r); }
     [RelayCommand] Task CheckDevice() => Run.CheckDevice();
+    [RelayCommand] void CleanUp() => App.Dialogs.ShowBatchCleanup(new BatchCleanupViewModel(App, App.Library.Batches));
     [RelayCommand] void EditTolerances() => App.EditTolerances(ReferenceId ?? "");
 
     [RelayCommand]

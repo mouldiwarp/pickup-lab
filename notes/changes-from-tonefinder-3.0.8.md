@@ -40,9 +40,10 @@ whenever we do something differently. Last updated 2026-12-27.
 | 15 | Reports and Labels are in the "Pickups" group of the sidebar | They have a group of their own, "Paperwork" | Paperwork is separate from measuring and data | Built |
 | 16 | Five A4 label sizes, named by their measurements | More sizes, for A4 and US Letter paper, named by their Avery numbers | Easier to match to the box in the shop, and usable in the US. Start position, copies, printer adjustment and outlines work as in 3.0.8 | Built |
 | 17 | No sound when a measurement ends | A sound for pass, fail, done and no result, which can be turned off in Settings | You can work at the bench without watching the screen | Built |
+| 18 | A batch's files and pickups are deleted one page at a time | **Clean up…** deletes a batch's files from the Tonefinder, its pickups from the library, or both, for one batch or several. It uses the same delete command and checks as Device Files | Trial runs fill up the Tonefinder's 100 places and the library | Built |
 
 ## Questions for Felix
 
-1. Do you agree with changes 1 to 17? Which would cause problems for your customers?
+1. Do you agree with changes 1 to 18? Which would cause problems for your customers?
 2. *(Answered: yes)* Are you happy for the Direct Control commands to be visible in the public source code?
 3. How will customers get the new firmware, and will it become the standard one?

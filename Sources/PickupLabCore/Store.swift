@@ -131,14 +131,19 @@ public actor Store {
     /// so Settings > Maintenance > Restore can undo it. Raw files are kept unless `trashRaw` is set, in which
     /// case they are moved to the macOS Trash (still recoverable). Deleted captures are remembered so a later
     /// sync or rebuild doesn't bring them back. Nothing on the device is touched.
+    /// `batches` are batch folders to move to the Trash as well, with their results; the snapshot has a copy of them.
     @discardableResult
-    public func deleteFromLibrary(_ ids: [String], trashRaw: Bool = false) throws -> (pickups: Int, captures: Int, rawTrashed: Int) {
+    public func deleteFromLibrary(_ ids: [String], trashRaw: Bool = false, batches: [String] = []) throws -> (pickups: Int, captures: Int, rawTrashed: Int) {
         var picks = try loadPickups()
         var caps = try loadCaptures()
         let set = Set(ids)
         let gone = picks.pickups.filter { set.contains($0.id) }
-        guard !gone.isEmpty else { return (0, 0, 0) }
-        try snapshot(reason: "before deleting \(gone.count) pickup(s) from the library")
+        let known = loadBatches().batches
+        let folders = batches.filter { known[$0] != nil }
+        guard !gone.isEmpty || !folders.isEmpty else { return (0, 0, 0) }
+        try snapshot(reason: "before deleting \(gone.count) pickup(s)" + (folders.isEmpty ? "" : " and \(folders.count) batch(es)") + " from the library")
+        // First, so that if one can't be moved the pickups are still there.
+        for f in folders { try FileManager.default.trashItem(at: paths.batches.appending(path: f), resultingItemURL: nil) }
         let capIds = Set(gone.flatMap(\.captureIds)).union(caps.captures.filter { set.contains($0.pickupId) }.map(\.id))
         var trashed = 0
         if trashRaw {
@@ -160,7 +165,12 @@ public actor Store {
 
     /// True when the device file `name` of `size` bytes has a byte-identical copy in the raw folder.
     public func hasVerifiedBackup(_ name: String, size: Int) -> Bool {
-        guard let db = try? loadCaptures(), let entry = db.index[name], entry.size == size,
+        guard let db = try? loadCaptures() else { return false }
+        return hasVerifiedBackup(name, size: size, in: db)
+    }
+
+    func hasVerifiedBackup(_ name: String, size: Int, in db: CapturesDb) -> Bool {
+        guard let entry = db.index[name], entry.size == size,
               let cap = db.captures.first(where: { $0.id == entry.captureId }) else { return false }
         let url = paths.rawFile(cap.rawPath)
         guard let data = try? Data(contentsOf: url), data.count == size else { return false }

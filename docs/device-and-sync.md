@@ -87,7 +87,7 @@ The analyser's web interface has pages for firmware upgrades, resets and clock c
 | --- | --- |
 | `GET /serverFiles` | Reading the file list |
 | `GET /<name>.txt` | Downloading one capture |
-| `POST /delete` with one file name | Deleting a file, only from the Device Files page, after you confirm |
+| `POST /delete` with one file name | Deleting a file, only from the Device Files page or when you clean up batches, after you confirm |
 | `GET /pickupLab/control` | Asking whether the Tonefinder is free, or what became of a measurement |
 | `POST /pickupLab/start` | Starting one measurement, only when you press the button on Direct Control or Batch Measurement |
 | `POST /pickupLab/ack` | Telling the Tonefinder that a result has arrived |
@@ -116,5 +116,7 @@ Safety checks:
 - After deleting, the app reads the file list again to confirm the files have gone.
 - Every deletion is recorded in the Sync Log.
 - Nothing is removed from your computer: the raw backup, the capture and your notes all stay.
+
+To delete the files of whole batches, use [Clean up…](user-guide.md#clean-up-batches) on Batch Measurement. The same checks apply.
 
 The other buttons on the page, **Hide records** and **Archive records**, only change your library. They don't touch the analyser.

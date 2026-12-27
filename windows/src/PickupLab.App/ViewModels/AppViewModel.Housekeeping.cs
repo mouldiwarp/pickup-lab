@@ -85,6 +85,58 @@ public sealed partial class AppViewModel
         catch (Exception e) { ShowToast(e.Message); }
     }
 
+    /// The Tonefinder's files, or an error that says why they can't be listed.
+    public async Task<List<DeviceFile>> ListDevice()
+    {
+        if (!DeviceConfigured) throw new InvalidOperationException("Set the device address in Settings > Device");
+        if (Measuring) throw new InvalidOperationException(MeasuringNote);
+        var client = new DeviceClient(Config);
+        return await Task.Run(() => client.ListAsync());
+    }
+
+    /// Cleans up batches. The Tonefinder comes first: its files can only be deleted while the library still has their
+    /// copies, so if one fails the library is left alone. Returns the files that weren't deleted.
+    public async Task<List<DeviceDeleteResult>> CleanUpBatches(BatchCleanup plan, IReadOnlyList<DeviceFile> files, BatchLibraryChoice choice, bool trashRaw)
+    {
+        if (Measuring) return [new("Tonefinder", false, MeasuringNote)];
+        var store = Service.Store;
+        var done = new List<string>();
+        if (files.Count > 0)
+        {
+            List<DeviceDeleteResult> failed;
+            try
+            {
+                var client = new DeviceClient(Config);
+                failed = (await Task.Run(() => store.DeleteFromDeviceAsync(files, client))).Where(r => !r.Ok).ToList();
+            }
+            catch (Exception e) { failed = [new("Tonefinder", false, e.Message)]; }
+            if (failed.Count > 0) { Reload(); return failed; }
+            done.Add($"{files.Count} file{(files.Count == 1 ? "" : "s")} from the Tonefinder");
+        }
+        if (choice != BatchLibraryChoice.Leave)
+        {
+            var ids = plan.Pickups.Select(v => v.Id).ToList();
+            IReadOnlyList<string> batches = choice == BatchLibraryChoice.Everything ? plan.BatchIds : [];
+            try
+            {
+                var r = await Task.Run(() => store.DeleteFromLibrary(ids, trashRaw, batches));
+                foreach (var id in ids) { CompareIds.Remove(id); ReportIds.Remove(id); }
+                if (SelectedPickupId is { } s && ids.Contains(s)) SelectedPickupId = null;
+                if (r.Pickups > 0) done.Add($"{r.Pickups} pickup{(r.Pickups == 1 ? "" : "s")} from the library");
+                if (batches.Count > 0) done.Add($"{batches.Count} batch{(batches.Count == 1 ? "" : "es")}");
+            }
+            catch (Exception e)
+            {
+                Reload();
+                ShowToast("Couldn't clean up the library: " + e.Message);
+                return [];
+            }
+        }
+        Reload();
+        ShowToast("Deleted " + string.Join(", ", done));
+        return [];
+    }
+
     /// Asks before deleting pickups from the library (Mac: LibraryDeleteSheet), then deletes them.
     public async Task<bool> ConfirmAndDeleteFromLibrary(IReadOnlyList<PickupView> pickups)
     {

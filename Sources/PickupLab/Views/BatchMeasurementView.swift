@@ -38,6 +38,7 @@ struct BatchMeasurementView: View {
 
 struct BatchSetupView: View {
     @Environment(AppModel.self) private var model
+    @State private var cleaning = false
     @AppStorage("batch.reference") private var referenceId = ""
     @AppStorage("batch.baseName") private var baseName = "STRAT_"
     @AppStorage("batch.count") private var count = 8
@@ -189,7 +190,12 @@ struct BatchSetupView: View {
 
     var previous: some View {
         Panel(title: "Previous batches") {
-            Text("Every batch is kept in your data folder with its measurements.").font(.callout).foregroundStyle(.secondary)
+            HStack {
+                Text("Every batch is kept in your data folder with its measurements.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button { cleaning = true } label: { Label("Clean up…", systemImage: "trash") }.controlSize(.small).help(Tips.batchCleanup)
+            }
+            .sheet(isPresented: $cleaning) { BatchCleanupSheet(batches: model.library.batches) }
             LazyVStack(spacing: 0) {
                 ForEach(model.library.batches) { b in
                     HStack(spacing: 14) {

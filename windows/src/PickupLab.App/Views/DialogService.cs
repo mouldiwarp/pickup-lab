@@ -115,6 +115,13 @@ public sealed class DialogService(Window owner) : IDialogService
         return w.ShowDialog() == true;
     }
 
+    public void ShowBatchCleanup(BatchCleanupViewModel cleanup)
+    {
+        var w = new BatchCleanupWindow { Owner = owner, DataContext = cleanup };
+        cleanup.Close = w.Close;
+        w.ShowDialog();
+    }
+
     public void OpenFolder(string path)
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }

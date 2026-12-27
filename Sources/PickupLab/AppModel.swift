@@ -611,6 +611,45 @@ final class AppModel {
         return results
     }
 
+    /// The Tonefinder's files, or an error that says why they can't be listed.
+    func listDevice() async throws -> [DeviceFile] {
+        struct Problem: LocalizedError { var errorDescription: String? }
+        guard deviceConfigured else { throw Problem(errorDescription: "Set the device address in Settings > Device") }
+        guard !measuring else { throw Problem(errorDescription: Self.measuringNote) }
+        return try await DeviceClient(config: config).list()
+    }
+
+    /// Cleans up batches. The Tonefinder comes first: its files can only be deleted while the library still has their
+    /// copies, so if one fails the library is left alone. Returns the files that weren't deleted.
+    func cleanUp(_ plan: BatchCleanup, files: [DeviceFile], choice: BatchCleanup.LibraryChoice, trashRaw: Bool) async -> [DeviceDeleteResult] {
+        guard !measuring else { return [.init(name: "Tonefinder", ok: false, message: Self.measuringNote)] }
+        var done: [String] = []
+        if !files.isEmpty {
+            let failed = await deleteFromDevice(files, thenMark: nil).filter { !$0.ok }
+            guard failed.isEmpty else { return failed }
+            done.append("\(files.count) file\(files.count == 1 ? "" : "s") from the Tonefinder")
+        }
+        if choice != .leave {
+            let ids = plan.pickups.map(\.id)
+            let batches = choice == .everything ? plan.batchIds : []
+            do {
+                let r = try await store.deleteFromLibrary(ids, trashRaw: trashRaw, batches: batches)
+                compareIds.removeAll { ids.contains($0) }
+                reportIds.removeAll { ids.contains($0) }
+                if let s = selectedPickup, ids.contains(s) { selectedPickup = nil }
+                await reload()
+                if r.pickups > 0 { done.append("\(r.pickups) pickup\(r.pickups == 1 ? "" : "s") from the library") }
+                if !batches.isEmpty { done.append("\(batches.count) batch\(batches.count == 1 ? "" : "es")") }
+            } catch {
+                await reload()
+                toast = "Couldn't clean up the library: \(error.localizedDescription)"
+                return []
+            }
+        }
+        toast = "Deleted " + done.joined(separator: ", ")
+        return []
+    }
+
     func split(_ captureId: String) async {
         do {
             if let id = try await store.splitCapture(captureId) { await reload(); toast = "Split into new pickup \(id)" }

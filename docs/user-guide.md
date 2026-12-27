@@ -445,7 +445,7 @@ Direct Control plays one note when the result is saved, or the three low notes. 
 
 The library is backed up once, before the batch's first result.
 
-**Previous batches** lists every batch you've measured. **Open** shows its summary, and **PDF report** opens its report.
+**Previous batches** lists every batch you've measured. **Open** shows its summary, and **PDF report** opens its report. **Clean up…** [deletes batches you no longer need](#clean-up-batches).
 
 ### Batch summary
 
@@ -458,6 +458,21 @@ The library is backed up once, before the batch's first result.
 - **Labels for PASS** opens [Labels](#labels-and-certificates) with the pickups that passed.
 
 Deleting a pickup from the library keeps its result in the batch. Batches are kept in your data folder and included in [backup files](#backup-files).
+
+### Clean up batches
+
+Trial runs and finished batches fill up the Tonefinder and your library. Press **Clean up…** on a batch's summary, or beside **Previous batches** to do several at once. Choose what goes:
+
+- **On the Tonefinder:** delete the batches' files, retests included. Only files with a verified copy in your library are deleted, and this can't be undone on the Tonefinder.
+- **In your library:**
+  - **Leave everything** (default) makes room on the Tonefinder only.
+  - **Delete the pickups, keep the results** removes them from the library. The batch's summary and its PDF report still work, but reports and labels for single pickups need the pickups.
+  - **Delete the pickups and the results** removes the batch as well. Its folder goes to the Trash (the Recycle Bin on Windows).
+- **Also move the raw backup files to the Trash** removes the capture files from the data folder too.
+
+Every name is listed before you confirm. The master always stays, and so does any pickup that has other measurements or is the master of another batch. Your library is backed up first, so you can undo the library's part from **Settings → Maintenance → Restore**.
+
+The Tonefinder's files are deleted first. If any can't be, nothing in your library is changed and you can try again. Do both together when you want both: a file left on the Tonefinder can't be deleted from Pickup Lab once its pickup is gone.
 
 ### Updates
 

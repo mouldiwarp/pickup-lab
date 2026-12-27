@@ -72,6 +72,7 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Batch summary page, batch link on the pickup page, "Include batch pickups" in the Library and on the Explore pages | ✅ | ✅ checked in the Windows test VM |
 | Batch summary: chart of how the readings are spread | ✅ | ✅ checked in the Windows test VM |
 | A sound when a measurement ends: pass, fail, done, no result; on or off in Settings | ✅ | ✅ not yet heard on a Windows PC |
+| Clean up batches: device files, pickups, results; one batch or several | ✅ | ✅ checked in the Windows test VM |
 | One PDF report for a whole batch | ✅ | ✅ checked in the Windows test VM |
 | Labels on Avery sheets and certificates with QR codes; serial numbers saved on export (Windows keeps the position adjustment behind a button) | ✅ | ✅ checked in the Windows test VM |
 | Reports: one PDF for each pickup in a batch, in a folder of its own | ✅ | ✅ checked in the Windows test VM |

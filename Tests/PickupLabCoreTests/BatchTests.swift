@@ -123,6 +123,68 @@ import Testing
         #expect(BatchView.safeFileName(" a:b. ") == "a-b" && BatchView.safeFileName("..") == "pickup")
     }
 
+    /// Only the chosen batches' own pickups and files go. Masters, merged pickups and other files stay.
+    @Test func cleaningUpBatches() async throws {
+        let names = ["PAF_BRIDGE.txt", "SEYMOUR_-_JB.txt", "GIBSON_BURST2_#1.txt"]
+        let (s, root) = try await store([])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let dir = try #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
+        let fake = FakeDevice(try Dictionary(uniqueKeysWithValues: names.map { ($0, try Data(contentsOf: dir.appending(path: $0))) }))
+        _ = await s.sync(from: fake)
+        try write(try await batch(s, master: "PAF_BRIDGE", units: ["SEYMOUR_-_JB", "GIBSON_BURST2_#1"]), s, "A")
+        try write(try await batch(s, master: "GIBSON_BURST2_#1", units: ["PAF_BRIDGE"], started: "2026-12-01T09:00:00.000Z"), s, "B")
+
+        // GIBSON is the master of B, which isn't chosen. With both chosen, nothing holds it back.
+        var lib = try await library(s)
+        let a = BatchCleanup(["A"], in: lib)
+        #expect(a.pickups.map(\.name) == ["SEYMOUR_-_JB"])
+        #expect(a.kept.map(\.name) == ["GIBSON_BURST2_#1"])
+        #expect(BatchCleanup(["A", "B"], in: lib).pickups.count == 3)
+        #expect(BatchCleanup([], in: lib).captureIds.isEmpty)
+
+        // The device's files are found by what was synced, and only verified ones can go.
+        let listing = try await fake.list()
+        #expect(await s.deviceFiles(of: a.captureIds, in: listing).verified.map(\.name) == ["GIBSON_BURST2_#1.txt", "SEYMOUR_-_JB.txt"])
+        let changed = listing.map { DeviceFile(name: $0.name, size: $0.size + 1) }
+        let r = await s.deviceFiles(of: a.captureIds, in: changed)
+        #expect(r.verified.isEmpty && r.unverified.count == 2)
+
+        // Merged with the user's own pickup: it stays.
+        let id = { (n: String) in try #require(lib.allViews.first { $0.name == n }).id }
+        try await s.mergePickups(into: try id("SEYMOUR_-_JB"), from: try id("PAF_BRIDGE"))
+        lib = try await library(s)
+        #expect(BatchCleanup(["A"], in: lib).pickups.isEmpty)
+        #expect(BatchCleanup(["A"], in: lib).kept.count == 2)
+    }
+
+    /// The results outlive the pickups, and a deleted batch comes back with the snapshot taken first.
+    @Test func deletingBatchPickupsAndRecords() async throws {
+        let (s, root) = try await store(["PAF_BRIDGE.txt", "SEYMOUR_-_JB.txt"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let name = "pl-test-\(UUID().uuidString)"
+        try write(try await batch(s, master: "PAF_BRIDGE", units: ["SEYMOUR_-_JB"]), s, name)
+        let plan = BatchCleanup([name], in: try await library(s))
+        let r = try await s.deleteFromLibrary(plan.pickups.map(\.id))
+        #expect(r.pickups == 1)
+        var lib = try await library(s)
+        #expect(lib.allViews.map(\.name) == ["PAF_BRIDGE"])
+        #expect(lib.batches.first?.measured == 1)
+
+        // Unknown names, including ones that point elsewhere, do nothing.
+        let before = await s.listBackups().count
+        try await s.deleteFromLibrary([], batches: ["nope", "..", "../db"])
+        #expect(await s.listBackups().count == before)
+
+        try await s.deleteFromLibrary([], batches: [name])
+        lib = try await library(s)
+        #expect(lib.batches.isEmpty)
+        #expect(lib.allViews.count == 1)
+        try await s.restoreBackup(try #require(await s.listBackups().first))
+        #expect(await s.loadBatches().batches.count == 1)
+        // The test's own folder, not left in the Trash.
+        if let t = FileManager.default.urls(for: .trashDirectory, in: .userDomainMask).first { try? FileManager.default.removeItem(at: t.appending(path: name)) }
+    }
+
     @Test func batchPickupsStayBehindTheirCard() async throws {
         let (s, root) = try await store(["PAF_BRIDGE.txt", "SEYMOUR_-_JB.txt", "GIBSON_BURST2_#1.txt"])
         defer { try? FileManager.default.removeItem(at: root) }

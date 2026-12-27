@@ -39,6 +39,12 @@
                             <TextBlock Text="New batch" />
                         </StackPanel>
                     </Button>
+                    <Button Command="{Binding CleanUpCommand}" ToolTip="{x:Static app:Tips.BatchCleanup}" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding CanStartNew, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74D;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
+                            <TextBlock Text="Clean up…" />
+                        </StackPanel>
+                    </Button>
                 </WrapPanel>
                 <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" AutomationProperties.Name="Back to Batch Measurement" Padding="8,4" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">

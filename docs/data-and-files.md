@@ -53,6 +53,7 @@ All JSON files are written **atomically**: to a temporary file first, then renam
 
 - Each batch is one folder. Its pickups' captures stay in `raw/` like any other; `batch.json` links to them by capture ID, and keeps a copy of their measurements so a result survives if the pickup is deleted.
 - Results aren't stored. Pickup Lab works them out from the measurements, the master's values and the tolerances saved in the batch.
+- Cleaning up a batch and its results moves its folder to the Trash, after the usual backup.
 - There are no customer details in a batch.
 - While a batch is being measured, its progress is also kept in `batch-job.json` beside the app's settings file, so it can carry on after a restart. It's removed when the batch ends.
 

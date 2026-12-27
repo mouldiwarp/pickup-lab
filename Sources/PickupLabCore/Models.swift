@@ -265,6 +265,7 @@ public struct DeviceDeleteResult: Sendable, Hashable {
     public var name: String
     public var ok: Bool
     public var message: String
+    public init(name: String, ok: Bool, message: String) { self.name = name; self.ok = ok; self.message = message }
 }
 
 public struct SyncLogEntry: Codable, Sendable, Hashable, Identifiable {

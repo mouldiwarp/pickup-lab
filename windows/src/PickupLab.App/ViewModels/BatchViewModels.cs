@@ -193,5 +193,6 @@ public sealed partial class BatchDetailViewModel : PageViewModel
     [RelayCommand] void StartNew() => App.ShowBatches();
     [RelayCommand] void Labels() => App.OpenBatchLabels(BatchId);
     [RelayCommand] Task ExportReport() => App.ExportBatchReport(_batch);
+    [RelayCommand] void CleanUp() => App.Dialogs.ShowBatchCleanup(new BatchCleanupViewModel(App, [_batch]));
     [RelayCommand] void Reports() => App.OpenBatchReports(BatchId);
 }

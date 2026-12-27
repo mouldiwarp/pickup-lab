@@ -213,7 +213,9 @@ public sealed partial class Store
     /// so Settings > Maintenance > Restore can undo it. Raw files are kept unless `trashRaw` is set, in which
     /// case they are moved to the Recycle Bin via `Trash` (still recoverable). Deleted captures are remembered so a later
     /// sync or rebuild doesn't bring them back. Nothing on the device is touched.
-    public (int Pickups, int Captures, int RawTrashed) DeleteFromLibrary(IReadOnlyCollection<string> ids, bool trashRaw = false)
+    /// `batches` are batch folders to move to the Recycle Bin as well, with their results; the snapshot has a copy of them.
+    public (int Pickups, int Captures, int RawTrashed) DeleteFromLibrary(IReadOnlyCollection<string> ids, bool trashRaw = false,
+                                                                         IReadOnlyCollection<string>? batches = null)
     {
         lock (_gate)
         {
@@ -221,8 +223,12 @@ public sealed partial class Store
             var caps = LoadCaptures();
             var set = ids.ToHashSet();
             var gone = picks.Pickups.Where(p => set.Contains(p.Id)).ToList();
-            if (gone.Count == 0) return (0, 0, 0);
-            Snapshot($"before deleting {gone.Count} pickup(s) from the library");
+            var known = batches is { Count: > 0 } ? LoadBatches().Batches : null;
+            var folders = known is null ? [] : batches!.Where(known.ContainsKey).ToList();
+            if (gone.Count == 0 && folders.Count == 0) return (0, 0, 0);
+            Snapshot($"before deleting {gone.Count} pickup(s){(folders.Count == 0 ? "" : $" and {folders.Count} batch(es)")} from the library");
+            // First, so that if one can't be moved the pickups are still there.
+            foreach (var f in folders) Trash.MoveToTrash(Path.Combine(Paths.Batches, f));
             var capIds = gone.SelectMany(p => p.CaptureIds).ToHashSet();
             capIds.UnionWith(caps.Captures.Where(c => set.Contains(c.PickupId)).Select(c => c.Id));
             var trashed = 0;
@@ -252,6 +258,14 @@ public sealed partial class Store
         {
             CapturesDb db;
             try { db = LoadCaptures(); } catch { return false; }
+            return HasVerifiedBackup(name, size, db);
+        }
+    }
+
+    bool HasVerifiedBackup(string name, int size, CapturesDb db)
+    {
+        lock (_gate)
+        {
             if (!db.Index.TryGetValue(name, out var entry) || entry.Size != size) return false;
             var cap = db.Captures.FirstOrDefault(c => c.Id == entry.CaptureId);
             if (cap is null) return false;

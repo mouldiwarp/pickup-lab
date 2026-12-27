@@ -81,6 +81,7 @@ struct BatchDetailView: View {
     @Environment(AppModel.self) private var model
     var batch: BatchView
     @State private var filter: Filter = .all
+    @State private var cleaning = false
 
     enum Filter: Hashable { case all, verdict(QcVerdict), notMeasured }
 
@@ -131,6 +132,7 @@ struct BatchDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(batch.title)
+        .sheet(isPresented: $cleaning) { BatchCleanupSheet(batches: [batch]) }
     }
 
     var header: some View {
@@ -144,6 +146,9 @@ struct BatchDetailView: View {
                 if model.batchRunner.job == nil { Button("New batch") { model.selectedBatch = nil }.help(Tips.batchNew) }
                 if batch.count(.pass) > 0 {
                     Button { model.openLabels(batch: batch.id) } label: { Label("Labels for PASS", systemImage: "qrcode") }.help(Tips.labelsOpenPassed)
+                }
+                if model.batchRunner.job == nil {
+                    Button { cleaning = true } label: { Label("Clean up…", systemImage: "trash") }.help(Tips.batchCleanup)
                 }
                 Button { model.openBatchReports(batch.id) } label: { Label("Report for each pickup…", systemImage: "doc.on.doc") }
                     .disabled(batch.measured == 0).help(Tips.reportsBatchEach)

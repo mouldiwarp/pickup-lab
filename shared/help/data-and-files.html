@@ -76,6 +76,7 @@
 <ul>
 <li>Each batch is one folder. Its pickups' captures stay in <code>raw/</code> like any other; <code>batch.json</code> links to them by capture ID, and keeps a copy of their measurements so a result survives if the pickup is deleted.</li>
 <li>Results aren't stored. Pickup Lab works them out from the measurements, the master's values and the tolerances saved in the batch.</li>
+<li>Cleaning up a batch and its results moves its folder to the Trash, after the usual backup.</li>
 <li>There are no customer details in a batch.</li>
 <li>While a batch is being measured, its progress is also kept in <code>batch-job.json</code> beside the app's settings file, so it can carry on after a restart. It's removed when the batch ends.</li>
 </ul>
