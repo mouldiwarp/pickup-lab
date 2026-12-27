@@ -124,6 +124,7 @@ struct BatchDetailView: View {
                         }
                     }
                 }
+                if batch.measured > 0 { GroupBox { BatchSpreadChart(batch: batch).padding(6) } }
             }
             .padding(20)
             .frame(maxWidth: 1000, alignment: .leading)
@@ -194,6 +195,83 @@ struct BatchDetailView: View {
     /// The batch's tolerances in the Quality Control page's order.
     var rows: [QcTolerance] {
         QualityControl.rowOrder.compactMap { m in batch.batch.plan.tolerances.first { $0.metric == m } }
+    }
+}
+
+/// How the batch's readings are spread: a row for each tolerance and a dot for each pickup, all on one scale where the
+/// shaded band is within tolerance.
+struct BatchSpreadChart: View {
+    var batch: BatchView
+    var body: some View {
+        let spreads = batch.spreads
+        let extent = BatchView.chartExtent(spreads)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Spread of readings").font(.headline)
+            HStack(spacing: 16) {
+                key(Theme.ok, "Within tolerance")
+                key(.red, "Outside")
+                HStack(spacing: 5) { Rectangle().fill(Theme.gold).frame(width: 2, height: 12); Text("Batch average") }
+                HStack(spacing: 5) { Rectangle().fill(.secondary.opacity(0.7)).frame(width: 1, height: 12); Text("Master") }
+                HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(Theme.ok.opacity(0.18)).frame(width: 18, height: 12); Text("Tolerance") }
+                Spacer()
+                Text("Lowest to highest")
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            ForEach(spreads) { s in
+                HStack(spacing: 14) {
+                    Text(QualityControl.label(s.metric)).frame(width: 140, alignment: .leading).help(Metric.def(s.metric).help)
+                    BatchSpreadRow(spread: s, extent: extent).frame(height: 28)
+                    Text("\(Fmt.metric(s.metric, s.low)) to \(Fmt.metric(s.metric, s.high))")
+                        .monospacedDigit().foregroundStyle(.secondary).lineLimit(1).frame(width: 170, alignment: .trailing)
+                }
+                .font(.callout)
+            }
+            Text("Dots close together mean the pickups match each other. A group away from the middle means the whole batch differs from the master.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    func key(_ c: Color, _ text: String) -> some View {
+        HStack(spacing: 5) { Circle().fill(c).frame(width: 8, height: 8); Text(text) }
+    }
+}
+
+struct BatchSpreadRow: View {
+    var spread: BatchView.Spread
+    var extent: Double
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width, y = g.size.height / 2
+            let x = { (p: Double) in w / 2 + min(max(p / extent, -1), 1) * (w / 2 - 5) }
+            let xs = spread.points.map { x($0.position) }
+            let lanes = Self.lanes(xs)
+            RoundedRectangle(cornerRadius: 3).fill(.secondary.opacity(0.08))
+            Rectangle().fill(Theme.ok.opacity(0.18)).frame(width: x(1) - x(-1)).position(x: w / 2, y: y)
+            Rectangle().fill(.secondary.opacity(0.7)).frame(width: 1).position(x: w / 2, y: y)
+            if let m = spread.mean { Rectangle().fill(Theme.gold).frame(width: 2).position(x: x(m), y: y) }
+            ForEach(Array(spread.points.enumerated()), id: \.element.id) { i, p in
+                Circle().fill(p.failed ? Color.red : Theme.ok).opacity(0.85).frame(width: 8, height: 8)
+                    .help("\(p.name): \(Fmt.metric(spread.metric, p.value))")
+                    .position(x: xs[i], y: y + CGFloat(lanes[i]) * 5)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(QualityControl.label(spread.metric))
+        .accessibilityValue("\(spread.points.count(where: \.failed)) of \(spread.points.count) outside tolerance, \(Fmt.metric(spread.metric, spread.low)) to \(Fmt.metric(spread.metric, spread.high))")
+    }
+
+    /// Moves dots that would overlap up or down, by up to two steps.
+    static func lanes(_ xs: [CGFloat]) -> [Int] {
+        var out = Array(repeating: 0, count: xs.count), last: [Int: CGFloat] = [:]
+        for i in xs.indices.sorted(by: { xs[$0] < xs[$1] }) {
+            let order = [0, -1, 1, -2, 2]
+            let lane = order.first { xs[i] - (last[$0] ?? -.infinity) >= 9 } ?? order.min { last[$0]! < last[$1]! }!
+            out[i] = lane
+            last[lane] = xs[i]
+        }
+        return out
     }
 }
 

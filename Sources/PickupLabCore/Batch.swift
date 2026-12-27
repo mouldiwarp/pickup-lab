@@ -220,6 +220,45 @@ public struct BatchView: Sendable, Identifiable {
         return f.isEmpty ? "" : "Outside tolerance most often: " + f.map { "\(QualityControl.label($0.metric)) (\($0.count))" }.joined(separator: ", ") + "."
     }
 
+    /// Where every pickup's latest value sits within one tolerance, for the batch summary's chart.
+    public struct Spread: Sendable, Identifiable {
+        public struct Point: Sendable, Identifiable {
+            public var name: String
+            public var value: Double
+            /// 0 is the master, ±1 the limits.
+            public var position: Double
+            public var failed: Bool
+            public var id: String { name }
+        }
+        public var metric: MetricKey
+        /// In serial order.
+        public var points: [Point]
+        /// The average's position. Nil when no position is a finite number.
+        public var mean: Double?
+        public var low: Double
+        public var high: Double
+        public var id: MetricKey { metric }
+    }
+
+    /// One for each tolerance that has values, in the Quality Control page's order.
+    public var spreads: [Spread] {
+        QualityControl.rowOrder.compactMap { m in
+            let points = units.compactMap { u -> Spread.Point? in
+                guard let r = u.last?.result.rows.first(where: { $0.metric == m }), let v = r.measured, v.isFinite, let p = r.position else { return nil }
+                return .init(name: u.name, value: v, position: p, failed: r.status == .fail)
+            }
+            guard let low = points.map(\.value).min(), let high = points.map(\.value).max() else { return nil }
+            let finite = points.map(\.position).filter(\.isFinite)
+            return Spread(metric: m, points: points, mean: finite.isEmpty ? nil : finite.reduce(0, +) / Double(finite.count), low: low, high: high)
+        }
+    }
+
+    /// How many tolerances the chart shows on each side: enough for every value, but from 2 to 8. Values beyond sit at the edge.
+    public static func chartExtent(_ spreads: [Spread]) -> Double {
+        let far = spreads.flatMap(\.points).map { abs($0.position) }.filter(\.isFinite).max() ?? 0
+        return min(max(far.rounded(.up), 2), 8)
+    }
+
     /// Library search: every word is in the batch's name, date, master or pickup names. A search with a measurement
     /// comparison (L>5) is about single pickups, so it never matches a batch.
     public func matches(_ query: String) -> Bool {

@@ -234,6 +234,34 @@ public sealed class BatchView
         }
     }
 
+    /// One pickup's latest value within a tolerance: position 0 is the master, ±1 the limits.
+    public sealed record SpreadPoint(string Name, double Value, double Position, bool Failed);
+
+    /// Where every pickup's latest value sits within one tolerance, in serial order, for the batch summary's chart.
+    /// Mean is the average's position, null when no position is a finite number.
+    public sealed record Spread(MetricKey Metric, IReadOnlyList<SpreadPoint> Points, double? Mean, double Low, double High);
+
+    /// One for each tolerance that has values, in the Quality Control page's order.
+    public List<Spread> Spreads()
+    {
+        var all = new List<Spread>();
+        foreach (var m in QualityControl.RowOrder)
+        {
+            var points = new List<SpreadPoint>();
+            foreach (var u in Units)
+                if (u.Last?.Result.Rows.FirstOrDefault(r => r.Metric == m) is { Measured: { } v, Position: { } p } row && double.IsFinite(v))
+                    points.Add(new SpreadPoint(u.Name, v, p, row.Status == QcStatus.Fail));
+            if (points.Count == 0) continue;
+            var finite = points.Select(x => x.Position).Where(double.IsFinite).ToList();
+            all.Add(new Spread(m, points, finite.Count == 0 ? null : finite.Sum() / finite.Count, points.Min(x => x.Value), points.Max(x => x.Value)));
+        }
+        return all;
+    }
+
+    /// How many tolerances the chart shows on each side: enough for every value, but from 2 to 8. Values beyond sit at the edge.
+    public static double ChartExtent(IEnumerable<Spread> spreads) =>
+        Math.Clamp(Math.Ceiling(spreads.SelectMany(s => s.Points).Select(p => Math.Abs(p.Position)).Where(double.IsFinite).DefaultIfEmpty(0).Max()), 2, 8);
+
     /// Library search: every word is in the batch's name, date, master or pickup names. A search with a measurement
     /// comparison (L>5) is about single pickups, so it never matches a batch.
     public bool Matches(string query)

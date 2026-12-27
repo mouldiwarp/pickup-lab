@@ -451,6 +451,11 @@ import Testing
                 return ["metric": t.metric.rawValue, "passedOnly": passed, "count": r.count, "mean": j(r.mean), "rsd": j(r.rsd)] as [String: Any]
             } },
             "commonFailures": v.commonFailuresText,
+            "spreads": v.spreads.map { s in
+                ["metric": s.metric.rawValue, "mean": j(s.mean), "low": s.low, "high": s.high,
+                 "points": s.points.map { ["name": $0.name, "value": $0.value, "position": $0.position, "failed": $0.failed] as [String: Any] }] as [String: Any]
+            },
+            "chartExtent": BatchView.chartExtent(v.spreads),
             "search": ["", "strat", "golden 2026-12", "STRAT_002_R2", "tele", "strat L>2"].map { ["query": $0, "matches": v.matches($0)] as [String: Any] },
         ] as [String: Any])
     }

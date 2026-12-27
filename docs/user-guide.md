@@ -442,6 +442,7 @@ The library is backed up once, before the batch's first result.
 - The totals, and which parameters were outside tolerance most often.
 - **Master** lists the values and tolerances the batch started with, the batch's average, and how many pickups are outside each tolerance. Later changes to the master don't change the results.
 - **Pickups** lists every pickup with its result, and why it didn't pass. A pickup that was measured more than once shows each measurement, and **the latest one counts**. Use the buttons above the list to see only the failures, for example. Click a pickup to open its page.
+- **Spread of readings**, at the bottom, has a row for each reading and a dot for each pickup. The shaded band is the tolerance, with the master in the middle and the batch's average in gold. Dots close together mean the pickups match each other; a group away from the middle means the whole batch differs from the master. Every row uses the same scale, in tolerances, so a tighter tolerance spreads the dots out more. Point at a dot for its pickup and value. A value more than eight tolerances away sits at the edge.
 - **Export PDF report** makes one PDF for the whole batch: every pickup's result, then all checked values with their average and spread. Spread is the relative standard deviation, for all the pickups and for only those that passed.
 - **Report for each pickup…** makes [a separate PDF for each one](#one-report-for-each-pickup-in-a-batch).
 - **Labels for PASS** opens [Labels](#labels-and-certificates) with the pickups that passed.

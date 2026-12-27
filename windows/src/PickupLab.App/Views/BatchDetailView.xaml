@@ -238,6 +238,56 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Spread of readings -->
+                <Border Style="{StaticResource Card}" Margin="0,18,0,0" Visibility="{Binding CanReport, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Spread of readings" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Right" Text="Lowest to highest" Style="{StaticResource Caption}" />
+                            <WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                    <Ellipse Width="8" Height="8" Fill="#6FBF73" Margin="0,0,5,0" />
+                                    <TextBlock Text="Within tolerance" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                    <Ellipse Width="8" Height="8" Fill="#E0736A" Margin="0,0,5,0" />
+                                    <TextBlock Text="Outside" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                    <Rectangle Width="2" Height="12" Fill="{StaticResource GoldBrush}" Margin="0,0,5,0" />
+                                    <TextBlock Text="Batch average" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                    <Rectangle Width="1" Height="12" Fill="#B28E8E8E" Margin="0,0,5,0" />
+                                    <TextBlock Text="Master" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                    <Rectangle Width="18" Height="12" Fill="#2E6FBF73" Margin="0,0,5,0" />
+                                    <TextBlock Text="Tolerance" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Spreads}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:BatchSpread}">
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="190" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" ToolTip="{Binding Help}" VerticalAlignment="Center" Foreground="{StaticResource OffWhiteBrush}" />
+                                        <controls:BatchSpreadRow Grid.Column="1" Height="28" Row="{Binding}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Range}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{StaticResource SteelBrush}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Dots close together mean the pickups match each other. A group away from the middle means the whole batch differs from the master." />
+                    </StackPanel>
+                </Border>
             </StackPanel>
             </Grid>
         </ScrollViewer>

@@ -260,7 +260,7 @@ struct SyncStatusPanel: View {
                 .help(Tips.sidebarUpdatesWaiting)
             }
             if model.measuring {
-                Text("Measuring: syncing waits until it has finished.").font(.caption2).foregroundStyle(Theme.gold)
+                Text("Tonefinder in use: syncing waits until it's free.").font(.caption2).foregroundStyle(Theme.gold)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if model.fullChecking {

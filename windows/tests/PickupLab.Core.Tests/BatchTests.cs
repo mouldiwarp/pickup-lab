@@ -12,6 +12,15 @@ public class BatchTests
     static Batch Sample() => Batch.Read(G["batch"]!.ToJsonString());
     static BatchView View(Batch b) => new("2026-12-14_STRAT", b, new Dictionary<string, string>(), new HashSet<string>());
 
+    [Theory]
+    [InlineData(2, new double[0])]
+    [InlineData(2, new[] { 0.2, -0.9 })]
+    [InlineData(6, new[] { 0.2, -5.97 })]
+    [InlineData(8, new[] { 40.0, -1 })]
+    [InlineData(2, new[] { double.PositiveInfinity, 1 })]
+    public void ChartReachesTheFurthestValueWithinLimits(double extent, double[] positions) =>
+        Assert.Equal(extent, BatchView.ChartExtent([new(MetricKey.InductanceH, positions.Select(p => new BatchView.SpreadPoint("a", 1, p, false)).ToList(), null, 1, 1)]));
+
     [Fact]
     public void Golden()
     {
@@ -46,6 +55,15 @@ public class BatchTests
                 return (JsonNode)new JsonObject { ["metric"] = t.Metric.Id(), ["passedOnly"] = passed, ["count"] = r.Count, ["mean"] = J(r.Mean), ["rsd"] = J(r.Rsd) };
             })).ToArray()),
             ["commonFailures"] = v.CommonFailuresText,
+            ["spreads"] = new JsonArray(v.Spreads().Select(s => (JsonNode)new JsonObject
+            {
+                ["metric"] = s.Metric.Id(), ["mean"] = J(s.Mean), ["low"] = J(s.Low), ["high"] = J(s.High),
+                ["points"] = new JsonArray(s.Points.Select(p => (JsonNode)new JsonObject
+                {
+                    ["name"] = p.Name, ["value"] = J(p.Value), ["position"] = J(p.Position), ["failed"] = p.Failed,
+                }).ToArray()),
+            }).ToArray()),
+            ["chartExtent"] = J(BatchView.ChartExtent(v.Spreads())),
             ["search"] = new JsonArray(G["search"]!.AsArray().Select(q => (JsonNode)new JsonObject
             {
                 ["query"] = q!["query"]!.GetValue<string>(), ["matches"] = v.Matches(q["query"]!.GetValue<string>()),

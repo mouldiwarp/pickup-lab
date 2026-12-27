@@ -107,6 +107,7 @@
       }
     ]
   },
+  "chartExtent" : 2,
   "commonFailures" : "Outside tolerance most often: Resistance (1).",
   "counts" : {
     "fail" : 1,
@@ -151,6 +152,66 @@
     {
       "matches" : false,
       "query" : "strat L>2"
+    }
+  ],
+  "spreads" : [
+    {
+      "high" : 6301,
+      "low" : 6000,
+      "mean" : 0.32583333333333336,
+      "metric" : "resistance20C",
+      "points" : [
+        {
+          "failed" : false,
+          "name" : "STRAT_001",
+          "position" : 0.20000000000000001,
+          "value" : 6060
+        },
+        {
+          "failed" : false,
+          "name" : "STRAT_002",
+          "position" : 0.10000000000000001,
+          "value" : 6030
+        },
+        {
+          "failed" : true,
+          "name" : "STRAT_003",
+          "position" : 1.0033333333333334,
+          "value" : 6301
+        },
+        {
+          "failed" : false,
+          "name" : "STRAT_004",
+          "position" : 0,
+          "value" : 6000
+        }
+      ]
+    },
+    {
+      "high" : 2.5,
+      "low" : 2.48,
+      "mean" : -0.053333333333333378,
+      "metric" : "inductanceH",
+      "points" : [
+        {
+          "failed" : false,
+          "name" : "STRAT_001",
+          "position" : -0.16000000000000014,
+          "value" : 2.48
+        },
+        {
+          "failed" : false,
+          "name" : "STRAT_002",
+          "position" : 0,
+          "value" : 2.5
+        },
+        {
+          "failed" : false,
+          "name" : "STRAT_003",
+          "position" : 0,
+          "value" : 2.5
+        }
+      ]
     }
   ],
   "statistics" : [

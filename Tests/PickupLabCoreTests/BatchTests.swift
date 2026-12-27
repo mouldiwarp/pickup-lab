@@ -41,6 +41,17 @@ import Testing
         #expect(Batch.reasons(v.units[3].last!.result) == ["Inductance no data"])
     }
 
+    @Test func chartReachesTheFurthestValueWithinLimits() {
+        func extent(_ positions: [Double]) -> Double {
+            BatchView.chartExtent([.init(metric: .inductanceH, points: positions.map { .init(name: "a", value: 1, position: $0, failed: false) }, mean: nil, low: 1, high: 1)])
+        }
+        #expect(extent([]) == 2)
+        #expect(extent([0.2, -0.9]) == 2)
+        #expect(extent([0.2, -5.97]) == 6)
+        #expect(extent([40, -1]) == 8)
+        #expect(extent([.infinity, 1]) == 2)
+    }
+
     @Test func searchFindsBatchesByNameNotByMeasurement() {
         let v = Self.view(Self.sample())
         for q in ["", "strat", "golden 2026-12", "STRAT_002_R2", "batch"] { #expect(v.matches(q), "\(q)") }

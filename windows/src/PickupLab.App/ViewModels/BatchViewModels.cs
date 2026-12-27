@@ -39,6 +39,10 @@ public sealed class BatchSummary(BatchView b)
 /// A line of the master's table: the master's value, the tolerance and how the batch did.
 public sealed record BatchParameterRow(string Label, string Help, string Master, string Tolerance, string Average, string Failed, Brush FailedColor);
 
+/// A row of the spread chart: one reading, with a dot for each pickup.
+public sealed record BatchSpread(string Label, string Help, string Range, double? Mean, double Extent, string Description, IReadOnlyList<BatchSpreadDot> Points);
+public sealed record BatchSpreadDot(double Position, bool Failed, string Tip);
+
 public sealed record BatchFilter(string Id, string Label);
 
 /// One line of the pickup list: a pickup's latest result, or one of its measurements when it was retested.
@@ -91,6 +95,7 @@ public sealed partial class BatchDetailViewModel : PageViewModel
     public bool CanStartNew => App.BatchRunner.Job is null;
     public bool CanContinue => CanStartNew && _batch.Count(null) > 0;
     [ObservableProperty] private IReadOnlyList<BatchParameterRow> _parameters = [];
+    [ObservableProperty] private IReadOnlyList<BatchSpread> _spreads = [];
     [ObservableProperty] private IReadOnlyList<BatchFilter> _filters = [];
     [ObservableProperty] private BatchFilter? _filter;
     [ObservableProperty] private IReadOnlyList<BatchUnitRow> _units = [];
@@ -132,6 +137,17 @@ public sealed partial class BatchDetailViewModel : PageViewModel
             return new BatchParameterRow(QualityControl.Label(t.Metric), def.Help, def.Format(b.Batch.ReferenceMetrics[t.Metric]),
                 QualityControl.ToleranceText(t), def.Format(b.Mean(t.Metric)), failed == 0 ? "—" : failed.ToString(),
                 ThemeColors.Brush(failed == 0 ? ThemeColors.Steel : ThemeColors.Error));
+        }).ToList();
+
+        var spreads = b.Spreads();
+        var extent = BatchView.ChartExtent(spreads);
+        Spreads = spreads.Select(s =>
+        {
+            var def = Metric.Def(s.Metric);
+            var range = $"{def.Format(s.Low)} to {def.Format(s.High)}";
+            return new BatchSpread(QualityControl.Label(s.Metric), def.Help, range, s.Mean, extent,
+                $"{QualityControl.Label(s.Metric)}: {s.Points.Count(p => p.Failed)} of {s.Points.Count} outside tolerance, {range}",
+                s.Points.Select(p => new BatchSpreadDot(p.Position, p.Failed, $"{p.Name}: {def.Format(p.Value)}")).ToList());
         }).ToList();
 
         var filters = new List<BatchFilter> { new("all", $"All {b.Units.Count}") };
