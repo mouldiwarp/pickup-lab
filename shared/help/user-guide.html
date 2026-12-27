@@ -68,6 +68,18 @@
 </ul>
 <p>Samples are built into the app and are never written to your data folder: backups, exports and Pickup Designer only see your own pickups. Only the list of archived samples and the <strong>Hide sample data</strong> setting are saved (<code>db/samples.json</code>).</p>
 <p>Some sample files are incomplete. Where a field holds text instead of a value (&quot;n.a.&quot;, &quot;Pending&quot;, a fill factor of &quot;by hand&quot;), Pickup Lab treats it as not set: it shows &quot;—&quot; and is left out of averages, the Tone Map, similarity and Quality Control. It isn't read as 0, which would look like a real measurement. The same goes for your own captures.</p>
+<h3 id="batches">Batches</h3>
+<p>A <strong>batch</strong> is a run of the same pickup, each one checked against the same <strong>master</strong>. It has one card in the <strong>Batches</strong> section at the top of the Library, whatever its size. The card shows the number of pickups, the master, how many passed, failed or are incomplete, and a strip with one block per pickup in serial order. The section only appears when your library has a batch. Click its heading to fold it away.</p>
+<p>Click the card to open the batch:</p>
+<ul>
+<li><strong>Master</strong> lists the values and tolerances the batch started with, the batch's average, and how many pickups are outside each tolerance. Later changes to the master don't change the results.</li>
+<li><strong>Pickups</strong> lists every pickup with its result, and why it didn't pass. A pickup that was measured more than once shows each measurement, and <strong>the latest one counts</strong>. Use the buttons above the list to see only the failures, for example.</li>
+<li>Click a pickup (or one of its measurements) to open its page. Right-click it to add it to Compare or a report. Its page has a link back to the batch.</li>
+</ul>
+<p>A batch's pickups don't have cards of their own among the rest, because 50 nearly identical cards would hide everything else. <strong>Searching or filtering</strong> the Library does find them, and Compare, Quality Control and Reports can all use them. The master keeps its own card.</p>
+<p>The <a href="#explore-tools">Explore tools</a> leave them out too, until you tick <strong>Include batch pickups</strong> there. The Tone Map's Output scale never counts them unless you have no other pickups.</p>
+<p>Deleting a pickup from the library keeps its result in the batch. Batches are included in <a href="#backup-files">backup files</a>.</p>
+<p>This version shows batches but can't start one: measuring a batch from the app comes in a later update.</p>
 <h3 id="sorting">Sorting</h3>
 <p>The <strong>Sort</strong> menu in the toolbar orders the cards by:</p>
 <ul>
@@ -202,9 +214,17 @@ puts them back together. <strong>Re-sync from Analyser…</strong> makes the pic
 <li><strong>Choose columns:</strong> the table button in the toolbar lists every column with a tick. Untick one to hide it, or use <strong>Show All Columns</strong> to bring them all back. The button shows how many are hidden. You can also right-click a column heading. Name always stays. Your choice, column order and widths are remembered.</li>
 </ul>
 <p>Measured values are locked here too, and the storage layer never changes them. A backup of the database is taken before every save.</p>
+<h2 id="choosing-pickups">Choosing pickups</h2>
+<p>Compare, Quality Control, Reports, Find Similar, Sound Target and Load Simulator all use the same list to choose a pickup:</p>
+<ul>
+<li><strong>Groups:</strong> your own pickups, one group for each batch, and the samples. Click a group to open or close it.</li>
+<li><strong>In a batch</strong>, the master comes first, then the pickups in serial order with their results. If a pickup was measured more than once, its latest measurement is listed first and the earlier ones are marked under it.</li>
+<li><strong>Search</strong> by name, batch, magnet, maker or measurement (<code>L&gt;5</code>), as in the Library. Press Return to take the first match.</li>
+<li><strong>In Reports, Compare and Load Simulator</strong> the list stays open while you tick several pickups. Untick one to remove it.</li>
+</ul>
 <h2 id="compare">Compare</h2>
 <p><img src="images/compare.png" alt="Compare" /></p>
-<p>Compare up to 6 pickups. Add them with <strong>Add pickup</strong>, or with the <strong>Compare</strong> button on library cards.</p>
+<p>Compare up to 6 pickups. Add them with <strong>Choose pickups…</strong> (<a href="#choosing-pickups">how the list works</a>), or with the <strong>Compare</strong> button on library cards.</p>
 <ul>
 <li><strong>Curve:</strong> show the loaded (or in-guitar) curves, or the unloaded curves</li>
 <li><strong>Normalise at 1 kHz:</strong> shifts every curve to 0 dB at 1 kHz so differences in shape are easier to see</li>
@@ -244,7 +264,7 @@ Quality Control page for each pickup in it.</p>
 <p><img src="images/reports.png" alt="Reports" /></p>
 <p>Make a PDF for 1 to 10 pickups, for example to ship with a build or to compare a batch.</p>
 <ol>
-<li>Add pickups with the <strong>Report</strong> button on library cards, or on the Reports page.</li>
+<li>Add pickups with the <strong>Report</strong> button on library cards, or with <strong>Choose pickups…</strong> on the Reports page (<a href="#choosing-pickups">how the list works</a>).</li>
 <li>Fill in the build details: customer or build name, guitar, serial, and a short voicing note.</li>
 <li>Choose the sections to include, then press <strong>Export PDF</strong>.</li>
 </ol>
@@ -257,6 +277,16 @@ Quality Control page for each pickup in it.</p>
 <li><strong>Glossary</strong> of the measurements, and your sign-off line</li>
 <li><strong>Quality Control</strong> (off unless you turn it on): one page for each pickup in the report, checked against the <strong>Reference</strong> you choose under the option (it starts as the reference on the <a href="#quality-control">Quality Control</a> page and need not be in the report). Each page shows the quality global result (PASS, FAIL or INCOMPLETE), a table of reference and sample values with the tolerance, deviation and acceptance result for each parameter, and both responses overlaid. The tolerances are the ones set on the Quality Control page, and they are saved with the report.</li>
 </ul>
+<h3 id="one-report-for-each-pickup-in-a-batch">One report for each pickup in a batch</h3>
+<p>Makes a separate PDF for every pickup in a <a href="#batches">batch</a>, so each one can go out with its own pickup.</p>
+<ol>
+<li>Open the batch and press <strong>Report for each pickup…</strong>. Or on the Reports page, open the batch under <strong>Choose pickups…</strong> and choose <strong>One report for each pickup…</strong>.</li>
+<li>Choose <strong>All measured</strong> or <strong>Passed only</strong>. A pickup that was measured more than once gets one report, from its latest measurement, under its own name (<code>STRAT_002</code>, not <code>STRAT_002_R2</code>).</li>
+<li>Fill in the details and choose the sections. They're the same in every report. There is no <strong>Serial</strong> box, because one number can't be right for them all.</li>
+<li>Look through the reports with the arrows above the preview, then press <strong>Export</strong>. You can stop part-way; the PDFs already made are kept.</li>
+</ol>
+<p><strong>Quality Control</strong> is on to start with. It shows the pickup's result in the batch, using the master's values and tolerances from when the batch started. Untick it for reports without results.</p>
+<p>The PDFs are named after the pickups and saved in a new folder, such as <code>2026-12-16_1430_STRAT_B</code>, in the reports folder. <strong>Previous reports</strong> lists the whole run as one entry.</p>
 <p>Every export gets its own date-and-time-stamped file in the reports folder, so earlier reports are never overwritten. <strong>Previous reports</strong> lists them.</p>
 <p>Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in <strong>Settings → Reports</strong>. New installs have no branding. Until a logo is set, the Reports page shows a reminder with an <strong>Open Settings</strong> button that goes straight there.</p>
 <h2 id="hide-archive-and-delete">Hide, archive and delete</h2>
@@ -306,6 +336,7 @@ Quality Control page for each pickup in it.</p>
 <ul>
 <li>the library database (captures, pickups, sync log, pending updates)</li>
 <li>your dropdown lists, logo and background</li>
+<li>your batches and their results</li>
 <li>the records of reports you've made</li>
 <li>every raw capture file</li>
 </ul>
@@ -317,10 +348,12 @@ Quality Control page for each pickup in it.</p>
 <li><strong>Conflicts:</strong> pickups edited differently in the two places are listed side by side, field by field. Choose <strong>Keep mine</strong> or <strong>Use backup</strong> for each, or use <strong>Set all</strong>. The default is <strong>Newest wins</strong>. Measured values come from the raw files, so they can't conflict; only your own details (maker, notes, construction and so on) can.</li>
 <li><strong>Deleted here:</strong> captures you deleted from this library stay deleted unless you tick <strong>Restore</strong>.</li>
 <li><strong>Only in your library:</strong> always kept. Importing never removes anything.</li>
+<li><strong>Batches</strong> only in the backup are added. If both have the same batch, the copy with more measurements is kept.</li>
 <li>New dropdown values and report records are added; your logo and background are only copied if you don't have one.</li>
 </ul>
 <p>A snapshot is taken before importing, so <strong>Settings → Maintenance → Restore</strong> can undo it. Importing the same backup twice finds nothing to do.</p>
 <h2 id="explore-tools">Explore tools</h2>
+<p>Pickups measured in a <a href="#batches">batch</a> are left out of these pages. Tick <strong>Include batch pickups</strong> on the Tone Map, Find Similar, Sound Target or Pickup Pairing to use them as well; the setting is shared by all four.</p>
 <h3 id="tone-map">Tone Map</h3>
 <p><img src="images/tonemap.png" alt="Tone Map" /></p>
 <p>Plot output, any measurement or a Tone DNA axis against any measurement, for example output against loaded resonance. <strong>Output</strong> is the default X axis. It's estimated from inductance (output voltage follows the turns, and inductance follows turns squared, so √L tracks output) and shown as a percentage of your library's median pickup. It doesn't include magnet strength, so a ceramic pickup is louder than its output figure suggests, and covers or steel cores shift it a little. Points are coloured by a field of your choice. Triangles are in-guitar captures. Click a point to open the pickup.</p>
@@ -381,7 +414,7 @@ Quality Control page for each pickup in it.</p>
 <li>If enough captures in your library have analyser ratings, Pickup Lab fits a model to them and uses that (typically within ±5–9 points).</li>
 <li>Otherwise it uses a fixed formula based on resonance, peak, inductance, resistance, Q and low-mid energy, each compared with the built-in sample pickups. The samples are the same for everyone, so these estimates don't change when you hide, archive or add pickups, or hide the samples.</li>
 </ul>
-<p>On the Mac, the radars are laid out as on the Tonefinder's screen: Brightness points right, then Clarity, Compression, Attack and Body follow clockwise. (The Windows app still has Brightness at the top.) Small radars use three-letter names; hover over a library card's radar to see all five values.</p>
+<p>The radars are laid out as on the Tonefinder's screen: Brightness points right, then Clarity, Compression, Attack and Body follow clockwise. Small radars use three-letter names; hover over a library card's radar to see all five values.</p>
 <p>Tone DNA is the Tonefinder's own rating scale, so Pickup Lab is careful to show where every rating came from:</p>
 <ul>
 <li>Estimated ratings are always drawn <strong>dashed</strong> and marked <strong>est. DNA</strong>. Hover over the badge for an explanation.</li>

@@ -11,6 +11,10 @@ public sealed class UiState
     [JsonPropertyName("librarySort")] public string LibrarySort { get; set; } = "captured";
     [JsonPropertyName("librarySortAscending")] public bool LibrarySortAscending { get; set; }
     [JsonPropertyName("showUnloaded")] public bool ShowUnloaded { get; set; } = true;
+    /// The Library's batch cards are showing (libraryBatchesExpanded on the Mac).
+    [JsonPropertyName("libraryBatchesExpanded")] public bool LibraryBatchesExpanded { get; set; } = true;
+    /// The Explore pages also use pickups measured in a batch (includeBatchPickups on the Mac).
+    [JsonPropertyName("includeBatchPickups")] public bool IncludeBatchPickups { get; set; }
     /// Pickup page dB range: "standard" (−15 to +25 dB) or "library" (pickupChart.dbRange on the Mac).
     [JsonPropertyName("pickupDbRange")] public string PickupDbRange { get; set; } = ResponseScale.Standard;
     /// Pickup Pairing suggests neck / middle / bridge sets instead of neck / bridge pairs (pairingThree on the Mac).

@@ -1,0 +1,11 @@
+{
+  "batch.counts": "Each pickup counts once, by its latest measurement.",
+  "batch.strip": "One block per pickup, in serial order, coloured by its latest result.",
+  "batch.include": "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Explore pages.",
+  "batch.filter": "Show every pickup in the batch, or only those with one result.",
+  "batch.openMaster": "Open the master's page.",
+  "batch.pickupGone": "This pickup was deleted from the library. Its result is kept with the batch.",
+  "batch.back": "Back to the batch.",
+  "batch.fromPickup": "Open the batch this pickup was measured in.",
+  "batch.collapse": "Show or hide the batch cards."
+}

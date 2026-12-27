@@ -2,7 +2,9 @@ using System.Windows;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PickupLab.App.Controls;
 using PickupLab.App.Services;
+using PickupLab.App.Themes;
 using PickupLab.Core;
 
 namespace PickupLab.App.ViewModels;
@@ -10,7 +12,7 @@ namespace PickupLab.App.ViewModels;
 /// Lightweight shapes for thumbnails (a full chart per card would be slow).
 public static class MiniGeometry
 {
-    public const double BodeWidth = 200, BodeHeight = 70, RadarSize = 70;
+    public const double BodeWidth = 200, BodeHeight = 88;
 
     /// Curve as Polyline points in a BodeWidth x BodeHeight box, log frequency 50 Hz..10 kHz.
     public static PointCollection Bode(Capture? c, CurveKind kind, (double Lo, double Hi) range, double fMin = 50, double fMax = Library.ChartMaxHz)
@@ -26,21 +28,6 @@ public static class MiniGeometry
             var x = (Math.Log10(f) - l0) / (l1 - l0) * BodeWidth;
             var y = (1 - (Math.Clamp(db, range.Lo, range.Hi) - range.Lo) / span) * BodeHeight;
             pts.Add(new Point(x, y));
-        }
-        pts.Freeze();
-        return pts;
-    }
-
-    /// Five-axis Tone DNA polygon (0..100 per axis), starting at the top and going clockwise.
-    public static PointCollection Radar(ToneDna? dna, double size = RadarSize, double scale = 1)
-    {
-        var pts = new PointCollection();
-        var r = size / 2 - 2;
-        for (var i = 0; i < DnaAxes.All.Length; i++)
-        {
-            var v = dna is null ? scale : Math.Clamp(dna[DnaAxes.All[i]] / 100, 0, 1);
-            var a = -Math.PI / 2 + i * 2 * Math.PI / DnaAxes.All.Length;
-            pts.Add(new Point(size / 2 + r * v * Math.Cos(a), size / 2 + r * v * Math.Sin(a)));
         }
         pts.Freeze();
         return pts;
@@ -69,14 +56,10 @@ public sealed partial class PickupCardViewModel : ObservableObject
         BodeUnloaded = MiniGeometry.Bode(v.Bench is { HasUnloaded: true } ? v.Bench : null, CurveKind.Unloaded, range);
         BodeInGuitar = v.Bench is not null && v.InGuitar is not null ? MiniGeometry.Bode(v.InGuitar, CurveKind.Loaded, range) : new PointCollection();
         // Every pickup has DNA: the Tonefinder's rating, or Pickup Lab's estimate (dashed).
-        HasDna = true;
-        if (v.DnaSource == DnaSource.Estimated)
-        {
-            RadarDash = new DoubleCollection { 3, 2 };
-            RadarHelp = Tips.LibraryDnaEstimated;
-        }
-        else RadarHelp = Tips.LibraryDnaDevice;
-        Radar = MiniGeometry.Radar(v.Dna);
+        var estimated = v.DnaSource == DnaSource.Estimated;
+        Radar = [new RadarEntry(v.Dna, ThemeColors.Gold, estimated)];
+        RadarHelp = string.Join(" · ", DnaAxes.All.Select(a => $"{a.Label()} {Math.Round(v.Dna[a]):0}")) + "\n"
+            + (estimated ? Tips.LibraryDnaEstimated : Tips.LibraryDnaDevice);
     }
 
     public string Id => View.Id;
@@ -94,16 +77,11 @@ public sealed partial class PickupCardViewModel : ObservableObject
     public string? HighlightLabel { get; }
     public string? HighlightValue { get; }
     public string Day { get; }
-    public string DnaBadge => HasDna ? "" : "DNA not rated";
-    public bool HasDna { get; }
     public PointCollection BodeLoaded { get; }
     public PointCollection BodeUnloaded { get; }
     public PointCollection BodeInGuitar { get; }
-    public PointCollection Radar { get; }
-    /// Dashed outline and tooltip when the DNA is Pickup Lab's estimate.
-    public DoubleCollection? RadarDash { get; }
-    public string? RadarHelp { get; }
-    public PointCollection RadarGrid { get; } = MiniGeometry.Radar(null);
+    public IReadOnlyList<RadarEntry> Radar { get; }
+    public string RadarHelp { get; }
 
     public bool InCompare => _app.InCompare(Id);
     public bool InReport => _app.InReport(Id);

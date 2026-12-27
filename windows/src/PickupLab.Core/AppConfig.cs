@@ -225,6 +225,8 @@ public sealed record DataPaths
     /// Changed files from the device waiting to be accepted (kept out of raw/ so a rebuild never applies them).
     public string Incoming => System.IO.Path.Combine(Root, "incoming");
     public string Options => System.IO.Path.Combine(Config, "options.json");
+    /// One folder per batch: batch.json and a copy of the master's capture.
+    public string Batches => System.IO.Path.Combine(Root, "batches");
     public string Specs => System.IO.Path.Combine(Reports, "specs");
 
     /// Capture.RawPath is stored as "raw/<day>/<file>" (always forward slashes, for compatibility with the Mac app).

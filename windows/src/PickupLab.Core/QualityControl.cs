@@ -113,11 +113,17 @@ public static class QualityControl
     /// Compares two captures. Rows follow RowOrder, leaving out unloaded-only metrics when either capture is in-guitar.
     public static QcResult Compare(Capture reference, Capture unit, IReadOnlyList<QcTolerance> tolerances)
     {
-        var inGuitar = reference.InGuitar || unit.InGuitar;
+        var r = Compare(reference.Metrics, unit.Metrics, tolerances, reference.InGuitar || unit.InGuitar);
+        return r with { ReferenceCaptureId = reference.Id, UnitCaptureId = unit.Id, MixedSetups = reference.InGuitar != unit.InGuitar };
+    }
+
+    /// Compares two sets of measurements (a batch keeps a copy of its master's, not the capture).
+    internal static QcResult Compare(Metrics reference, Metrics unit, IReadOnlyList<QcTolerance> tolerances, bool inGuitar = false)
+    {
         var rows = RowOrder.Select(Metric.Def).Where(d => !(inGuitar && d.UnloadedOnly)).Select(def =>
         {
-            var r = reference.Metrics[def.Key];
-            var m = unit.Metrics[def.Key];
+            var r = reference[def.Key];
+            var m = unit[def.Key];
             var t = tolerances.FirstOrDefault(x => x.Metric == def.Key);
             double? d = r is { } rv && m is { } mv && double.IsFinite(rv) && double.IsFinite(mv) ? mv - rv : null;
             double? pct = d is { } dv && r is { } rr && rr != 0 ? dv / Math.Abs(rr) * 100 : null;
@@ -125,7 +131,7 @@ public static class QualityControl
         }).ToList();
         var verdict = rows.Any(x => x.Status == QcStatus.Fail) ? QcVerdict.Fail
             : rows.Any(x => x.Status == QcStatus.Missing) ? QcVerdict.Incomplete : QcVerdict.Pass;
-        return new QcResult(reference.Id, unit.Id, reference.InGuitar != unit.InGuitar, rows, verdict);
+        return new QcResult("", "", false, rows, verdict);
     }
 
     public static QcResult Compare(PickupView reference, PickupView unit, IReadOnlyList<QcTolerance> tolerances)

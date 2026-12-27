@@ -21,7 +21,7 @@ extension AppModel {
         p.canCreateDirectories = true
         try? FileManager.default.createDirectory(at: paths.backups, withIntermediateDirectories: true)
         p.directoryURL = paths.backups
-        p.message = "Save a backup of the library database, settings lists and raw capture files"
+        p.message = "Save a backup of the library database, batches, settings lists and raw capture files"
         guard p.runModal() == .OK, let url = p.url else { return }
         backupBusy = true
         Task {
@@ -130,6 +130,8 @@ struct ImportBackupSheet: View {
             Text("What will change").font(.headline)
             row("plus.circle.fill", .green, plan.newPickups.count, "new pickup", "added from the backup")
             row("waveform.badge.plus", .green, plan.newCaptures.count, "new capture", "added, with their raw files")
+            row("square.stack.3d.up", .green, plan.newBatches.count, "new batch", "added, with its results", plural: "es")
+            row("square.stack.3d.up", .green, plan.updatedBatches.count, "batch", "replaced: the backup has more measurements", plural: "es")
             row("exclamationmark.triangle.fill", .orange, plan.conflicts.count, "pickup", "edited differently: choose below")
             row("trash.circle", .secondary, plan.deletedHere.count, "capture", "you deleted here: stays deleted unless you tick Restore")
             row("list.bullet", .secondary, plan.newDropdownValues, "dropdown value", "added to your lists")
@@ -139,10 +141,10 @@ struct ImportBackupSheet: View {
         }
     }
 
-    @ViewBuilder func row(_ icon: String, _ color: Color, _ n: Int, _ noun: String, _ text: String) -> some View {
+    @ViewBuilder func row(_ icon: String, _ color: Color, _ n: Int, _ noun: String, _ text: String, plural: String = "s") -> some View {
         if n > 0 {
             Label {
-                Text("**\(n)** \(noun)\(n == 1 ? "" : "s") \(text)")
+                Text("**\(n)** \(noun)\(n == 1 ? "" : plural) \(text)")
             } icon: { Image(systemName: icon).foregroundStyle(color) }
             .font(.callout)
         }

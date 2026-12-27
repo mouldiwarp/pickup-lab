@@ -143,21 +143,6 @@ struct EmptyHint: View {
     }
 }
 
-/// Lets the user pick a pickup from the library.
-struct PickupPicker: View {
-    @Environment(AppModel.self) private var model
-    var title: String
-    @Binding var selection: String?
-    var body: some View {
-        Picker(title, selection: $selection) {
-            Text("Choose…").tag(String?.none)
-            ForEach(model.library.views) { v in
-                Text(v.name + (v.hasInGuitar && !v.hasBench ? "  (in guitar)" : "")).tag(String?.some(v.id))
-            }
-        }
-    }
-}
-
 /// A number you can type into (Tab between fields, Return to apply) with a stepper alongside.
 /// Typed values are clamped to `range`.
 struct NumberField: View {

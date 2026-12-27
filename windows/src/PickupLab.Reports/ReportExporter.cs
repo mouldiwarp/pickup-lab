@@ -57,6 +57,84 @@ public static class ReportExporter
         return path;
     }
 
+    // MARK: one report for each pickup in a batch
+
+    /// The master's loaded curve: from the library, else the copy kept with the batch. Null when neither is there.
+    public static List<Curves.Point>? MasterCurve(Store store, BatchView batch, Library library)
+    {
+        if (batch.Batch.ReferenceCaptureId is { } id && library.Capture(id) is { } c) return Curves.Points(c.Data, CurveKind.Loaded);
+        try
+        {
+            var copy = Path.Combine(store.Paths.Batches, batch.Id, "reference.txt");
+            return File.Exists(copy) ? Curves.Points(TonefinderParser.Parse(File.ReadAllText(copy)).Data, CurveKind.Loaded) : null;
+        }
+        catch (Exception) { return null; }
+    }
+
+    /// One pickup's report. Its Quality Control page has the batch's own master values and tolerances, not today's.
+    public static ReportDocument BuildForBatch(ReportSpec spec, BatchReport report, BatchView batch, List<Curves.Point>? master,
+                                               AppConfig config, byte[]? logo = null, (double Lower, double Upper)? responseRange = null)
+    {
+        var s = JsonFile.Deserialize<ReportSpec>(JsonFile.Serialize(spec))!;
+        // One serial number can't be right for a whole batch, and there's nothing to compare with.
+        s.Serial = "";
+        s.Sections.Comparison = false;
+        s.QcReferenceId = null;
+        s.QcTolerances = batch.Batch.Plan.Tolerances;
+        var sheet = new ReportDocument.QcSheet(batch.Batch.ReferenceName, $"master, batch of {Fmt.Day(batch.Batch.StartedAt)}", master, false,
+            report.View, report.Capture, report.Result, 0, ReportDocument.TolerancesSetBy(config));
+        return new ReportDocument(s, [report.View], config, logo ?? LoadLogo(config), responseRange, batchSheet: sheet);
+    }
+
+    /// Writes one PDF per pickup into a new folder, "reports/<date_time>_<batch>/", and one record for them all.
+    /// Cancelling keeps the PDFs made so far. Returns the folder and how many were made; null when none were.
+    /// If a PDF fails, the ones before it are kept and recorded, and `error` says why it stopped.
+    public static (string Folder, int Made)? ExportBatch(Store store, ReportSpec spec, BatchView batch, Library library, AppConfig config,
+                                                          bool passedOnly, out string? error, byte[]? logo = null,
+                                                          (double Lower, double Upper)? responseRange = null, Action<int>? progress = null,
+                                                          CancellationToken cancel = default)
+    {
+        error = null;
+        spec.CreatedAt = Iso.Now();
+        spec.Serial = "";
+        logo ??= LoadLogo(config);
+        var master = MasterCurve(store, batch, library);
+        var when = Iso.Date(spec.CreatedAt);
+        var stem = $"{(when is { } d ? Iso.FileStamp(d) : spec.CreatedAt[..10])}_{BatchView.SafeFileName(batch.Title)}";
+        var name = stem;
+        for (var n = 2; Directory.Exists(Path.Combine(store.Paths.Reports, name)); n++) name = $"{stem}-{n}";
+        var folder = Path.Combine(store.Paths.Reports, name);
+        var made = new List<string>();
+        try
+        {
+            Directory.CreateDirectory(folder);
+            foreach (var r in batch.Reports(library, passedOnly))
+            {
+                if (cancel.IsCancellationRequested) break;
+                var doc = BuildForBatch(spec, r, batch, master, config, logo, responseRange);
+                if (doc.IsEmpty) throw new InvalidOperationException("Choose at least one section to include.");
+                doc.GeneratePdf(Path.Combine(folder, r.FileName + ".pdf"));
+                made.Add(r.View.Id);
+                progress?.Invoke(made.Count);
+            }
+        }
+        catch (Exception e) { error = e.Message; }
+        if (made.Count == 0)
+        {
+            try { Directory.Delete(folder, recursive: true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            return null;
+        }
+        spec.PickupIds = made;
+        spec.BatchId = batch.Id;
+        spec.BatchPassedOnly = passedOnly;
+        spec.QcReferenceId = null;
+        spec.QcTolerances = null;
+        spec.Pdf = name;
+        try { store.SaveReportSpec(spec); }
+        catch (Exception e) { error ??= "The reports were saved, but not their record: " + e.Message; }
+        return (folder, made.Count);
+    }
+
     /// Page images (PNG) for an on-screen preview. Empty when no page would be printed.
     public static IReadOnlyList<byte[]> Preview(ReportDocument doc, int dpi = 72)
     {

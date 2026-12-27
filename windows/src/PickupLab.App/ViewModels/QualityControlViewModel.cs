@@ -91,7 +91,6 @@ public sealed partial class QcRowViewModel : ObservableObject
 /// Tolerances are saved with the window settings (ui-state.json), not in the data folder.
 public sealed partial class QualityControlViewModel : PageViewModel
 {
-    [ObservableProperty] private List<ChoiceItem> _choices = [];
     [ObservableProperty] private string? _referenceId;
     [ObservableProperty] private string? _unitId;
     [ObservableProperty] private IReadOnlyList<QcRowViewModel> _rows = [];
@@ -109,7 +108,6 @@ public sealed partial class QualityControlViewModel : PageViewModel
     {
         Tolerances = Load();
         CustomTolerances = App.Ui.QcTolerances is not null;
-        Choices = Explore.PickupChoices(app.Library);
         _referenceId = App.Ui.QcReference;
         _unitId = App.Ui.QcUnit;
         Refresh(rebuild: true);
@@ -117,7 +115,6 @@ public sealed partial class QualityControlViewModel : PageViewModel
 
     public override void OnLibraryChanged()
     {
-        Choices = Explore.PickupChoices(App.Library);
         Refresh(rebuild: true);
     }
 
@@ -169,12 +166,7 @@ public sealed partial class QualityControlViewModel : PageViewModel
         if (rebuild || Rows.Count != r.Rows.Count || Rows.Zip(r.Rows).Any(p => p.First.Metric != p.Second.Metric))
             Rows = r.Rows.Select(x => new QcRowViewModel(this, x.Metric)).ToList();
         foreach (var (vm, row) in Rows.Zip(r.Rows)) vm.Update(row);
-        (Verdict, VerdictGlyph, VerdictColor) = r.Verdict switch
-        {
-            QcVerdict.Pass => ("PASS", "", "#6FBF73"),
-            QcVerdict.Fail => ("FAIL", "", "#E0736A"),
-            _ => ("INCOMPLETE", "", "#F0A020"),
-        };
+        (Verdict, VerdictGlyph, VerdictColor) = VerdictStyle.Of(r.Verdict);
         Summary = $"{unit.Name} against {reference.Name}: {r.Passed} of {r.Checked} checked parameters within tolerance";
         MixedSetups = r.MixedSetups;
     }

@@ -1,0 +1,219 @@
+{
+  "batch" : {
+    "finished" : false,
+    "plan" : {
+      "baseName" : "STRAT_",
+      "count" : 5,
+      "details" : {
+
+      },
+      "firstNumber" : 1,
+      "referenceId" : "p-master",
+      "tolerances" : [
+        {
+          "kind" : "percent",
+          "metric" : "resistance20C",
+          "value" : 5
+        },
+        {
+          "kind" : "percent",
+          "metric" : "inductanceH",
+          "value" : 5
+        }
+      ]
+    },
+    "referenceCaptureId" : "c-master",
+    "referenceMetrics" : {
+      "inductanceH" : 2.5,
+      "resistance20C" : 6000
+    },
+    "referenceName" : "GOLDEN",
+    "startedAt" : "2026-12-14T09:00:00.000Z",
+    "units" : [
+      {
+        "name" : "STRAT_001",
+        "runs" : [
+          {
+            "captureId" : "c-STRAT_001",
+            "measuredAt" : "2026-12-14T09:10:00",
+            "metrics" : {
+              "inductanceH" : 2.48,
+              "resistance20C" : 6060
+            },
+            "name" : "STRAT_001",
+            "pickupId" : "p-STRAT_001"
+          }
+        ]
+      },
+      {
+        "name" : "STRAT_002",
+        "runs" : [
+          {
+            "captureId" : "c-STRAT_002",
+            "measuredAt" : "2026-12-14T09:10:00",
+            "metrics" : {
+              "inductanceH" : 2.5,
+              "resistance20C" : 6540
+            },
+            "name" : "STRAT_002",
+            "pickupId" : "p-STRAT_002"
+          },
+          {
+            "captureId" : "c-STRAT_002_R2",
+            "measuredAt" : "2026-12-14T09:10:00",
+            "metrics" : {
+              "inductanceH" : 2.5,
+              "resistance20C" : 6030
+            },
+            "name" : "STRAT_002_R2",
+            "pickupId" : "p-STRAT_002_R2"
+          }
+        ]
+      },
+      {
+        "name" : "STRAT_003",
+        "runs" : [
+          {
+            "captureId" : "c-STRAT_003",
+            "measuredAt" : "2026-12-14T09:10:00",
+            "metrics" : {
+              "inductanceH" : 2.5,
+              "resistance20C" : 6301
+            },
+            "name" : "STRAT_003",
+            "pickupId" : "p-STRAT_003"
+          }
+        ]
+      },
+      {
+        "name" : "STRAT_004",
+        "runs" : [
+          {
+            "captureId" : "c-STRAT_004",
+            "measuredAt" : "2026-12-14T09:10:00",
+            "metrics" : {
+              "resistance20C" : 6000
+            },
+            "name" : "STRAT_004",
+            "pickupId" : "p-STRAT_004"
+          }
+        ]
+      },
+      {
+        "name" : "STRAT_005",
+        "runs" : [
+
+        ]
+      }
+    ]
+  },
+  "counts" : {
+    "fail" : 1,
+    "incomplete" : 1,
+    "notMeasured" : 1,
+    "pass" : 2
+  },
+  "measured" : 4,
+  "metrics" : [
+    {
+      "failures" : 1,
+      "mean" : 6097.75,
+      "metric" : "resistance20C"
+    },
+    {
+      "failures" : 0,
+      "mean" : 2.4933333333333336,
+      "metric" : "inductanceH"
+    }
+  ],
+  "search" : [
+    {
+      "matches" : true,
+      "query" : ""
+    },
+    {
+      "matches" : true,
+      "query" : "strat"
+    },
+    {
+      "matches" : true,
+      "query" : "golden 2026-12"
+    },
+    {
+      "matches" : true,
+      "query" : "STRAT_002_R2"
+    },
+    {
+      "matches" : false,
+      "query" : "tele"
+    },
+    {
+      "matches" : false,
+      "query" : "strat L>2"
+    }
+  ],
+  "title" : "STRAT",
+  "units" : [
+    {
+      "attempts" : [
+        {
+          "reasons" : [
+
+          ],
+          "verdict" : "pass"
+        }
+      ],
+      "name" : "STRAT_001",
+      "verdict" : "pass"
+    },
+    {
+      "attempts" : [
+        {
+          "reasons" : [
+            "Resistance +9.0 %"
+          ],
+          "verdict" : "fail"
+        },
+        {
+          "reasons" : [
+
+          ],
+          "verdict" : "pass"
+        }
+      ],
+      "name" : "STRAT_002",
+      "verdict" : "pass"
+    },
+    {
+      "attempts" : [
+        {
+          "reasons" : [
+            "Resistance +5.02 %"
+          ],
+          "verdict" : "fail"
+        }
+      ],
+      "name" : "STRAT_003",
+      "verdict" : "fail"
+    },
+    {
+      "attempts" : [
+        {
+          "reasons" : [
+            "Inductance no data"
+          ],
+          "verdict" : "incomplete"
+        }
+      ],
+      "name" : "STRAT_004",
+      "verdict" : "incomplete"
+    },
+    {
+      "attempts" : [
+
+      ],
+      "name" : "STRAT_005",
+      "verdict" : null
+    }
+  ]
+}

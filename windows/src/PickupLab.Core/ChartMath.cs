@@ -98,40 +98,73 @@ public static class ChartMath
     public static double LabelSpan(double width, double label = 100) => Math.Min(0.5, label / Math.Max(width - 60, 1));
 }
 
-/// Geometry for dragging the Tone DNA radar on Sound Target (RadarMath in ChartMath.swift). Pinned by
-/// shared/golden/radar.json. Positions are offsets from the radar's centre, x to the right and y downwards; the first
-/// axis points straight up and the rest follow clockwise.
+/// Tone DNA radar geometry (RadarMath in ChartMath.swift). Pinned by shared/golden/radar.json and radar-axes.json.
+/// Positions are offsets from the radar's centre, x to the right and y downwards; the axes follow clockwise from `start`.
 public static class RadarMath
 {
-    /// Direction of axis `index` of `count`, in radians.
-    public static double Angle(int index, int count) => -Math.PI / 2 + index * 2 * Math.PI / Math.Max(count, 1);
+    /// First axis straight up.
+    public const double TopStart = -Math.PI / 2;
+    /// First axis to the right, as on the Tonefinder's Tone DNA screen. Every Tone DNA radar uses this.
+    public const double TonefinderStart = 0;
+
+    /// Direction of axis `index` of `count`, in radians, clockwise from `start`.
+    public static double Angle(int index, int count, double start = TopStart) => start + index * 2 * Math.PI / Math.Max(count, 1);
+
+    /// The centre of an axis name, measured from the radar's centre, so the whole name clears the outer ring.
+    public static (double X, double Y) LabelCentre(int index, int count, double radius, double halfWidth, double halfHeight,
+                                                   double gap, double start)
+    {
+        var a = Angle(index, count, start);
+        return (Math.Cos(a) * (radius + halfWidth + gap), Math.Sin(a) * (radius + halfHeight + gap));
+    }
+
+    /// The largest radar whose axis names (`halfWidths`, one per axis) fit in `width` × `height`: its centre and radius.
+    /// The names differ in length, so the centre can be off the middle sideways.
+    public static (double X, double Y, double Radius) Fit(double width, double height, IReadOnlyList<double> halfWidths,
+                                                          double halfHeight, double gap, double start)
+    {
+        double left = 0, right = 0, leftReach = 0, rightReach = 0, r = double.PositiveInfinity;
+        for (var i = 0; i < halfWidths.Count; i++)
+        {
+            var a = Angle(i, halfWidths.Count, start);
+            double c = Math.Cos(a), s = Math.Abs(Math.Sin(a));
+            var extra = Math.Abs(c) * (halfWidths[i] + gap) + halfWidths[i];
+            if (c < 0) { left = Math.Max(left, extra); leftReach = Math.Max(leftReach, -c); }
+            else { right = Math.Max(right, extra); rightReach = Math.Max(rightReach, c); }
+            if (s > 0.01) r = Math.Min(r, (height / 2 - s * (halfHeight + gap) - halfHeight - 1) / s);
+        }
+        var reach = leftReach + rightReach;
+        if (reach > 0) r = Math.Min(r, (width - left - right) / reach);
+        r = Math.Max(4, double.IsFinite(r) ? r : 4);
+        return ((width - left - right - r * reach) / 2 + left + r * leftReach, height / 2, r);
+    }
 
     /// The value (0–100, whole numbers) a pointer at (dx, dy) sets on axis `index`: how far along that axis it lies,
     /// as a share of the radius. Pointers beyond the end or behind the centre are clamped.
-    public static double Value(double dx, double dy, int index, int count, double radius)
+    public static double Value(double dx, double dy, int index, int count, double radius, double start = TopStart)
     {
         if (!(radius > 0) || !double.IsFinite(dx) || !double.IsFinite(dy)) return 0;
-        var a = Angle(index, count);
+        var a = Angle(index, count, start);
         var along = (dx * Math.Cos(a) + dy * Math.Sin(a)) / radius * 100;
         return Math.Round(Math.Min(Math.Max(along, 0), 100), MidpointRounding.AwayFromZero);
     }
 
     /// Where the handle for axis `index` sits when it has `value` (0–100).
-    public static (double X, double Y) Handle(double value, int index, int count, double radius)
+    public static (double X, double Y) Handle(double value, int index, int count, double radius, double start = TopStart)
     {
-        var a = Angle(index, count);
+        var a = Angle(index, count, start);
         var v = Math.Min(Math.Max(value, 0), 100) / 100 * radius;
         return (Math.Cos(a) * v, Math.Sin(a) * v);
     }
 
     /// The axis whose handle is nearest the pointer, if one is within `reach`. The first wins a tie.
-    public static int? NearestHandle(double dx, double dy, IReadOnlyList<double> values, double radius, double reach)
+    public static int? NearestHandle(double dx, double dy, IReadOnlyList<double> values, double radius, double reach, double start = TopStart)
     {
         int? best = null;
         var bestDist = double.PositiveInfinity;
         for (var i = 0; i < values.Count; i++)
         {
-            var (x, y) = Handle(values[i], i, values.Count, radius);
+            var (x, y) = Handle(values[i], i, values.Count, radius, start);
             var d = Math.Sqrt((dx - x) * (dx - x) + (dy - y) * (dy - y));
             if (d < bestDist) { best = i; bestDist = d; }
         }

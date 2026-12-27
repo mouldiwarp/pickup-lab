@@ -354,7 +354,7 @@ public actor Store {
 
     // MARK: Backups
 
-    /// Copy db/ + config/ into backups/db-<timestamp>/ and keep the newest N. Raw captures are never deleted.
+    /// Copy db/ + config/ + batches/ into backups/db-<timestamp>/ and keep the newest N. Raw captures are never deleted.
     @discardableResult
     public func snapshot(reason: String) throws -> URL? {
         let fm = FileManager.default
@@ -368,6 +368,10 @@ public actor Store {
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         if hasDb { try fm.copyItem(at: paths.db, to: dir.appending(path: "db")) }
         if hasCfg { try fm.copyItem(at: paths.config, to: dir.appending(path: "config")) }
+        // Always there, even empty, so a restore can tell "no batches yet" from a snapshot made before 3.1.0.
+        let batches = dir.appending(path: "batches")
+        if fm.fileExists(atPath: paths.batches.path) { try fm.copyItem(at: paths.batches, to: batches) }
+        else { try fm.createDirectory(at: batches, withIntermediateDirectories: true) }
         try Data("\(reason)\n\(ISO.now())\n".utf8).write(to: dir.appending(path: "REASON.txt"))
         let all = listBackups().reversed() as [String] // oldest first
         for old in all.prefix(max(0, all.count - backupsToKeep)) {
@@ -387,13 +391,13 @@ public actor Store {
             .split(separator: "\n").first.map(String.init) ?? ""
     }
 
-    /// Restore db/ and config/ from a snapshot (the current state is snapshotted first).
+    /// Restore db/, config/ and batches/ from a snapshot (the current state is snapshotted first).
     public func restoreBackup(_ name: String) throws {
         let fm = FileManager.default
         let src = paths.backups.appending(path: name)
         guard fm.fileExists(atPath: src.path) else { return }
         try snapshot(reason: "before restoring \(name)")
-        for sub in ["db", "config"] {
+        for sub in ["db", "config", "batches"] {
             let from = src.appending(path: sub)
             guard fm.fileExists(atPath: from.path) else { continue }
             let to = paths.root.appending(path: sub)

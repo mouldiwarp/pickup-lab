@@ -154,13 +154,9 @@ public sealed partial class PickupDetailViewModel : PageViewModel
             OnPropertyChanged(nameof(YMax));
         }
     }
-    public PointCollection DnaRadar { get; private set; } = new();
-    public PointCollection DnaGrid { get; } = MiniGeometry.Radar(null, 120);
-    public PointCollection DnaGridMid { get; } = MiniGeometry.Radar(null, 120, 0.5);
-    /// Every pickup has Tone DNA: the Tonefinder's rating, or Pickup Lab's estimate (drawn dashed, as on the Mac).
+    public IReadOnlyList<RadarEntry> DnaRadar { get; private set; } = [];
     public bool HasDna => true;
     public bool DnaEstimated => _view.DnaSource == DnaSource.Estimated;
-    public System.Windows.Media.DoubleCollection? DnaDash => DnaEstimated ? new() { 3, 2 } : null;
     public string DnaBadge => DnaEstimated ? "est. DNA" : "Tonefinder";
     public string DnaBadgeHelp => DnaEstimated ? Tips.LibraryDnaEstimated : Tips.LibraryDnaDevice;
     /// Shown in the header while Tone DNA is collapsed: "Brightness 79 · Clarity 82 · …".
@@ -276,12 +272,12 @@ public sealed partial class PickupDetailViewModel : PageViewModel
         Dna.Clear();
         foreach (var a in DnaAxes.All)
             Dna.Add(new DnaRow(a.Label(), HasDna ? Math.Round(_view.Dna[a]).ToString("0") : "—", a.Help(), HasDna ? Math.Clamp(_view.Dna[a] / 100, 0, 1) : 0));
-        DnaRadar = MiniGeometry.Radar(_view.Dna, 120);
+        DnaRadar = [new RadarEntry(_view.Dna, ThemeColors.Gold, DnaEstimated)];
         UpdateSeries();
         _loading = false;
         IsDirty = false;
         foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(HasInGuitar), nameof(CanShowUnloaded), nameof(YMin), nameof(YMax),
-                     nameof(DnaRadar), nameof(HasDna), nameof(DnaNote), nameof(DnaBadge), nameof(DnaBadgeHelp), nameof(DnaSummary), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(IsSample), nameof(IsEditable), nameof(CanResync), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
+                     nameof(DnaRadar), nameof(BatchText), nameof(BackText), nameof(BackHelp), nameof(HasDna), nameof(DnaNote), nameof(DnaBadge), nameof(DnaBadgeHelp), nameof(DnaSummary), nameof(StatusButtonLabel), nameof(StatusButtonHelp), nameof(IsSample), nameof(IsEditable), nameof(CanResync), nameof(InCompare), nameof(InReport), nameof(CompareLabel), nameof(ReportLabel) })
             OnPropertyChanged(n);
     }
 
@@ -337,6 +333,16 @@ public sealed partial class PickupDetailViewModel : PageViewModel
 
     [RelayCommand]
     void Back() => App.SelectedPickupId = null;
+
+    BatchView? InBatch => App.Library.BatchOfPickup.TryGetValue(PickupId, out var b) ? App.Library.Batch(b) : null;
+    /// "Batch STRAT_N, 14 Dec 2026", or null when the pickup wasn't measured in one.
+    public string? BatchText => InBatch is { } b ? $"Batch {b.Title}, {Fmt.Day(b.Batch.StartedAt)}" : null;
+    /// Back goes to the batch page when the pickup was opened from one.
+    public string BackText => App.Library.Batch(App.SelectedBatchId)?.Title ?? "Library";
+    public string BackHelp => App.Library.Batch(App.SelectedBatchId) is null ? Tips.PickupBack : Tips.BatchBack;
+
+    [RelayCommand]
+    void OpenBatch() { if (InBatch is { } b) App.OpenBatch(b.Id); }
 
     [RelayCommand]
     void ToggleCompare() => App.ToggleCompare(PickupId);

@@ -13,13 +13,17 @@ Pickup Lab/
 │   ├── sync-log.json                 one entry per sync or device deletion
 │   ├── samples.json                  built-in samples you've archived, and Hide sample data (once you change either)
 │   └── updates.json                  changed files waiting, ignored versions, last full check
+├── batches/YYYY-MM-DD_NAME/          one folder per batch
+│   ├── batch.json                    master's values, tolerances, and every measurement
+│   └── reference.txt                 a copy of the master's capture
 ├── incoming/NAME__<sha8>.txt         changed files from the analyser, until accepted
 ├── config/
 │   └── options.json                  dropdown lists and aliases
 ├── reports/
 │   ├── YYYY-MM-DD_HHmm_<title>.pdf   exported reports (never overwritten)
+│   ├── YYYY-MM-DD_HHmm_<batch>/      one PDF for each pickup in a batch
 │   └── specs/                        the settings used for each report
-└── backups/db-<timestamp>/           snapshots of db/ and config/
+└── backups/db-<timestamp>/           snapshots of db/, config/ and batches/
 ```
 
 Files in `incoming/` are never used when rebuilding from raw; they only reach `raw/` when you accept them.
@@ -42,6 +46,13 @@ All JSON files are written **atomically**: to a temporary file first, then renam
 - A **pickup** is the physical pickup. It groups one or more captures (for example a bench capture and an in-guitar capture) and holds everything you add: name, maker, model, serial, guitar, notes, tags, construction details and status (active, hidden or archived).
 - Values from the analyser (measurements, Tone DNA, construction fields it filled in) are stored with the capture and are read-only. Your entries are stored with the pickup.
 - When you delete a pickup from the library, its capture IDs are remembered in `captures.json` (`deletedIds`), so a later sync or rebuild doesn't bring it back. Importing its raw file by hand removes it from that list.
+
+## Batches
+
+- Each batch is one folder. Its pickups' captures stay in `raw/` like any other; `batch.json` links to them by capture ID, and keeps a copy of their measurements so a result survives if the pickup is deleted.
+- Results aren't stored. Pickup Lab works them out from the measurements, the master's values and the tolerances saved in the batch.
+- There are no customer details in a batch.
+- The Windows app doesn't show batches yet, and **a backup file made on Windows leaves them out**.
 
 ## Capture file format
 
@@ -78,9 +89,9 @@ In-guitar captures have no unloaded column (all `nan`).
 
 ## Backups
 
-- Before every change to the library (sync, edits, merges, hide/archive, delete, import, rebuild, restore) the app copies `db/` and `config/` into `backups/db-<timestamp>/`.
+- Before every change to the library (sync, edits, merges, hide/archive, delete, import, rebuild, restore) the app copies `db/`, `config/` and `batches/` into `backups/db-<timestamp>/`.
 - The newest 20 are kept (**Settings → Storage → Backups to keep**). Raw captures are never removed by this.
-- **Settings → Maintenance → Restore…** puts one back. A snapshot of the current state is taken first, so a restore can be undone too.
+- **Settings → Maintenance → Restore…** puts one back. A snapshot of the current state is taken first, so a restore can be undone too. Snapshots from before version 3.1.0 have no batches in them, so restoring one leaves your batches as they are.
 
 ## Backup files
 
@@ -90,11 +101,12 @@ In-guitar captures have no unloaded column (all `nan`).
 manifest.json      format, app version, date, counts
 db/                captures.json, pickups.json, sync-log.json, updates.json
 config/            options.json, logo, background
+batches/           your batches
 reports/specs/     records of reports you've made
 raw/YYYY-MM-DD/    every raw capture file
 ```
 
-**Import backup** merges by ID: captures by their checksum-based ID, pickups by pickup ID. It never removes anything from the library, and takes a snapshot first. See [Backup files](user-guide.md#backup-files).
+**Import backup** merges by ID: captures by their checksum-based ID, pickups by pickup ID. Batches go by folder name, and the copy with more measurements is kept. It never removes anything from the library, and takes a snapshot first. See [Backup files](user-guide.md#backup-files).
 
 ## Rebuilding
 

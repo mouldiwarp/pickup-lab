@@ -390,7 +390,12 @@ public struct ReportSpec: Codable, Sendable, Hashable, Identifiable {
     /// Quality Control page: the reference pickup, and the tolerances used (recorded at export).
     public var qcReferenceId: String?
     public var qcTolerances: [QcTolerance]?
+    /// The exported file's name in the reports folder. For a batch, the folder holding one PDF per pickup.
     public var pdf: String?
+    /// One report for each pickup in this batch (its folder name), instead of one report on `pickupIds`.
+    public var batchId: String?
+    /// With `batchId`: only the pickups that passed.
+    public var batchPassedOnly: Bool?
 
     public init(pickupIds: [String], title: String = "Pickup measurement report") {
         id = String(UUID().uuidString.lowercased().prefix(8))

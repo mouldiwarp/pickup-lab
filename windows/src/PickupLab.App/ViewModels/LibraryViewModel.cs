@@ -45,13 +45,27 @@ public sealed partial class LibraryViewModel : PageViewModel
     [ObservableProperty] private string _countText = "";
     [ObservableProperty] private IReadOnlyList<PickupCardViewModel> _cards = [];
     [ObservableProperty] private IReadOnlyList<SuggestionRowViewModel> _suggestions = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasBatches))] private IReadOnlyList<BatchCardViewModel> _batches = [];
+    public bool HasBatches => Batches.Count > 0;
+    /// The batch cards are showing, remembered for next time.
+    public bool BatchesExpanded
+    {
+        get => App.Ui.LibraryBatchesExpanded;
+        set
+        {
+            if (value == App.Ui.LibraryBatchesExpanded) return;
+            App.Ui.LibraryBatchesExpanded = value;
+            App.Ui.Save();
+            OnPropertyChanged();
+        }
+    }
 
     public IReadOnlyList<PickupSortKey> SortKeys => PickupSortKey.All;
     public ObservableCollection<FacetViewModel> Facets { get; } = [];
     public string QueryHelp => PickupLab.Core.Query.Help;
     public string SearchPlaceholder => "Search, e.g. humbucker L>5 R<9k fres:2k-3k bright>=50 alnico";
 
-    public bool IsEmpty => App.Library.Views.Count == 0;
+    public bool IsEmpty => App.Library.Views.Count == 0 && App.Library.Batches.Count == 0;
     public string EmptyMessage => (App.DeviceConfigured
         ? "Press Sync now to download captures from the Tonefinder."
         : "Set the Tonefinder's address in Settings > Device, or import .txt files (Ctrl+Shift+I).")
@@ -175,7 +189,11 @@ public sealed partial class LibraryViewModel : PageViewModel
         var (pred, errors) = PickupLab.Core.Query.Compile(Query);
         QueryErrors = errors.Count == 0 ? null : string.Join(" · ", errors);
         var facets = Facets.Where(f => !string.IsNullOrEmpty(f.Selected)).ToList();
-        var filtered = App.Library.Views.Where(v =>
+        // A search or filter looks at every pickup. Otherwise a batch's pickups are behind its card.
+        var filtering = Filter.Id != "all" || facets.Count > 0;
+        var pool = App.Library.ViewsIncluding(filtering || !string.IsNullOrWhiteSpace(Query));
+        Batches = filtering ? [] : App.Library.Batches.Where(b => b.Matches(Query)).Select(b => new BatchCardViewModel(App, b)).ToList();
+        var filtered = pool.Where(v =>
         {
             if (Filter.Id == "bench" && !v.HasBench) return false;
             if (Filter.Id == "inGuitar" && !v.HasInGuitar) return false;
@@ -185,6 +203,6 @@ public sealed partial class LibraryViewModel : PageViewModel
         var sorted = PickupSorting.Sorted(filtered, SortKey.Id, SortAscending);
         var range = App.Library.ResponseRange;
         Cards = sorted.Select(v => new PickupCardViewModel(App, v, SortKey, range)).ToList();
-        CountText = $"{Cards.Count} of {App.Library.Views.Count}";
+        CountText = $"{Cards.Count} of {pool.Count}";
     }
 }

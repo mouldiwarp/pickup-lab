@@ -19,6 +19,24 @@ enum Tips {
     static let backupsRestoreAll = "Tick or untick every deleted capture below."
     /// `backups.useAllBackup`
     static let backupsUseAllBackup = "Use the backup's copy of every conflicting pickup."
+    /// `batch.back`
+    static let batchBack = "Back to the batch."
+    /// `batch.collapse`
+    static let batchCollapse = "Show or hide the batch cards."
+    /// `batch.counts`
+    static let batchCounts = "Each pickup counts once, by its latest measurement."
+    /// `batch.filter`
+    static let batchFilter = "Show every pickup in the batch, or only those with one result."
+    /// `batch.fromPickup`
+    static let batchFromPickup = "Open the batch this pickup was measured in."
+    /// `batch.include`
+    static let batchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Explore pages."
+    /// `batch.openMaster`
+    static let batchOpenMaster = "Open the master's page."
+    /// `batch.pickupGone`
+    static let batchPickupGone = "This pickup was deleted from the library. Its result is kept with the batch."
+    /// `batch.strip`
+    static let batchStrip = "One block per pickup, in serial order, coloured by its latest result."
     /// `bulkEdit.apply`
     static let bulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes."
     /// `bulkEdit.applyField`
@@ -47,8 +65,16 @@ enum Tips {
     static let chartZoomMac = "Zoom: drag across the chart to pick a frequency band, pinch on a trackpad, or ⌘-scroll. Shift-drag or swipe sideways to move along. Double-click to show the whole range."
     /// `chart.zoomWindows`
     static let chartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along, or middle-drag to move in any direction. Double-click, or right-click > Reset zoom, to show the whole range."
+    /// `chooser.clear`
+    static let chooserClear = "Go back to no pickup chosen."
+    /// `chooser.clearSearch`
+    static let chooserClearSearch = "Clear the search."
+    /// `chooser.group`
+    static let chooserGroup = "Show or hide the pickups in this group."
+    /// `chooser.search`
+    static let chooserSearch = "Type part of a name, a batch, a magnet or a maker, or a measurement such as L>5. Press Return to take the first match."
     /// `compare.addPickup`
-    static let compareAddPickup = "Add another pickup from the library to the comparison."
+    static let compareAddPickup = "Choose the pickups to compare (up to 6). The list stays open so you can tick several."
     /// `compare.clear`
     static let compareClear = "Take every pickup out of Compare."
     /// `compare.curve`
@@ -252,7 +278,23 @@ enum Tips {
     /// `qc.verdict`
     static let qcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures."
     /// `reports.add`
-    static let reportsAdd = "Add a pickup to the report (up to 10)."
+    static let reportsAdd = "Choose the pickups in the report (up to 10). The list stays open so you can tick several."
+    /// `reports.batchEach`
+    static let reportsBatchEach = "Make a separate PDF for each pickup in this batch."
+    /// `reports.batchExport`
+    static let reportsBatchExport = "Save one PDF per pickup, named after the pickup, in a new folder in the reports folder."
+    /// `reports.batchNext`
+    static let reportsBatchNext = "Preview the next pickup's report."
+    /// `reports.batchPrevious`
+    static let reportsBatchPrevious = "Preview the previous pickup's report."
+    /// `reports.batchQc`
+    static let reportsBatchQc = "Adds a page with the pickup's result in the batch: its values, the master's values and the tolerances the batch started with."
+    /// `reports.batchRemove`
+    static let reportsBatchRemove = "Go back to one report on the pickups you choose."
+    /// `reports.batchStop`
+    static let reportsBatchStop = "Stop here. The PDFs already made are kept."
+    /// `reports.batchWhich`
+    static let reportsBatchWhich = "Every pickup that has been measured, or only the ones whose latest measurement passed."
     /// `reports.build`
     static let reportsBuild = "Shown on the cover."
     /// `reports.comparison`
@@ -456,6 +498,7 @@ enum Tips {
 /// Help pages (relative to the help folder) that the app can open.
 enum HelpTopics {
     static let backups = "user-guide.html#backup-files"
+    static let batch = "user-guide.html#batches"
     static let bulkEdit = "user-guide.html#bulk-edit"
     static let compare = "user-guide.html#compare"
     static let contents = "index.html"
@@ -490,6 +533,7 @@ enum HelpTopics {
     /// Topic for a sidebar section's ? button, by `Section.rawValue`.
     static let byKey: [String: String] = [
         "backups": "user-guide.html#backup-files",
+        "batch": "user-guide.html#batches",
         "bulkEdit": "user-guide.html#bulk-edit",
         "compare": "user-guide.html#compare",
         "contents": "index.html",

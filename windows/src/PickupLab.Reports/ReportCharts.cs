@@ -148,23 +148,28 @@ public static class ReportCharts
         if (xs.Count > 1) yield return (xs.ToArray(), ys.ToArray());
     }
 
-    /// Tone DNA radar: rings at 25/50/75/100, spokes, one filled outline per entry (dashed when estimated), axis labels.
-    public static byte[] Radar(IReadOnlyList<RadarEntry> entries, float sizePt, bool showLabels = true, bool compact = false)
+    /// Tone DNA radar: rings at 25/50/75/100, dashed spokes, one filled outline per entry (dashed when estimated) and
+    /// axis names. Brightness points right, then clockwise, as on the Tonefinder.
+    public static byte[] Radar(IReadOnlyList<RadarEntry> entries, float widthPt, float heightPt, bool compact = false)
     {
-        var px = (int)Math.Ceiling(sizePt * Scale);
-        using var surface = SKSurface.Create(new SKImageInfo(px, px, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using var surface = SKSurface.Create(new SKImageInfo((int)Math.Ceiling(widthPt * Scale), (int)Math.Ceiling(heightPt * Scale),
+            SKColorType.Rgba8888, SKAlphaType.Premul));
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.Transparent);
         canvas.Scale(Scale);
 
         var axes = DnaAxes.All;
-        float inset = showLabels ? (compact ? 26 : 34) : 4;
-        var r = Math.Max(4, sizePt / 2 - inset);
-        float cx = sizePt / 2, cy = sizePt / 2;
+        const double start = RadarMath.TonefinderStart, gap = 4;
+        using var typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+                             ?? SKTypeface.Default;
+        using var font = new SKFont(typeface, compact ? 7.5f : 10);
+        var half = axes.Select(a => font.MeasureText(a.Label()) / 2.0).ToArray();
+        var halfHeight = font.Size * 0.6;
+        var (cx, cy, r) = RadarMath.Fit(widthPt, heightPt, half, halfHeight, gap, start);
         SKPoint Pt(int i, double v)
         {
-            var a = -Math.PI / 2 + i * 2 * Math.PI / axes.Length;
-            return new SKPoint(cx + (float)(Math.Cos(a) * v / 100) * r, cy + (float)(Math.Sin(a) * v / 100) * r);
+            var (x, y) = RadarMath.Handle(v, i, axes.Length, r, start);
+            return new SKPoint((float)(cx + x), (float)(cy + y));
         }
         SKPath Polygon(Func<int, double> value)
         {
@@ -186,8 +191,10 @@ public static class ReportCharts
                 using var p = Polygon(_ => ring);
                 canvas.DrawPath(p, grid);
             }
-            grid.Color = gray.WithAlpha((byte)(255 * 0.25));
-            for (var i = 0; i < axes.Length; i++) canvas.DrawLine(new SKPoint(cx, cy), Pt(i, 100), grid);
+            grid.Color = gray.WithAlpha((byte)(255 * 0.7));
+            using var spoke = SKPathEffect.CreateDash([2.5f, 2.5f], 0);
+            grid.PathEffect = spoke;
+            for (var i = 0; i < axes.Length; i++) canvas.DrawLine(new SKPoint((float)cx, (float)cy), Pt(i, 100), grid);
         }
 
         foreach (var e in entries)
@@ -202,19 +209,12 @@ public static class ReportCharts
             canvas.DrawPath(path, stroke);
         }
 
-        if (showLabels)
-        {
-            using var typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
-                                 ?? SKTypeface.Default;
-            using var font = new SKFont(typeface, compact ? 7.5f : 10);
-            using var text = new SKPaint { IsAntialias = true, Color = SKColor.Parse(ReportStyle.Muted) };
+        using (var text = new SKPaint { IsAntialias = true, Color = SKColor.Parse(ReportStyle.Muted) })
             for (var i = 0; i < axes.Length; i++)
             {
-                var lp = Pt(i, 122);
-                // Centre the label on its point, as SwiftUI's ctx.draw(Text, at:) does.
-                canvas.DrawText(axes[i].Label(), lp.X, lp.Y + font.Size * 0.35f, SKTextAlign.Center, font, text);
+                var (x, y) = RadarMath.LabelCentre(i, axes.Length, r, half[i], halfHeight, gap, start);
+                canvas.DrawText(axes[i].Label(), (float)(cx + x), (float)(cy + y) + font.Size * 0.35f, SKTextAlign.Center, font, text);
             }
-        }
 
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);

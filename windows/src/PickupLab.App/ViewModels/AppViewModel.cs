@@ -45,6 +45,10 @@ public sealed partial class AppViewModel : ObservableObject
     [ObservableProperty] private AppSection _section = AppSection.Library;
     /// Pickup open in the Library's detail page (null = the grid).
     [ObservableProperty] private string? _selectedPickupId;
+    /// The batch page open in the Library (under the pickup page, if one was opened from it).
+    [ObservableProperty] private string? _selectedBatchId;
+    /// Set when Reports makes one PDF for each pickup in this batch, instead of one report on ReportIds.
+    [ObservableProperty] private string? _reportBatchId;
     [ObservableProperty] private PageViewModel? _currentPage;
     [ObservableProperty] private SidebarItem? _selectedSidebarItem;
     [ObservableProperty] private string? _toast;
@@ -108,9 +112,10 @@ public sealed partial class AppViewModel : ObservableObject
             _ = Backups.OpenBackupForImport(backup);
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_PICKUP") is { Length: > 0 } open && Library.View(open) is not null)
         {
-            Section = AppSection.Library;
-            SelectedPickupId = open;
+            OpenPickup(open);
         }
+        // PICKUPLAB_OPEN_BATCH=<folder name> opens that batch's page.
+        if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_BATCH") is { Length: > 0 } batch && Library.Batch(batch) is not null) OpenBatch(batch);
         if (AppSections.FromRawValue(Environment.GetEnvironmentVariable("PICKUPLAB_SECTION")) is { } s) Section = s;
         if (Environment.GetEnvironmentVariable("PICKUPLAB_COMPARE") is { Length: > 0 } cmp)
         {
@@ -120,6 +125,8 @@ public sealed partial class AppViewModel : ObservableObject
                 CompareIds.Add(id);
             Section = AppSection.Compare;
         }
+        // PICKUPLAB_REPORT_BATCH=<folder name> opens Reports with one report for each of its pickups.
+        if (Environment.GetEnvironmentVariable("PICKUPLAB_REPORT_BATCH") is { Length: > 0 } each && Library.Batch(each) is not null) OpenBatchReports(each);
         ShowPage();
         if (Config.SyncOnLaunch && DeviceConfigured) _ = RunSync();
         ScheduleAutoSync();
@@ -136,10 +143,21 @@ public sealed partial class AppViewModel : ObservableObject
         SamplesHidden = r.SamplesHidden;
         Updates = r.Updates;
         LoadError = r.Error;
+        // Said once, not after every change.
+        var unreadable = r.UnreadableBatches ?? [];
+        if (!unreadable.SequenceEqual(_unreadableBatches))
+        {
+            _unreadableBatches = unreadable;
+            if (unreadable.Count > 0) ShowToast("Couldn't read these batches: " + string.Join(", ", unreadable));
+        }
+        OnPropertyChanged(nameof(HasBatchPickups));
+        if (ReportBatchId is { } rb && Library.Batch(rb) is null) ReportBatchId = null;
         foreach (var p in _pages.Values) p.OnLibraryChanged();
         // Drop selections for pickups that are gone or hidden.
         foreach (var id in CompareIds.Where(id => Library.Views.All(v => v.Id != id)).ToList()) CompareIds.Remove(id);
         foreach (var id in ReportIds.Where(id => Library.Views.All(v => v.Id != id)).ToList()) ReportIds.Remove(id);
+        _batchPage?.OnLibraryChanged();
+        if (SelectedBatchId is { } sb && Library.Batch(sb) is null) SelectedBatchId = null;
         if (SelectedPickupId is { } sel && Library.View(sel) is null) SelectedPickupId = null;
         else if (CurrentPage is PickupDetailViewModel d) d.OnLibraryChanged();
         UpdateBadges();
@@ -162,20 +180,44 @@ public sealed partial class AppViewModel : ObservableObject
     {
         if (value?.Section is { } s)
         {
-            if (s == AppSection.Library && Section == AppSection.Library) SelectedPickupId = null; // clicking Library again goes back to the grid
+            // Clicking Library again goes back to the grid.
+            if (s == AppSection.Library && Section == AppSection.Library && !_restoring && !_navigating) ShowLibrary();
             Section = s;
         }
     }
 
     partial void OnSelectedPickupIdChanged(string? value) => ShowPage();
+    partial void OnSelectedBatchIdChanged(string? value) => ShowPage();
 
     bool _restoring;
+    bool _navigating;
+    /// The batch under the page that's showing, to go back to if the user keeps their unsaved edits.
+    string? _shownBatchId;
+    BatchDetailViewModel? _batchPage;
+    IReadOnlyList<string> _unreadableBatches = [];
+
+    /// Changes section, pickup and batch together, so no page in between is shown.
+    void Navigate(AppSection section, string? pickup, string? batch)
+    {
+        _navigating = true;
+        try
+        {
+            Section = section;
+            SelectedBatchId = batch;
+            SelectedPickupId = pickup;
+        }
+        finally { _navigating = false; }
+        ShowPage();
+    }
+
+    BatchDetailViewModel BatchPage(BatchView b) => _batchPage?.BatchId == b.Id ? _batchPage : _batchPage = new BatchDetailViewModel(this, b);
 
     void ShowPage()
     {
-        if (_restoring) return;
+        if (_restoring || _navigating) return;
         PageViewModel page = Section == AppSection.Library && SelectedPickupId is { } id && Library.View(id) is not null
             ? CurrentPage is PickupDetailViewModel d && d.PickupId == id ? d : new PickupDetailViewModel(this, id)
+            : Section == AppSection.Library && Library.Batch(SelectedBatchId) is { } batch ? BatchPage(batch)
             : Page(Section);
         if (!ReferenceEquals(page, CurrentPage))
         {
@@ -188,16 +230,30 @@ public sealed partial class AppViewModel : ObservableObject
                     try
                     {
                         SelectedPickupId = old.PickupId;
+                        SelectedBatchId = _shownBatchId;
                         Section = AppSection.Library;
                         SelectedSidebarItem = SidebarItems.First(i => i.Section == AppSection.Library);
                     }
                     finally { _restoring = false; }
+                    // The sidebar is still handling the click and keeps its own highlight, so clear and set it afterwards.
+                    Explore.Later(() =>
+                    {
+                        _restoring = true;
+                        try
+                        {
+                            var item = SelectedSidebarItem;
+                            SelectedSidebarItem = null;
+                            SelectedSidebarItem = item;
+                        }
+                        finally { _restoring = false; }
+                    });
                     return;
                 }
             }
             CurrentPage = page;
             page.OnShown();
         }
+        _shownBatchId = SelectedBatchId;
     }
 
     PageViewModel Page(AppSection s)
@@ -229,13 +285,45 @@ public sealed partial class AppViewModel : ObservableObject
     [RelayCommand]
     public void OpenPickup(string? id)
     {
-        if (id is null) return;
-        Section = AppSection.Library;
-        SelectedPickupId = id;
+        if (id is not null) Navigate(AppSection.Library, id, null);
     }
 
+    public void OpenBatch(string id) => Navigate(AppSection.Library, null, id);
+
+    /// Opens Reports, set to make one PDF for each pickup in a batch.
     [RelayCommand]
-    void BackToLibrary() => SelectedPickupId = null;
+    public void OpenBatchReports(string? id)
+    {
+        if (id is null) return;
+        ReportBatchId = id;
+        Section = AppSection.Reports;
+    }
+
+    /// The Library itself, not a pickup or batch left open there.
+    public void ShowLibrary() => Navigate(AppSection.Library, null, null);
+
+    // MARK: Batch pickups on the Explore pages
+
+    /// Hides "Include batch pickups" while there are no batches.
+    public bool HasBatchPickups => Library.BatchOfPickup.Count > 0;
+
+    /// One setting for all the Explore pages.
+    public bool IncludeBatchPickups
+    {
+        get => Ui.IncludeBatchPickups;
+        set
+        {
+            if (value == Ui.IncludeBatchPickups) return;
+            Ui.IncludeBatchPickups = value;
+            Ui.Save();
+            OnPropertyChanged();
+            foreach (var s in new[] { AppSection.ToneMap, AppSection.Similar, AppSection.SoundTarget, AppSection.Pairing })
+                if (_pages.TryGetValue(s, out var p)) p.OnLibraryChanged();
+        }
+    }
+
+    /// The pickups the Explore pages work with.
+    public IReadOnlyList<PickupView> ExploreViews => Library.ViewsIncluding(IncludeBatchPickups);
 
     [RelayCommand]
     void OpenSettings(string? tab = null)
@@ -251,8 +339,8 @@ public sealed partial class AppViewModel : ObservableObject
     // MARK: Help (the Mac's Help menu and ? buttons)
 
     /// The help page for what's on screen: the pickup page, or the sidebar section's topic (Mac: AppModel.helpTopic).
-    public string? HelpTopic => CurrentPage is PickupDetailViewModel
-        ? HelpTopics.Pickup
+    public string? HelpTopic => CurrentPage is PickupDetailViewModel ? HelpTopics.Pickup
+        : CurrentPage is BatchDetailViewModel ? HelpTopics.Batch
         : HelpTopics.ByKey.GetValueOrDefault(Section.RawValue());
 
     partial void OnCurrentPageChanged(PageViewModel? value) => OnPropertyChanged(nameof(HelpTopic));

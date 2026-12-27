@@ -185,6 +185,9 @@
                     <DataTemplate DataType="{x:Type vm:PickupDetailViewModel}">
                         <views:PickupDetailView />
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:BatchDetailViewModel}">
+                        <views:BatchDetailView />
+                    </DataTemplate>
                     <DataTemplate DataType="{x:Type vm:CompareViewModel}">
                         <views:CompareView />
                     </DataTemplate>

@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls"
              xmlns:app="clr-namespace:PickupLab.App">
     <DockPanel Margin="20,16,20,0">
         <!-- Title and count -->
@@ -115,6 +116,67 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
+                    <!-- Batches: one card each; their pickups are on the batch's page -->
+                    <StackPanel Margin="0,0,0,4" Visibility="{Binding HasBatches, Converter={StaticResource BoolToVisibility}}">
+                        <ToggleButton IsChecked="{Binding BatchesExpanded}" HorizontalAlignment="Left" Margin="0,0,0,8" ToolTip="{x:Static app:Tips.BatchCollapse}"
+                                      AutomationProperties.Name="Batches">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent" Padding="0,2,8,2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" Style="{StaticResource IconText}" FontSize="10" Width="18"
+                                                       Foreground="{StaticResource SteelBrush}" />
+                                            <TextBlock Text="Batches" Style="{StaticResource SectionHeader}" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Batches.Count}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70D;" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ItemsControl ItemsSource="{Binding Batches}" Focusable="False"
+                                      Visibility="{Binding BatchesExpanded, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:BatchCardViewModel}">
+                                    <Border x:Name="BatchBorder" Style="{StaticResource Card}" Width="300" Margin="0,0,12,12" Padding="12"
+                                            Cursor="Hand" BorderBrush="#73C5A059">
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}" />
+                                        </Border.InputBindings>
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource BatchBadge}" VerticalAlignment="Top">
+                                                    <TextBlock Text="BATCH" FontSize="9" FontWeight="Bold" Foreground="{StaticResource GoldBrush}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{StaticResource OffWhiteBrush}" ToolTip="{Binding Title}" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Secondary}" FontSize="11"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,8" />
+                                            <controls:BatchStrip Height="14" Verdicts="{Binding Summary.Verdicts}" Margin="0,0,0,8" />
+                                            <ContentControl Content="{Binding Summary}" ContentTemplate="{StaticResource BatchCounts}" FontSize="11.5" Focusable="False" />
+                                            <TextBlock Text="{Binding Day}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="BatchBorder" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="BatchBorder" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Pickups" Style="{StaticResource SectionHeader}" Margin="0,4,0,8" />
+                    </StackPanel>
                     <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,16">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -147,18 +209,11 @@
                                                    TextTrimming="CharacterEllipsis" Margin="0,2,0,8" />
 
                                         <!-- Mini response curve and DNA radar -->
-                                        <DockPanel Height="70">
-                                            <Grid DockPanel.Dock="Right" Width="70" Height="70" Margin="6,0,0,0">
-                                                <Polygon Points="{Binding RadarGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
-                                                <Polygon Points="{Binding Radar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1"
-                                                         StrokeDashArray="{Binding RadarDash}" ToolTip="{Binding RadarHelp}"
-                                                         Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
-                                                <TextBlock Text="{Binding DnaBadge}" Style="{StaticResource Caption}" FontSize="9" TextAlignment="Center"
-                                                           VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"
-                                                           Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
-                                            </Grid>
+                                        <DockPanel Height="88">
+                                            <controls:DnaRadar DockPanel.Dock="Right" Width="102" Height="88" Margin="8,0,0,0" Labels="Short"
+                                                               Entries="{Binding Radar}" ToolTip="{Binding RadarHelp}" />
                                             <Viewbox Stretch="Fill">
-                                                <Canvas Width="200" Height="70" ClipToBounds="True">
+                                                <Canvas Width="200" Height="88" ClipToBounds="True">
                                                     <Polyline Points="{Binding BodeUnloaded}" Stroke="{StaticResource SteelBrush}" StrokeThickness="1" StrokeDashArray="3,2" />
                                                     <Polyline Points="{Binding BodeInGuitar}" Stroke="{StaticResource InGuitarBrush}" StrokeThickness="1.2" />
                                                     <Polyline Points="{Binding BodeLoaded}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5" />

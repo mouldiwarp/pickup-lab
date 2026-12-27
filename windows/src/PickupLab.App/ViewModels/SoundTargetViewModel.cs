@@ -30,7 +30,6 @@ public sealed partial class SoundTargetViewModel : PageViewModel
 {
     public string EstimatedHelp => Explore.EstimatedHelp;
     public IReadOnlyList<TargetAxis> Axes { get; }
-    [ObservableProperty] private IReadOnlyList<ChoiceItem> _choices = [];
     /// "Start from": sets the sliders to that pickup's Tone DNA.
     [ObservableProperty] private string? _startFromId = "";
     [ObservableProperty] private IReadOnlyList<RadarEntry> _targetRadar = [];
@@ -54,13 +53,11 @@ public sealed partial class SoundTargetViewModel : PageViewModel
     {
         Axes = DnaAxes.All.Select(a => new TargetAxis(a, Refresh)).ToList();
         ResetCommand = new RelayCommand(Reset);
-        Choices = Explore.PickupChoices(app.Library);
         Refresh();
     }
 
     public override void OnLibraryChanged()
     {
-        Choices = Explore.PickupChoices(App.Library);
         Refresh();
     }
 
@@ -134,7 +131,7 @@ public sealed partial class SoundTargetViewModel : PageViewModel
         if (_setting) return;
         var target = Target();
         var lib = App.Library;
-        var ranked = Similarity.RankByDna(target, lib.Views.GroupBy(v => v.Id).ToDictionary(g => g.Key, g => g.First().Dna));
+        var ranked = Similarity.RankByDna(target, App.ExploreViews.GroupBy(v => v.Id).ToDictionary(g => g.Key, g => g.First().Dna));
         var rows = new List<TargetRow>();
         foreach (var (r, i) in ranked.Take(15).Select((r, i) => (r, i)))
         {

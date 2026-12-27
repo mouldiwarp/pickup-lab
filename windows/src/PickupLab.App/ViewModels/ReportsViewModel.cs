@@ -27,18 +27,14 @@ public sealed class ReportPickupRow(PickupView v, int index)
     }
 }
 
-/// A pickup offered in the Add list.
-public sealed record ReportPickupChoice(string Id, string Name)
-{
-    public override string ToString() => Name;
-}
-
 /// An earlier export in "Previous reports".
-public sealed class ReportHistoryRow(ReportSpec spec)
+public sealed class ReportHistoryRow(ReportSpec spec, Library library)
 {
     public ReportSpec Spec { get; } = spec;
     public string Title { get; } = spec.Title + (spec.Customer.Length == 0 ? "" : $" · {spec.Customer}");
-    public string Date { get; } = Fmt.Date(spec.CreatedAt);
+    public string Date { get; } = Fmt.Date(spec.CreatedAt) + (spec.BatchId is null ? "" : $" · {spec.PickupIds.Count} report{(spec.PickupIds.Count == 1 ? "" : "s")} from a batch");
+    /// A batch run can only come back while its batch is in the library.
+    public bool CanLoad { get; } = spec.BatchId is not { } b || library.Batch(b) is not null;
     public bool HasPdf { get; } = spec.Pdf is { Length: > 0 };
 }
 
@@ -69,19 +65,46 @@ public sealed partial class ReportsViewModel : PageViewModel
     [ObservableProperty] private bool _includeQualityControl;
     /// Quality Control pages: the reference the others are checked against (defaults to the Quality Control page's).
     [ObservableProperty] private string? _qcReferenceId;
-    [ObservableProperty] private List<ChoiceItem> _qcChoices = [];
     [ObservableProperty] private bool _exporting;
     [ObservableProperty] private bool _previewBusy;
     [ObservableProperty] private string? _previewError;
-    [ObservableProperty] private ReportPickupChoice? _adding;
-    [ObservableProperty] private IReadOnlyList<ReportPickupChoice> _addChoices = [];
+
+    // One report for each pickup in a batch: which pickups, whether to add the batch's result, and the one previewed.
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(InBatch)), NotifyPropertyChangedFor(nameof(BatchTitle)), NotifyPropertyChangedFor(nameof(BatchQcNote))]
+    private BatchView? _batch;
+    [ObservableProperty] private bool _passedOnly;
+    public bool AllMeasured { get => !PassedOnly; set { if (value) PassedOnly = false; } }
+    [ObservableProperty] private bool _batchQc = true;
+    [ObservableProperty] private string _batchNote = "";
+    [ObservableProperty] private string _batchExportLabel = "";
+    [ObservableProperty] private string _previewedName = "";
+    [ObservableProperty] private string _previewedVerdict = "";
+    [ObservableProperty] private string _previewedGlyph = "";
+    [ObservableProperty] private string _previewedColor = "#8E8E8E";
+    [ObservableProperty] private string _emptyTitle = "";
+    [ObservableProperty] private string _emptyMessage = "";
+    [ObservableProperty] private int _progressDone;
+    [ObservableProperty] private int _progressTotal = 1;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanEdit))] private bool _batchExporting;
+    /// Changing the form while a batch is exporting would mix two versions in one folder.
+    public bool CanEdit => !BatchExporting;
+    List<BatchReport> _reports = [];
+    int _previewed;
+    CancellationTokenSource? _exportCts;
+
+    public bool InBatch => Batch is not null;
+    public string BatchTitle => Batch?.Title ?? "";
+    public string BatchQcNote => Batch is { } b ? $"Each pickup's result in the batch, against the master {b.Batch.ReferenceName}." : "";
+    public bool HasReports => _reports.Count > 0;
+    public bool CanExportBatch => HasReports && !BatchExporting;
+    /// There's something to preview: pickups chosen, or a batch with reports.
+    public bool HasPreview => InBatch ? HasReports : HasPickups;
 
     public ObservableCollection<ReportPickupRow> Pickups { get; } = [];
     public ObservableCollection<ReportHistoryRow> History { get; } = [];
     public ObservableCollection<ImageSource> PreviewPages { get; } = [];
 
     public bool HasPickups => Pickups.Count > 0;
-    public bool CanAdd => Pickups.Count < AppViewModel.MaxReport;
     public bool CanCompare => Pickups.Count >= 2;
     public bool HasHistory => History.Count > 0;
     /// No logo in Settings → Reports: the page shows a hint with a button to go there.
@@ -104,13 +127,16 @@ public sealed partial class ReportsViewModel : PageViewModel
         _previewTimer.Tick += (_, _) => { _previewTimer.Stop(); _ = RenderPreview(); };
         app.ReportIds.CollectionChanged += (_, _) => { RebuildPickups(); OnPropertyChanged(nameof(QcNote)); SchedulePreview(); };
         _qcReferenceId = App.Ui.QcReference.Length > 0 ? App.Ui.QcReference : null;
+        app.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AppViewModel.ReportBatchId)) RebuildBatch(); };
         RebuildPickups();
+        RebuildBatch();
         LoadHistory();
     }
 
     public override void OnLibraryChanged()
     {
         RebuildPickups();
+        RebuildBatch();
         SchedulePreview();
     }
 
@@ -128,23 +154,108 @@ public sealed partial class ReportsViewModel : PageViewModel
         Pickups.Clear();
         var views = SelectedViews();
         for (var i = 0; i < views.Count; i++) Pickups.Add(new ReportPickupRow(views[i], i));
-        QcChoices = Explore.PickupChoices(App.Library);
         OnPropertyChanged(nameof(QcNote));
-        AddChoices = App.Library.Views.Where(v => !App.ReportIds.Contains(v.Id))
-            .OrderBy(v => v.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(v => new ReportPickupChoice(v.Id, v.Name)).ToList();
         OnPropertyChanged(nameof(HasPickups));
-        OnPropertyChanged(nameof(CanAdd));
+        OnPropertyChanged(nameof(HasPreview));
         OnPropertyChanged(nameof(CanCompare));
         OnPropertyChanged(nameof(CanChooseComparisonCurves));
     }
 
-    partial void OnAddingChanged(ReportPickupChoice? value)
+    // MARK: one report for each pickup in a batch
+
+    void RebuildBatch()
     {
-        if (value is null) return;
-        App.ToggleReport(value.Id);
-        // Clear the pick after the ComboBox has finished with it.
-        Dispatcher.CurrentDispatcher.BeginInvoke(() => Adding = null);
+        var b = App.Library.Batch(App.ReportBatchId);
+        if (b?.Id != Batch?.Id) _previewed = 0;
+        Batch = b;
+        _reports = b?.Reports(App.Library, PassedOnly) ?? [];
+        if (b is not null)
+        {
+            var n = _reports.Count;
+            var left = (PassedOnly ? b.Count(QcVerdict.Pass) : b.Measured) - n;
+            BatchNote = $"{n} PDF{(n == 1 ? "" : "s")}, one for each pickup, from its latest measurement."
+                + (left > 0 ? $" {left} left out: deleted from the library." : "");
+            BatchExportLabel = $"Export {n} PDF{(n == 1 ? "" : "s")}";
+        }
+        EmptyTitle = b is null ? "No pickups chosen" : "No reports to make";
+        EmptyMessage = b is null ? $"Add up to {AppViewModel.MaxReport} pickups to build a report."
+            : PassedOnly ? "No pickup in this batch has passed." : "No pickup in this batch has been measured.";
+        OnPropertyChanged(nameof(HasReports));
+        OnPropertyChanged(nameof(CanExportBatch));
+        OnPropertyChanged(nameof(HasPreview));
+        ShowPreviewed(0);
+    }
+
+    partial void OnPassedOnlyChanged(bool value) { OnPropertyChanged(nameof(AllMeasured)); RebuildBatch(); }
+    partial void OnBatchQcChanged(bool value) => SchedulePreview();
+    partial void OnBatchExportingChanged(bool value) => OnPropertyChanged(nameof(CanExportBatch));
+
+    /// Moves the preview by `step` pickups.
+    void ShowPreviewed(int step)
+    {
+        _previewed = Math.Clamp(_previewed + step, 0, Math.Max(0, _reports.Count - 1));
+        PreviousReportCommand.NotifyCanExecuteChanged();
+        NextReportCommand.NotifyCanExecuteChanged();
+        if (_reports.Count > 0)
+        {
+            var r = _reports[_previewed];
+            PreviewedName = $"{r.View.Name} · {_previewed + 1} of {_reports.Count}";
+            (PreviewedVerdict, PreviewedGlyph, PreviewedColor) = VerdictStyle.Of(r.Result.Verdict);
+        }
+        SchedulePreview();
+    }
+
+    bool CanGoBack => _previewed > 0;
+    bool CanGoOn => _previewed < _reports.Count - 1;
+    [RelayCommand(CanExecute = nameof(CanGoBack))] void PreviousReport() => ShowPreviewed(-1);
+    [RelayCommand(CanExecute = nameof(CanGoOn))] void NextReport() => ShowPreviewed(1);
+    [RelayCommand] void LeaveBatch() => App.ReportBatchId = null;
+    [RelayCommand] void StopExport() => _exportCts?.Cancel();
+
+    ReportSpec BatchSpec()
+    {
+        var s = CurrentSpec();
+        s.Sections.QualityControl = BatchQc;
+        return s;
+    }
+
+    /// Writes one PDF per pickup into a new folder, and one record for them all.
+    [RelayCommand]
+    async Task ExportBatch()
+    {
+        if (BatchExporting || Batch is not { } batch || _reports.Count == 0) return;
+        using var cts = _exportCts = new CancellationTokenSource();
+        var total = _reports.Count;
+        var (spec, library, config, store, passed) = (BatchSpec(), App.Library, App.Config, App.Service.Store, PassedOnly);
+        var range = ResponseScale.Range(App.Ui.PickupDbRange, library);
+        ProgressDone = 0;
+        ProgressTotal = total;
+        BatchExporting = true;
+        try
+        {
+            var ui = new Progress<int>(n => { if (BatchExporting) ProgressDone = n; });
+            string? error = null;
+            var made = await Task.Run(() => ReportExporter.ExportBatch(store, spec, batch, library, config, passed, out error,
+                responseRange: range, progress: ((IProgress<int>)ui).Report, cancel: cts.Token));
+            LoadHistory();
+            _spec = ReportSpec.Create([]);
+            var n = made?.Made ?? 0;
+            if (error is not null) App.ShowToast(n == total ? error : $"PDF export failed after {n} of {total}: {error}");
+            else if (n == total) App.ShowToast($"Saved {n} report{(n == 1 ? "" : "s")} in {Path.GetFileName(made!.Value.Folder)}");
+            else App.ShowToast($"Stopped after {n} of {total} reports");
+            if (made is { } m) Shell.Reveal(m.Folder);
+        }
+        catch (Exception e)
+        {
+            // The PDFs may be there without their record.
+            LoadHistory();
+            App.ShowToast("PDF export failed: " + e.Message);
+        }
+        finally
+        {
+            _exportCts = null;
+            BatchExporting = false;
+        }
     }
 
     [RelayCommand]
@@ -158,7 +269,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         History.Clear();
         try
         {
-            foreach (var s in App.Service.Store.LoadReportSpecs().Take(8)) History.Add(new ReportHistoryRow(s));
+            foreach (var s in App.Service.Store.LoadReportSpecs().Take(8)) History.Add(new ReportHistoryRow(s, App.Library));
         }
         catch (Exception) { } // an unreadable record just isn't listed
         OnPropertyChanged(nameof(HasHistory));
@@ -228,7 +339,11 @@ public sealed partial class ReportsViewModel : PageViewModel
         var library = App.Library;
         var config = App.Config;
         var range = ResponseScale.Range(App.Ui.PickupDbRange, library);
-        if (spec.PickupIds.Count == 0)
+        var batch = Batch;
+        var report = batch is not null && _reports.Count > 0 ? _reports[Math.Min(_previewed, _reports.Count - 1)] : null;
+        if (batch is not null) spec = BatchSpec();
+        var store = App.Service.Store;
+        if (batch is null ? spec.PickupIds.Count == 0 : report is null)
         {
             PreviewPages.Clear();
             PreviewError = null;
@@ -239,7 +354,9 @@ public sealed partial class ReportsViewModel : PageViewModel
         {
             var images = await Task.Run(() =>
             {
-                var doc = ReportExporter.Build(spec, library, config, responseRange: range);
+                var doc = batch is null || report is null
+                    ? ReportExporter.Build(spec, library, config, responseRange: range)
+                    : ReportExporter.BuildForBatch(spec, report, batch, ReportExporter.MasterCurve(store, batch, library), config, responseRange: range);
                 return ReportExporter.Preview(doc, dpi: 96).Select(ToImage).ToList();
             });
             if (generation != _previewGeneration) return;
@@ -326,6 +443,15 @@ public sealed partial class ReportsViewModel : PageViewModel
         IncludeLoadModel = h.Sections.LoadModel;
         IncludeGlossary = h.Sections.Glossary;
         IncludeToneDna = h.Sections.ToneDna;
+        if (h.BatchId is { } b)
+        {
+            PassedOnly = h.BatchPassedOnly ?? false;
+            BatchQc = h.Sections.QualityControl;
+            IncludeQualityControl = false;
+            App.ReportBatchId = b;
+            return;
+        }
+        App.ReportBatchId = null;
         IncludeQualityControl = h.Sections.QualityControl;
         // The reference comes back; the tolerances are the Quality Control page's current ones.
         if (h.QcReferenceId is { } r) QcReferenceId = r;
@@ -339,7 +465,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     {
         if (row?.Spec.Pdf is not { Length: > 0 } pdf) return;
         var path = Path.Combine(App.Service.Paths.Reports, pdf);
-        if (!File.Exists(path)) { App.ShowToast($"{pdf} is no longer in the reports folder"); return; }
+        if (!File.Exists(path) && !Directory.Exists(path)) { App.ShowToast($"{pdf} is no longer in the reports folder"); return; }
         if (Shell.Open(path) is { } error) App.ShowToast($"Couldn't open {pdf}: {error}");
     }
 }

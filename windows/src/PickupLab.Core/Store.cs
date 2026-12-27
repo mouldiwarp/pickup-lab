@@ -509,7 +509,7 @@ public sealed partial class Store
 
     // MARK: Backups
 
-    /// Copy db/ + config/ into backups/db-<timestamp>/ and keep the newest N. Raw captures are never deleted.
+    /// Copy db/ + config/ + batches/ into backups/db-<timestamp>/ and keep the newest N. Raw captures are never deleted.
     public string? Snapshot(string reason)
     {
         lock (_gate)
@@ -524,6 +524,9 @@ public sealed partial class Store
             Directory.CreateDirectory(dir);
             if (hasDb) FileUtil.CopyDirectory(Paths.Db, Path.Combine(dir, "db"));
             if (hasCfg) FileUtil.CopyDirectory(Paths.Config, Path.Combine(dir, "config"));
+            // Always there, even empty, so a restore can tell "no batches yet" from a snapshot made before 3.1.0.
+            if (Directory.Exists(Paths.Batches)) FileUtil.CopyDirectory(Paths.Batches, Path.Combine(dir, "batches"));
+            else Directory.CreateDirectory(Path.Combine(dir, "batches"));
             File.WriteAllBytes(Path.Combine(dir, "REASON.txt"), Encoding.UTF8.GetBytes($"{reason}\n{Iso.Now()}\n"));
             var all = ListBackups().AsEnumerable().Reverse().ToList(); // oldest first
             foreach (var old in all.Take(Math.Max(0, all.Count - BackupsToKeep)))
@@ -553,7 +556,7 @@ public sealed partial class Store
         catch { return ""; }
     }
 
-    /// Restore db/ and config/ from a snapshot (the current state is snapshotted first).
+    /// Restore db/, config/ and batches/ from a snapshot (the current state is snapshotted first).
     public void RestoreBackup(string name)
     {
         lock (_gate)
@@ -561,7 +564,7 @@ public sealed partial class Store
             var src = Path.Combine(Paths.Backups, name);
             if (!Path.Exists(src)) return;
             Snapshot($"before restoring {name}");
-            foreach (var sub in new[] { "db", "config" })
+            foreach (var sub in new[] { "db", "config", "batches" })
             {
                 var from = Path.Combine(src, sub);
                 if (!Path.Exists(from)) continue;
@@ -675,9 +678,10 @@ public sealed partial class Store
                     {
                         var id = Sync.CaptureId(bytes);
                         caps.Index.TryGetValue(f.Name, out var known);
-                        if (known is not null && (known.CaptureId == id || caps.Captures.Any(c => c.Id == id)))
+                        if (known?.CaptureId == id || caps.Captures.Any(c => c.Id == id))
                         {
-                            // Same bytes as a capture we already have.
+                            // Same bytes as a capture we already have, even if this file name is new to the index (a
+                            // file imported by hand): nothing to add, so no library backup either.
                             caps.Index[f.Name] = new IndexEntry { Size = f.Size, CaptureId = id };
                             continue;
                         }
@@ -886,8 +890,8 @@ public sealed partial class Store
     }
 
     /// Libraries from before 0.4.0 named raw copies "NAME__<8 hex>.txt". Rename every such file in raw/ to the name new
-    /// captures get ("NAME.txt", or "NAME (2).txt" beside a different file of that name, oldest first) and point the
-    /// library at the new names. An identical copy already under the new name is used and the duplicate removed.
+    /// captures get ("NAME.txt", or "versions/2/NAME.txt" when a different file has that name, oldest first) and point
+    /// the library at the new names. A capture whose own device name ends that way is left alone. An identical copy already under the new name is used and the duplicate removed.
     /// Takes a backup first; if anything fails, the files are moved back. Returns how many files were renamed.
     public int TidyRawNames()
     {
@@ -900,6 +904,7 @@ public sealed partial class Store
             var files = Directory.EnumerateFiles(Paths.Raw, "*.txt", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
                 .Where(f => OldRawName().IsMatch(Path.GetFileName(f)))
                 .Select(f => (Rel: "raw/" + Path.GetRelativePath(Paths.Raw, f).Replace('\\', '/'), Date: File.GetLastWriteTimeUtc(f)))
+                .Where(f => !caps.Captures.Any(c => c.RawPath == f.Rel && c.FileName == Path.GetFileName(f.Rel)))
                 .OrderBy(f => f.Date).ThenBy(f => f.Rel, StringComparer.Ordinal)
                 .ToList();
             if (files.Count == 0) return 0;
@@ -916,24 +921,16 @@ public sealed partial class Store
                     var dir = f.Rel[..f.Rel.LastIndexOf('/')];
                     var stem = TxtSuffix().Replace(Sync.DeviceFileName(Path.GetFileName(from)), "");
                     var hash = Sync.Sha256(File.ReadAllBytes(from));
-                    for (var n = 1; ; n++)
+                    var (rel, exists) = Sync.RawSpot(hash, stem, dir, Paths);
+                    if (exists) duplicates.Add(from);
+                    else
                     {
-                        var rel = $"{dir}/{stem}{(n == 1 ? "" : $" ({n})")}.txt";
                         var to = Paths.RawFile(rel);
-                        if (!File.Exists(to))
-                        {
-                            File.Move(from, to);
-                            moved.Add((from, to));
-                            renamed[f.Rel] = rel;
-                            break;
-                        }
-                        if (Sync.Sha256(File.ReadAllBytes(to)) == hash)
-                        {
-                            duplicates.Add(from);
-                            renamed[f.Rel] = rel;
-                            break;
-                        }
+                        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                        File.Move(from, to);
+                        moved.Add((from, to));
                     }
+                    renamed[f.Rel] = rel;
                 }
                 foreach (var c in caps.Captures)
                     if (renamed.TryGetValue(c.RawPath, out var r)) c.RawPath = r;
@@ -1002,8 +999,8 @@ public sealed partial class Store
                     if (Path.GetExtension(f).Equals(".txt", StringComparison.OrdinalIgnoreCase))
                         files.Add(Path.GetRelativePath(Paths.Raw, f).Replace('\\', '/'));
             }
-            // Oldest raw folders first so versions are numbered in order.
-            files.Sort(StringComparer.Ordinal);
+            // Oldest raw folders first, and repeats in the order they were saved, so versions are numbered in order.
+            files = Sync.InRawOrder(files).ToList();
 
             var fresh = new CapturesDb { Captures = [], Index = old.Index, DeletedIds = old.DeletedIds };
             foreach (var p in picks.Pickups) p.CaptureIds = [];

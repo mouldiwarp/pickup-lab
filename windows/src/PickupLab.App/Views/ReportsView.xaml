@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls"
              xmlns:vm="clr-namespace:PickupLab.App.ViewModels">
     <UserControl.Resources>
         <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
@@ -19,13 +20,20 @@
 
         <!-- Left: the form -->
         <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="20,16,12,20">
+            <StackPanel Margin="20,16,12,20" IsEnabled="{Binding CanEdit}">
                 <TextBlock Text="Reports" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
 
                 <!-- Pickups -->
-                <Border Style="{StaticResource FormCard}">
+                <Border Style="{StaticResource FormCard}" Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                     <StackPanel>
                         <TextBlock Text="Pickups (up to 10)" Style="{StaticResource SectionHeader}" />
+                        <!-- Above the chosen pickups, so the open list doesn't move as they're added -->
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="Add" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource OffWhiteBrush}" />
+                            <controls:PickupChooser Library="{Binding App.Library}" SelectedIds="{Binding App.ReportIds}" Limit="{x:Static vm:AppViewModel.MaxReport}"
+                                                    ToggleCommand="{Binding App.ToggleReportCommand}" ReportBatchCommand="{Binding App.OpenBatchReportsCommand}"
+                                                    ToolTip="{x:Static app:Tips.ReportsAdd}" />
+                        </DockPanel>
                         <ItemsControl ItemsSource="{Binding Pickups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:ReportPickupRow}">
@@ -46,11 +54,28 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <DockPanel Margin="0,6,0,0" Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="Add" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource OffWhiteBrush}" />
-                            <ComboBox ItemsSource="{Binding AddChoices}" SelectedItem="{Binding Adding}" DisplayMemberPath="Name"
-                                      IsEditable="False" ToolTip="{x:Static app:Tips.ReportsAdd}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- One report for each pickup in a batch -->
+                <Border Style="{StaticResource FormCard}" Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="One report for each pickup" Style="{StaticResource SectionHeader}" />
+                        <DockPanel Margin="0,2,0,8">
+                            <Button DockPanel.Dock="Right" Command="{Binding LeaveBatchCommand}" Padding="6,2" ToolTip="{x:Static app:Tips.ReportsBatchRemove}"
+                                    AutomationProperties.Name="Leave the batch">
+                                <TextBlock Text="&#xE738;" Style="{StaticResource IconText}" />
+                            </Button>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource BatchBadge}" Margin="8,0">
+                                <TextBlock Text="BATCH" FontSize="8" FontWeight="Bold" Foreground="{StaticResource GoldBrush}" />
+                            </Border>
+                            <TextBlock Text="{Binding BatchTitle}" VerticalAlignment="Center" Foreground="{StaticResource OffWhiteBrush}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
+                        <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip="{x:Static app:Tips.ReportsBatchWhich}">
+                            <RadioButton Content="All measured" GroupName="BatchWhich" IsChecked="{Binding AllMeasured}" Margin="0,0,14,0" />
+                            <RadioButton Content="Passed only" GroupName="BatchWhich" IsChecked="{Binding PassedOnly}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding BatchNote}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                     </StackPanel>
                 </Border>
 
@@ -66,8 +91,10 @@
                         <TextBox Text="{Binding Build, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static app:Tips.ReportsBuild}" />
                         <TextBlock Text="Guitar" Style="{StaticResource FieldLabel}" />
                         <TextBox Text="{Binding Guitar, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static app:Tips.ReportsGuitar}" />
-                        <TextBlock Text="Serial" Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="{Binding Serial, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static app:Tips.ReportsSerial}" />
+                        <!-- One serial number can't be right for a whole batch; each report has its pickup's name -->
+                        <TextBlock Text="Serial" Style="{StaticResource FieldLabel}" Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Text="{Binding Serial, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static app:Tips.ReportsSerial}"
+                                 Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                         <TextBlock Text="Voicing notes" Style="{StaticResource FieldLabel}" />
                         <TextBox Text="{Binding Voicing, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                                  MinHeight="70" VerticalScrollBarVisibility="Auto" ToolTip="{x:Static app:Tips.ReportsVoicing}" />
@@ -82,24 +109,33 @@
                         <CheckBox Content="Page per pickup" IsChecked="{Binding IncludePerPickup}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsPerPickup}" />
                         <CheckBox Content="Tone DNA on pickup pages" IsChecked="{Binding IncludeToneDna}" IsEnabled="{Binding IncludePerPickup}"
                                   Margin="20,2,0,2" ToolTip="{x:Static app:Tips.ReportsToneDna}" ToolTipService.ShowOnDisabled="True" />
-                        <CheckBox Content="Comparison" IsChecked="{Binding IncludeComparison}" IsEnabled="{Binding CanCompare}" Margin="0,2"
-                                  ToolTip="{x:Static app:Tips.ReportsComparison}" ToolTipService.ShowOnDisabled="True" />
-                        <StackPanel Orientation="Horizontal" Margin="20,2,0,2" IsEnabled="{Binding CanChooseComparisonCurves}"
-                                    Background="Transparent" ToolTip="{x:Static app:Tips.ReportsComparisonCurves}" ToolTipService.ShowOnDisabled="True">
-                            <TextBlock Text="Curves" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <RadioButton Content="Loaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonLoaded}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <RadioButton Content="Unloaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonUnloaded}" VerticalAlignment="Center" />
+                        <StackPanel Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            <CheckBox Content="Comparison" IsChecked="{Binding IncludeComparison}" IsEnabled="{Binding CanCompare}" Margin="0,2"
+                                      ToolTip="{x:Static app:Tips.ReportsComparison}" ToolTipService.ShowOnDisabled="True" />
+                            <StackPanel Orientation="Horizontal" Margin="20,2,0,2" IsEnabled="{Binding CanChooseComparisonCurves}"
+                                        Background="Transparent" ToolTip="{x:Static app:Tips.ReportsComparisonCurves}" ToolTipService.ShowOnDisabled="True">
+                                <TextBlock Text="Curves" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <RadioButton Content="Loaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonLoaded}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <RadioButton Content="Unloaded" GroupName="ComparisonCurves" IsChecked="{Binding ComparisonUnloaded}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </StackPanel>
                         <CheckBox Content="In a typical guitar (modelled)" IsChecked="{Binding IncludeLoadModel}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsLoadModel}" />
                         <CheckBox Content="Glossary" IsChecked="{Binding IncludeGlossary}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsGlossary}" />
-                        <CheckBox Content="Quality Control" IsChecked="{Binding IncludeQualityControl}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsQualityControl}" />
-                        <StackPanel Margin="20,2,0,2" Visibility="{Binding IncludeQualityControl, Converter={StaticResource BoolToVisibility}}">
-                            <DockPanel>
-                                <TextBlock Text="Reference" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ComboBox ItemsSource="{Binding QcChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                          SelectedValue="{Binding QcReferenceId}" ToolTip="{x:Static app:Tips.ReportsQcReference}" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding QcNote}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.7" FontSize="11" />
+                        <StackPanel Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            <CheckBox Content="Quality Control" IsChecked="{Binding IncludeQualityControl}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsQualityControl}" />
+                            <StackPanel Margin="20,2,0,2" Visibility="{Binding IncludeQualityControl, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel>
+                                    <TextBlock Text="Reference" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding QcReferenceId}" MaxWidth="220"
+                                                            ToolTip="{x:Static app:Tips.ReportsQcReference}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding QcNote}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.7" FontSize="11" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}}">
+                            <CheckBox Content="Quality Control" IsChecked="{Binding BatchQc}" Margin="0,2" ToolTip="{x:Static app:Tips.ReportsBatchQc}" />
+                            <TextBlock Text="{Binding BatchQcNote}" TextWrapping="Wrap" Margin="20,2,0,0" Opacity="0.7" FontSize="11"
+                                       Visibility="{Binding BatchQc, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                         <Border Margin="0,10,0,0" Padding="8" CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource CardBorderBrush}"
                                 Visibility="{Binding NoLogo, Converter={StaticResource BoolToVisibility}}">
@@ -116,12 +152,15 @@
                 <!-- Export -->
                 <Border Style="{StaticResource FormCard}">
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                             <Button Content="Export PDF" Command="{Binding ExportPdfCommand}" IsDefault="True" Padding="12,4"
                                     IsEnabled="{Binding HasPickups}" ToolTip="{x:Static app:Tips.ReportsExportPdf}" ToolTipService.ShowOnDisabled="True" />
                             <ProgressBar IsIndeterminate="True" Width="60" Height="6" Margin="10,0,0,0" VerticalAlignment="Center"
                                          Visibility="{Binding Exporting, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
+                        <Button Content="{Binding BatchExportLabel}" Command="{Binding ExportBatchCommand}" Padding="12,4" HorizontalAlignment="Left"
+                                IsEnabled="{Binding CanExportBatch}" Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}}"
+                                ToolTip="{x:Static app:Tips.ReportsBatchExport}" ToolTipService.ShowOnDisabled="True" />
                         <Button Content="Show reports folder" Command="{Binding ShowReportsFolderCommand}" HorizontalAlignment="Left"
                                 Padding="12,4" Margin="0,8,0,0" ToolTip="{x:Static app:Tips.ReportsShowFolder}" />
                     </StackPanel>
@@ -140,7 +179,7 @@
                                                 ToolTip="{x:Static app:Tips.ReportsOpen}"
                                                 Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" />
-                                        <Button DockPanel.Dock="Right" Content="Load" Padding="8,1" Margin="4,0,0,0"
+                                        <Button DockPanel.Dock="Right" Content="Load" Padding="8,1" Margin="4,0,0,0" IsEnabled="{Binding CanLoad}"
                                                 ToolTip="{x:Static app:Tips.ReportsLoad}"
                                                 Command="{Binding DataContext.LoadReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" />
@@ -157,17 +196,42 @@
             </StackPanel>
         </ScrollViewer>
 
+        <!-- A batch being exported -->
+        <Border Grid.Column="0" VerticalAlignment="Bottom" Margin="20,0,18,14" Padding="12,10" CornerRadius="8" Background="#FF2A2A2A"
+                BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" Visibility="{Binding BatchExporting, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Stop" Command="{Binding StopExportCommand}" Padding="10,2" ToolTip="{x:Static app:Tips.ReportsBatchStop}" />
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0" FontSize="11" Foreground="{StaticResource OffWhiteBrush}"><Run Text="{Binding ProgressDone, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding ProgressTotal, Mode=OneWay}" /></TextBlock>
+                <ProgressBar Minimum="0" Maximum="{Binding ProgressTotal, Mode=OneWay}" Value="{Binding ProgressDone, Mode=OneWay}" Height="6" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
         <!-- Right: page preview -->
         <Border Grid.Column="1" Background="#40000000" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1,0,0,0">
             <Grid>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380"
-                            Visibility="{Binding HasPickups, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            Visibility="{Binding HasPreview, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                     <TextBlock Text="&#xE8A5;" Style="{StaticResource IconText}" FontSize="36" HorizontalAlignment="Center"
                                Foreground="{StaticResource SteelBrush}" />
-                    <TextBlock Text="No pickups chosen" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
-                    <TextBlock Text="Add up to 10 pickups to build a report." Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                    <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
                 </StackPanel>
-                <DockPanel Visibility="{Binding HasPickups, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel Visibility="{Binding HasPreview, Converter={StaticResource BoolToVisibility}}">
+                    <!-- Which of the batch's pickups is previewed -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,4"
+                                Visibility="{Binding InBatch, Converter={StaticResource BoolToVisibility}}">
+                        <Button Command="{Binding PreviousReportCommand}" Padding="8,4" ToolTip="{x:Static app:Tips.ReportsBatchPrevious}"
+                                ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Previous pickup">
+                            <TextBlock Text="&#xE76B;" Style="{StaticResource IconText}" FontSize="11" />
+                        </Button>
+                        <TextBlock Text="{Binding PreviewedName}" VerticalAlignment="Center" Margin="12,0" Foreground="{StaticResource OffWhiteBrush}" />
+                        <Button Command="{Binding NextReportCommand}" Padding="8,4" ToolTip="{x:Static app:Tips.ReportsBatchNext}"
+                                ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Next pickup">
+                            <TextBlock Text="&#xE76C;" Style="{StaticResource IconText}" FontSize="11" />
+                        </Button>
+                        <TextBlock Text="{Binding PreviewedGlyph}" Style="{StaticResource IconText}" FontSize="12" Margin="14,0,5,0" Foreground="{Binding PreviewedColor}" />
+                        <TextBlock Text="{Binding PreviewedVerdict}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" Foreground="{Binding PreviewedColor}" />
+                    </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewError}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap"
                                Margin="20,12,20,0" Visibility="{Binding PreviewError, Converter={StaticResource NullToVisibility}}" />
                     <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3" Margin="0"

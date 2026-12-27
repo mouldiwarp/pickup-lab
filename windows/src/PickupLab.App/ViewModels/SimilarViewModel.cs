@@ -20,7 +20,6 @@ public sealed partial class SimilarViewModel : PageViewModel
     /// Set by "Find Similar" on a pickup page; taken when this page is shown (SimilarView.pending on the Mac).
     public static string? Pending { get; set; }
 
-    [ObservableProperty] private IReadOnlyList<ChoiceItem> _choices = [];
     [ObservableProperty] private string? _targetId = "";
     [ObservableProperty] private bool _includeInGuitar = true;
     [ObservableProperty] private bool _hasTarget;
@@ -30,13 +29,11 @@ public sealed partial class SimilarViewModel : PageViewModel
 
     public SimilarViewModel(AppViewModel app) : base(app, AppSection.Similar)
     {
-        Choices = Explore.PickupChoices(app.Library);
         Refresh();
     }
 
     public override void OnLibraryChanged()
     {
-        Choices = Explore.PickupChoices(App.Library);
         Refresh();
     }
 
@@ -66,7 +63,7 @@ public sealed partial class SimilarViewModel : PageViewModel
             return;
         }
         HasTarget = true;
-        var pool = lib.Views.Where(v => v.Id != t.Id).Select(v => v.Primary).Where(c => IncludeInGuitar || !c.InGuitar).ToList();
+        var pool = App.ExploreViews.Where(v => v.Id != t.Id).Select(v => v.Primary).Where(c => IncludeInGuitar || !c.InGuitar).ToList();
         var hits = Similarity.FindSimilar(t.Primary, pool, lib.DnaById, 12);
         var target = new BodeSeries(t.Name, ThemeColors.Steel, Mini(t.Primary), Dashed: true);
         var targetFull = new BodeSeries(t.Name, ThemeColors.Steel, Mini(t.Primary, 400), Dashed: true);

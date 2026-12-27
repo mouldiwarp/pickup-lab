@@ -50,13 +50,19 @@ public sealed class Library
     public IReadOnlyList<PickupView> Views { get; }
     /// Every pickup with captures, including hidden and archived ones.
     public IReadOnlyList<PickupView> AllViews { get; }
+    /// Newest first.
+    public IReadOnlyList<BatchView> Batches { get; }
+    /// Pickups measured in a batch, with that batch's id (the latest, if there are several). A batch's master isn't
+    /// one of them, even if it was itself measured in an earlier batch.
+    public IReadOnlyDictionary<string, string> BatchOfPickup { get; }
     public IReadOnlyList<GroupSuggestion> Suggestions { get; }
     /// Shared dB scale for measured response charts, so every pickup is drawn on the same axis.
     public (double Lower, double Upper) ResponseRange { get; }
 
     public static readonly Library Empty = new([], [], PickupLab.Core.Options.Defaults, []);
 
-    public Library(IReadOnlyList<Capture> captures, IReadOnlyList<Pickup> pickups, OptionsConfig options, IReadOnlyList<SyncLogEntry> syncLog)
+    public Library(IReadOnlyList<Capture> captures, IReadOnlyList<Pickup> pickups, OptionsConfig options, IReadOnlyList<SyncLogEntry> syncLog,
+                   IReadOnlyDictionary<string, Batch>? batches = null)
     {
         Captures = captures;
         Pickups = pickups;
@@ -67,9 +73,21 @@ public sealed class Library
         foreach (var c in captures) d[c.Id] = Model.Effective(c);
         Dna = d;
         ResponseRange = ComputeResponseRange(captures);
-        // Built-in samples are never suggested for merging (they can't be merged).
-        var visibleIds = pickups.Where(p => p.IsVisible && !p.IsSample).Select(p => p.Id).ToHashSet();
-        Suggestions = Grouping.Suggest(pickups.Where(p => !p.IsSample).ToList(), captures).Where(s => visibleIds.Contains(s.A) && visibleIds.Contains(s.B)).ToList();
+        var owner = new Dictionary<string, string>();
+        foreach (var p in pickups) foreach (var id in p.CaptureIds) owner.TryAdd(id, p.Id);
+        var pickupIds = pickups.Select(p => p.Id).ToHashSet();
+        Batches = (batches ?? new Dictionary<string, Batch>()).Select(kv => new BatchView(kv.Key, kv.Value, owner, pickupIds))
+            .OrderByDescending(b => b.Batch.StartedAt, StringComparer.Ordinal).ThenByDescending(b => b.Id, StringComparer.Ordinal).ToList();
+        var inBatch = new Dictionary<string, string>();
+        foreach (var b in Batches.Reverse())
+            foreach (var a in b.Units.SelectMany(u => u.Attempts))
+                if (a.PickupId is { } pid) inBatch[pid] = b.Id;
+        foreach (var b in Batches) if (b.ReferencePickupId is { } master) inBatch.Remove(master);
+        BatchOfPickup = inBatch;
+        // Built-in samples are never suggested for merging (they can't be merged). Nor are pickups from a batch: they
+        // look alike because they're the same model.
+        var visibleIds = pickups.Where(p => p.IsVisible && !p.IsSample && !inBatch.ContainsKey(p.Id)).Select(p => p.Id).ToHashSet();
+        Suggestions = Grouping.Suggest(pickups.Where(p => !p.IsSample && !inBatch.ContainsKey(p.Id)).ToList(), captures).Where(s => visibleIds.Contains(s.A) && visibleIds.Contains(s.B)).ToList();
 
         var byId = new Dictionary<string, Capture>();
         foreach (var c in captures) byId.TryAdd(c.Id, c);
@@ -166,6 +184,10 @@ public sealed class Library
         Comparer<Capture>.Create((a, b) => Newer(a, b) ? -1 : Newer(b, a) ? 1 : 0);
 
     public SyncLogEntry? LastSync => SyncLog.Count > 0 ? SyncLog[0] : null;
+    public BatchView? Batch(string? id) => id is null ? null : Batches.FirstOrDefault(b => b.Id == id);
+    /// The Library's cards and the Explore pages: a batch's pickups are nearly identical, so they'd crowd out the rest.
+    public IReadOnlyList<PickupView> ViewsIncluding(bool batchPickups) =>
+        batchPickups || BatchOfPickup.Count == 0 ? Views : Views.Where(v => !BatchOfPickup.ContainsKey(v.Id)).ToList();
     public PickupView? View(string id) => AllViews.FirstOrDefault(v => v.Id == id);
 
     /// The pickup that holds the latest capture of a device file name, if any.
@@ -178,15 +200,18 @@ public sealed class Library
 
     /// Median √L (inductance) of the library's pickups: the 100% mark of the Tone Map's Output axis. Uses the user's
     /// own pickups when any have an inductance, so adding or archiving built-in samples doesn't move it; otherwise
-    /// the samples. 1 when nothing has one.
+    /// the samples. Pickups from a batch only count when there are no others: 50 of one model would drag it to theirs.
+    /// 1 when nothing has one.
     public double OutputMedian
     {
         get
         {
             static List<double> Roots(IEnumerable<PickupView> vs) =>
                 vs.Select(v => v.Primary.Metrics.InductanceH).OfType<double>().Where(l => l > 0).Select(Math.Sqrt).Order().ToList();
-            var own = Roots(Views.Where(v => !v.IsSample));
-            var r = own.Count > 0 ? own : Roots(Views);
+            var own = Views.Where(v => !v.IsSample).ToList();
+            var r = Roots(own.Where(v => !BatchOfPickup.ContainsKey(v.Id)));
+            if (r.Count == 0) r = Roots(own);
+            if (r.Count == 0) r = Roots(Views);
             return r.Count == 0 ? 1 : r[r.Count / 2];
         }
     }

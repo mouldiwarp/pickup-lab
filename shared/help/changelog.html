@@ -32,20 +32,36 @@
 <h1 id="changelog">Changelog</h1>
 <h2 id="unreleased">Unreleased</h2>
 <p>The first step towards 3.1.0, which brings the features of Tonefinder's own Windows builds (3.0.0 to 3.0.8) into the
-shared app. <strong>There is no shared 3.0:</strong> the number goes from 2.0.0 to 3.1.0 to avoid confusion with those builds. In
-the Mac app only so far; the Windows app hasn't changed since 2.0.0.</p>
+shared app, on the Mac and on Windows. <strong>There is no shared 3.0:</strong> the number goes
+from 2.0.0 to 3.1.0 to avoid confusion with those builds.</p>
 <ul>
-<li><strong>Tone DNA radars match the Tonefinder's screen</strong> (Mac only for now). Brightness points right, then Clarity,
+<li><strong>Tone DNA radars match the Tonefinder's screen</strong>. Brightness points right, then Clarity,
 Compression, Attack and Body follow clockwise. The ratings are the same as before. Small radars now have
 three-letter axis names, and hovering over a library card's radar shows all five values.</li>
-<li><strong>Repeat captures are filed the way Tonefinder's builds do it</strong> (Mac only for now). A different capture with the same
+<li><strong>Batches in the Library</strong>. Each batch run is one card, showing how many pickups passed, failed or
+are incomplete. It opens a page with the master, its tolerances, and every pickup with its result, the reason it
+failed and any retests. The pickup page links back to its batch. Batches are kept in the data folder
+(<code>batches/</code>), in backup files and in the automatic snapshots. This version shows batches; measuring one from the app
+comes later.</li>
+<li><strong>Batch pickups stay out of the way</strong>. They don't have cards of their own among your other pickups,
+and the Tone Map, Find Similar, Sound Target and Pickup Pairing leave them out unless you tick <strong>Include batch
+pickups</strong>. Searching or filtering the Library still finds them.</li>
+<li><strong>A report for each pickup in a batch</strong>. Press <strong>Report for each pickup…</strong> on a batch's page, or
+choose it under the batch on the Reports page, to save a separate PDF for every pickup, or only for those that passed.
+Each has the pickup's result against the batch's own master and tolerances. They go in a folder of their own.</li>
+<li><strong>Easier to choose a pickup</strong>. Reports, Compare, Quality Control, Find Similar, Sound Target and
+Load Simulator had one long menu of every pickup. They now open a list with a search box and groups you can open and
+close: your pickups, each batch and the samples. Batch pickups show their result. In Reports, Compare and Load
+Simulator the list stays open so you can tick several.</li>
+<li><strong>Repeat captures are filed the way Tonefinder's builds do it</strong>. A different capture with the same
 name and measurement day is saved as <code>raw/&lt;date&gt;/versions/2/G_PAF.txt</code> instead of <code>G_PAF (2).txt</code>. Files already in
 your library aren't moved or renamed, and both kinds are read.</li>
 <li><strong>Fixed: rebuilding from the raw files could number versions in the wrong order</strong> when a capture had repeats from the
-same day (Mac only for now).</li>
-<li><strong>Fixed: an unnecessary library backup</strong> when syncing a file you had already imported by hand (Mac only for now).</li>
-<li><strong>Fixed: a raw file whose real name ends like <code>__1a2b3c4d</code></strong> is no longer renamed when the library is opened (Mac only
-for now).</li>
+same day.</li>
+<li><strong>Fixed: an unnecessary library backup</strong> when syncing a file you had already imported by hand.</li>
+<li><strong>Fixed: a raw file whose real name ends like <code>__1a2b3c4d</code></strong> is no longer renamed when the library is opened.</li>
+<li><strong>Fixed: the sidebar could highlight the wrong page on Windows.</strong> Choosing another page, then cancelling to keep
+unsaved changes to a pickup, left the other page highlighted.</li>
 </ul>
 <h2 id="200">2.0.0</h2>
 <p>The first full release of the Windows app, and of the work shared as the 0.4.0 previews.</p>

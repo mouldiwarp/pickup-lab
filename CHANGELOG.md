@@ -3,20 +3,36 @@
 ## Unreleased
 
 The first step towards 3.1.0, which brings the features of Tonefinder's own Windows builds (3.0.0 to 3.0.8) into the
-shared app. **There is no shared 3.0:** the number goes from 2.0.0 to 3.1.0 to avoid confusion with those builds. In
-the Mac app only so far; the Windows app hasn't changed since 2.0.0.
+shared app, on the Mac and on Windows. **There is no shared 3.0:** the number goes
+from 2.0.0 to 3.1.0 to avoid confusion with those builds.
 
-- **Tone DNA radars match the Tonefinder's screen** (Mac only for now). Brightness points right, then Clarity,
+- **Tone DNA radars match the Tonefinder's screen**. Brightness points right, then Clarity,
   Compression, Attack and Body follow clockwise. The ratings are the same as before. Small radars now have
   three-letter axis names, and hovering over a library card's radar shows all five values.
-- **Repeat captures are filed the way Tonefinder's builds do it** (Mac only for now). A different capture with the same
+- **Batches in the Library**. Each batch run is one card, showing how many pickups passed, failed or
+  are incomplete. It opens a page with the master, its tolerances, and every pickup with its result, the reason it
+  failed and any retests. The pickup page links back to its batch. Batches are kept in the data folder
+  (`batches/`), in backup files and in the automatic snapshots. This version shows batches; measuring one from the app
+  comes later.
+- **Batch pickups stay out of the way**. They don't have cards of their own among your other pickups,
+  and the Tone Map, Find Similar, Sound Target and Pickup Pairing leave them out unless you tick **Include batch
+  pickups**. Searching or filtering the Library still finds them.
+- **A report for each pickup in a batch**. Press **Report for each pickup…** on a batch's page, or
+  choose it under the batch on the Reports page, to save a separate PDF for every pickup, or only for those that passed.
+  Each has the pickup's result against the batch's own master and tolerances. They go in a folder of their own.
+- **Easier to choose a pickup**. Reports, Compare, Quality Control, Find Similar, Sound Target and
+  Load Simulator had one long menu of every pickup. They now open a list with a search box and groups you can open and
+  close: your pickups, each batch and the samples. Batch pickups show their result. In Reports, Compare and Load
+  Simulator the list stays open so you can tick several.
+- **Repeat captures are filed the way Tonefinder's builds do it**. A different capture with the same
   name and measurement day is saved as `raw/<date>/versions/2/G_PAF.txt` instead of `G_PAF (2).txt`. Files already in
   your library aren't moved or renamed, and both kinds are read.
 - **Fixed: rebuilding from the raw files could number versions in the wrong order** when a capture had repeats from the
-  same day (Mac only for now).
-- **Fixed: an unnecessary library backup** when syncing a file you had already imported by hand (Mac only for now).
-- **Fixed: a raw file whose real name ends like `__1a2b3c4d`** is no longer renamed when the library is opened (Mac only
-  for now).
+  same day.
+- **Fixed: an unnecessary library backup** when syncing a file you had already imported by hand.
+- **Fixed: a raw file whose real name ends like `__1a2b3c4d`** is no longer renamed when the library is opened.
+- **Fixed: the sidebar could highlight the wrong page on Windows.** Choosing another page, then cancelling to keep
+  unsaved changes to a pickup, left the other page highlighted.
 
 ## 2.0.0
 

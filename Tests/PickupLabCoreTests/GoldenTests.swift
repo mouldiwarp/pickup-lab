@@ -410,6 +410,24 @@ import Testing
         ] as [String: Any])
     }
 
+    /// A batch as batch.json holds it, and the results both apps should work out from it.
+    @Test func batch() throws {
+        let b = BatchTests.sample()
+        let v = BatchTests.view(b)
+        try golden("batch.json", [
+            "batch": try JSONSerialization.jsonObject(with: JSONEncoder().encode(b)),
+            "title": v.title,
+            "measured": v.measured,
+            "counts": ["pass": v.count(.pass), "fail": v.count(.fail), "incomplete": v.count(.incomplete), "notMeasured": v.count(nil)],
+            "units": v.units.map { u in
+                ["name": u.name, "verdict": j(u.verdict?.rawValue),
+                 "attempts": u.attempts.map { ["verdict": $0.result.verdict.rawValue, "reasons": Batch.reasons($0.result)] as [String: Any] }] as [String: Any]
+            },
+            "metrics": b.plan.tolerances.map { ["metric": $0.metric.rawValue, "mean": j(v.mean($0.metric)), "failures": v.failures($0.metric)] as [String: Any] },
+            "search": ["", "strat", "golden 2026-12", "STRAT_002_R2", "tele", "strat L>2"].map { ["query": $0, "matches": v.matches($0)] as [String: Any] },
+        ] as [String: Any])
+    }
+
     /// Tone Map name placement cases (PointLabels): free space, plot edges, close points, a crowd, hover.
     var pointLabelCases: [(name: String, bounds: (Double, Double, Double, Double), first: String?, items: [PointLabels.Item])] {
         func it(_ id: String, _ x: Double, _ y: Double, w: Double = 60) -> PointLabels.Item {

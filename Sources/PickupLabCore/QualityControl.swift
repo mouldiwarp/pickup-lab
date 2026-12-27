@@ -126,9 +126,18 @@ public enum QualityControl {
 
     /// Compares two captures. Rows follow `rowOrder`, leaving out unloaded-only metrics when either capture is in-guitar.
     public static func compare(reference: Capture, unit: Capture, tolerances: [QcTolerance]) -> QcResult {
-        let inGuitar = reference.inGuitar || unit.inGuitar
+        var r = compare(reference: reference.metrics, unit: unit.metrics, tolerances: tolerances,
+                        inGuitar: reference.inGuitar || unit.inGuitar)
+        r.referenceCaptureId = reference.id
+        r.unitCaptureId = unit.id
+        r.mixedSetups = reference.inGuitar != unit.inGuitar
+        return r
+    }
+
+    /// Compares two sets of measurements (a batch keeps a copy of its master's, not the capture).
+    static func compare(reference: Metrics, unit: Metrics, tolerances: [QcTolerance], inGuitar: Bool = false) -> QcResult {
         let rows = rowOrder.map(Metric.def).filter { !(inGuitar && $0.unloadedOnly) }.map { def -> QcRow in
-            let r = reference.metrics[def.key], m = unit.metrics[def.key]
+            let r = reference[def.key], m = unit[def.key]
             let t = tolerances.first { $0.metric == def.key }
             let d: Double? = if let r, let m, r.isFinite, m.isFinite { m - r } else { nil }
             let pct: Double? = if let d, let r, r != 0 { d / abs(r) * 100 } else { nil }
@@ -137,8 +146,7 @@ public enum QualityControl {
         }
         let verdict: QcVerdict = rows.contains { $0.status == .fail } ? .fail
             : rows.contains { $0.status == .missing } ? .incomplete : .pass
-        return QcResult(referenceCaptureId: reference.id, unitCaptureId: unit.id,
-                        mixedSetups: reference.inGuitar != unit.inGuitar, rows: rows, verdict: verdict)
+        return QcResult(referenceCaptureId: "", unitCaptureId: "", mixedSetups: false, rows: rows, verdict: verdict)
     }
 
     public static func compare(reference: PickupView, unit: PickupView, tolerances: [QcTolerance]) -> QcResult {

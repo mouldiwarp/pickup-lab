@@ -53,7 +53,7 @@ public sealed partial class PairingViewModel : PageViewModel
     void Refresh()
     {
         var lib = App.Library;
-        var cands = lib.Views
+        var cands = App.ExploreViews
             .Where(v => v.Field("position").Length > 0)
             .Select(v => new Pairing.Candidate(v.Id, v.Field("position"), v.Primary.Metrics.InductanceH, v.Dna))
             .ToList();

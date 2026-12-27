@@ -159,6 +159,8 @@ public struct DataPaths: Sendable, Hashable {
     /// Changed files from the device waiting to be accepted (kept out of raw/ so a rebuild never applies them).
     public var incoming: URL { root.appending(path: "incoming") }
     public var options: URL { config.appending(path: "options.json") }
+    /// One folder per batch: batch.json and a copy of the master's capture.
+    public var batches: URL { root.appending(path: "batches") }
     public var specs: URL { reports.appending(path: "specs") }
 
     /// Capture.rawPath is stored as "raw/<day>/<file>" for compatibility. Map it to the configured raw folder.

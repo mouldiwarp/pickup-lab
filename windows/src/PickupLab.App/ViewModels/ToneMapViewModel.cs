@@ -81,7 +81,7 @@ public sealed partial class ToneMapViewModel : PageViewModel
 
     void Refresh()
     {
-        var views = App.Library.Views;
+        var views = App.ExploreViews;
         // Output: open-circuit voltage scales with turns and L ∝ turns², so √L tracks output
         // (the same proxy Pickup Pairing uses). Shown as % of the library's median pickup.
         var median = App.Library.OutputMedian;

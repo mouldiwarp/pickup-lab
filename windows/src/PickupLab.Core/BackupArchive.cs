@@ -28,11 +28,12 @@ public sealed class BackupContents
 {
     public string FileName { get; set; } = "";
     public BackupManifest Manifest { get; set; } = new();
-    /// The unzipped backup folder (holds db/, config/, raw/, reports/specs/). Deleted after import or cancel.
+    /// The unzipped backup folder (holds db/, config/, batches/, raw/, reports/specs/). Deleted after import or cancel.
     public string Folder { get; set; } = "";
     public CapturesDb Captures { get; set; } = new();
     public PickupsDb Pickups { get; set; } = new();
     public OptionsConfig? Options { get; set; }
+    public BatchFolder Batches { get; set; } = new();
 }
 
 /// One changed value in a pickup that exists in both the library and the backup.
@@ -75,8 +76,12 @@ public sealed class BackupMergePlan
     public int OnlyInLibrary { get; set; }
     public int NewDropdownValues { get; set; }
     public int NewReportSpecs { get; set; }
+    /// Batches (folder names) only in the backup.
+    public List<string> NewBatches { get; set; } = [];
+    /// Batches in both, where the backup's copy has more measurements and so replaces the library's.
+    public List<string> UpdatedBatches { get; set; } = [];
     public bool IsEmpty => NewPickups.Count == 0 && NewCaptures.Count == 0 && DeletedHere.Count == 0 && Conflicts.Count == 0
-        && NewDropdownValues == 0 && NewReportSpecs == 0;
+        && NewDropdownValues == 0 && NewReportSpecs == 0 && NewBatches.Count == 0 && UpdatedBatches.Count == 0;
 }
 
 public sealed class BackupImportResult
@@ -89,6 +94,8 @@ public sealed class BackupImportResult
     public int RawFilesCopied { get; set; }
     public int DropdownValuesAdded { get; set; }
     public int ReportSpecsAdded { get; set; }
+    public int BatchesAdded { get; set; }
+    public int BatchesUpdated { get; set; }
 
     public string Summary
     {
@@ -102,6 +109,8 @@ public sealed class BackupImportResult
             if (ConflictsKept > 0) parts.Add($"{ConflictsKept} kept as they were");
             if (DropdownValuesAdded > 0) parts.Add($"{DropdownValuesAdded} dropdown value{(DropdownValuesAdded == 1 ? "" : "s")} added");
             if (ReportSpecsAdded > 0) parts.Add($"{ReportSpecsAdded} report record{(ReportSpecsAdded == 1 ? "" : "s")} added");
+            if (BatchesAdded > 0) parts.Add($"{BatchesAdded} batch{(BatchesAdded == 1 ? "" : "es")} added");
+            if (BatchesUpdated > 0) parts.Add($"{BatchesUpdated} batch{(BatchesUpdated == 1 ? "" : "es")} updated");
             return parts.Count == 0 ? "Nothing to change: the library already has everything in the backup" : string.Join(", ", parts);
         }
     }
@@ -195,7 +204,7 @@ public sealed partial class Store
     /// "PickupLab-Backup-2026-12-02_1834.zip"
     public static string BackupFileName(DateTime? d = null) => $"PickupLab-Backup-{Iso.FileStamp(d ?? DateTime.Now)}.zip";
 
-    /// Writes one zip holding the database, config (dropdowns, logo, background), report records and every raw
+    /// Writes one zip holding the database, config (dropdowns, logo, background), batches, report records and every raw
     /// capture file the library uses. Reads only; the library isn't changed.
     public BackupManifest ExportBackup(string zipPath, string appVersion)
     {
@@ -215,6 +224,7 @@ public sealed partial class Store
                     Directory.CreateDirectory(Path.Combine(top, "reports"));
                     FileUtil.CopyDirectory(Paths.Specs, Path.Combine(top, "reports", "specs"));
                 }
+                if (Directory.Exists(Paths.Batches)) FileUtil.CopyDirectory(Paths.Batches, Path.Combine(top, "batches"));
                 var rawCount = 0;
                 foreach (var c in caps.Captures)
                 {
@@ -278,6 +288,7 @@ public sealed partial class Store
             return new BackupContents
             {
                 FileName = Path.GetFileName(zipPath), Manifest = manifest, Folder = folder, Captures = caps, Pickups = picks, Options = opts,
+                Batches = BatchFolder.Load(Path.Combine(folder, "batches")),
             };
         }
         catch
@@ -339,6 +350,13 @@ public sealed partial class Store
             plan.OnlyInLibrary = picks.Pickups.Count(p => !backupIds.Contains(p.Id));
             if (b.Options is { } o) plan.NewDropdownValues = MergeOptions(LoadOptions(), o).Added;
             plan.NewReportSpecs = NewSpecFiles(b).Count;
+            var ours = LoadBatches();
+            foreach (var (name, batch) in b.Batches.Batches.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            {
+                if (ours.Unreadable.Contains(name)) continue;
+                if (!ours.Batches.TryGetValue(name, out var have)) plan.NewBatches.Add(name);
+                else if (batch.Measurements > have.Measurements) plan.UpdatedBatches.Add(name);
+            }
             plan.Conflicts = plan.Conflicts.OrderBy(c => c.Mine.Name, StandardComparer.Instance).ToList();
             plan.NewPickups = plan.NewPickups.OrderBy(p => p.Name, StandardComparer.Instance).ToList();
             return plan;
@@ -408,6 +426,7 @@ public sealed partial class Store
     /// - Pickups and captures only in the backup are added; anything only in the library is kept.
     /// - Each conflict takes the copy chosen in `choices` (missing entries keep the library's copy).
     /// - Captures deleted here come back only if their id is in `restore`.
+    /// - Batches only in the backup are added; when both have one, the copy with more measurements is kept.
     /// - Dropdown values are merged; logo, background and report records are added only if missing.
     /// - The device index is never moved backwards, so a sync won't re-download or skip files because of the import.
     public BackupImportResult ApplyBackup(BackupContents b, IReadOnlyDictionary<string, MergeChoice> choices,
@@ -535,6 +554,23 @@ public sealed partial class Store
             if (specs.Count > 0) Directory.CreateDirectory(Paths.Specs);
             foreach (var f in specs) File.Copy(f, Path.Combine(Paths.Specs, Path.GetFileName(f)));
             result.ReportSpecsAdded = specs.Count;
+
+            foreach (var name in plan.NewBatches.Concat(plan.UpdatedBatches))
+            {
+                var to = Path.Combine(Paths.Batches, name);
+                Directory.CreateDirectory(to);
+                foreach (var f in BatchFolder.Files)
+                {
+                    var from = Path.Combine(b.Folder, "batches", name, f);
+                    if (!File.Exists(from)) continue;
+                    // Copied beside the old file, then renamed over it, so a crash can't leave half a batch.
+                    var tmp = Path.Combine(to, $".{f}.{Guid.NewGuid():N}.tmp");
+                    File.Copy(from, tmp);
+                    File.Move(tmp, Path.Combine(to, f), overwrite: true);
+                }
+            }
+            result.BatchesAdded = plan.NewBatches.Count;
+            result.BatchesUpdated = plan.UpdatedBatches.Count;
             return result;
         }
     }

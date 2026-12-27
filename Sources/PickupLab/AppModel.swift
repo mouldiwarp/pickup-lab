@@ -53,12 +53,18 @@ final class AppModel {
     /// "Hide sample data" on the Library page (db/samples.json).
     private(set) var samplesHidden = false
     var loadError: String?
+    /// Batch folders that couldn't be read, so the message shows once and not after every change.
+    private var unreadableBatches: [String] = []
 
     var section: Section? = .library
     var selectedPickup: String?
+    /// The batch page open in the Library (under the pickup page, if one was opened from it).
+    var selectedBatch: String?
     /// Pickups chosen for Compare (max 6) and Reports (max 3).
     var compareIds: [String] = []
     var reportIds: [String] = []
+    /// Set when Reports makes one PDF for each pickup in this batch, instead of one report on `reportIds`.
+    var reportBatch: String?
     /// Unsaved Bulk Edit changes, kept while you move around the app.
     var bulkDrafts: [String: Pickup] = [:]
     /// Bulk Edit column sort; kept while the app is open so it survives switching pages.
@@ -150,6 +156,11 @@ final class AppModel {
             section = .library
             selectedPickup = id
         }
+        // For testing: PICKUPLAB_OPEN_BATCH=<folder name> opens that batch's page on launch.
+        if let id = ProcessInfo.processInfo.environment["PICKUPLAB_OPEN_BATCH"], library.batch(id) != nil {
+            section = .library
+            selectedBatch = id
+        }
         // For testing: PICKUPLAB_SECTION=<Section raw value> opens that section.
         if let raw = ProcessInfo.processInfo.environment["PICKUPLAB_SECTION"], let sec = Section(rawValue: raw) { section = sec }
         // For testing: PICKUPLAB_SIMILAR=<pickup id> opens Find Similar with that pickup as the reference.
@@ -166,6 +177,8 @@ final class AppModel {
             reportIds = Array(ids.split(separator: ",").map(String.init).filter { library.view($0) != nil }.prefix(Self.maxReport))
             section = .reports
         }
+        // For testing: PICKUPLAB_REPORT_BATCH=<folder name> opens Reports with one report for each of its pickups.
+        if let id = ProcessInfo.processInfo.environment["PICKUPLAB_REPORT_BATCH"], library.batch(id) != nil { openBatchReports(id) }
         // For documentation screenshots: PICKUPLAB_WINDOW_SIZE=1440x900 sizes the window on launch.
         let env = ProcessInfo.processInfo.environment
         if let spec = env["PICKUPLAB_WINDOW_SIZE"] ?? (env["PICKUPLAB_SNAPSHOT"] != nil ? "1440x900" : nil) {
@@ -210,8 +223,17 @@ final class AppModel {
             let (caps, picks) = try await store.loadWithSamples()
             let opts = try await store.loadOptions()
             let log = (try? await store.loadSyncLog()) ?? []
-            let lib = await Task.detached { Library(captures: caps.captures, pickups: picks.pickups, options: opts, syncLog: log) }.value
+            let folder = await store.loadBatches()
+            let lib = await Task.detached {
+                Library(captures: caps.captures, pickups: picks.pickups, options: opts, syncLog: log, batches: folder.batches)
+            }.value
             library = lib
+            if folder.unreadable != unreadableBatches {
+                unreadableBatches = folder.unreadable
+                if !unreadableBatches.isEmpty { toast = "Couldn't read these batches: \(unreadableBatches.joined(separator: ", "))" }
+            }
+            if let b = selectedBatch, lib.batch(b) == nil { selectedBatch = nil }
+            if let b = reportBatch, lib.batch(b) == nil { reportBatch = nil }
             samplesHidden = (try? await store.loadSampleState().hidden) ?? false
             loadError = nil
             let u = await store.loadUpdates()
@@ -617,18 +639,32 @@ final class AppModel {
     var helpTopic: String? {
         let s = section ?? .library
         if s == .library, let id = selectedPickup, library.view(id) != nil { return HelpTopics.pickup }
+        if s == .library, selectedBatch != nil { return HelpTopics.batch }
         return HelpTopics.byKey[s.rawValue]
     }
 
     /// The sidebar and the Go menu: Library always shows the library itself, not a pickup left open there.
     func goTo(_ s: Section) {
-        if s == .library { selectedPickup = nil }
+        if s == .library { selectedPickup = nil; selectedBatch = nil }
         section = s
     }
 
     func open(_ pickupId: String) {
         section = .library
         selectedPickup = pickupId
+        selectedBatch = nil
+    }
+
+    func openBatch(_ id: String) {
+        section = .library
+        selectedPickup = nil
+        selectedBatch = id
+    }
+
+    /// Opens Reports, set to make one PDF for each pickup in a batch.
+    func openBatchReports(_ id: String) {
+        reportBatch = id
+        section = .reports
     }
 
     func reveal(_ url: URL) {

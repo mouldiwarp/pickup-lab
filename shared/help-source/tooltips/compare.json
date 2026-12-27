@@ -1,5 +1,5 @@
 {
-  "compare.addPickup": "Add another pickup from the library to the comparison.",
+  "compare.addPickup": "Choose the pickups to compare (up to 6). The list stays open so you can tick several.",
   "compare.curve": "Loaded: with a cable and guitar controls, or in the guitar. Unloaded: the pickup alone.",
   "compare.normalise": "Line the curves up at 0 dB at 1 kHz, to compare their shape rather than their level.",
   "compare.difference": "Plot each pickup's difference from the first one. Needs at least two pickups.",

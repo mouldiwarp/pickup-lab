@@ -35,9 +35,6 @@ public sealed partial class CompareViewModel : PageViewModel
 
     public const string EstimatedNote = "Dashed: estimated by Pickup Lab from the frequency response, not a Tonefinder rating.";
 
-    [ObservableProperty] private IReadOnlyList<ChoiceItem> _choices = [];
-    /// "Add pickup" picker; picking toggles the pickup into Compare and the picker goes back to "Choose…".
-    [ObservableProperty] private string? _addingId = "";
     [ObservableProperty] private bool _unloaded;
     [ObservableProperty] private bool _normalise = true;
     [ObservableProperty] private bool _delta;
@@ -64,24 +61,15 @@ public sealed partial class CompareViewModel : PageViewModel
     public CompareViewModel(AppViewModel app) : base(app, AppSection.Compare)
     {
         app.CompareIds.CollectionChanged += (_, _) => Refresh();
-        Choices = Explore.PickupChoices(app.Library);
         Refresh();
     }
 
     public override void OnLibraryChanged()
     {
-        Choices = Explore.PickupChoices(App.Library);
         Refresh();
     }
 
     public override void OnShown() => Refresh();
-
-    partial void OnAddingIdChanged(string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return;
-        App.ToggleCompare(value);
-        Explore.Later(() => AddingId = "");
-    }
 
     partial void OnUnloadedChanged(bool value)
     {

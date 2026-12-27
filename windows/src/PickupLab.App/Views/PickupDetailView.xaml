@@ -16,10 +16,10 @@
         <!-- Toolbar -->
         <Border DockPanel.Dock="Top" Padding="20,12,20,8">
             <DockPanel>
-                <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" ToolTip="{x:Static app:Tips.PickupBack}" Padding="8,4" Margin="0,0,12,0">
+                <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" ToolTip="{Binding BackHelp}" Padding="8,4" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72B;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
-                        <TextBlock Text="Library" />
+                        <TextBlock Text="{Binding BackText}" MaxWidth="200" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -48,6 +48,10 @@
                         </Border>
                     </StackPanel>
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Secondary}" />
+                    <TextBlock Margin="0,3,0,0" Visibility="{Binding BatchText, Converter={StaticResource NullToVisibility}}">
+                        <Hyperlink Command="{Binding OpenBatchCommand}" Foreground="{StaticResource GoldBrush}" TextDecorations="None"
+                                   ToolTip="{x:Static app:Tips.BatchFromPickup}"><Run FontFamily="{StaticResource IconFont}" Text="&#xE81E;" /><Run Text="  " /><Run Text="{Binding BatchText, Mode=OneWay}" /></Hyperlink>
+                    </TextBlock>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -160,13 +164,7 @@
                                 </StackPanel>
                             </Expander.Header>
                             <DockPanel Margin="0,8,0,0">
-                                <Grid DockPanel.Dock="Left" Width="120" Height="120" Margin="0,0,20,0">
-                                    <Polygon Points="{Binding DnaGrid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
-                                    <Polygon Points="{Binding DnaGridMid}" Stroke="{StaticResource CardBorderBrush}" StrokeThickness="1" />
-                                    <Polygon Points="{Binding DnaRadar}" Fill="{StaticResource GoldTintBrush}" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.5"
-                                             StrokeDashArray="{Binding DnaDash}"
-                                             Visibility="{Binding HasDna, Converter={StaticResource BoolToVisibility}}" />
-                                </Grid>
+                                <controls:DnaRadar DockPanel.Dock="Left" Width="280" Height="180" Margin="0,0,20,0" Entries="{Binding DnaRadar}" />
                                 <StackPanel VerticalAlignment="Center" MaxWidth="380" HorizontalAlignment="Left">
                                     <ItemsControl ItemsSource="{Binding Dna}">
                                         <ItemsControl.ItemTemplate>

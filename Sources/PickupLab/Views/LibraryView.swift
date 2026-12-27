@@ -9,6 +9,11 @@ struct LibraryView: View {
     @AppStorage("librarySort") private var sortKey = "captured"
     @AppStorage("librarySortAscending") private var sortAscending = false
     @State private var showHelp = false
+    @AppStorage("libraryBatchesExpanded") private var batchesExpanded = true
+
+    /// A search or filter looks at every pickup. Otherwise a batch's pickups are behind its card.
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || filtering }
+    private var filtering: Bool { only != .all || facet.values.contains { !$0.isEmpty } }
 
     enum Filter: String, CaseIterable, Identifiable { case all, bench, inGuitar; var id: String { rawValue }
         var label: String { self == .all ? "All" : self == .bench ? "Bench" : "In guitar" } }
@@ -19,7 +24,9 @@ struct LibraryView: View {
         @Bindable var model = model
         let compiled = Query.compile(query)
         let key = sortKey
-        let filtered = model.library.views.filter { v in
+        let pool = model.library.views(includingBatchPickups: searching)
+        let batches = filtering ? [] : model.library.batches.filter { $0.matches(query) }
+        let filtered = pool.filter { v in
             switch only {
             case .all: break
             case .bench: if !v.hasBench { return false }
@@ -36,14 +43,24 @@ struct LibraryView: View {
             PickupDetailView(view: v)
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
-                        Button { model.selectedPickup = nil } label: { Label("Library", systemImage: "chevron.left") }
+                        Button { model.selectedPickup = nil } label: {
+                            Label(model.selectedBatch.flatMap { model.library.batch($0)?.title } ?? "Library", systemImage: "chevron.left")
+                        }
+                    }
+                }
+        } else if let id = model.selectedBatch, let b = model.library.batch(id) {
+            BatchDetailView(batch: b)
+                .id(b.id)
+                .toolbar {
+                    ToolbarItem(placement: .navigation) {
+                        Button { model.selectedBatch = nil } label: { Label("Library", systemImage: "chevron.left") }
                     }
                 }
         } else {
             VStack(spacing: 0) {
-                filterBar(errors: compiled.errors, count: filtered.count)
+                filterBar(errors: compiled.errors, count: filtered.count, total: pool.count)
                 Divider()
-                if model.library.views.isEmpty {
+                if model.library.views.isEmpty && model.library.batches.isEmpty {
                     EmptyHint(title: "No captures yet",
                               message: (model.deviceConfigured ? "Press Sync now to download captures from the Tonefinder." : "Set the Tonefinder's address in Settings > Device, or import .txt files (⇧⌘I).")
                                   + (model.samplesHidden && !model.library.hasOwnPickups ? " Untick Hide sample data to see the built-in sample pickups." : ""),
@@ -53,7 +70,11 @@ struct LibraryView: View {
                     ScrollView {
                         if !model.library.hasOwnPickups { samplesHint.padding([.horizontal, .top]) }
                         if !model.library.suggestions.isEmpty { suggestions.padding([.horizontal, .top]) }
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 14)], spacing: 14) {
+                        if !batches.isEmpty {
+                            batchCards(batches).padding([.horizontal, .top])
+                            Text("Pickups").font(.headline).frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .top])
+                        }
+                        LazyVGrid(columns: Self.columns, spacing: 14) {
                             ForEach(filtered) { v in
                                 PickupCard(view: v, highlight: highlight.cardLabel == nil ? nil : (highlight.cardLabel!, highlight.cardValue(v) ?? "—"))
                                     .onTapGesture { model.selectedPickup = v.id }
@@ -69,6 +90,32 @@ struct LibraryView: View {
         }
     }
 
+    static let columns = [GridItem(.adaptive(minimum: 260), spacing: 14)]
+
+    func batchCards(_ batches: [BatchView]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { withAnimation(.snappy(duration: 0.2)) { batchesExpanded.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(batchesExpanded ? 90 : 0))
+                    Text("Batches").font(.headline)
+                    Text("\(batches.count)").font(.callout).foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Tips.batchCollapse)
+            if batchesExpanded {
+                LazyVGrid(columns: Self.columns, spacing: 14) {
+                    ForEach(batches) { b in
+                        BatchCard(batch: b).onTapGesture { model.openBatch(b.id) }
+                    }
+                }
+            }
+        }
+    }
+
     @ToolbarContentBuilder var libraryToolbar: some ToolbarContent {
         ToolbarItemGroup {
             PickupSortMenu(key: $sortKey, ascending: $sortAscending)
@@ -77,7 +124,7 @@ struct LibraryView: View {
         }
     }
 
-    func filterBar(errors: [String], count: Int) -> some View {
+    func filterBar(errors: [String], count: Int, total: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -109,7 +156,7 @@ struct LibraryView: View {
                     .toggleStyle(.checkbox)
                     .fixedSize()
                     .help(Tips.libraryHideSamples)
-                Text("\(count) of \(model.library.views.count)").font(.caption).foregroundStyle(.secondary)
+                Text("\(count) of \(total)").font(.caption).foregroundStyle(.secondary)
             }
             .controlSize(.small)
             if !errors.isEmpty {

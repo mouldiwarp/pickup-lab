@@ -35,6 +35,9 @@
             <ComboBox ItemsSource="{Binding ColourChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
                       SelectedValue="{Binding ColourField}" Width="200"
                       ToolTip="{x:Static app:Tips.ToneMapColourBy}" />
+            <CheckBox Content="Include batch pickups" IsChecked="{Binding App.IncludeBatchPickups}" VerticalAlignment="Center" Margin="16,0,0,0"
+                      ToolTip="{x:Static app:Tips.BatchInclude}"
+                      Visibility="{Binding App.HasBatchPickups, Converter={StaticResource BoolToVisibility}}" />
         </WrapPanel>
         <TextBlock DockPanel.Dock="Bottom" Text="Triangles are in-guitar captures. Click a point to open the pickup."
                    Style="{StaticResource Caption}" Margin="0,8,0,0" ToolTip="{x:Static app:Tips.ToneMapPoints}" />

@@ -80,12 +80,14 @@ public sealed partial class ImportBackupViewModel : ObservableObject
         MadeBy = $"Made {Fmt.Date(m.CreatedAt)} by Pickup Lab {m.AppVersion} · {m.Pickups} pickups, {m.Captures} captures, {m.RawFiles} raw files";
 
         var rows = new List<ImportSummaryRow>();
-        void Row(string icon, int n, string noun, string text, bool warning = false)
+        void Row(string icon, int n, string noun, string text, bool warning = false, string plural = "s")
         {
-            if (n > 0) rows.Add(new ImportSummaryRow(icon, $"{n} {noun}{(n == 1 ? "" : "s")} {text}", warning));
+            if (n > 0) rows.Add(new ImportSummaryRow(icon, $"{n} {noun}{(n == 1 ? "" : plural)} {text}", warning));
         }
         Row("", plan.NewPickups.Count, "new pickup", "added from the backup");
         Row("", plan.NewCaptures.Count, "new capture", "added, with their raw files");
+        Row("\uE81E", plan.NewBatches.Count, "new batch", "added, with its results", plural: "es");
+        Row("\uE81E", plan.UpdatedBatches.Count, "batch", "replaced: the backup has more measurements", plural: "es");
         Row("", plan.Conflicts.Count, "pickup", "edited differently: choose below", warning: true);
         Row("", plan.DeletedHere.Count, "capture", "you deleted here: stays deleted unless you tick Restore");
         Row("", plan.NewDropdownValues, "dropdown value", "added to your lists");

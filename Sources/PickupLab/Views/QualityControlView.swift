@@ -37,12 +37,12 @@ struct QualityControlView: View {
         let unit = model.library.view(unitId)
         VStack(spacing: 0) {
             HStack {
-                PickupPicker(title: "Reference", selection: binding($referenceId)).frame(maxWidth: 280)
+                PickupPicker(title: "Reference", selection: binding($referenceId)).frame(maxWidth: 280, alignment: .leading)
                     .help(Tips.qcReference)
                 Button { (referenceId, unitId) = (unitId, referenceId) } label: { Image(systemName: "arrow.left.arrow.right") }
                     .disabled(referenceId.isEmpty && unitId.isEmpty)
                     .help(Tips.qcSwap)
-                PickupPicker(title: "Check", selection: binding($unitId)).frame(maxWidth: 280)
+                PickupPicker(title: "Check", selection: binding($unitId)).frame(maxWidth: 280, alignment: .leading)
                     .help(Tips.qcUnit)
                 Spacer()
                 Button("Default tolerances") { tolerancesJson = "" }
@@ -74,11 +74,7 @@ struct QualityControlView: View {
     // MARK: Verdict
 
     func verdict(_ r: QcResult, reference: PickupView, unit: PickupView) -> some View {
-        let (label, icon, colour): (String, String, Color) = switch r.verdict {
-        case .pass: ("PASS", "checkmark.seal.fill", Theme.ok)
-        case .fail: ("FAIL", "xmark.octagon.fill", .red)
-        case .incomplete: ("INCOMPLETE", "questionmark.circle.fill", .orange)
-        }
+        let (label, icon, colour) = (r.verdict.label, r.verdict.icon, r.verdict.colour)
         return HStack(alignment: .center, spacing: 14) {
             Image(systemName: icon).font(.system(size: 34)).foregroundStyle(colour)
             VStack(alignment: .leading, spacing: 3) {

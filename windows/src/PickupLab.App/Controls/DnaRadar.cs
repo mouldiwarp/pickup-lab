@@ -11,16 +11,24 @@ namespace PickupLab.App.Controls;
 /// One profile on a Tone DNA radar. Dashed = estimated by Pickup Lab rather than rated by the Tonefinder.
 public sealed record RadarEntry(ToneDna Dna, string ColorHex, bool Dashed = false);
 
-/// Five-axis Tone DNA radar with several overlaid profiles (DnaRadar in ChartViews.swift).
-/// Drawn directly, square, centred in the space it is given.
+/// How the axes are named.
+public enum RadarLabels
+{
+    Full,
+    /// The first three letters, for list rows and library cards.
+    Short,
+}
+
+/// Five-axis Tone DNA radar with several overlaid profiles (DnaRadar in ChartViews.swift). Brightness points right,
+/// then clockwise, as on the Tonefinder. Drawn as large as fits with its axis names.
 public sealed class DnaRadar : FrameworkElement
 {
     public static readonly DependencyProperty EntriesProperty = DependencyProperty.Register(
         nameof(Entries), typeof(IReadOnlyList<RadarEntry>), typeof(DnaRadar),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
-    public static readonly DependencyProperty ShowLabelsProperty = DependencyProperty.Register(
-        nameof(ShowLabels), typeof(bool), typeof(DnaRadar),
-        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+        nameof(Labels), typeof(RadarLabels), typeof(DnaRadar),
+        new FrameworkPropertyMetadata(RadarLabels.Full, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// Profile with a handle on each axis that can be dragged (Sound Target's target). Null = not draggable.
     public static readonly DependencyProperty HandleDnaProperty = DependencyProperty.Register(
@@ -28,7 +36,7 @@ public sealed class DnaRadar : FrameworkElement
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public IReadOnlyList<RadarEntry>? Entries { get => (IReadOnlyList<RadarEntry>?)GetValue(EntriesProperty); set => SetValue(EntriesProperty, value); }
-    public bool ShowLabels { get => (bool)GetValue(ShowLabelsProperty); set => SetValue(ShowLabelsProperty, value); }
+    public RadarLabels Labels { get => (RadarLabels)GetValue(LabelsProperty); set => SetValue(LabelsProperty, value); }
     public ToneDna? HandleDna { get => (ToneDna?)GetValue(HandleDnaProperty); set => SetValue(HandleDnaProperty, value); }
 
     /// A handle was dragged: the axis and its new value (0–100, whole numbers).
@@ -38,22 +46,37 @@ public sealed class DnaRadar : FrameworkElement
     int? _dragging;
     int? _hover;
 
-    /// The radius of the outer ring for a radar drawn at this size (DnaRadar.radius on the Mac).
-    public static double Radius(double w, double h, bool showLabels) => Math.Max(4, Math.Min(w, h) / 2 - (showLabels ? 34.0 : 4.0));
+    const double Start = RadarMath.TonefinderStart;
+    static readonly Typeface Face = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
+
+    double LabelSize => Labels == RadarLabels.Short ? 8.5 : 10;
+    double Gap => Labels == RadarLabels.Short ? 2 : 4;
+    double HalfHeight => LabelSize * 0.6;
+    string Text(DnaAxis a) => Labels == RadarLabels.Short ? a.Label()[..3] : a.Label();
+    FormattedText AxisName(DnaAxis a, double dpi) => new(Text(a), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Face, LabelSize,
+        ThemeColors.Brush(ThemeColors.Steel), dpi);
+
+    /// Half the width of each axis name. Measured once: radars are drawn on every library card.
+    static readonly Dictionary<RadarLabels, double[]> Widths = [];
+    double[] HalfWidths => Widths.TryGetValue(Labels, out var w) ? w : Widths[Labels] = DnaAxes.All.Select(a => AxisName(a, 1).Width / 2).ToArray();
+
+    /// Centre and outer radius at the current size.
+    (double X, double Y, double Radius) Fit() => RadarMath.Fit(ActualWidth, ActualHeight, HalfWidths, HalfHeight, Gap, Start);
 
     double[] HandleValues() => HandleDna is { } d ? DnaAxes.All.Select(a => d[a]).ToArray() : [];
-    (double Dx, double Dy) FromCentre(MouseEventArgs e)
+    (double Dx, double Dy, double Radius) FromCentre(MouseEventArgs e)
     {
         var p = e.GetPosition(this);
-        return (p.X - ActualWidth / 2, p.Y - ActualHeight / 2);
+        var (x, y, r) = Fit();
+        return (p.X - x, p.Y - y, r);
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
         if (HandleDna is null) return;
-        var (dx, dy) = FromCentre(e);
-        _dragging = RadarMath.NearestHandle(dx, dy, HandleValues(), Radius(ActualWidth, ActualHeight, ShowLabels), Reach);
+        var (dx, dy, r) = FromCentre(e);
+        _dragging = RadarMath.NearestHandle(dx, dy, HandleValues(), r, Reach, Start);
         if (_dragging is null) return;
         CaptureMouse();
         e.Handled = true;
@@ -65,8 +88,8 @@ public sealed class DnaRadar : FrameworkElement
         base.OnMouseMove(e);
         if (HandleDna is null) return;
         if (_dragging is not null && IsMouseCaptured) { DragTo(e); return; }
-        var (dx, dy) = FromCentre(e);
-        var hover = RadarMath.NearestHandle(dx, dy, HandleValues(), Radius(ActualWidth, ActualHeight, ShowLabels), Reach);
+        var (dx, dy, r) = FromCentre(e);
+        var hover = RadarMath.NearestHandle(dx, dy, HandleValues(), r, Reach, Start);
         if (hover != _hover)
         {
             _hover = hover;
@@ -102,18 +125,19 @@ public sealed class DnaRadar : FrameworkElement
     void DragTo(MouseEventArgs e)
     {
         if (_dragging is not { } i) return;
-        var (dx, dy) = FromCentre(e);
-        var v = RadarMath.Value(dx, dy, i, DnaAxes.All.Length, Radius(ActualWidth, ActualHeight, ShowLabels));
+        var (dx, dy, r) = FromCentre(e);
+        var v = RadarMath.Value(dx, dy, i, DnaAxes.All.Length, r, Start);
         AxisDragged?.Invoke(DnaAxes.All[i], v);
     }
 
     static readonly Pen Ring = MakePen("#73808080", 0.7);
     static readonly Pen RingFaint = MakePen("#33808080", 0.7);
-    static readonly Pen Spoke = MakePen("#40808080", 0.7);
+    static readonly Pen Spoke = MakePen("#B3808080", 0.7, dash: 2.5);
 
-    static Pen MakePen(string hex, double width)
+    static Pen MakePen(string hex, double width, double dash = 0)
     {
         var p = new Pen(ThemeColors.Brush(hex), width);
+        if (dash > 0) p.DashStyle = new DashStyle([dash / width, dash / width], 0);
         p.Freeze();
         return p;
     }
@@ -122,14 +146,14 @@ public sealed class DnaRadar : FrameworkElement
     {
         var axes = DnaAxes.All;
         double w = ActualWidth, h = ActualHeight;
-        var r = Radius(w, h, ShowLabels);
-        // Something to hit, so dragging works anywhere on the radar.
-        if (HandleDna is not null) dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
-        var c = new Point(w / 2, h / 2);
+        var (cx, cy, r) = Fit();
+        // Something to hit, so dragging and the tooltip work anywhere on the radar.
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
+        var c = new Point(cx, cy);
         Point Pt(int i, double v)
         {
-            var a = -Math.PI / 2 + i * 2 * Math.PI / axes.Length;
-            return new Point(c.X + Math.Cos(a) * v / 100 * r, c.Y + Math.Sin(a) * v / 100 * r);
+            var (x, y) = RadarMath.Handle(v, i, axes.Length, r, Start);
+            return new Point(cx + x, cy + y);
         }
         Geometry Polygon(Func<int, double> value)
         {
@@ -165,23 +189,19 @@ public sealed class DnaRadar : FrameworkElement
             var values = HandleValues();
             for (var i = 0; i < values.Length; i++)
             {
-                var (hx, hy) = RadarMath.Handle(values[i], i, values.Length, r);
+                var (hx, hy) = RadarMath.Handle(values[i], i, values.Length, r, Start);
                 var size = i == _dragging || i == _hover ? 6.5 : 4.5;
                 dc.DrawEllipse(gold, edge, new Point(c.X + hx, c.Y + hy), size, size);
             }
         }
 
-        if (ShowLabels)
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var half = HalfWidths;
+        for (var i = 0; i < axes.Length; i++)
         {
-            var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-            var face = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
-            for (var i = 0; i < axes.Length; i++)
-            {
-                var text = new FormattedText(axes[i].Label(), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 10,
-                    ThemeColors.Brush(ThemeColors.Steel), dpi);
-                var p = Pt(i, 122);
-                dc.DrawText(text, new Point(p.X - text.Width / 2, p.Y - text.Height / 2));
-            }
+            var text = AxisName(axes[i], dpi);
+            var (x, y) = RadarMath.LabelCentre(i, axes.Length, r, half[i], HalfHeight, Gap, Start);
+            dc.DrawText(text, new Point(cx + x - text.Width / 2, cy + y - text.Height / 2));
         }
     }
 }

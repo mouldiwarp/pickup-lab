@@ -140,9 +140,9 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding BleedLegend}" Style="{StaticResource Caption}" VerticalAlignment="Center"
                                Visibility="{Binding BleedActive, Converter={StaticResource BoolToVisibility}}" />
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Add pickup" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding AddingId}" Width="240" ToolTip="{x:Static app:Tips.LoadSimAddPickup}" />
+                        <TextBlock Text="Add pickups" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <controls:PickupChooser Library="{Binding App.Library}" SelectedIds="{Binding App.CompareIds}" Limit="{x:Static vm:AppViewModel.MaxCompare}"
+                                  ToggleCommand="{Binding App.ToggleCompareCommand}" ToolTip="{x:Static app:Tips.LoadSimAddPickup}" />
                     </StackPanel>
                 </DockPanel>
 

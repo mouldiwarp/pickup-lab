@@ -7,6 +7,9 @@
         <DockPanel DockPanel.Dock="Top" Margin="20,16,20,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent"
                         ToolTip="{x:Static app:Tips.PairingPickups}">
+                <CheckBox Content="Include batch pickups" IsChecked="{Binding App.IncludeBatchPickups}" VerticalAlignment="Center" Margin="0,0,20,0"
+                          ToolTip="{x:Static app:Tips.BatchInclude}"
+                          Visibility="{Binding App.HasBatchPickups, Converter={StaticResource BoolToVisibility}}" />
                 <RadioButton Content="Two pickups" GroupName="PairingPickups" IsChecked="{Binding Two}" Margin="0,0,14,0" VerticalAlignment="Center" />
                 <RadioButton Content="Three pickups" GroupName="PairingPickups" IsChecked="{Binding Three}" VerticalAlignment="Center" />
             </StackPanel>
@@ -36,7 +39,7 @@
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Output}" FontFamily="{StaticResource MonoFont}" FontSize="11"
                                                Foreground="{StaticResource SteelBrush}" VerticalAlignment="Center" Margin="10,0,0,0"
                                                ToolTip="{Binding OutputHelp}" />
-                                    <controls:DnaRadar DockPanel.Dock="Right" Width="56" Height="56" ShowLabels="False" Entries="{Binding Radar}" />
+                                    <controls:DnaRadar DockPanel.Dock="Right" Width="96" Height="80" Labels="Short" Entries="{Binding Radar}" />
                                     <StackPanel VerticalAlignment="Center">
                                         <ItemsControl ItemsSource="{Binding Members}">
                                             <ItemsControl.ItemsPanel>

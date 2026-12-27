@@ -23,6 +23,24 @@ public static class Tips
     public const string BackupsRestoreAll = "Tick or untick every deleted capture below.";
     /// <summary><c>backups.useAllBackup</c></summary>
     public const string BackupsUseAllBackup = "Use the backup's copy of every conflicting pickup.";
+    /// <summary><c>batch.back</c></summary>
+    public const string BatchBack = "Back to the batch.";
+    /// <summary><c>batch.collapse</c></summary>
+    public const string BatchCollapse = "Show or hide the batch cards.";
+    /// <summary><c>batch.counts</c></summary>
+    public const string BatchCounts = "Each pickup counts once, by its latest measurement.";
+    /// <summary><c>batch.filter</c></summary>
+    public const string BatchFilter = "Show every pickup in the batch, or only those with one result.";
+    /// <summary><c>batch.fromPickup</c></summary>
+    public const string BatchFromPickup = "Open the batch this pickup was measured in.";
+    /// <summary><c>batch.include</c></summary>
+    public const string BatchInclude = "Also use pickups measured in a batch. They are left out by default because a batch's pickups are nearly identical and would crowd out the rest. The setting is shared by the Explore pages.";
+    /// <summary><c>batch.openMaster</c></summary>
+    public const string BatchOpenMaster = "Open the master's page.";
+    /// <summary><c>batch.pickupGone</c></summary>
+    public const string BatchPickupGone = "This pickup was deleted from the library. Its result is kept with the batch.";
+    /// <summary><c>batch.strip</c></summary>
+    public const string BatchStrip = "One block per pickup, in serial order, coloured by its latest result.";
     /// <summary><c>bulkEdit.apply</c></summary>
     public const string BulkEditApply = "Set this field on every selected row. Nothing is saved until you press Save changes.";
     /// <summary><c>bulkEdit.applyField</c></summary>
@@ -51,8 +69,16 @@ public static class Tips
     public const string ChartZoomMac = "Zoom: drag across the chart to pick a frequency band, pinch on a trackpad, or ⌘-scroll. Shift-drag or swipe sideways to move along. Double-click to show the whole range.";
     /// <summary><c>chart.zoomWindows</c></summary>
     public const string ChartZoomWindows = "Zoom: drag across the chart to pick a frequency band, or turn the mouse wheel. Shift-drag to move along, or middle-drag to move in any direction. Double-click, or right-click > Reset zoom, to show the whole range.";
+    /// <summary><c>chooser.clear</c></summary>
+    public const string ChooserClear = "Go back to no pickup chosen.";
+    /// <summary><c>chooser.clearSearch</c></summary>
+    public const string ChooserClearSearch = "Clear the search.";
+    /// <summary><c>chooser.group</c></summary>
+    public const string ChooserGroup = "Show or hide the pickups in this group.";
+    /// <summary><c>chooser.search</c></summary>
+    public const string ChooserSearch = "Type part of a name, a batch, a magnet or a maker, or a measurement such as L>5. Press Return to take the first match.";
     /// <summary><c>compare.addPickup</c></summary>
-    public const string CompareAddPickup = "Add another pickup from the library to the comparison.";
+    public const string CompareAddPickup = "Choose the pickups to compare (up to 6). The list stays open so you can tick several.";
     /// <summary><c>compare.clear</c></summary>
     public const string CompareClear = "Take every pickup out of Compare.";
     /// <summary><c>compare.curve</c></summary>
@@ -256,7 +282,23 @@ public static class Tips
     /// <summary><c>qc.verdict</c></summary>
     public const string QcVerdict = "PASS: every checked parameter is within tolerance. FAIL: at least one is outside. INCOMPLETE: nothing failed, but a checked parameter is missing from one of the captures.";
     /// <summary><c>reports.add</c></summary>
-    public const string ReportsAdd = "Add a pickup to the report (up to 10).";
+    public const string ReportsAdd = "Choose the pickups in the report (up to 10). The list stays open so you can tick several.";
+    /// <summary><c>reports.batchEach</c></summary>
+    public const string ReportsBatchEach = "Make a separate PDF for each pickup in this batch.";
+    /// <summary><c>reports.batchExport</c></summary>
+    public const string ReportsBatchExport = "Save one PDF per pickup, named after the pickup, in a new folder in the reports folder.";
+    /// <summary><c>reports.batchNext</c></summary>
+    public const string ReportsBatchNext = "Preview the next pickup's report.";
+    /// <summary><c>reports.batchPrevious</c></summary>
+    public const string ReportsBatchPrevious = "Preview the previous pickup's report.";
+    /// <summary><c>reports.batchQc</c></summary>
+    public const string ReportsBatchQc = "Adds a page with the pickup's result in the batch: its values, the master's values and the tolerances the batch started with.";
+    /// <summary><c>reports.batchRemove</c></summary>
+    public const string ReportsBatchRemove = "Go back to one report on the pickups you choose.";
+    /// <summary><c>reports.batchStop</c></summary>
+    public const string ReportsBatchStop = "Stop here. The PDFs already made are kept.";
+    /// <summary><c>reports.batchWhich</c></summary>
+    public const string ReportsBatchWhich = "Every pickup that has been measured, or only the ones whose latest measurement passed.";
     /// <summary><c>reports.build</c></summary>
     public const string ReportsBuild = "Shown on the cover.";
     /// <summary><c>reports.comparison</c></summary>
@@ -461,6 +503,7 @@ public static class Tips
 public static class HelpTopics
 {
     public const string Backups = "user-guide.html#backup-files";
+    public const string Batch = "user-guide.html#batches";
     public const string BulkEdit = "user-guide.html#bulk-edit";
     public const string Compare = "user-guide.html#compare";
     public const string Contents = "index.html";
@@ -496,6 +539,7 @@ public static class HelpTopics
     public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
     {
         ["backups"] = "user-guide.html#backup-files",
+        ["batch"] = "user-guide.html#batches",
         ["bulkEdit"] = "user-guide.html#bulk-edit",
         ["compare"] = "user-guide.html#compare",
         ["contents"] = "index.html",

@@ -28,9 +28,10 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Library views, search query, formatting | ✅ | ✅ | analysis.json, format.json |
 | Backup archive (zip export / open / restore) | ✅ | ✅ | cross-platform zip |
 | Raw file names (raw/<day measured>/NAME.txt; old NAME__<sha8>.txt still read) | ✅ | ✅ | RawFileNameTests, library-sample |
-| Repeats saved as raw/<day>/versions/N/NAME.txt, numbered with any old "NAME (N).txt" | ✅ | pending (saves "NAME (2).txt") | RawFileNameTests |
-| Rebuild from raw keeps repeats in order; no backup when a sync adds nothing; tidy skips real names ending __<8 hex> | ✅ | pending | RawFileNameTests |
-| Radar maths with a start angle and axis name positions | ✅ | pending | radar-axes.json |
+| Repeats saved as raw/<day>/versions/N/NAME.txt, numbered with any old "NAME (N).txt" | ✅ | ✅ | RawFileNameTests |
+| Rebuild from raw keeps repeats in order; no backup when a sync adds nothing; tidy skips real names ending __<8 hex> | ✅ | ✅ | RawFileNameTests |
+| Batches: batches/<date>_<name>/batch.json, results, search, snapshots and backup files (more measurements wins) | ✅ | ✅ | batch.json, BatchTests |
+| Radar maths with a start angle and axis name positions | ✅ | ✅ | radar-axes.json |
 | Built-in sample library (shared/sample-library, merged in memory, archive state in db/samples.json) | ✅ | ✅ | samples.json, BuiltInSampleTests |
 
 ## App
@@ -61,7 +62,10 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Reports (PDF) | ✅ | ✅ |
 | Reports: up to 10 pickups; Comparison page loaded / unloaded curves, key figures on a second page above 4 pickups in blocks of 5, no peak labels above 5, names wrap to two lines | ✅ | ✅ checked in the Windows test VM |
 | Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ checked in the Windows test VM |
-| Tone DNA radars laid out as on the Tonefinder, small ones labelled, values on hover in the Library (app and PDF) | ✅ | pending |
+| Tone DNA radars laid out as on the Tonefinder, small ones labelled, values on hover in the Library (app and PDF) | ✅ | ✅ checked in the Windows test VM |
+| Batch card and page in the Library, batch link on the pickup page, "Include batch pickups" on the Explore pages | ✅ | ✅ checked in the Windows test VM |
+| Reports: one PDF for each pickup in a batch, in a folder of its own | ✅ | ✅ checked in the Windows test VM |
+| Pickup chooser: search, groups for own pickups / each batch / samples, tick several in Reports, Compare and Load Simulator | ✅ | ✅ checked in the Windows test VM |
 | Sync Log | ✅ | ✅ |
 | Hidden & Archived | ✅ | ✅ |
 | Device Files (delete with verified backup) | ✅ | ✅ |

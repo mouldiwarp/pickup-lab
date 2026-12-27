@@ -12,6 +12,22 @@ struct ReportDocument {
     var responseRange: ClosedRange<Double>? = nil
     /// Quality Control pages: the reference every other report pickup is checked against (spec.qcReferenceId).
     var qcReference: PickupView? = nil
+    /// A batch pickup's report: its result in the batch, used instead of `qcReference`.
+    var batchSheet: QcSheet? = nil
+
+    /// What one Quality Control page shows.
+    struct QcSheet {
+        var referenceName: String
+        var referenceNote: String
+        /// Nil when the reference's curve is gone; the page then plots the sample alone.
+        var referenceCurve: [Curves.Point]?
+        var referenceInGuitar = false
+        var unit: PickupView
+        var capture: Capture
+        var result: QcResult
+        var index = 0
+        var tolerancesNote: String
+    }
 
     static let ink = Color(hex: 0x1A1A1A)
     static let muted = Color(hex: 0x6B6B6B)
@@ -30,7 +46,7 @@ struct ReportDocument {
             if splitComparison { bodies.append(AnyView(comparisonFigures)) }
         }
         if spec.sections.qualityControl {
-            for (reference, unit, i) in qcPairs { bodies.append(AnyView(qcPage(reference: reference, unit: unit, i))) }
+            for s in qcSheets { bodies.append(AnyView(qcPage(s))) }
         }
         if spec.sections.loadModel { bodies.append(AnyView(loadPage)) }
         if spec.sections.glossary { bodies.append(AnyView(glossary)) }
@@ -190,34 +206,43 @@ struct ReportDocument {
     static let warn = Color(hex: 0xB07A10)
 
     /// Each report pickup other than the reference, checked against it.
-    var qcPairs: [(PickupView, PickupView, Int)] {
+    var qcSheets: [QcSheet] {
+        if let batchSheet { return [batchSheet] }
         guard let r = qcReference else { return [] }
-        return views.enumerated().filter { $0.element.id != r.id }.map { (r, $0.element, $0.offset) }
+        return views.enumerated().filter { $0.element.id != r.id }.map { i, v in
+            let c = QualityControl.captures(reference: r, unit: v)
+            return QcSheet(referenceName: r.name, referenceNote: Self.setup(c.reference),
+                           referenceCurve: Curves.points(c.reference.data, .loaded), referenceInGuitar: c.reference.inGuitar,
+                           unit: v, capture: c.unit, result: QualityControl.compare(reference: c.reference, unit: c.unit, tolerances: qcTolerances),
+                           index: i, tolerancesNote: "Tolerances were set by \(maker)")
+        }
     }
+
+    var maker: String { config.companyName.isEmpty ? "the maker" : config.companyName }
+
+    static func setup(_ c: Capture) -> String { "\(c.inGuitar ? "in guitar" : "bench"), measured \(Fmt.day(c.sortDate))" }
 
     var qcTolerances: [QcTolerance] { spec.qcTolerances ?? QualityControl.defaultTolerances }
 
-    func qcPage(reference: PickupView, unit: PickupView, _ i: Int) -> some View {
-        let caps = QualityControl.captures(reference: reference, unit: unit)
-        let r = QualityControl.compare(reference: caps.reference, unit: caps.unit, tolerances: qcTolerances)
+    func qcPage(_ s: QcSheet) -> some View {
+        let r = s.result
         let (word, tint): (String, Color) = switch r.verdict {
         case .pass: ("PASS", Self.pass)
         case .fail: ("FAIL", Self.fail)
         case .incomplete: ("INCOMPLETE", Self.warn)
         }
-        func setup(_ c: Capture) -> String { c.inGuitar ? "in guitar" : "bench" }
         return VStack(alignment: .leading, spacing: 14) {
             PageTitle("Quality Control")
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
                 GridRow {
                     Text("SAMPLE").font(.system(size: 8.5, weight: .semibold)).tracking(1).foregroundStyle(Self.muted)
-                    HStack(spacing: 6) { Circle().fill(color(i)).frame(width: 9); Text(unit.name).font(.system(size: 13, weight: .semibold)) }
-                    Text("\(setup(caps.unit)), measured \(Fmt.day(caps.unit.sortDate))").font(.system(size: 9.5)).foregroundStyle(Self.muted)
+                    HStack(spacing: 6) { Circle().fill(color(s.index)).frame(width: 9); Text(s.unit.name).font(.system(size: 13, weight: .semibold)) }
+                    Text(Self.setup(s.capture)).font(.system(size: 9.5)).foregroundStyle(Self.muted)
                 }
                 GridRow {
                     Text("REFERENCE").font(.system(size: 8.5, weight: .semibold)).tracking(1).foregroundStyle(Self.muted)
-                    HStack(spacing: 6) { Circle().fill(Self.muted).frame(width: 9); Text(reference.name).font(.system(size: 13, weight: .semibold)) }
-                    Text("\(setup(caps.reference)), measured \(Fmt.day(caps.reference.sortDate))").font(.system(size: 9.5)).foregroundStyle(Self.muted)
+                    HStack(spacing: 6) { Circle().fill(Self.muted).frame(width: 9); Text(s.referenceName).font(.system(size: 13, weight: .semibold)) }
+                    Text(s.referenceNote).font(.system(size: 9.5)).foregroundStyle(Self.muted)
                 }
             }
             .foregroundStyle(Self.ink)
@@ -242,17 +267,17 @@ struct ReportDocument {
                 qcTable(r)
             }
             VStack(alignment: .leading, spacing: 6) {
-                SectionTitle(caps.unit.inGuitar || caps.reference.inGuitar ? "Response (loaded / in guitar)" : "Loaded response")
-                BodePlot(series: [
-                    BodeSeries(id: "ref", label: reference.name + " (reference)", color: Self.muted, dashed: true,
-                               points: Curves.points(caps.reference.data, .loaded)),
-                    BodeSeries(id: "unit", label: unit.name, color: color(i), points: Curves.points(caps.unit.data, .loaded)),
+                SectionTitle(s.capture.inGuitar || s.referenceInGuitar ? "Response (loaded / in guitar)" : "Loaded response")
+                BodePlot(series: (s.referenceCurve.map {
+                    [BodeSeries(id: "ref", label: s.referenceName + " (reference)", color: Self.muted, dashed: true, points: $0)]
+                } ?? []) + [
+                    BodeSeries(id: "unit", label: s.unit.name, color: color(s.index), points: Curves.points(s.capture.data, .loaded)),
                 ], fMin: Library.pickupChartMinHz, showLegend: true, yDomain: responseRange, zoomable: false)
                 .frame(height: config.paper == .letter ? 150 : 190)
                 .environment(\.colorScheme, .light)
             }
             Text("Deviation is the sample value minus the reference value, with its percentage of the reference. "
-                 + "Tolerances were set by \(config.companyName.isEmpty ? "the maker" : config.companyName); parameters without one are shown for information.")
+                 + s.tolerancesNote + (r.rows.contains { $0.tolerance == nil } ? "; parameters without one are shown for information." : "."))
                 .font(.system(size: 8)).foregroundStyle(Self.muted).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }

@@ -104,6 +104,13 @@ struct PickupDetailView: View {
                 let sub = [view.field("pickupType"), view.field("position"), view.field("magnetType"), view.field("wireAWG"),
                            view.pickup.maker, view.pickup.model].filter { !$0.isEmpty }
                 Text(sub.joined(separator: " · ")).foregroundStyle(.secondary)
+                if let b = model.library.batchOfPickup[view.id].flatMap({ model.library.batch($0) }) {
+                    Button { model.openBatch(b.id) } label: {
+                        Label("Batch \(b.title), \(Fmt.day(b.batch.startedAt))", systemImage: "square.stack.3d.up")
+                    }
+                    .buttonStyle(.link)
+                    .help(Tips.batchFromPickup)
+                }
             }
             Spacer()
             if view.isSample {

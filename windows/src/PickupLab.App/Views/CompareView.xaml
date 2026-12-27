@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:PickupLab.App.Controls"
+             xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
              xmlns:app="clr-namespace:PickupLab.App">
     <DockPanel>
         <!-- Toolbar -->
@@ -12,10 +13,9 @@
                     <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}" ToolTip="{x:Static app:Tips.CompareClear}"
                             Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                     <WrapPanel>
-                        <TextBlock Text="Add pickup" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding AddingId}" Width="240" Margin="0,0,16,0"
-                                  ToolTip="{x:Static app:Tips.CompareAddPickup}" />
+                        <TextBlock Text="Add pickups" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <controls:PickupChooser Library="{Binding App.Library}" SelectedIds="{Binding App.CompareIds}" Limit="{x:Static vm:AppViewModel.MaxCompare}"
+                                  ToggleCommand="{Binding App.ToggleCompareCommand}" Margin="0,0,16,0" ToolTip="{x:Static app:Tips.CompareAddPickup}" />
                         <TextBlock Text="Curve" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
                         <RadioButton Content="Loaded / in guitar" GroupName="CompareCurve" IsChecked="{Binding Loaded}"
                                      VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="{x:Static app:Tips.CompareCurve}" />

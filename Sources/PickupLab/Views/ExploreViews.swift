@@ -9,14 +9,12 @@ struct CompareView: View {
     @State private var normalise = true
     @State private var delta = false
     @State private var kind: CurveKind = .loaded
-    @State private var adding: String?
 
     var body: some View {
         let views = model.compareIds.compactMap { model.library.view($0) }
         VStack(spacing: 0) {
             HStack {
-                PickupPicker(title: "Add pickup", selection: $adding).frame(maxWidth: 260)
-                    .onChange(of: adding) { _, id in if let id { model.toggleCompare(id); adding = nil } }
+                PickupMultiPicker(title: "Add pickups", selected: model.compareIds, limit: AppModel.maxCompare) { model.toggleCompare($0) }.fixedSize()
                     .help(Tips.compareAddPickup)
                 Picker("Curve", selection: $kind) { Text("Loaded / in guitar").tag(CurveKind.loaded); Text("Unloaded").tag(CurveKind.unloaded) }
                     .pickerStyle(.segmented).frame(width: 260)
@@ -168,6 +166,7 @@ struct ToneMapView: View {
     /// X axis: "output", "metric:<MetricKey>" or "dna:<DnaAxis>". Output is the default.
     @AppStorage("toneMap.xAxis") private var xAxis = "output"
     @AppStorage("toneMap.y") private var yKey: MetricKey = .loadedResonantHz
+    @AppStorage(IncludeBatchToggle.storageKey) private var includeBatches = false
     @AppStorage("toneMap.colour") private var colourField = "pickupType"
     @State private var hovered: String?
 
@@ -179,7 +178,7 @@ struct ToneMapView: View {
         let median = model.library.outputMedian
         let xKey = xAxis.hasPrefix("metric:") ? MetricKey(rawValue: String(xAxis.dropFirst(7))) : nil
         let dnaAxisX = xAxis.hasPrefix("dna:") ? DnaAxis(rawValue: String(xAxis.dropFirst(4))) : nil
-        let pts = model.library.views.compactMap { v -> Pt? in
+        let pts = model.library.views(includingBatchPickups: includeBatches).compactMap { v -> Pt? in
             let x: Double? = if let xKey { v.primary.metrics[xKey] }
                 else if let dnaAxisX { v.dna[dnaAxisX] }
                 else { v.primary.metrics.inductanceH.flatMap { $0 > 0 ? 100 * $0.squareRoot() / median : nil } }
@@ -207,6 +206,7 @@ struct ToneMapView: View {
                 }
                 .frame(width: 200)
                 .help(Tips.toneMapColourBy)
+                IncludeBatchToggle()
                 Spacer()
             }
             .controlSize(.small).padding(12)
@@ -296,22 +296,24 @@ struct SimilarView: View {
     @Environment(AppModel.self) private var model
     @State private var target: String?
     @State private var includeInGuitar = true
+    @AppStorage(IncludeBatchToggle.storageKey) private var includeBatches = false
     /// The match shown in the detail pane. nil = the best match.
     @State private var chosen: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                PickupPicker(title: "Closest to", selection: $target).frame(maxWidth: 320)
+                PickupPicker(title: "Closest to", selection: $target).frame(maxWidth: 320, alignment: .leading)
                     .help(Tips.similarReference)
                 Toggle("Include in-guitar captures", isOn: $includeInGuitar)
                     .help(Tips.similarIncludeInGuitar)
+                IncludeBatchToggle()
                 Spacer()
             }
             .controlSize(.small).padding(12)
             Divider()
             if let t = target.flatMap({ model.library.view($0) }) {
-                let pool = model.library.views.filter { $0.id != t.id }.map(\.primary).filter { includeInGuitar || !$0.inGuitar }
+                let pool = model.library.views(includingBatchPickups: includeBatches).filter { $0.id != t.id }.map(\.primary).filter { includeInGuitar || !$0.inGuitar }
                 let hits = Similarity.findSimilar(t.primary, pool: pool, dna: model.library.dnaById, limit: 12)
                 let selected = hits.first(where: { $0.id == chosen }) ?? hits.first
                 HStack(spacing: 0) {
@@ -336,6 +338,7 @@ struct SimilarView: View {
         .onAppear { if let p = Self.pending { target = p; Self.pending = nil } }
         .onChange(of: target) { chosen = nil }
         .onChange(of: includeInGuitar) { chosen = nil }
+        .onChange(of: includeBatches) { chosen = nil }
     }
 
     func row(_ i: Int, _ h: SimilarHit, _ v: PickupView, reference t: PickupView, isSelected: Bool) -> some View {
@@ -451,10 +454,12 @@ struct SoundTargetView: View {
     @State private var selected: String?
     @State private var hovered: String?
 
+    @AppStorage(IncludeBatchToggle.storageKey) private var includeBatches = false
+
     static let neutral = ToneDna(brightness: 50, clarity: 50, compression: 50, attack: 50, body: 50)
 
     var body: some View {
-        let ranked = Similarity.rankByDna(target, dna: Dictionary(uniqueKeysWithValues: model.library.views.map { ($0.id, $0.dna) }))
+        let ranked = Similarity.rankByDna(target, dna: Dictionary(uniqueKeysWithValues: model.library.views(includingBatchPickups: includeBatches).map { ($0.id, $0.dna) }))
         let shownId = hovered ?? selected
         let shown = shownId.flatMap { model.library.view($0) }
         HStack(alignment: .top, spacing: 0) {
@@ -481,6 +486,7 @@ struct SoundTargetView: View {
                         Button("Reset") { target = Self.neutral; matchFrom = nil }.help(Tips.soundTargetReset)
                         Spacer()
                     }
+                    IncludeBatchToggle().controlSize(.small)
                     Divider()
                     PickupPicker(title: "Start from", selection: $matchFrom)
                         .help(Tips.soundTargetStartFrom)
@@ -590,7 +596,6 @@ struct LoadSimView: View {
     @State private var load: LoadParams?
     @State private var volumeKnob = 10.0
     @State private var toneKnob = 10.0
-    @State private var adding: String?
     @State private var bleed = TrebleBleed.none
     @State private var showWithoutBleed = true
     @State private var yRange: YRange = .standard
@@ -609,7 +614,7 @@ struct LoadSimView: View {
                              toneCapNf: base.toneCapNf, ampInputKohm: base.ampInputKohm)
         let vol = VolumeSetting(knob: volumeKnob, bleed: bleed)
         let bleedActive = bleed.kind != .none && base.volumeKohm > 0
-        let views = (model.compareIds.isEmpty ? Array(model.library.views.prefix(3)) : model.compareIds.compactMap { model.library.view($0) })
+        let views = (model.compareIds.isEmpty ? Array(model.library.views(includingBatchPickups: false).prefix(3)) : model.compareIds.compactMap { model.library.view($0) })
         let sims = views.enumerated().compactMap { i, v -> Sim? in
             guard let c = v.bench ?? v.inGuitar, let r = RlcModel.simulate(c, load: eff, volume: vol) else { return nil }
             let ref = bleedActive ? RlcModel.simulate(c, load: eff, volume: VolumeSetting(knob: volumeKnob)) : nil
@@ -656,8 +661,7 @@ struct LoadSimView: View {
             Divider()
             VStack(alignment: .leading) {
                 HStack {
-                    PickupPicker(title: "Add pickup", selection: $adding).frame(maxWidth: 260)
-                        .onChange(of: adding) { _, id in if let id { model.toggleCompare(id); adding = nil } }
+                    PickupMultiPicker(title: "Add pickups", selected: model.compareIds, limit: AppModel.maxCompare) { model.toggleCompare($0) }.fixedSize()
                         .help(Tips.loadSimAddPickup)
                     Spacer()
                     if bleedActive {
@@ -777,9 +781,10 @@ struct PairingView: View {
     @Environment(AppModel.self) private var model
     /// Three-pickup sets (neck / middle / bridge) instead of neck / bridge pairs.
     @AppStorage("pairingThree") private var three = false
+    @AppStorage(IncludeBatchToggle.storageKey) private var includeBatches = false
 
     var body: some View {
-        let cands = model.library.views.compactMap { v -> Pairing.Candidate? in
+        let cands = model.library.views(includingBatchPickups: includeBatches).compactMap { v -> Pairing.Candidate? in
             let pos = v.field("position")
             guard !pos.isEmpty else { return nil }
             return Pairing.Candidate(id: v.id, position: pos, inductanceH: v.primary.metrics.inductanceH, dna: v.dna)
@@ -789,6 +794,7 @@ struct PairingView: View {
         }
         .navigationTitle(three ? "Pairing: Neck / Middle / Bridge" : "Pairing: Neck / Bridge")
         .toolbar {
+            IncludeBatchToggle().padding(.trailing, 10)
             Picker("Pickups", selection: $three) {
                 Text("Two pickups").tag(false)
                 Text("Three pickups").tag(true)

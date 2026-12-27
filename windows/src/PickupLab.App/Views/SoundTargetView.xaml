@@ -40,10 +40,12 @@
                     </ItemsControl>
                     <Button Content="Reset" Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,0,0,10"
                             ToolTip="{x:Static app:Tips.SoundTargetReset}" />
+                    <CheckBox Content="Include batch pickups" IsChecked="{Binding App.IncludeBatchPickups}" VerticalAlignment="Center" Margin="0,0,0,10"
+                              ToolTip="{x:Static app:Tips.BatchInclude}"
+                              Visibility="{Binding App.HasBatchPickups, Converter={StaticResource BoolToVisibility}}" />
                     <Separator Margin="0,4,0,10" />
                     <TextBlock Text="Start from" Style="{StaticResource Secondary}" Margin="0,0,0,4" />
-                    <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                              SelectedValue="{Binding StartFromId}" ToolTip="{x:Static app:Tips.SoundTargetStartFrom}" />
+                    <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding StartFromId}" MaxWidth="290" ToolTip="{x:Static app:Tips.SoundTargetStartFrom}" />
                 </StackPanel>
             </ScrollViewer>
 
@@ -83,7 +85,7 @@
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Left" Text="{Binding Rank}" Width="22" VerticalAlignment="Center"
                                                FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource SteelBrush}" />
-                                    <controls:DnaRadar DockPanel.Dock="Left" Width="52" Height="52" ShowLabels="False"
+                                    <controls:DnaRadar DockPanel.Dock="Left" Width="96" Height="80" Labels="Short"
                                                        Entries="{Binding Radar}" Margin="0,0,12,0" />
                                     <Button DockPanel.Dock="Right" Content="Open" Command="{Binding Open}" VerticalAlignment="Center" Margin="12,0,0,0"
                                             ToolTip="{x:Static app:Tips.SoundTargetOpen}" />

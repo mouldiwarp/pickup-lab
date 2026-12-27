@@ -40,13 +40,17 @@
 │   ├── sync-log.json                 one entry per sync or device deletion
 │   ├── samples.json                  built-in samples you've archived, and Hide sample data (once you change either)
 │   └── updates.json                  changed files waiting, ignored versions, last full check
+├── batches/YYYY-MM-DD_NAME/          one folder per batch
+│   ├── batch.json                    master's values, tolerances, and every measurement
+│   └── reference.txt                 a copy of the master's capture
 ├── incoming/NAME__&lt;sha8&gt;.txt         changed files from the analyser, until accepted
 ├── config/
 │   └── options.json                  dropdown lists and aliases
 ├── reports/
 │   ├── YYYY-MM-DD_HHmm_&lt;title&gt;.pdf   exported reports (never overwritten)
+│   ├── YYYY-MM-DD_HHmm_&lt;batch&gt;/      one PDF for each pickup in a batch
 │   └── specs/                        the settings used for each report
-└── backups/db-&lt;timestamp&gt;/           snapshots of db/ and config/
+└── backups/db-&lt;timestamp&gt;/           snapshots of db/, config/ and batches/
 </code></pre>
 <p>Files in <code>incoming/</code> are never used when rebuilding from raw; they only reach <code>raw/</code> when you accept them.</p>
 <p>The raw, reports and backups folders can each be moved elsewhere in Settings → Storage.</p>
@@ -65,6 +69,13 @@
 <li>A <strong>pickup</strong> is the physical pickup. It groups one or more captures (for example a bench capture and an in-guitar capture) and holds everything you add: name, maker, model, serial, guitar, notes, tags, construction details and status (active, hidden or archived).</li>
 <li>Values from the analyser (measurements, Tone DNA, construction fields it filled in) are stored with the capture and are read-only. Your entries are stored with the pickup.</li>
 <li>When you delete a pickup from the library, its capture IDs are remembered in <code>captures.json</code> (<code>deletedIds</code>), so a later sync or rebuild doesn't bring it back. Importing its raw file by hand removes it from that list.</li>
+</ul>
+<h2 id="batches">Batches</h2>
+<ul>
+<li>Each batch is one folder. Its pickups' captures stay in <code>raw/</code> like any other; <code>batch.json</code> links to them by capture ID, and keeps a copy of their measurements so a result survives if the pickup is deleted.</li>
+<li>Results aren't stored. Pickup Lab works them out from the measurements, the master's values and the tolerances saved in the batch.</li>
+<li>There are no customer details in a batch.</li>
+<li>The Windows app doesn't show batches yet, and <strong>a backup file made on Windows leaves them out</strong>.</li>
 </ul>
 <h2 id="capture-file-format">Capture file format</h2>
 <p>The analyser writes one <code>.txt</code> file per measurement, in two sections.</p>
@@ -139,19 +150,20 @@
 <p>In-guitar captures have no unloaded column (all <code>nan</code>).</p>
 <h2 id="backups">Backups</h2>
 <ul>
-<li>Before every change to the library (sync, edits, merges, hide/archive, delete, import, rebuild, restore) the app copies <code>db/</code> and <code>config/</code> into <code>backups/db-&lt;timestamp&gt;/</code>.</li>
+<li>Before every change to the library (sync, edits, merges, hide/archive, delete, import, rebuild, restore) the app copies <code>db/</code>, <code>config/</code> and <code>batches/</code> into <code>backups/db-&lt;timestamp&gt;/</code>.</li>
 <li>The newest 20 are kept (<strong>Settings → Storage → Backups to keep</strong>). Raw captures are never removed by this.</li>
-<li><strong>Settings → Maintenance → Restore…</strong> puts one back. A snapshot of the current state is taken first, so a restore can be undone too.</li>
+<li><strong>Settings → Maintenance → Restore…</strong> puts one back. A snapshot of the current state is taken first, so a restore can be undone too. Snapshots from before version 3.1.0 have no batches in them, so restoring one leaves your batches as they are.</li>
 </ul>
 <h2 id="backup-files">Backup files</h2>
 <p><strong>Export backup</strong> writes <code>PickupLab-Backup-YYYY-MM-DD_HHMM.zip</code> containing:</p>
 <pre><code>manifest.json      format, app version, date, counts
 db/                captures.json, pickups.json, sync-log.json, updates.json
 config/            options.json, logo, background
+batches/           your batches
 reports/specs/     records of reports you've made
 raw/YYYY-MM-DD/    every raw capture file
 </code></pre>
-<p><strong>Import backup</strong> merges by ID: captures by their checksum-based ID, pickups by pickup ID. It never removes anything from the library, and takes a snapshot first. See <a href="user-guide.html#backup-files">Backup files</a>.</p>
+<p><strong>Import backup</strong> merges by ID: captures by their checksum-based ID, pickups by pickup ID. Batches go by folder name, and the copy with more measurements is kept. It never removes anything from the library, and takes a snapshot first. See <a href="user-guide.html#backup-files">Backup files</a>.</p>
 <h2 id="rebuilding">Rebuilding</h2>
 <p><strong>Settings → Maintenance → Rebuild library from raw files…</strong> re-reads every raw file and rebuilds <code>captures.json</code>. Use it after updating the app if the parser has improved. Your pickups, construction details, notes and status are kept, and deleted pickups stay deleted.</p>
 <h2 id="app-settings">App settings</h2>

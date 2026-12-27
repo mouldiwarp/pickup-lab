@@ -9,11 +9,12 @@
                 <TextBlock Text="Find Similar" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
                 <WrapPanel>
                     <TextBlock Text="Closest to" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                              SelectedValue="{Binding TargetId}" Width="300" Margin="0,0,16,0"
-                              ToolTip="{x:Static app:Tips.SimilarReference}" />
+                    <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding TargetId}" MaxWidth="300" Margin="0,0,16,0" ToolTip="{x:Static app:Tips.SimilarReference}" />
                     <CheckBox Content="Include in-guitar captures" IsChecked="{Binding IncludeInGuitar}" VerticalAlignment="Center"
                               ToolTip="{x:Static app:Tips.SimilarIncludeInGuitar}" />
+                    <CheckBox Content="Include batch pickups" IsChecked="{Binding App.IncludeBatchPickups}" VerticalAlignment="Center" Margin="16,0,0,0"
+                              ToolTip="{x:Static app:Tips.BatchInclude}"
+                              Visibility="{Binding App.HasBatchPickups, Converter={StaticResource BoolToVisibility}}" />
                 </WrapPanel>
             </StackPanel>
         </Border>

@@ -414,7 +414,12 @@ public sealed class ReportSpec
     /// Quality Control page: the reference pickup, and the tolerances used (recorded at export).
     [JsonPropertyName("qcReferenceId")] public string? QcReferenceId { get; set; }
     [JsonPropertyName("qcTolerances")] public List<QcTolerance>? QcTolerances { get; set; }
+    /// The exported file's name in the reports folder. For a batch, the folder holding one PDF per pickup.
     [JsonPropertyName("pdf")] public string? Pdf { get; set; }
+    /// One report for each pickup in this batch (its folder name), instead of one report on `PickupIds`.
+    [JsonPropertyName("batchId")] public string? BatchId { get; set; }
+    /// With `BatchId`: only the pickups that passed.
+    [JsonPropertyName("batchPassedOnly")] public bool? BatchPassedOnly { get; set; }
 
     public ReportSpec() { }
 

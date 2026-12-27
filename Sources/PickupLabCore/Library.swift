@@ -35,13 +35,18 @@ public struct Library: Sendable {
     public var views: [PickupView]
     /// Every pickup with captures, including hidden and archived ones.
     public var allViews: [PickupView]
+    /// Newest first.
+    public var batches: [BatchView]
+    /// Pickups measured in a batch, with that batch's id (the latest, if there are several). A batch's master isn't
+    /// one of them, even if it was itself measured in an earlier batch.
+    public var batchOfPickup: [String: String]
     public var suggestions: [GroupSuggestion]
     /// Shared dB scale for measured response charts, so every pickup is drawn on the same axis.
     public var responseRange: ClosedRange<Double>
 
     public static let empty = Library(captures: [], pickups: [], options: Options.defaults, syncLog: [])
 
-    public init(captures: [Capture], pickups: [Pickup], options: OptionsConfig, syncLog: [SyncLogEntry]) {
+    public init(captures: [Capture], pickups: [Pickup], options: OptionsConfig, syncLog: [SyncLogEntry], batches: [String: Batch] = [:]) {
         self.captures = captures
         self.pickups = pickups
         self.options = options
@@ -51,9 +56,19 @@ public struct Library: Sendable {
         for c in captures { d[c.id] = model.effective(c) }
         dna = d
         responseRange = Library.responseRange(captures)
-        // Built-in samples are never suggested for merging (they can't be merged).
-        let visibleIds = Set(pickups.filter { $0.isVisible && !$0.isSample }.map(\.id))
-        suggestions = Grouping.suggest(pickups.filter { !$0.isSample }, captures).filter { visibleIds.contains($0.a) && visibleIds.contains($0.b) }
+        let owner = Dictionary(pickups.flatMap { p in p.captureIds.map { ($0, p.id) } }, uniquingKeysWith: { a, _ in a })
+        let pickupIds = Set(pickups.map(\.id))
+        let batchViews = batches.map { BatchView(id: $0.key, batch: $0.value, owner: owner, pickupIds: pickupIds) }
+            .sorted { ($0.batch.startedAt, $0.id) > ($1.batch.startedAt, $1.id) }
+        var inBatch: [String: String] = [:]
+        for b in batchViews.reversed() { for u in b.units { for a in u.attempts { if let p = a.pickupId { inBatch[p] = b.id } } } }
+        for b in batchViews { if let r = b.referencePickupId { inBatch[r] = nil } }
+        self.batches = batchViews
+        batchOfPickup = inBatch
+        // Built-in samples are never suggested for merging (they can't be merged). Nor are pickups from a batch: they
+        // look alike because they're the same model.
+        let visibleIds = Set(pickups.filter { $0.isVisible && !$0.isSample && inBatch[$0.id] == nil }.map(\.id))
+        suggestions = Grouping.suggest(pickups.filter { !$0.isSample && inBatch[$0.id] == nil }, captures).filter { visibleIds.contains($0.a) && visibleIds.contains($0.b) }
 
         let byId = Dictionary(captures.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var out: [PickupView] = []
@@ -118,17 +133,23 @@ public struct Library: Sendable {
 
     /// Median √L (inductance) of the library's pickups: the 100% mark of the Tone Map's Output axis. Uses the user's
     /// own pickups when any have an inductance, so adding or archiving built-in samples doesn't move it; otherwise
-    /// the samples. 1 when nothing has one.
+    /// the samples. Pickups from a batch only count when there are no others: 50 of one model would drag it to theirs.
+    /// 1 when nothing has one.
     public var outputMedian: Double {
         func roots(_ vs: [PickupView]) -> [Double] {
             vs.compactMap(\.primary.metrics.inductanceH).filter { $0 > 0 }.map { $0.squareRoot() }.sorted()
         }
-        let own = roots(views.filter { !$0.isSample })
-        let r = own.isEmpty ? roots(views) : own
+        let own = views.filter { !$0.isSample }
+        let r = [own.filter { batchOfPickup[$0.id] == nil }, own, views].lazy.map(roots).first { !$0.isEmpty } ?? []
         return r.isEmpty ? 1 : r[r.count / 2]
     }
 
     public var lastSync: SyncLogEntry? { syncLog.first }
+    public func batch(_ id: String) -> BatchView? { batches.first { $0.id == id } }
+    /// The Library's cards and the Explore pages: a batch's pickups are nearly identical, so they'd crowd out the rest.
+    public func views(includingBatchPickups: Bool) -> [PickupView] {
+        includingBatchPickups || batchOfPickup.isEmpty ? views : views.filter { batchOfPickup[$0.id] == nil }
+    }
     public func view(_ id: String) -> PickupView? { allViews.first { $0.id == id } }
     /// The pickup that holds the latest capture of a device file name, if any.
     public func viewForDeviceFile(_ name: String, index: [String: IndexEntry]) -> PickupView? {

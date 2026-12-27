@@ -33,8 +33,6 @@ public sealed partial class LoadSimViewModel : PageViewModel
     LoadParams? _load;
     TrebleBleed _bleed = TrebleBleed.None;
 
-    [ObservableProperty] private IReadOnlyList<ChoiceItem> _choices = [];
-    [ObservableProperty] private string? _addingId = "";
     [ObservableProperty] private double _volumeKnob = 10;
     [ObservableProperty] private double _toneKnob = 10;
     [ObservableProperty] private bool _showWithoutBleed = true;
@@ -50,13 +48,11 @@ public sealed partial class LoadSimViewModel : PageViewModel
     public LoadSimViewModel(AppViewModel app) : base(app, AppSection.LoadSim)
     {
         app.CompareIds.CollectionChanged += (_, _) => Refresh();
-        Choices = Explore.PickupChoices(app.Library);
         Refresh();
     }
 
     public override void OnLibraryChanged()
     {
-        Choices = Explore.PickupChoices(App.Library);
         Refresh();
     }
 
@@ -124,13 +120,6 @@ public sealed partial class LoadSimViewModel : PageViewModel
         Refresh();
     }
 
-    partial void OnAddingIdChanged(string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return;
-        App.ToggleCompare(value);
-        Explore.Later(() => AddingId = "");
-    }
-
     partial void OnVolumeKnobChanged(double value) => Refresh();
     partial void OnToneKnobChanged(double value) => Refresh();
     partial void OnShowWithoutBleedChanged(bool value) => Refresh();
@@ -162,7 +151,7 @@ public sealed partial class LoadSimViewModel : PageViewModel
         var vol = new VolumeSetting(VolumeKnob, _bleed);
         var bleedActive = _bleed.Kind != TrebleBleedKind.None && b.VolumeKohm > 0;
         var lib = App.Library;
-        var views = App.CompareIds.Count == 0 ? lib.Views.Take(3).ToList() : App.CompareIds.Select(lib.View).OfType<PickupView>().ToList();
+        var views = App.CompareIds.Count == 0 ? lib.ViewsIncluding(false).Take(3).ToList() : App.CompareIds.Select(lib.View).OfType<PickupView>().ToList();
 
         var series = new List<BodeSeries>();
         var peaks = new List<PeakMarker>();

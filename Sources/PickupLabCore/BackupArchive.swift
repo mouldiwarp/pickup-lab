@@ -17,11 +17,12 @@ public struct BackupManifest: Codable, Sendable, Hashable {
 public struct BackupContents: Sendable {
     public var fileName: String
     public var manifest: BackupManifest
-    /// The unzipped backup folder (holds db/, config/, raw/, reports/specs/). Deleted after import or cancel.
+    /// The unzipped backup folder (holds db/, config/, batches/, raw/, reports/specs/). Deleted after import or cancel.
     public var folder: URL
     public var captures: CapturesDb
     public var pickups: PickupsDb
     public var options: OptionsConfig?
+    public var batches = BatchFolder.empty
 }
 
 /// One changed value in a pickup that exists in both the library and the backup.
@@ -62,7 +63,12 @@ public struct BackupMergePlan: Sendable {
     public var onlyInLibrary = 0
     public var newDropdownValues = 0
     public var newReportSpecs = 0
-    public var isEmpty: Bool { newPickups.isEmpty && newCaptures.isEmpty && deletedHere.isEmpty && conflicts.isEmpty && newDropdownValues == 0 && newReportSpecs == 0 }
+    /// Batches (folder names) only in the backup.
+    public var newBatches: [String] = []
+    /// Batches in both, where the backup's copy has more measurements and so replaces the library's.
+    public var updatedBatches: [String] = []
+    public var isEmpty: Bool { newPickups.isEmpty && newCaptures.isEmpty && deletedHere.isEmpty && conflicts.isEmpty && newDropdownValues == 0 && newReportSpecs == 0
+        && newBatches.isEmpty && updatedBatches.isEmpty }
 }
 
 public struct BackupImportResult: Sendable {
@@ -74,6 +80,8 @@ public struct BackupImportResult: Sendable {
     public var rawFilesCopied = 0
     public var dropdownValuesAdded = 0
     public var reportSpecsAdded = 0
+    public var batchesAdded = 0
+    public var batchesUpdated = 0
     public var summary: String {
         var parts: [String] = []
         if pickupsAdded > 0 { parts.append("\(pickupsAdded) pickup\(pickupsAdded == 1 ? "" : "s") added") }
@@ -83,6 +91,8 @@ public struct BackupImportResult: Sendable {
         if conflictsKept > 0 { parts.append("\(conflictsKept) kept as they were") }
         if dropdownValuesAdded > 0 { parts.append("\(dropdownValuesAdded) dropdown value\(dropdownValuesAdded == 1 ? "" : "s") added") }
         if reportSpecsAdded > 0 { parts.append("\(reportSpecsAdded) report record\(reportSpecsAdded == 1 ? "" : "s") added") }
+        if batchesAdded > 0 { parts.append("\(batchesAdded) batch\(batchesAdded == 1 ? "" : "es") added") }
+        if batchesUpdated > 0 { parts.append("\(batchesUpdated) batch\(batchesUpdated == 1 ? "" : "es") updated") }
         return parts.isEmpty ? "Nothing to change: the library already has everything in the backup" : parts.joined(separator: ", ")
     }
 }
@@ -119,7 +129,7 @@ extension Store {
     /// "PickupLab-Backup-2026-12-02_1834.zip"
     public nonisolated static func backupFileName(_ d: Date = Date()) -> String { "PickupLab-Backup-\(ISO.fileStamp(d)).zip" }
 
-    /// Writes one zip holding the database, config (dropdowns, logo, background), report records and every raw
+    /// Writes one zip holding the database, config (dropdowns, logo, background), batches, report records and every raw
     /// capture file the library uses. Reads only; the library isn't changed.
     @discardableResult
     public func exportBackup(to zip: URL, appVersion: String) throws -> BackupManifest {
@@ -136,6 +146,7 @@ extension Store {
             try fm.createDirectory(at: top.appending(path: "reports"), withIntermediateDirectories: true)
             try fm.copyItem(at: paths.specs, to: top.appending(path: "reports/specs"))
         }
+        if fm.fileExists(atPath: paths.batches.path) { try fm.copyItem(at: paths.batches, to: top.appending(path: "batches")) }
         var rawCount = 0
         for c in caps.captures {
             let src = paths.rawFile(c.rawPath)
@@ -184,7 +195,8 @@ extension Store {
             let caps = try JSONFile.read(CapturesDb.self, from: folder.appending(path: "db/captures.json")) ?? CapturesDb()
             let opts = try? JSONFile.read(OptionsConfig.self, from: folder.appending(path: "config/options.json"))
             return BackupContents(fileName: zip.lastPathComponent, manifest: manifest, folder: folder,
-                                  captures: caps, pickups: picks, options: opts)
+                                  captures: caps, pickups: picks, options: opts,
+                                  batches: BatchFolder(folder.appending(path: "batches")))
         } catch {
             try? fm.removeItem(at: dest)
             throw error
@@ -228,6 +240,12 @@ extension Store {
         plan.onlyInLibrary = picks.pickups.filter { !backupIds.contains($0.id) }.count
         if let o = b.options { plan.newDropdownValues = Self.mergeOptions(try loadOptions(), o).added }
         plan.newReportSpecs = newSpecFiles(in: b).count
+        let mine = loadBatches()
+        for (name, batch) in b.batches.batches.sorted(by: { $0.key < $1.key }) where !mine.unreadable.contains(name) {
+            if let have = mine.batches[name] {
+                if batch.measurements > have.measurements { plan.updatedBatches.append(name) }
+            } else { plan.newBatches.append(name) }
+        }
         plan.conflicts.sort { $0.mine.name.localizedStandardCompare($1.mine.name) == .orderedAscending }
         plan.newPickups.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         return plan
@@ -283,6 +301,7 @@ extension Store {
     /// - Pickups and captures only in the backup are added; anything only in the library is kept.
     /// - Each conflict takes the copy chosen in `choices` (missing entries keep the library's copy).
     /// - Captures deleted here come back only if their id is in `restore`.
+    /// - Batches only in the backup are added; when both have one, the copy with more measurements is kept.
     /// - Dropdown values are merged; logo, background and report records are added only if missing.
     /// - The device index is never moved backwards, so a sync won't re-download or skip files because of the import.
     @discardableResult
@@ -388,6 +407,17 @@ extension Store {
         if !specs.isEmpty { try fm.createDirectory(at: paths.specs, withIntermediateDirectories: true) }
         for f in specs { try fm.copyItem(at: f, to: paths.specs.appending(path: f.lastPathComponent)) }
         result.reportSpecsAdded = specs.count
+
+        for name in plan.newBatches + plan.updatedBatches {
+            let from = b.folder.appending(path: "batches").appending(path: name)
+            let to = paths.batches.appending(path: name)
+            try fm.createDirectory(at: to, withIntermediateDirectories: true)
+            for f in BatchFolder.files where fm.fileExists(atPath: from.appending(path: f).path) {
+                try Data(contentsOf: from.appending(path: f)).write(to: to.appending(path: f), options: .atomic)
+            }
+        }
+        result.batchesAdded = plan.newBatches.count
+        result.batchesUpdated = plan.updatedBatches.count
         return result
     }
 }

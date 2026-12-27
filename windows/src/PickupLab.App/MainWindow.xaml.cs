@@ -36,7 +36,7 @@ public partial class MainWindow : Window
         while (d is not null and not System.Windows.Controls.ListBoxItem)
             d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
         if (DataContext is AppViewModel vm && (d as FrameworkElement)?.DataContext is SidebarItem { Section: AppSection.Library })
-            vm.SelectedPickupId = null;
+            vm.ShowLibrary();
     }
 
     void HelpMenu_Click(object sender, RoutedEventArgs e)

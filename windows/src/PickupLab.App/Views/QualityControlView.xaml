@@ -1,6 +1,7 @@
 <UserControl x:Class="PickupLab.App.Views.QualityControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PickupLab.App.Controls"
              xmlns:app="clr-namespace:PickupLab.App">
     <DockPanel>
         <!-- Toolbar: reference, swap, pickup to check, reset -->
@@ -13,14 +14,12 @@
                             ToolTipService.ShowOnDisabled="True" />
                     <WrapPanel>
                         <TextBlock Text="Reference" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding ReferenceId}" Width="240" ToolTip="{x:Static app:Tips.QcReference}" />
+                        <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding ReferenceId}" MaxWidth="280" ToolTip="{x:Static app:Tips.QcReference}" />
                         <Button Command="{Binding SwapCommand}" Margin="8,0" Padding="8,2" ToolTip="{x:Static app:Tips.QcSwap}">
                             <TextBlock Text="&#xE8AB;" Style="{StaticResource IconText}" />
                         </Button>
                         <TextBlock Text="Check" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding UnitId}" Width="240" ToolTip="{x:Static app:Tips.QcUnit}" />
+                        <controls:PickupChooser Library="{Binding App.Library}" SelectedId="{Binding UnitId}" MaxWidth="280" ToolTip="{x:Static app:Tips.QcUnit}" />
                     </WrapPanel>
                 </DockPanel>
             </StackPanel>

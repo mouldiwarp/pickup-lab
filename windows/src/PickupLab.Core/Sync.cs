@@ -62,24 +62,58 @@ public static partial class Sync
     }
 
     /// Keep a capture file in raw/<day measured>/ under the name it had on the Tonefinder. If that day already holds a
-    /// different file by the same name (re-measured), this one is " (2)", " (3)"…; an identical copy is reused.
-    /// Libraries from before 0.4.0 also hold names ending "__<8 hex>.txt"; both kinds are read.
+    /// different file by the same name (re-measured), this one goes in versions/2/, versions/3/…; an identical copy is
+    /// reused. Libraries from 2.0.0 also hold repeats named "NAME (2).txt", and those from before 0.4.0 names ending
+    /// "__<8 hex>.txt"; all are read.
     internal static string SaveRaw(byte[] bytes, string hash, string stem, string day, DataPaths paths)
     {
         var safe = Store.UnsafeChars().Replace(stem, "_");
+        var (rel, exists) = RawSpot(hash, safe, $"raw/{day}", paths);
+        if (!exists)
+        {
+            var abs = paths.RawFile(rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(abs)!);
+            FileUtil.WriteNew(abs, bytes);
+        }
+        return rel;
+    }
+
+    /// Where a raw file named `stem`.txt belongs in `dir` ("raw/<day>"): an identical copy that's already there, or the
+    /// first free place. A number is taken if either style of repeat uses it, so old and new repeats stay in one order.
+    internal static (string Rel, bool Exists) RawSpot(string hash, string stem, string dir, DataPaths paths)
+    {
         for (var n = 1; ; n++)
         {
-            var rel = $"raw/{day}/{safe}{(n == 1 ? "" : $" ({n})")}.txt";
-            var abs = paths.RawFile(rel);
-            if (!File.Exists(abs))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(abs)!);
-                FileUtil.WriteNew(abs, bytes);
-                return rel;
-            }
-            try { if (Sha256(File.ReadAllBytes(abs)) == hash) return rel; } catch { }
+            string[] places = n == 1 ? [$"{dir}/{stem}.txt"] : [$"{dir}/versions/{n}/{stem}.txt", $"{dir}/{stem} ({n}).txt"];
+            var taken = places.Where(p => File.Exists(paths.RawFile(p))).ToList();
+            if (taken.Count == 0) return (places[0], false);
+            foreach (var rel in taken)
+                try { if (Sha256(File.ReadAllBytes(paths.RawFile(rel))) == hash) return (rel, true); } catch { }
         }
     }
+
+    /// Orders raw files (paths with forward slashes) by folder, device file name, then repeat number, whichever way the
+    /// repeat was saved ("versions/2/NAME.txt" or "NAME (2).txt"). The path itself settles ties.
+    internal static IEnumerable<string> InRawOrder(IEnumerable<string> files) => files
+        .Select(path =>
+        {
+            var dirs = path.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
+            var file = dirs.Count == 0 ? "" : dirs[^1];
+            if (dirs.Count > 0) dirs.RemoveAt(dirs.Count - 1);
+            var number = 1L;
+            if (dirs.Count >= 2 && dirs[^2] == "versions" && long.TryParse(dirs[^1], out var n))
+            {
+                number = n;
+                dirs.RemoveRange(dirs.Count - 2, 2);
+            }
+            else if (RepeatSuffix().Match(file) is { Success: true } m && long.TryParse(m.Groups[1].Value, out var k)) number = k;
+            return (Path: path, Dir: string.Join('/', dirs), Name: DeviceFileName(file), Number: number);
+        })
+        .OrderBy(f => f.Dir, StringComparer.Ordinal).ThenBy(f => f.Name, StringComparer.Ordinal)
+        .ThenBy(f => f.Number).ThenBy(f => f.Path, StringComparer.Ordinal)
+        .Select(f => f.Path);
+
+    [GeneratedRegex(@" \(([0-9]+)\)\.txt$")] private static partial Regex RepeatSuffix();
 
     /// The device file name a raw copy was saved under: "NAME.txt" from "NAME (2).txt" or an older "NAME__1a2b3c4d.txt".
     public static string DeviceFileName(string rawName) => RawSuffix().Replace(rawName, ".txt");

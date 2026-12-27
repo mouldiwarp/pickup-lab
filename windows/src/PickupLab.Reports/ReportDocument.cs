@@ -19,6 +19,13 @@ public sealed class ReportDocument
     public (double Lower, double Upper)? ResponseRange { get; }
     /// Quality Control pages: the reference every other report pickup is checked against (Spec.QcReferenceId).
     public PickupView? QcReference { get; }
+    /// A batch pickup's report: its result in the batch, used instead of `QcReference`.
+    public QcSheet? BatchSheet { get; }
+
+    /// What one Quality Control page shows. `ReferenceCurve` is null when the reference's curve is gone; the page then
+    /// plots the sample alone.
+    public sealed record QcSheet(string ReferenceName, string ReferenceNote, List<Curves.Point>? ReferenceCurve, bool ReferenceInGuitar,
+                                 PickupView Unit, Capture Capture, QcResult Result, int Index, string TolerancesNote);
 
     readonly float _pageWidth, _pageHeight;
     float ContentWidth => _pageWidth - 2 * SideMargin;
@@ -26,8 +33,10 @@ public sealed class ReportDocument
     const float SideMargin = 40, HeaderHeight = 3, ContentTop = 28, ContentBottom = 8;
 
     public ReportDocument(ReportSpec spec, IReadOnlyList<PickupView> views, AppConfig config, byte[]? logo = null,
-                          (double Lower, double Upper)? responseRange = null, PickupView? qcReference = null)
+                          (double Lower, double Upper)? responseRange = null, PickupView? qcReference = null,
+                          QcSheet? batchSheet = null)
     {
+        BatchSheet = batchSheet;
         QcReference = qcReference;
         Spec = spec;
         Views = views;
@@ -60,7 +69,7 @@ public sealed class ReportDocument
             if (SplitComparison) pages.Add(ComparisonFigures);
         }
         if (Spec.Sections.QualityControl)
-            foreach (var (reference, unit, i) in QcPairs) pages.Add(() => QcPage(reference, unit, i));
+            foreach (var sheet in QcSheets) pages.Add(() => QcPage(sheet));
         if (Spec.Sections.LoadModel) pages.Add(LoadPage);
         if (Spec.Sections.Glossary) pages.Add(Glossary);
         return pages;
@@ -74,7 +83,7 @@ public sealed class ReportDocument
     /// with Segoe UI, whose lines are taller than the Mac's fonts.
     float PickupChartHeight => _pageHeight < 800 ? 210 : 250;
     /// Size of the compact Tone DNA radar on pickup pages.
-    const float SmallRadar = 130;
+    const float SmallRadarWidth = 160, SmallRadarHeight = 130;
     float BodyTop => HeaderHeight + ContentTop;
     float BodyBottom => _pageHeight - FooterHeight - ContentBottom;
 
@@ -279,9 +288,9 @@ public sealed class ReportDocument
             var estimated = v.DnaSource == DnaSource.Estimated;
             items.Add(new Row(18,
                 (new Sizing.Relative(), new Column(6, SectionTitle("Construction"), SpecTable(rows))),
-                (new Sizing.Fixed(SmallRadar), new Column(4,
+                (new Sizing.Fixed(SmallRadarWidth), new Column(4,
                     SectionTitle("Tone DNA" + (estimated ? " (estimated)" : "")),
-                    Picture.Png(ReportCharts.Radar([new RadarEntry(v.Dna, color, estimated)], SmallRadar, compact: true), SmallRadar, SmallRadar),
+                    Picture.Png(ReportCharts.Radar([new RadarEntry(v.Dna, color, estimated)], SmallRadarWidth, SmallRadarHeight, compact: true), SmallRadarHeight, SmallRadarWidth),
                     new Text(estimated
                             ? "Estimated by Pickup Lab from the measured response; not rated by the Tonefinder."
                             : "Rated by the Tonefinder analyser.",
@@ -397,32 +406,47 @@ public sealed class ReportDocument
     const string PassColor = "#3F8F48", FailColor = "#C0574E", WarnColor = "#B07A10";
 
     /// Each report pickup other than the reference, checked against it.
-    List<(PickupView Reference, PickupView Unit, int Index)> QcPairs =>
-        QcReference is not { } r ? [] : Views.Select((v, i) => (r, v, i)).Where(p => p.v.Id != r.Id).ToList();
+    List<QcSheet> QcSheets
+    {
+        get
+        {
+            if (BatchSheet is { } b) return [b];
+            if (QcReference is not { } r) return [];
+            return Views.Select((v, i) => (v, i)).Where(p => p.v.Id != r.Id).Select(p =>
+            {
+                var (rc, uc) = QualityControl.Captures(r, p.v);
+                return new QcSheet(r.Name, Setup(rc), Curves.Points(rc.Data, CurveKind.Loaded), rc.InGuitar, p.v, uc,
+                    QualityControl.Compare(rc, uc, QcTolerances), p.i, TolerancesSetBy(Config));
+            }).ToList();
+        }
+    }
+
+    internal static string TolerancesSetBy(AppConfig config) =>
+        $"Tolerances were set by {(config.CompanyName.Length > 0 ? config.CompanyName : "the maker")}";
+
+    static string Setup(Capture c) => $"{(c.InGuitar ? "in guitar" : "bench")}, measured {Fmt.Day(c.SortDate)}";
 
     IReadOnlyList<QcTolerance> QcTolerances => Spec.QcTolerances ?? [.. QualityControl.DefaultTolerances];
 
-    Section QcPage(PickupView reference, PickupView unit, int i)
+    Section QcPage(QcSheet s)
     {
-        var (rc, uc) = QualityControl.Captures(reference, unit);
-        var r = QualityControl.Compare(rc, uc, QcTolerances);
+        var r = s.Result;
         var (word, tint) = r.Verdict switch
         {
             QcVerdict.Pass => ("PASS", PassColor),
             QcVerdict.Fail => ("FAIL", FailColor),
             _ => ("INCOMPLETE", WarnColor),
         };
-        static string Setup(Capture c) => c.InGuitar ? "in guitar" : "bench";
-        Block[] Who(string label, string name, string dot, Capture c) =>
+        Block[] Who(string label, string name, string dot, string note) =>
         [
             new Frame(new Text(label, Sans(8.5f, Muted).SemiBold with { LetterSpacing = 1f / 8.5f })) { Right = 14, Bottom = 5, VAlign = VAlign.Middle },
             new Frame(new Row(6, VAlign.Middle,
                 (new Sizing.Auto(), new Box(9, dot, 9, cornerRadius: 4.5f)),
                 (new Sizing.Auto(), new Text(name, Sans(13).SemiBold)))) { Right = 14, Bottom = 5 },
-            new Frame(new Text($"{Setup(c)}, measured {Fmt.Day(c.SortDate)}", Sans(9.5f, Muted))) { Bottom = 5, VAlign = VAlign.Middle },
+            new Frame(new Text(note, Sans(9.5f, Muted))) { Bottom = 5, VAlign = VAlign.Middle },
         ];
         var who = new Table([new Sizing.Fixed(80), new Sizing.Relative(1.2f), new Sizing.Relative()],
-            [Who("SAMPLE", unit.Name, PickupColor(i), uc), Who("REFERENCE", reference.Name, Muted, rc)]);
+            [Who("SAMPLE", s.Unit.Name, PickupColor(s.Index), Setup(s.Capture)), Who("REFERENCE", s.ReferenceName, Muted, s.ReferenceNote)]);
 
         Block? mixed = r.MixedSetups
             ? new Text("One capture is on the bench and the other in a guitar, so the two are not like for like.", Sans(9, WarnColor))
@@ -437,24 +461,21 @@ public sealed class ReportDocument
             Border = (1.2f, tint), CornerRadius = 6, Fill = true,
         }.Pad(12);
 
-        var series = new List<ReportSeries>
-        {
-            new(reference.Name + " (reference)", Muted, Curves.Points(rc.Data, CurveKind.Loaded), Dashed: true),
-            new(unit.Name, PickupColor(i), Curves.Points(uc.Data, CurveKind.Loaded)),
-        };
+        var series = new List<ReportSeries>();
+        if (s.ReferenceCurve is { } curve) series.Add(new(s.ReferenceName + " (reference)", Muted, curve, Dashed: true));
+        series.Add(new(s.Unit.Name, PickupColor(s.Index), Curves.Points(s.Capture.Data, CurveKind.Loaded)));
         var chartHeight = _pageHeight < 800 ? 150f : 190f;
-        var company = Config.CompanyName.Length > 0 ? Config.CompanyName : "the maker";
         return new Section(
         [
             PageTitle("Quality Control"),
             who,
             verdict,
             new Column(6, SectionTitle("Parameters"), QcTable(r)),
-            new Column(6, SectionTitle(uc.InGuitar || rc.InGuitar ? "Response (loaded / in guitar)" : "Loaded response"),
+            new Column(6, SectionTitle(s.Capture.InGuitar || s.ReferenceInGuitar ? "Response (loaded / in guitar)" : "Loaded response"),
                 Picture.Png(ReportCharts.Bode(series, ContentWidth, chartHeight, showLegend: true, yDomain: ResponseRange,
                     fMin: Library.PickupChartMinHz), chartHeight)),
             new Text("Deviation is the sample value minus the reference value, with its percentage of the reference. "
-                     + $"Tolerances were set by {company}; parameters without one are shown for information.", Sans(8, Muted)),
+                     + s.TolerancesNote + (r.Rows.Any(x => x.Tolerance is null) ? "; parameters without one are shown for information." : "."), Sans(8, Muted)),
         ], 14);
     }
 
@@ -530,7 +551,7 @@ public sealed class ReportDocument
         var labelPeaks = series.Count <= MaxComparisonPeakLabels;
         Block? peaksNote = labelPeaks ? null
             : new Text($"With more than {MaxComparisonPeakLabels} pickups the peaks aren't labelled here: see the key figures.", Sans(7.5f, Muted));
-        var radar = new Column(6, SectionTitle("Tone DNA"), Picture.Png(ReportCharts.Radar(entries, 210), 210, 210), estimatedNote);
+        var radar = new Column(6, SectionTitle("Tone DNA"), Picture.Png(ReportCharts.Radar(entries, 210, 170), 170, 210), estimatedNote);
         return new Section(
         [
             PageTitle("Comparison"),

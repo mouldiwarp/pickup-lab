@@ -102,10 +102,10 @@ public class RawFileNameTests
         var day = cap!.RawPath.Split('/')[1];
         Assert.Equal($"raw/{day}/G_PAF.txt", cap.RawPath);
 
-        // A changed file with the same name, measured the same day, sits beside it as " (2)"; the first is untouched.
+        // A changed file with the same name, measured the same day, goes in versions/2/; the first is untouched.
         var b = Shared.FixtureBytes("PAF_BRIDGE.txt");
         var path2 = Sync.SaveRaw(b, Sync.Sha256(b), "G_PAF", day, paths);
-        Assert.Equal($"raw/{day}/G_PAF (2).txt", path2);
+        Assert.Equal($"raw/{day}/versions/2/G_PAF.txt", path2);
         Assert.Equal(a, File.ReadAllBytes(paths.RawFile(cap.RawPath)));
         // The same bytes again reuse their copy.
         Assert.Equal(path2, Sync.SaveRaw(b, Sync.Sha256(b), "G_PAF", day, paths));
@@ -139,10 +139,10 @@ public class RawFileNameTests
 
         Assert.Equal(3, store.TidyRawNames());
         var after = store.LoadCaptures().Captures.OrderBy(c => c.Version).ToList();
-        Assert.Equal(["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/G_PAF (2).txt"], after.Select(c => c.RawPath));
+        Assert.Equal(["raw/2026-12-01/G_PAF.txt", "raw/2026-12-01/versions/2/G_PAF.txt"], after.Select(c => c.RawPath));
         Assert.Equal(a, File.ReadAllBytes(paths.RawFile(after[0].RawPath)));
         Assert.Equal(b, File.ReadAllBytes(paths.RawFile(after[1].RawPath)));
-        Assert.Equal(["G_PAF (2).txt", "G_PAF.txt", "OLD.txt"], Directory.GetFiles(dir).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(["G_PAF.txt", "OLD.txt"], Directory.GetFiles(dir).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Equal(0, store.TidyRawNames());
         // Rebuilding from raw keeps the device file names.
         store.ReimportFromRaw(new InGuitarRule());

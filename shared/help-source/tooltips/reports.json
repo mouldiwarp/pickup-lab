@@ -1,5 +1,5 @@
 {
-  "reports.add": "Add a pickup to the report (up to 10).",
+  "reports.add": "Choose the pickups in the report (up to 10). The list stays open so you can tick several.",
   "reports.remove": "Remove from the report.",
   "reports.title": "Shown on the cover and used in the PDF's file name.",
   "reports.customer": "Shown on the cover as \"Prepared for\".",
@@ -20,5 +20,13 @@
   "reports.exportPdf": "Save the report as a new PDF, stamped with the date and time, in the reports folder. Earlier reports are never overwritten.",
   "reports.showFolder": "Open the folder where reports are saved.",
   "reports.load": "Copy these details and pickups into a new report.",
-  "reports.open": "Open the PDF made for this report."
+  "reports.open": "Open the PDF made for this report.",
+  "reports.batchEach": "Make a separate PDF for each pickup in this batch.",
+  "reports.batchRemove": "Go back to one report on the pickups you choose.",
+  "reports.batchWhich": "Every pickup that has been measured, or only the ones whose latest measurement passed.",
+  "reports.batchQc": "Adds a page with the pickup's result in the batch: its values, the master's values and the tolerances the batch started with.",
+  "reports.batchExport": "Save one PDF per pickup, named after the pickup, in a new folder in the reports folder.",
+  "reports.batchStop": "Stop here. The PDFs already made are kept.",
+  "reports.batchPrevious": "Preview the previous pickup's report.",
+  "reports.batchNext": "Preview the next pickup's report."
 }
