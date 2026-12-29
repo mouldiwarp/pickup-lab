@@ -404,7 +404,9 @@ Suggests sets of pickups that go well together, with a score, the output ratios 
 
 ### Direct Control
 
-Starts a measurement on the Tonefinder from your computer and brings the result straight into your library. It needs Tonefinder's **Direct Control firmware**.
+Starts a measurement on the Tonefinder from your computer and brings the result straight into your library. It needs [Tonefinder software TF_43 (Direct Control 3.0.2) or later](device-and-sync.md#tonefinder-software).
+
+This page and Batch Measurement are greyed out until Pickup Lab has reached your Tonefinder and checked its software.
 
 1. Press **Check Tonefinder**.
 2. Choose **Pickup** (full test, on the bench) or **Guitar** (guitar test, with the pickup installed).
@@ -417,7 +419,7 @@ If the result doesn't arrive, press **Check Tonefinder** again later. A start is
 
 ### Batch Measurement
 
-Measures a run of the same pickup and checks each one against a **reference** (the batch's master). It also needs the Direct Control firmware.
+Measures a run of the same pickup and checks each one against a **reference** (the batch's master). It also needs [Tonefinder software TF_43 (Direct Control 3.0.2) or later](device-and-sync.md#tonefinder-software).
 
 **Set up the batch**
 

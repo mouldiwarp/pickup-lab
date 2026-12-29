@@ -1,0 +1,11 @@
+{
+  "_comment": "The Tonefinder software this version of Pickup Lab needs for Direct Control and Batch Measurement. Both apps' Firmware constants must match (tests check), and scripts/check-firmware.sh checks the download. testedOnDevice: the date it was tried on a real Tonefinder; a full release needs it.",
+  "name": "TF_43 (Direct Control 3.0.2)",
+  "version": "3.0.2",
+  "file": "Tonefinder_43_DirectControl_302.ino.bin",
+  "url": "https://github.com/mouldiwarp/pickup-lab/releases/download/tonefinder-3.0.2/Tonefinder_43_DirectControl_302.ino.bin",
+  "sha256": "1572fdeac26650852b0b53bbd1c035dbcda4363aee51fe7b8c0fde69826b64ff",
+  "size": "1318944",
+  "updatesFrom": "TF_42 TF_43_DIRECT_CONTROL_3_0_1",
+  "testedOnDevice": ""
+}

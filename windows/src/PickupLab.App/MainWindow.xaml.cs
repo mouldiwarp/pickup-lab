@@ -57,8 +57,8 @@ public partial class MainWindow : Window
             MessageBox.Show(this, $"Discard your unsaved changes to {d.Name}?", "Unsaved changes",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             e.Cancel = true;
-        else if (DataContext is AppViewModel { ClosingWarning: { } warning } &&
-            MessageBox.Show(this, warning, "The Tonefinder is still measuring", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        else if (DataContext is AppViewModel { ClosingWarning: { } warning } app &&
+            MessageBox.Show(this, warning, app.Updating ? "The Tonefinder is being updated" : "The Tonefinder is still measuring", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             e.Cancel = true;
         base.OnClosing(e);
     }

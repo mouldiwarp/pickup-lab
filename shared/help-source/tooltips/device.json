@@ -1,4 +1,9 @@
 {
+  "device.updateNow": "Downloads the new software, checks that it is exactly the expected file, and installs it on the Tonefinder over Wi-Fi.",
+  "device.updateSoftware": "Which Tonefinder software you need, where to download it and how to install it.",
+  "device.downloadSoftware": "Downloads the Tonefinder's software in your web browser.",
+  "device.openPage": "Opens the Tonefinder's own page in your web browser, where its software is updated.",
+  "device.checkSoftware": "Ask the Tonefinder which software it has now.",
   "updates.fullCheck": "Downloads every file on the device and compares checksums with your library. Only reads from the device.",
   "updates.accept": "Adds it as a new version of the same pickup. Your notes, tags and details are kept, and the old version stays in its history.",
   "updates.ignore": "Keep the library as it is. This version won't be offered again; its copy stays in the data folder's incoming folder.",

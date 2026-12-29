@@ -16,8 +16,17 @@ permissions:
   contents: write
 
 jobs:
+  firmware:
+    name: Tonefinder software
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # A full release also needs it tried on a real Tonefinder (shared/firmware.json).
+      - run: scripts/check-firmware.sh ${{ !contains(github.ref_name, '-') && '--release' || '' }}
+
   windows:
     name: Windows zips
+    needs: firmware
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

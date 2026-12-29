@@ -25,16 +25,16 @@ public sealed partial class AppViewModel
     public DirectRunner Direct { get; private set; } = null!;
     public BatchRunner BatchRunner { get; private set; } = null!;
 
-    /// A measurement started from the app is running, or its result hasn't arrived.
-    public bool Measuring => Direct.Active || BatchRunner.Active;
-    public const string MeasuringNote = "The Tonefinder is being used for a measurement. Try again when it has finished.";
+    /// The Tonefinder is measuring or being updated: nothing else may talk to it.
+    public bool Measuring => Direct.Active || BatchRunner.Active || Updating;
+    public const string MeasuringNote = "The Tonefinder is busy with a measurement or an update. Try again when it has finished.";
 
     /// Device Files or a connection test is using the device.
     [ObservableProperty] private bool _deviceBusy;
 
     /// Anything that isn't a measurement and uses the device now. It serves one connection at a time.
     public string? DeviceWork =>
-        Syncing || ResyncingPickup is not null || DeviceBusy ? "Wait for the current device operation to finish." : null;
+        Syncing || ResyncingPickup is not null || DeviceBusy || Updating ? "Wait for the current device operation to finish." : null;
 
     internal DirectMeasurement Measurement(TimeSpan? limit = null)
     {
@@ -62,7 +62,9 @@ public sealed partial class AppViewModel
     internal void MeasuringChanged() => OnPropertyChanged(nameof(Measuring));
 
     /// What closing the app now would leave behind, or null. The result isn't lost: it stays on the Tonefinder.
-    public string? ClosingWarning => !Direct.Waiting && BatchRunner.Phase != BatchPhase.Measuring ? null
+    public string? ClosingWarning => Updating
+        ? "Pickup Lab is updating your Tonefinder. Wait until it has finished. If you close Pickup Lab during the upload, the update isn't installed and the Tonefinder keeps the software it has.\n\nClose Pickup Lab?"
+        : !Direct.Waiting && BatchRunner.Phase != BatchPhase.Measuring ? null
         : "If you close Pickup Lab now, the measurement carries on. "
           + (Direct.Waiting ? "Next time, open Direct Control and press Check Tonefinder to fetch the result."
                             : "Next time, the batch opens where you left it and you can fetch the result.")
@@ -91,7 +93,7 @@ public sealed class DirectRunner(AppViewModel app) : ObservableObject
     public bool Active => Working || Job is not null;
     public bool Waiting => Working && StartedAt is not null;
     public bool NameOk => DirectControlClient.IsCaptureName(Name);
-    public bool CanStart => Ready && !Active && NameOk && app.DeviceWork is null && !app.BatchRunner.Active;
+    public bool CanStart => Ready && app.FirmwareUsable && !Active && NameOk && app.DeviceWork is null && !app.BatchRunner.Active;
 
     internal void Changed() { OnPropertyChanged(string.Empty); app.MeasuringChanged(); }
     void Say(string m, bool error = false) { (Message, IsError) = (m, error); Changed(); }
@@ -116,6 +118,9 @@ public sealed class DirectRunner(AppViewModel app) : ObservableObject
             Say("Looking for the Tonefinder…");
             try
             {
+                await app.CheckFirmware(ask: Job is null, ct: ct);
+                // A result that's still on the Tonefinder can be fetched whatever its software.
+                if (app.FirmwareOutdated && Job is null) { Say(Firmware.Short, true); return; }
                 var s = await new DirectControlClient(app.Config).StatusAsync(ct);
                 // Started before the app was opened, or by another computer.
                 if (Job is null && s.State != DirectState.Idle)
@@ -247,6 +252,8 @@ public sealed class BatchRunner(AppViewModel app) : ObservableObject
         Say("Looking for the Tonefinder…");
         try
         {
+            await app.CheckFirmware();
+            if (app.FirmwareOutdated) { DeviceText = Firmware.Short; return; }
             var s = await new DirectControlClient(app.Config).StatusAsync();
             DeviceFiles = (await new DeviceClient(app.Config).ListAsync()).Select(f => f.Name).ToList();
             if (s.State != DirectState.Idle) DeviceText = "The Tonefinder holds another measurement. Open Direct Control and check it there.";
@@ -286,10 +293,13 @@ public sealed class BatchRunner(AppViewModel app) : ObservableObject
         app.BatchJobChanged();
     }
 
+    /// The next step is a new measurement, and the Tonefinder's software is too old for it.
+    public bool NeedsUpdate => Phase == BatchPhase.Ready && app.FirmwareOutdated;
+
     /// The big button, and the space bar.
     public async Task Primary()
     {
-        if (Job is not { } j) return;
+        if (Job is not { } j || NeedsUpdate) return;
         _shown = null;
         _stopped = false;
         switch (Phase)

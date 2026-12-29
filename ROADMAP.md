@@ -93,7 +93,8 @@ Their 0.2.9 build already has Save to Tonefinder. The [notes](notes/tonefinder-w
 write a backup folder, confirm, check the hash again, upload, then read back and compare byte for byte. Copy those
 steps. But it was tested only against a local test server, so the questions above still need the team's answers.
 
-Until then Pickup Lab only reads from the device, apart from deleting files that have a verified backup.
+Until then Pickup Lab never writes captures to the device. It only deletes files that have a verified backup, starts
+measurements, and installs Tonefinder software, each when the user asks.
 
 ## 5. Windows code signing
 

@@ -130,11 +130,11 @@ public sealed partial class BatchSetupViewModel : PageViewModel
         : p.SpaceProblem(Run.DeviceFiles, App.Library.Captures.Select(c => c.FileName));
     public string Names => Plan.Names is { Count: > 1 } n ? $"{n[0]} to {n[^1]}" : Plan.Names.FirstOrDefault() ?? "";
     public string NamesNote => Run.DeviceFiles is null ? "They will be checked against the Tonefinder's files when it answers." : "None of these names is in use.";
-    public string? Problem => Reference is not { } r ? "Choose a reference pickup."
+    public string? Problem => App.FirmwareLocked ? null : Reference is not { } r ? "Choose a reference pickup."
         : !r.HasBench ? "The reference needs a bench measurement, not only one in a guitar."
         : App.Ui.Tolerances.Count == 0 ? "Give at least one parameter a tolerance." : null;
     public bool HasReference => Reference is not null;
-    public bool CanStart => NamesProblem is null && Problem is null && Run.DeviceReady && !Run.CheckingDevice;
+    public bool CanStart => App.FirmwareUsable && NamesProblem is null && Problem is null && Run.DeviceReady && !Run.CheckingDevice;
     public Brush DeviceColor => ThemeColors.Brush(Run.DeviceReady ? ThemeColors.Ok : ThemeColors.Warn);
     public bool HasPrevious => Previous.Count > 0;
 
@@ -253,6 +253,7 @@ public sealed partial class BatchRunViewModel : PageViewModel
     public bool ShowProblem => Run.Phase == BatchPhase.Problem;
     public bool ShowResult => IsResult && Result is not null;
     public bool CanAct => !Run.Working;
+    public bool CanPrimary => !Run.NeedsUpdate;
 
     QcResult? R => Result?.Result;
     public string Verdict => R is { } r ? VerdictStyle.Of(r.Verdict).Label : "";

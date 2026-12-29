@@ -37,17 +37,25 @@
         <!-- Sidebar -->
         <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
             <DockPanel>
-                <!-- App logo and name, as on the Mac -->
+                <!-- App logo and name, and Tonewinder's logo, as on the Mac -->
                 <DockPanel DockPanel.Dock="Top" Margin="14,14,16,10">
-                    <Image DockPanel.Dock="Left" Source="/Assets/Logo.png" Width="38" Height="38" Margin="0,0,10,0"
+                    <Image DockPanel.Dock="Left" Source="/Assets/Logo.png" Width="50" Height="50" Margin="0,0,10,0"
                            VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Pickup Lab logo" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock>
-                            <Run Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
-                            <Run Text="{Binding AppVersion, Mode=OneWay}" FontSize="12" Foreground="{StaticResource SteelBrush}"
-                                 ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
-                        </TextBlock>
+                        <!-- Shrinks a little for a long version number (3.1.0-preview.1), so it is never cut off. -->
+                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                            <TextBlock>
+                                <Run Text="Pickup Lab" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource GoldBrush}" />
+                                <Run Text="{Binding AppVersion, Mode=OneWay}" FontSize="12" Foreground="{StaticResource SteelBrush}"
+                                     ToolTip="{x:Static app:Tips.SidebarAppVersion}" />
+                            </TextBlock>
+                        </Viewbox>
                         <TextBlock Text="Built for the Tonefinder" Style="{StaticResource Caption}" />
+                        <Button Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:Partner.Website}"
+                                ToolTip="{x:Static app:Tips.SidebarTonewinder}" AutomationProperties.Name="Tonewinder website" Cursor="Hand"
+                                HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0" Background="Transparent" BorderThickness="0">
+                            <Image Source="/Assets/Tonewinder.png" Width="122" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Button>
                     </StackPanel>
                 </DockPanel>
 
@@ -64,6 +72,9 @@
                             <TextBlock Text="{Binding DeviceAddressText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceAddressText}" />
                         </DockPanel>
+                        <TextBlock Text="{Binding DeviceSoftwareText}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   ToolTip="{x:Static app:Tips.SidebarDeviceSoftware}"
+                                   Visibility="{Binding DeviceSoftwareText, Converter={StaticResource NullToVisibility}}" />
                         <TextBlock Text="{Binding LastSyncText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
                                    Visibility="{Binding LastSyncText, Converter={StaticResource NullToVisibility}}" />
                         <Button Command="{Binding ShowUpdatesCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
@@ -96,7 +107,7 @@
                                     Padding="4,1" Background="Transparent" BorderThickness="0">
                                 <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
                             </Button>
-                            <!-- Help menu: the same items, in the same order, as the Mac's Help menu -->
+                            <!-- Help menu: the same items, in the same order, as the Mac's Help menu, then About (in the Mac's app menu) -->
                             <Button DockPanel.Dock="Right" Click="HelpMenu_Click" ToolTip="{x:Static app:Tips.HelpMenuButton}"
                                     AutomationProperties.Name="Help" Padding="4,1" Margin="0,0,2,0" Background="Transparent" BorderThickness="0">
                                 <TextBlock Text="&#xE897;" Style="{StaticResource IconText}" />
@@ -111,6 +122,8 @@
                                         <Separator />
                                         <MenuItem Header="Online Documentation" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.OnlineDocs}" />
                                         <MenuItem Header="Report a Problem…" Command="{Binding OpenWebPageCommand}" CommandParameter="{x:Static services:HelpLinks.ReportProblem}" />
+                                        <Separator />
+                                        <MenuItem Header="About Pickup Lab" Command="{Binding ShowAboutCommand}" />
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -143,6 +156,15 @@
                                 <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" FontWeight="SemiBold"
                                            Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}}" />
                                 <DockPanel Visibility="{Binding IsHeader, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <DockPanel.Style>
+                                        <Style TargetType="DockPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Dimmed}" Value="True">
+                                                    <Setter Property="Opacity" Value="0.4" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DockPanel.Style>
                                     <TextBlock Text="{Binding Glyph}" Style="{StaticResource IconText}" Width="22" Foreground="{StaticResource GoldBrush}" />
                                     <Border DockPanel.Dock="Right" Background="{StaticResource GoldTintBrush}" CornerRadius="7" Padding="6,0"
                                             Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}">

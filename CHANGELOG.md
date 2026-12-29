@@ -6,11 +6,22 @@ The first step towards 3.1.0, which brings the features of Tonefinder's own Wind
 shared app, on the Mac and on Windows. **There is no shared 3.0:** the number goes
 from 2.0.0 to 3.1.0 to avoid confusion with those builds.
 
+- **Made with Tonewinder**. Pickup Lab is now a collaboration with [Tonewinder](https://tonewinder.es/), the makers of
+  the Tonefinder. Their logo is beside ours in the sidebar, and a new **About Pickup Lab** window (the Pickup Lab menu on
+  a Mac, the **?** menu on Windows) shows the version and who makes the app.
+- **Checks your Tonefinder's software**. Direct Control and Batch Measurement need Tonefinder software TF_43 (Direct Control 3.0.2) or later.
+  Pickup Lab asks for the version first whenever it connects, and keeps those two pages greyed out until it's new
+  enough. If yours is too old, a message says so and offers the update. Everything else works as before.
+  The version is shown under the Tonefinder's address in the sidebar, so you can quote it when you ask for help.
+- **Update device**: Pickup Lab can install that software for you. Press **Update device** in the message: it downloads the
+  file, checks that it is exactly the expected one, sends it to the Tonefinder, and waits for it to restart. The
+  download and the steps to do it yourself are still there.
+- **Fixed: a preview's version number was cut off** beside the app name in the sidebar.
 - **Tone DNA radars match the Tonefinder's screen**. Brightness points right, then Clarity,
   Compression, Attack and Body follow clockwise. The ratings are the same as before. Small radars now have
   three-letter axis names, and hovering over a library card's radar shows all five values.
 - **Direct Control**. Start a pickup or guitar test on the Tonefinder from your computer; the result comes straight into
-  your library. Needs Tonefinder's Direct Control firmware. A start is sent only once, syncing waits meanwhile, and a
+  your library. Needs Tonefinder software TF_43 (Direct Control 3.0.2) or later. A start is sent only once, syncing waits meanwhile, and a
   result that's late can be fetched later. If the Tonefinder refuses to start, you see its own reason, such as "Connect
   the exciter before measuring."
 - **Batch Measurement**. Measure a run of pickups against a reference, one after another with the space bar, and see PASS

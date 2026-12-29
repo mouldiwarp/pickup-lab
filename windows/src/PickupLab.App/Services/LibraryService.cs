@@ -148,7 +148,7 @@ public sealed class LibraryService
 
     public bool DeviceConfigured => CleanHost(Config.DeviceHost).Length > 0;
 
-    /// Read-only connection test: one GET of the device's file listing (DeviceClient, raw HTTP/1.0).
+    /// Read-only connection test: which software the device has, then its file listing.
     public static async Task<string> TestConnectionAsync(string host, int port, double timeoutSeconds)
     {
         var h = CleanHost(host);
@@ -156,8 +156,9 @@ public sealed class LibraryService
         try
         {
             var client = new DeviceClient(h, port, listTimeout: Math.Clamp(timeoutSeconds, 1, 60));
+            var software = await Task.Run(() => new DirectControlClient(h, port).FirmwareAsync()).ConfigureAwait(false);
             var files = await Task.Run(() => client.ListAsync()).ConfigureAwait(false);
-            return $"Connected: {files.Count} capture file{(files.Count == 1 ? "" : "s")} on the device";
+            return $"Connected: {files.Count} capture file{(files.Count == 1 ? "" : "s")} on the device. {software.Text}{(software.IsOutdated ? " " + Firmware.Short : "")}";
         }
         catch (Exception e) { return "Failed: " + e.Message; }
     }

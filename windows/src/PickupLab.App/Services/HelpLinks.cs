@@ -6,6 +6,7 @@ namespace PickupLab.App.Services;
 /// tools/HelpGen) and the online copies on GitHub. Mac: HelpLinks / HelpWindow.folder in HelpWindow.swift.
 public static class HelpLinks
 {
+    public const string Project = "https://github.com/mouldiwarp/pickup-lab";
     public const string OnlineDocs = "https://github.com/mouldiwarp/pickup-lab/tree/main/docs";
     public const string ReportProblem = "https://github.com/mouldiwarp/pickup-lab/issues/new";
 

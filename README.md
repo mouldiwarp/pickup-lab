@@ -1,12 +1,11 @@
 # Pickup Lab
 
-A native macOS app, with a Windows 10/11 version, for guitar pickup makers who measure their pickups with a
-**Tonefinder** analyser.
+A native app for macOS and Windows, for guitar pickup makers who measure their pickups with a **Tonefinder** analyser.
 It pulls new capture files off the analyser over your local network, keeps untouched backups of every raw file,
 and gives you a searchable library, side-by-side comparisons, some creative exploration tools and a
 branded PDF report you can ship with a build.
 
-> Pickup Lab is an independent project. It is not affiliated with or endorsed by the makers of the Tonefinder.
+> Pickup Lab is made by GM Guitars in collaboration with [Tonewinder](https://tonewinder.es/), the makers of the Tonefinder. It is free and open source.
 
 ## Documentation
 
@@ -25,7 +24,7 @@ Full documentation is in [docs/](docs/README.md):
 
 ## Download
 
-Download `PickupLab-<version>.zip` (also attached as `PickupLab.zip`) from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
+On a Mac, download `PickupLab-<version>.zip` (also attached as `PickupLab.zip`) from the [latest release](https://github.com/mouldiwarp/pickup-lab/releases/latest), unzip it and drag **Pickup Lab** to Applications. It's signed and notarised, and needs macOS 15 or later.
 
 On Windows 10 or 11, download `PickupLab-Windows-x64-<version>.zip` (or `PickupLab-Windows-arm64-<version>.zip` on an Arm PC) from the same release; see [Windows](docs/windows.md). Both apps read and write the same data folder, so a library or backup moves between a Mac and a PC.
 
@@ -52,7 +51,7 @@ On Windows 10 or 11, download `PickupLab-Windows-x64-<version>.zip` (or `PickupL
   - **Sound Target:** rank pickups against DNA sliders.
   - **Load Simulator:** an RLC model with cable, pots, tone cap and amp input. The volume pot is modelled as an audio-taper divider, with optional treble bleed networks across it: capacitor only, capacitor + resistor in series (Kinman style), or series resistor + capacitor with a resistor across it (Fender American Professional style), each with typical values. The Y axis stays fixed while you change values.
   - **Pickup Pairing:** suggests matched neck / bridge pairs, or neck / middle / bridge sets.
-- **Batch measurement.** With Tonefinder's Direct Control firmware, start measurements from your computer and check a run of pickups against a reference, with PASS / FAIL, retests and a report on the batch.
+- **Batch measurement.** With Tonefinder software TF_43 (Direct Control 3.0.2) or later, start measurements from your computer and check a run of pickups against a reference, with PASS / FAIL, retests and a report on the batch.
 - **Labels and certificates.** Box labels with a QR code on Avery sheets, and a certificate for each pickup.
 - **Reports.** 1–10 pickups, exported as an A4 or US Letter PDF. Includes a cover, a page per pickup (with a key-figures table: unloaded, loaded and in-guitar resonant peak, peak boost and Q, plus DC resistance and inductance), a comparison, an "in a typical guitar" model and a glossary. Company name, logo, footer and sign-off are set in Settings. Every export gets its own date-and-time-stamped file.
 - **Estimated Tone DNA.** When the analyser leaves the Tone DNA ratings blank, they are estimated from the measured response and clearly marked "est.".
@@ -63,11 +62,11 @@ Syncing only reads from the analyser. The app is limited to these requests:
 
 - `GET /serverFiles`: the file list
 - `GET /<name>.txt`: a single capture file
-- `POST /delete` with one file name: used only from the Device Files page, after you confirm, and only for files whose local copy has been checked byte for byte against the capture's hash. The device is re-listed afterwards to confirm the file has gone.
-
+- `POST /delete` with one file name: used only from the Device Files page or when you clean up batches, after you confirm, and only for files whose local copy has been checked byte for byte against the capture's hash. The device is re-listed afterwards to confirm the file has gone.
 - `GET /pickupLab/control`, `POST /pickupLab/start` and `POST /pickupLab/ack`: Tonefinder's own Direct Control commands, for measurements you start from the app. A start is sent once and never repeated.
+- `GET /firmware_status` and `POST /update`: installing new Tonefinder software, only when you press **Update device** and confirm. Only the exact file whose checksum is built into the app is ever sent, and it's sent once.
 
-Any other request is refused in code, which covers the device's reset, upgrade, OTA and date-sync pages.
+Pickup Lab never sends anything else, so the device's reset and date-sync pages are never used.
 
 The analyser's web login is checked only in the browser, so Pickup Lab sends no credentials.
 
@@ -75,10 +74,13 @@ Some capture names contain `#` (e.g. `GIBSON_BURST2_#1.txt`). The device only se
 
 ## Requirements
 
-- macOS 15 or later
-- Xcode 26 / Swift 6.2 to build
+- Mac: macOS 15 or later (Apple silicon or Intel)
+- Windows: Windows 10 or 11, 64-bit (x64 or Arm)
+- To build the Mac app: Xcode 26 / Swift 6.2. To build the Windows app: the .NET 10 SDK
 
 ## Build and run
+
+For Windows, see [Building from source](docs/building.md). On a Mac:
 
 ```sh
 swift build                 # debug build
@@ -182,4 +184,4 @@ scripts/build-app.sh     bundle, sign, notarise
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The Tonewinder name and logo belong to Tonewinder and are not covered by it.

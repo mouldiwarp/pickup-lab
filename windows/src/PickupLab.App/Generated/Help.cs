@@ -141,6 +141,16 @@ public static class Tips
     public const string CompareOpenChip = "Double-click to open this pickup.";
     /// <summary><c>compare.remove</c></summary>
     public const string CompareRemove = "Remove from Compare.";
+    /// <summary><c>device.checkSoftware</c></summary>
+    public const string DeviceCheckSoftware = "Ask the Tonefinder which software it has now.";
+    /// <summary><c>device.downloadSoftware</c></summary>
+    public const string DeviceDownloadSoftware = "Downloads the Tonefinder's software in your web browser.";
+    /// <summary><c>device.openPage</c></summary>
+    public const string DeviceOpenPage = "Opens the Tonefinder's own page in your web browser, where its software is updated.";
+    /// <summary><c>device.updateNow</c></summary>
+    public const string DeviceUpdateNow = "Downloads the new software, checks that it is exactly the expected file, and installs it on the Tonefinder over Wi-Fi.";
+    /// <summary><c>device.updateSoftware</c></summary>
+    public const string DeviceUpdateSoftware = "Which Tonefinder software you need, where to download it and how to install it.";
     /// <summary><c>deviceFiles.archiveRecords</c></summary>
     public const string DeviceFilesArchiveRecords = "Archive the pickups these files belong to. Nothing on the analyser changes.";
     /// <summary><c>deviceFiles.delete</c></summary>
@@ -515,6 +525,8 @@ public static class Tips
     public const string SidebarAppVersion = "The version of Pickup Lab you are running. Please include it when you report a problem.";
     /// <summary><c>sidebar.cancelSync</c></summary>
     public const string SidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest.";
+    /// <summary><c>sidebar.deviceSoftware</c></summary>
+    public const string SidebarDeviceSoftware = "The software your Tonefinder reported when Pickup Lab last connected. Please include it when you report a problem.";
     /// <summary><c>sidebar.editAddress</c></summary>
     public const string SidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart.";
     /// <summary><c>sidebar.networkAccessMac</c></summary>
@@ -533,6 +545,8 @@ public static class Tips
     public const string SidebarSyncNow = "Download any new captures from the Tonefinder now. Syncing only reads from the analyser.";
     /// <summary><c>sidebar.testAddress</c></summary>
     public const string SidebarTestAddress = "Check that the Tonefinder answers at this address. Nothing is downloaded.";
+    /// <summary><c>sidebar.tonewinder</c></summary>
+    public const string SidebarTonewinder = "Pickup Lab is made in collaboration with Tonewinder, the makers of the Tonefinder. Opens tonewinder.es in your browser.";
     /// <summary><c>sidebar.updatesWaiting</c></summary>
     public const string SidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them.";
     /// <summary><c>similar.compare</c></summary>

@@ -72,21 +72,23 @@ struct BatchSetupView: View {
                     Text("Batch Measurement").font(.largeTitle.weight(.semibold))
                     Text("Measure a run of pickups and check each one against a reference.").foregroundStyle(.secondary)
                 }
+                FirmwareNotice()
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) { check(plan, names).frame(minWidth: 340); detail.frame(minWidth: 340) }
                     VStack(spacing: 16) { check(plan, names); detail }
                 }
+                .firmwareLocked(!model.firmware.isCurrent)
                 HStack(spacing: 12) {
                     Button("Start batch") { if let reference { Task { await run.start(plan, reference: reference) } } }
                         .buttonStyle(.borderedProminent).controlSize(.large)
-                        .disabled(names != nil || problem != nil || !run.deviceReady || run.checkingDevice).help(Tips.batchStart)
+                        .disabled(names != nil || problem != nil || !run.deviceReady || run.checkingDevice || !model.firmware.isCurrent).help(Tips.batchStart)
                     if run.checkingDevice { ProgressView().controlSize(.small) }
                     else { Circle().fill(run.deviceReady ? Theme.ok : .orange).frame(width: 8, height: 8) }
                     Text(run.deviceText).foregroundStyle(.secondary).lineLimit(2)
                     Spacer()
                     Button("Check Tonefinder") { Task { await run.checkDevice() } }.disabled(run.checkingDevice).help(Tips.batchCheckDevice)
                 }
-                if let problem { Text(problem).font(.callout).foregroundStyle(.orange) }
+                if let problem, model.firmware.isCurrent { Text(problem).font(.callout).foregroundStyle(.orange) }
                 if !model.library.batches.isEmpty { previous }
             }
             .padding(20).frame(maxWidth: 1000).frame(maxWidth: .infinity)
@@ -243,6 +245,7 @@ struct BatchRunView: View {
                     Text("\(batch.count(nil)) to go").foregroundStyle(.secondary)
                     Button("End batch") { if run.phase == .problem { ending = true } else { run.finish() } }.disabled(run.working).help(Tips.batchEnd)
                 }
+                if model.firmware.isOutdated { FirmwareNotice() }
                 units
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) { stage.frame(width: 330); values.frame(minWidth: 540) }
@@ -312,8 +315,8 @@ struct BatchRunView: View {
             if !run.notice.isEmpty { Text(run.notice).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
             if !run.working {
                 Button { run.primary() } label: { Text(primaryText).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.space, modifiers: []).help(Tips.batchMeasure)
-                if run.phase == .result { Button { run.measureAgain() } label: { Text("Measure again").frame(maxWidth: .infinity) }.help(Tips.batchMeasureAgain) }
+                    .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.space, modifiers: []).disabled(run.needsUpdate).help(Tips.batchMeasure)
+                if run.phase == .result { Button { run.measureAgain() } label: { Text("Measure again").frame(maxWidth: .infinity) }.disabled(model.firmware.isOutdated).help(Tips.batchMeasureAgain) }
                 Text(run.phase == .result ? (result?.result.verdict == .pass ? "Remove this pickup first. The space bar continues." : "Set this pickup aside if you keep it. The space bar continues.")
                      : "Or press the space bar.").font(.caption).foregroundStyle(.secondary)
             }

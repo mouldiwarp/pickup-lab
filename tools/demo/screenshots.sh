@@ -20,6 +20,7 @@ app="$work/Pickup Lab Demo.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp .build/release/PickupLab "$app/Contents/MacOS/PickupLabDemo"
 icon="dist/Pickup Lab.app/Contents/Resources/AppIcon.icns"; [[ -f $icon ]] && cp "$icon" "$app/Contents/Resources/" || true
+cp Resources/Tonewinder.png "$app/Contents/Resources/"
 version=$(grep -m1 '^## [0-9]' CHANGELOG.md | cut -c4-)
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -45,7 +46,7 @@ if curl -s -m 1 -o /dev/null "http://127.0.0.1:$port/"; then
     echo "Something is already listening on port $port; stop it first." >&2; exit 1
 fi
 python3 -I tools/demo/gen.py "$work/device" >/dev/null
-python3 -I tools/demo/fakedevice.py "$work/device" $port > "$work/fakedevice.log" 2>&1 &
+python3 -I tools/demo/fakedevice.py "$work/device" $port --direct > "$work/fakedevice.log" 2>&1 &
 server=$!
 trap 'kill $server 2>/dev/null; true' EXIT
 cat > "$work/config.json" <<JSON

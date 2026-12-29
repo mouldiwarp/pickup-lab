@@ -141,7 +141,7 @@ struct BatchDetailView: View {
                 Text(batch.title).font(.largeTitle.weight(.semibold))
                 Spacer()
                 if batch.count(nil) > 0, model.batchRunner.job == nil {
-                    Button("Continue batch") { model.batchRunner.carryOn(batch) }.help(Tips.batchContinue)
+                    Button("Continue batch") { model.batchRunner.carryOn(batch) }.disabled(!model.firmware.isCurrent).help(Tips.batchContinue)
                 }
                 if model.batchRunner.job == nil { Button("New batch") { model.selectedBatch = nil }.help(Tips.batchNew) }
                 if batch.count(.pass) > 0 {

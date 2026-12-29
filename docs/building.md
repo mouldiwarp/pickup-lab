@@ -62,6 +62,36 @@ With a signing identity set, the app is signed with the hardened runtime and a s
 
 The app isn't sandboxed, so it can use data folders anywhere. A Mac App Store build would need App Sandbox with `network.client` and `files.user-selected.read-write`, and security-scoped bookmarks for custom folders.
 
+## Tonefinder software
+
+Some features need a certain version of the Tonefinder's own software (firmware). `shared/firmware.json` says which one this
+version of Pickup Lab needs, where users download it, and when it was tried on a real Tonefinder.
+
+```sh
+scripts/check-firmware.sh              # downloads it from the public link and checks it; leaves it in firmware/ to install
+scripts/check-firmware.sh --release    # the same, and fails unless it has been tried on a real Tonefinder
+```
+
+`preview.sh` runs the first, and `build-app.sh` with a release `VERSION` runs the second. The release workflow runs them again
+before it adds the Windows zips. When a change needs newer Tonefinder software:
+
+1. Publish the file as a GitHub pre-release of its own, so it never becomes the latest release:
+   `gh release create tonefinder-x.y.z <file> --prerelease --latest=false --title "Tonefinder software x.y.z" --notes-file <notes>`
+2. Update `shared/firmware.json` and the constants in `Firmware.swift` and `Firmware.cs`: name, version, link, size and SHA-256, and
+   `updatesFrom`, the versions Pickup Lab may install it over (see `notes/tonefinder-update.md`). Check that the note about the
+   TFT version (`touchscreenNote`) still holds. The tests compare them.
+   Clear `testedOnDevice`.
+3. Run `scripts/check-firmware.sh`, install the software on a Tonefinder with **Update device**, and test Direct Control and Batch
+   Measurement with it. Then put the date in `testedOnDevice`.
+4. Update the version in the docs. To try the update message without a Tonefinder, run `tools/demo/fakedevice.py` with
+   `--direct --firmware=none`. **Update device** works with it too; `--update=refuse|cut|lost|old|gone` tries what can go wrong.
+
+**Names are Tonewinder's.** The Tonefinder reports three at `/pickupLab/control`: `firmware` (TF_43, the software), `version` (3.0.2,
+the Direct Control release, the one compared) and `build` (both together). Always show users the first two, as
+"TF_43 (Direct Control 3.0.2)", never 3.0.2 alone.
+
+Keep the older `tonefinder-*` pre-releases: earlier versions of Pickup Lab link to them.
+
 ## Publishing a release
 
 ```sh
@@ -130,7 +160,7 @@ Tests/PickupLabCoreTests/     swift-testing suite, with sample captures in Fixtu
 shared/golden/                expected results written by Swift, checked by both test suites
 shared/library-sample/        a small data folder for the Windows format round-trip tests
 windows/                      the Windows app (see below)
-Resources/                    app icon (AppIcon.png) and entitlements
+Resources/                    app icon (AppIcon.png), Tonewinder's logo and entitlements
 scripts/                      build-app.sh, make-icon.swift
 docs/                         user documentation
 ```

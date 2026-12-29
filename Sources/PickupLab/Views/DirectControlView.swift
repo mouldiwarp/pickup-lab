@@ -36,15 +36,18 @@ struct DirectControlView: View {
 
     var body: some View {
         @Bindable var d = model.direct
+        let locked = !model.firmware.isCurrent
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Direct Control").font(.largeTitle.weight(.semibold))
                     Text("Measure on the Tonefinder and bring the result straight into your library.").foregroundStyle(.secondary)
                 }
+                FirmwareNotice()
                 Panel(title: "Your Tonefinder") {
                     HStack(spacing: 12) {
                         Text(model.deviceConfigured ? model.config.deviceBaseDescription : "No address set").monospacedDigit()
+                        if model.firmware.isCurrent, let name = model.firmware.name { Text(name).font(.callout).foregroundStyle(.secondary) }
                         Button("Change…") { editingAddress = true }.controlSize(.small).disabled(d.active).help(Tips.sidebarEditAddress)
                             .popover(isPresented: $editingAddress) { DeviceAddressEditor() }
                         Spacer()
@@ -58,11 +61,13 @@ struct DirectControlView: View {
                     }
                     .disabled(d.active)
                 }
+                .firmwareLocked(locked)
                 Panel(title: "Name your capture") {
                     TextField("Name", text: $d.name).textFieldStyle(.roundedBorder).labelsHidden().frame(maxWidth: 320).disabled(d.active).help(Tips.directName)
                     Text(DirectControl.nameRule + " It's the same on the Tonefinder and in your library.")
                         .font(.caption).foregroundStyle(d.nameOk ? Color.secondary : .orange)
                 }
+                .firmwareLocked(locked)
                 Button { confirming = true } label: { Text("Start measurement").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large).disabled(!d.canStart).help(Tips.directStart)
                 status
@@ -72,7 +77,7 @@ struct DirectControlView: View {
                         Text("2. The Tonefinder turns its Wi-Fi off while it measures, so progress can't be shown here. It comes back by itself.")
                         Text("3. To stop a measurement, use the Tonefinder's touchscreen.")
                         Text("4. The capture stays on the Tonefinder as well. You can delete it on Device Files.")
-                        Text("Needs Tonefinder's Direct Control firmware.")
+                        Text("Needs Tonefinder software \(Firmware.name) or later.")
                     }
                     .font(.callout).foregroundStyle(.secondary).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
                 }

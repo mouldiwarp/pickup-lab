@@ -163,7 +163,7 @@ public sealed partial class AppViewModel
             ShowToast($"Data change detected on {FileList(us)}. Review it on the Updates page when you're ready.");
             return;
         }
-        if (_updatePromptShowing) return;
+        if (_updatePromptShowing || _firmwarePromptShowing) return; // the update message offers these when it closes
         _updatePromptShowing = true;
         // After the current sync has finished, so the prompt never holds a sync open.
         _ = Dispatcher.CurrentDispatcher.InvokeAsync(async () =>

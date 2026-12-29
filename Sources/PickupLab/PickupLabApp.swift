@@ -15,6 +15,9 @@ struct PickupLabApp: App {
                 .task { delegate.model = model; await model.start() }
         }
         .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About Pickup Lab") { AboutWindow.shared.show() }
+            }
             CommandGroup(after: .newItem) {
                 Button("Sync Device") { Task { await model.sync() } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -104,8 +107,12 @@ struct RootView: View {
                     Label(Section.labels.title, systemImage: Section.labels.icon).tag(Section.labels)
                 }
                 SwiftUI.Section("Device") {
-                    Label(Section.directControl.title, systemImage: Section.directControl.icon).tag(Section.directControl)
+                    // Greyed out until the Tonefinder has said its software is new enough; the pages say what to do.
+                    Label(Section.directControl.title, systemImage: Section.directControl.icon)
+                        .opacity(model.firmware.isCurrent ? 1 : 0.4)
+                        .tag(Section.directControl)
                     Label(Section.batchMeasurement.title, systemImage: Section.batchMeasurement.icon)
+                        .opacity(model.firmware.isCurrent ? 1 : 0.4)
                         // As for Library: a click while it's selected goes back to its first page.
                         .simultaneousGesture(TapGesture().onEnded { model.goTo(.batchMeasurement) })
                         .tag(Section.batchMeasurement)
@@ -172,6 +179,9 @@ struct RootView: View {
             }
         }
         .animation(.default, value: model.toast)
+        .sheet(isPresented: $model.firmwarePrompt, onDismiss: {
+            if model.updatePrompt == nil, !model.pendingUpdates.isEmpty, model.section != .updates { model.offerUpdates(model.pendingUpdates) }
+        }) { FirmwareUpdateSheet() }
         .sheet(item: $model.backupImport) { session in ImportBackupSheet(session: session) }
         .alert(updateTitle, isPresented: Binding(get: { model.updatePrompt != nil }, set: { if !$0 { model.updatePrompt = nil } }),
                presenting: model.updatePrompt) { us in
@@ -224,6 +234,10 @@ struct SyncStatusPanel: View {
                 .help(Tips.sidebarEditAddress)
                 .popover(isPresented: $editingAddress, arrowEdge: .trailing) { DeviceAddressEditor() }
                 Spacer()
+            }
+            if model.deviceConfigured, let software = model.firmware.label {
+                Text(software).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled).help(Tips.sidebarDeviceSoftware)
             }
             // Always with the date and time of the last sync, also after a sync in this session (UAT DV-06).
             if let msg = model.lastSyncMessage ?? model.library.lastSync?.message,
@@ -323,7 +337,7 @@ struct SyncStatusPanel: View {
 }
 
 
-/// App name at the top of the sidebar, so it's identifiable in full screen where there's no title bar.
+/// App name and Tonewinder's logo at the top of the sidebar, so it's identifiable in full screen where there's no title bar.
 struct AppNameHeader: View {
     /// Shown next to the name, so a screenshot or a bug report always says which version it was.
     static let version: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
@@ -336,8 +350,9 @@ struct AppNameHeader: View {
         HStack(spacing: 9) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
+                .frame(width: 34, height: 34) // any bigger and a preview's version number is cut off
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text("Pickup Lab")
                         .font(.system(size: 15, weight: .semibold))
@@ -346,7 +361,7 @@ struct AppNameHeader: View {
                     Text(Self.version)
                         .font(.system(size: 10.5).monospacedDigit())
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(.secondary)
                         .help("\(Self.versionDetail). \(Tips.sidebarAppVersion)")
                 }
@@ -355,13 +370,13 @@ struct AppNameHeader: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .foregroundStyle(.secondary)
+                PartnerLogo(width: 118).padding(.top, 2)
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.top, 4)
         .padding(.bottom, 8)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -436,12 +451,7 @@ struct DeviceAddressEditor: View {
         var c = model.config
         c.deviceHost = h
         c.devicePort = p
-        do {
-            let files = try await DeviceClient(config: c).list()
-            result = "Connected: \(files.count) capture files on the device"
-        } catch {
-            result = "Failed: \(error.localizedDescription)"
-        }
+        result = await AppModel.testConnection(c)
     }
 
     private func save(sync: Bool) {

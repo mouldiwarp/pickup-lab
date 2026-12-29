@@ -1,8 +1,8 @@
 # Pickup Lab documentation
 
-Pickup Lab is a native macOS app, and a Windows 10/11 app, for people who measure guitar pickups with a **Tonefinder** analyser. It copies new captures off the analyser, keeps untouched backups, and gives you a searchable library, comparisons, modelling tools and PDF reports.
+Pickup Lab is a native app for macOS and Windows 10/11, for people who measure guitar pickups with a **Tonefinder** analyser. It copies new captures off the analyser, keeps untouched backups, and gives you a searchable library, comparisons, modelling tools and PDF reports.
 
-> Pickup Lab is an independent project. It is not affiliated with or endorsed by the makers of the Tonefinder.
+> Pickup Lab is made by GM Guitars in collaboration with [Tonewinder](https://tonewinder.es/), the makers of the Tonefinder. It is free and open source.
 
 ![Library](images/library.png)
 

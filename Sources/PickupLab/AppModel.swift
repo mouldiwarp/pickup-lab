@@ -84,6 +84,12 @@ final class AppModel {
     var syncStartedAt: Date?
     var syncProgress: SyncProgress?
     var lastSyncMessage: String?
+    /// The Tonefinder's software, asked on every connection, and whether its update message is open or has been shown.
+    var firmware = FirmwareState.unknown
+    var firmwarePrompt = false
+    var firmwareAsked = false
+    let updater = FirmwareUpdateRunner()
+    @ObservationIgnored private var firmwareDevice: String?
     /// Changed copies of existing captures waiting for the user (see Updates page).
     var pendingUpdates: [PendingUpdate] = []
     var lastFullCheck: Date?
@@ -143,7 +149,8 @@ final class AppModel {
     /// Measurements started from the app. Nothing else uses the device while one is going.
     let direct = DirectRunner()
     let batchRunner = BatchRunner()
-    var measuring: Bool { direct.active || batchRunner.active }
+    /// The Tonefinder is measuring or being updated: nothing else may talk to it.
+    var measuring: Bool { direct.active || batchRunner.active || updater.running }
     /// The Labels page's choices, kept while you move around the app.
     let labels = LabelsModel()
 
@@ -228,7 +235,8 @@ final class AppModel {
             }
             return
         }
-        if config.syncOnLaunch && deviceConfigured { await sync() }
+        firmwareDevice = deviceKey
+        if config.syncOnLaunch && deviceConfigured { await sync() } else { await checkFirmwareIfFree() }
         scheduleAutoSync()
         scheduleFullCheck()
         if config.notifyOnNewCaptures {
@@ -269,6 +277,12 @@ final class AppModel {
     /// Persist config. Rebuilds the store if folders changed, and reschedules auto-sync.
     func saveConfig() {
         if syncing, let h = syncingHost, h != "\(config.deviceHost):\(config.devicePort)" { cancelSync() }
+        if firmwareDevice != deviceKey {
+            // Another address may be another Tonefinder. "Save and Sync" asks as part of the sync.
+            firmwareDevice = deviceKey
+            (firmware, firmwareAsked, firmwarePrompt) = (.unknown, false, false)
+            Task { try? await Task.sleep(for: .milliseconds(300)); await checkFirmwareIfFree() }
+        }
         do { try AppConfigStore.save(config) } catch { toast = "Could not save settings: \(error.localizedDescription)" }
         if store.paths != DataPaths(config) {
             store = Store(paths: DataPaths(config), backupsToKeep: config.backupsToKeep)
@@ -358,7 +372,7 @@ final class AppModel {
         syncing = false
     }
 
-    static let measuringNote = "The Tonefinder is being used for a measurement. Try again when it has finished."
+    static let measuringNote = "The Tonefinder is busy with a measurement or an update. Try again when it has finished."
 
     /// Stops the running sync after the file it's on. What it has downloaded so far is kept.
     func cancelSync() {
@@ -366,6 +380,8 @@ final class AppModel {
     }
 
     private func runSync(background: Bool, full: Bool) async {
+        // First of all: is its software new enough? No answer is left for the sync itself to report.
+        try? await checkFirmware(timeout: config.listTimeoutSeconds)
         let client = DeviceClient(config: config)
         var opts = SyncOptions(delayBetweenDownloadsMs: config.delayBetweenDownloadsMs, inGuitar: config.inGuitar)
         opts.quiet = background
@@ -391,7 +407,8 @@ final class AppModel {
         if busyEditing {
             toast = "Data change detected on \(Self.fileList(us)). Review it on the Updates page when you're ready."
         } else {
-            updatePrompt = us
+            // One question at a time: the update message offers these when it closes.
+            if !firmwarePrompt { updatePrompt = us }
         }
     }
 
@@ -450,12 +467,7 @@ final class AppModel {
     func testConnection() async {
         guard !measuring else { connectionTest = Self.measuringNote; return }
         connectionTest = "Testing…"
-        do {
-            let files = try await DeviceClient(config: config).list()
-            connectionTest = "Connected: \(files.count) capture files on the device"
-        } catch {
-            connectionTest = "Failed: \(error.localizedDescription)"
-        }
+        connectionTest = await Self.testConnection(config)
     }
 
     private func notify(_ r: SyncLogEntry) {

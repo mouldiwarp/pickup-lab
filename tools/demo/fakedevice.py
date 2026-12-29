@@ -3,7 +3,9 @@
     python3 tools/demo/fakedevice.py <folder> <port>            sync only
     python3 tools/demo/fakedevice.py <folder> <port> --direct   also Direct Control (protocol 2)
 
-With --direct it behaves like the firmware TF_43_DIRECT_CONTROL_3_0_1, checked against that firmware:
+With --direct it behaves like the firmware TF_43_DIRECT_CONTROL_3_0_2, checked against 3.0.1 and the text in 3.0.2:
+  - The status gives the firmware's version. --firmware=N gives another one, and --firmware=none leaves it out, as 3.0.1
+    does. Without --direct there is no status page at all, as in software from before Direct Control.
   - A start is checked in this order: boot (409), id and name (400), mode (400), an id already used (the same request
     again just gets the status, another mode 409), idle and free (409), exciter (409), room and name (409).
   - The job is "queued" for 0.4 s. Then the Wi-Fi goes off and nothing answers until about a second after the end, so
@@ -11,6 +13,10 @@ With --direct it behaves like the firmware TF_43_DIRECT_CONTROL_3_0_1, checked a
   - The result waits, "completed" or "failed", until it's acknowledged. The state then goes back to "idle", but the
     last id, mode and file stay in the status. A restart clears them and changes boot.
   - 100 files at most. Names are compared without regard to capitals. Refusals say why, in plain text.
+  - Its update page takes the same form as the real one. It answers 500 with the reason if the file isn't complete or its
+    built-in checksum is wrong, else it "restarts" for --reboot=N seconds (4) and comes back with the version in the file.
+    --update=refuse says it's busy, =cut closes the connection half-way, =lost gives no answer, =old comes back unchanged,
+    =gone never comes back.
 How long a measurement takes is made up: --seconds=N, 4 if left out.
 
 The result is one of the folder's own captures with small random changes, saved there under the new name: use a copy of
@@ -19,12 +25,16 @@ the folder. A word in the name picks another outcome, so each can be tried, also
     LOST  start accepted, answer lost    BOOT  restarts, file saved     GONE  restarts, nothing saved
     HALF  file without complete curves   DRIFT resistance about 9 % high, to see a pickup fail its check
 """
-import http.server, os, random, re, sys, threading, time, urllib.parse
+import hashlib, http.server, os, random, re, sys, threading, time, urllib.parse
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 root, port = args[0], int(args[1])
 direct = "--direct" in sys.argv
 seconds = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--seconds=")), 4))
+firmware = next((a.split("=")[1] for a in sys.argv if a.startswith("--firmware=")), "3.0.2")
+reboot = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--reboot=")), 4))
+update = next((a.split("=")[1] for a in sys.argv if a.startswith("--update=")), "")
+slot = "app1"
 hexes = lambda n: "".join(random.choice("0123456789abcdef") for _ in range(n))
 job = {"boot": hexes(16), "state": "idle", "id": "", "mode": "", "file": ""}
 wifi_off = False
@@ -109,12 +119,58 @@ class H(http.server.BaseHTTPRequestHandler):
         return False
 
     def status(self):
-        text = '{"protocol":2,' + ",".join(f'"{k}":"{job[k]}"' for k in ("boot", "state", "id", "mode", "file")) + ',"busy":false}'
+        text = '{"protocol":2,' + ",".join(f'"{k}":"{job[k]}"' for k in ("boot", "state", "id", "mode", "file")) + ',"busy":false'
+        if firmware != "none":
+            text += f',"firmware":"TF_43","version":"{firmware}","build":"TF_43_DIRECT_CONTROL_{firmware.replace(".", "_")}"'
+        text += "}"
         self.reply(text.encode(), "application/json", headers={"Cache-Control": "no-store"})
+
+    def software(self):
+        return "TF_42" if not direct else "TF_43_DIRECT_CONTROL_" + ("3_0_1" if firmware == "none" else firmware.replace(".", "_"))
+
+    def install(self):
+        """The update page: one form with the file. The image is checked like the real one does before it's used."""
+        global wifi_off
+        size, kind = int(self.headers["Content-Length"]), self.headers["Content-Type"]
+        print("update", self.request_version, dict(self.headers), flush=True)
+        body = b""
+        while len(body) < size:
+            piece = self.rfile.read(min(16384, size - len(body)))
+            if not piece: print("update cut off at", len(body), flush=True); self.close_connection = True; return
+            body += piece
+            time.sleep(0.03)
+            if update == "cut" and len(body) > size / 2: self.connection.close(); self.close_connection = True; return
+        mark = b"--" + kind.split("boundary=")[1].encode()
+        head, image = body.split(b"\r\n\r\n", 1)
+        end = b"\r\n" + mark + b"--\r\n"
+        if not head.startswith(mark + b"\r\n") or b'name="file"; filename="' not in head or not image.endswith(end):
+            return self.reply(b"Firmware update incomplete", status=500)
+        image = image[:-len(end)]
+        if update == "refuse" or job["state"] != "idle": return self.reply(b"Device busy", status=500)
+        if image[:1] != b"\xe9" or hashlib.sha256(image[:-32]).digest() != image[-32:]:
+            return self.reply(b"OTA end: Could Not Activate The Firmware", status=500)
+        print("installed", len(image), hashlib.sha256(image).hexdigest(), flush=True)
+        if update == "lost": self.close_connection = True
+        else: self.reply(b"OK: image verified and selected. Rebooting.", headers={"Connection": "close"})
+        threading.Thread(target=self.restart, args=(image,), daemon=True).start()
+
+    def restart(self, image):
+        global wifi_off, firmware, direct, slot
+        time.sleep(0.3)
+        wifi_off = True
+        if update == "gone": return
+        time.sleep(reboot)
+        if update != "old":
+            firmware = ".".join(re.search(rb"TF_43_DIRECT_CONTROL_(\d)_(\d)_(\d)", image).group(i).decode() for i in (1, 2, 3))
+            direct, slot = True, "app0" if slot == "app1" else "app1"
+        job.update(boot=hexes(16), state="idle", id="", mode="", file="")
+        wifi_off = False
 
     def do_GET(self):
         if self.off(): return
         p = urllib.parse.unquote(self.path.split("?")[0])
+        if p == "/firmware_status":
+            return self.reply(f'{{"version":"{self.software()}","heap":110980,"largest_heap":65524,"psram":0,"free_psram":0,"running":"{slot}","boot":"{slot}","reset":1}}'.encode(), "application/json")
         if direct and p == "/pickupLab/control": return self.status()
         if p == "/serverFiles":
             items = "".join(f"<a href='/{f}' download>{f}&nbsp&nbspSize bits = {os.path.getsize(os.path.join(root, f))}</a><br>" for f in names())
@@ -124,6 +180,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.reply(open(f, "rb").read())
 
     def do_POST(self):
+        if self.path == "/update": return self.off() or self.install()
         form = dict(urllib.parse.parse_qsl(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()))
         if self.off(): return
         if self.path == "/delete":

@@ -25,11 +25,13 @@ public enum DirectMode
 
 /// The Tonefinder answered, but not as the Direct Control firmware does.
 public sealed class DirectControlUnsupportedException()
-    : Exception("This Tonefinder needs the Direct Control firmware to be used from Pickup Lab.");
+    : Exception("Pickup Lab can't use Direct Control with this Tonefinder's software. Check that both are up to date.");
 
 /// What the Tonefinder says about its current or last Direct Control job.
 /// `Boot` is new each time the device starts, so a restart can be told from a finished job.
-public sealed record DirectStatus(string Boot, DirectState State, string Id = "", DirectMode? Mode = null, string File = "", bool Busy = false)
+/// `Version` is the Tonefinder's software, "3.0.2", or empty when it doesn't say, as before 3.0.2.
+public sealed record DirectStatus(string Boot, DirectState State, string Id = "", DirectMode? Mode = null, string File = "", bool Busy = false,
+                                  string Version = "")
 {
     /// Refuses anything that isn't exactly protocol 2, so another firmware is never sent a start.
     public static DirectStatus Read(byte[] data)
@@ -47,7 +49,8 @@ public sealed record DirectStatus(string Boot, DirectState State, string Id = ""
             DirectMode? mode = Text("mode") switch { "pickup" => DirectMode.Pickup, "guitar" => DirectMode.Guitar, _ => null };
             if (o.GetProperty("protocol").GetInt32() == 2 && state is { } st)
             {
-                var s = new DirectStatus(Text("boot"), st, Text("id"), mode, Text("file"), o.GetProperty("busy").GetBoolean());
+                var s = new DirectStatus(Text("boot"), st, Text("id"), mode, Text("file"), o.GetProperty("busy").GetBoolean(),
+                    o.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "");
                 if (DirectControlClient.IsHex(s.Boot, 16) && (st == DirectState.Idle || (DirectControlClient.IsHex(s.Id, 32) && mode is not null))
                     && (st != DirectState.Completed || DirectControlClient.IsCaptureFile(s.File))) return s;
             }
@@ -113,16 +116,30 @@ public sealed partial class DirectControlClient(string host, int port = 80) : ID
         return ExchangeAsync(AcknowledgePath, $"boot={boot}&id={id}", default);
     }
 
+    /// Which software the Tonefinder has: the first thing asked on connecting. Software without the page, or without a
+    /// version on it, is too old. Throws when the Tonefinder doesn't answer, which says nothing about its software.
+    public async Task<FirmwareState> FirmwareAsync(double timeout = Timeout, CancellationToken ct = default)
+    {
+        var raw = await SendAsync(StatusPath, null, timeout, ct);
+        try { return FirmwareState.Read(RawHttp.ParseResponse(raw, StatusPath)); }
+        catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: < 500 }) { return new(""); }
+    }
+
     async Task<DirectStatus> ExchangeAsync(string path, string? body, CancellationToken ct)
     {
-        if (Host.Length == 0 || Port is < 1 or > 65535) throw DeviceException.NoHost();
-        var request = $"{(body is null ? "GET" : "POST")} {path} HTTP/1.0\r\nHost: {Host}\r\nUser-Agent: PickupLab\r\nConnection: close\r\n"
-            + (body is null ? "\r\n" : $"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\n\r\n{body}");
-        var raw = await RawHttp.ExchangeAsync(Host, Port, Encoding.UTF8.GetBytes(request), Timeout, path, ct);
+        var raw = await SendAsync(path, body, Timeout, ct);
         try { return DirectStatus.Read(RawHttp.ParseResponse(raw, path)); }
         // Older firmware has no such page.
         catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: 404 }) { throw new DirectControlUnsupportedException(); }
         catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: 400 or 409 }) { throw new DirectControlRefusedException(Reason(raw)); }
+    }
+
+    async Task<byte[]> SendAsync(string path, string? body, double timeout, CancellationToken ct)
+    {
+        if (Host.Length == 0 || Port is < 1 or > 65535) throw DeviceException.NoHost();
+        var request = $"{(body is null ? "GET" : "POST")} {path} HTTP/1.0\r\nHost: {Host}\r\nUser-Agent: PickupLab\r\nConnection: close\r\n"
+            + (body is null ? "\r\n" : $"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\n\r\n{body}");
+        return await RawHttp.ExchangeAsync(Host, Port, Encoding.UTF8.GetBytes(request), timeout, path, ct);
     }
 
     /// The sentence a refusal came with, e.g. "Connect the exciter before measuring." Null unless it's one short line of text.
@@ -171,6 +188,7 @@ public sealed class DirectMeasurement(IDirectControl control, IDeviceSource file
     public async Task<DirectReady> PrepareAsync(string name, string? finishedJob = null)
     {
         var s = await control.StatusAsync();
+        if (!Firmware.IsEnough(s.Version)) return new(Problem: Firmware.Short);
         if (finishedJob is not null && s.Id == finishedJob && s.State is (DirectState.Completed or DirectState.Failed))
             s = await control.AcknowledgeAsync(s.Boot, s.Id);
         if (s.State != DirectState.Idle)

@@ -8,8 +8,8 @@ import PickupLabCore
 // hasn't arrived, `AppModel.measuring` is true and nothing else talks to the device.
 
 /// Keeps the Mac awake while it waits: a sleeping Mac would miss the result until it woke.
-private func awake<T>(_ work: () async throws -> T) async rethrows -> T {
-    let token = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Waiting for a Tonefinder measurement")
+func awake<T>(_ reason: String = "Waiting for a Tonefinder measurement", _ work: () async throws -> T) async rethrows -> T {
+    let token = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: reason)
     defer { ProcessInfo.processInfo.endActivity(token) }
     return try await work()
 }
@@ -17,7 +17,7 @@ private func awake<T>(_ work: () async throws -> T) async rethrows -> T {
 extension AppModel {
     /// Anything that isn't a measurement and uses the device now. It serves one connection at a time.
     var deviceWork: String? {
-        syncing || resyncingPickup != nil || deviceBusy ? "Wait for the current device operation to finish." : nil
+        syncing || resyncingPickup != nil || deviceBusy || updater.running ? "Wait for the current device operation to finish." : nil
     }
 
     func measurement(poll: Duration = .seconds(5), limit: Duration = .seconds(15 * 60)) -> DirectMeasurement {
@@ -54,7 +54,7 @@ extension AppModel {
     var active: Bool { working || job != nil }
     var waiting: Bool { working && startedAt != nil }
     var nameOk: Bool { DirectControl.isCaptureName(name) }
-    var canStart: Bool { ready && !active && nameOk && model.deviceWork == nil && !model.batchRunner.active }
+    var canStart: Bool { ready && model.firmware.isCurrent && !active && nameOk && model.deviceWork == nil && !model.batchRunner.active }
 
     private func say(_ m: String, error: Bool = false) { message = m; isError = error }
 
@@ -69,6 +69,9 @@ extension AppModel {
         task = Task {
             defer { working = false; startedAt = nil }
             do {
+                try await model.checkFirmware(ask: job == nil)
+                // A result that's still on the Tonefinder can be fetched whatever its software.
+                if model.firmware.isOutdated, job == nil { say(Firmware.short, error: true); return }
                 let s = try await DirectControl(config: model.config).status()
                 if job == nil, s.state != .idle {
                     // Started before the app was opened, or by another computer.
@@ -187,6 +190,8 @@ private nonisolated final class PickupBox: @unchecked Sendable {
     private(set) var deviceReady = false
     private(set) var checkingDevice = false
 
+    /// The next step is a new measurement, and the Tonefinder's software is too old for it.
+    var needsUpdate: Bool { phase == .ready && model.firmware.isOutdated }
     var working: Bool { phase == .checking || phase == .measuring }
     var active: Bool { checkingDevice || (job != nil && (working || job?.pending != nil)) }
 
@@ -215,6 +220,8 @@ private nonisolated final class PickupBox: @unchecked Sendable {
         deviceText = "Looking for the Tonefinder…"
         defer { checkingDevice = false }
         do {
+            try await model.checkFirmware()
+            if model.firmware.isOutdated { deviceText = Firmware.short; return }
             let s = try await DirectControl(config: model.config).status()
             deviceFiles = try await DeviceClient(config: model.config).list().map(\.name)
             if s.state != .idle { deviceText = "The Tonefinder holds another measurement. Open Direct Control and check it there." }
@@ -248,6 +255,7 @@ private nonisolated final class PickupBox: @unchecked Sendable {
 
     /// The big button, and the space bar.
     func primary() {
+        guard !needsUpdate else { return }
         shown = nil
         switch phase {
         case .ready: task = Task { await measure(); chime(); await model.reload() }
@@ -385,6 +393,14 @@ private nonisolated final class PickupBox: @unchecked Sendable {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
     func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
+        if let model, model.updater.running {
+            let a = NSAlert()
+            a.messageText = "Pickup Lab is updating your Tonefinder"
+            a.informativeText = "Wait until it has finished. If you quit during the upload, the update isn't installed and the Tonefinder keeps the software it has."
+            a.addButton(withTitle: "Keep Waiting")
+            a.addButton(withTitle: "Quit")
+            return a.runModal() == .alertFirstButtonReturn ? .terminateCancel : .terminateNow
+        }
         guard let model, model.direct.waiting || model.batchRunner.phase == .measuring else { return .terminateNow }
         let a = NSAlert()
         a.messageText = "The Tonefinder is still measuring"

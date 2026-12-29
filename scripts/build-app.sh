@@ -28,6 +28,8 @@ fi
 APP_NAME="Pickup Lab"
 EXEC="PickupLab"
 BUNDLE_ID="${BUNDLE_ID:-io.github.pickuplab.PickupLab}"
+# Building a release (VERSION=x.y.z): the Tonefinder software it needs must be published and tried on a real device.
+if [[ "${VERSION:-}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then scripts/check-firmware.sh --release; fi
 # The latest release tag; preview tags (v0.3.2-preview.1) are skipped.
 VERSION="${VERSION:-$(git describe --tags --abbrev=0 --exclude '*-*' 2>/dev/null | sed 's/^v//' || true)}"
 VERSION="${VERSION:-0.1.0}"
@@ -51,6 +53,8 @@ cp "$BIN" "$APP/Contents/MacOS/$EXEC"
 # The Help window's pages (built from docs/ by tools/HelpGen). Copied before signing so the seal covers them.
 [[ -f shared/help/index.html ]] || { echo "shared/help is missing: run dotnet run --project tools/HelpGen"; exit 1; }
 cp -R shared/help "$APP/Contents/Resources/Help"
+# Tonewinder's logo, for the sidebar and the About window (made by scripts/make-tonewinder-logo.swift).
+cp Resources/Tonewinder.png "$APP/Contents/Resources/Tonewinder.png"
 
 ICON_KEY=""
 if [[ -f "$ICON" ]]; then
@@ -81,7 +85,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Pickup Lab reads capture files from your Tonefinder analyser on the local network. It only downloads; it never changes anything on the device.</string>
+  <string>Pickup Lab reads capture files from your Tonefinder analyser on the local network. It starts measurements, deletes files or updates the device only when you ask it to.</string>
   <key>NSBonjourServices</key><array><string>_pickuplab._tcp</string></array>
   <key>NSHumanReadableCopyright</key><string>MIT licensed. Pickup Lab contributors.</string>
   $ICON_KEY

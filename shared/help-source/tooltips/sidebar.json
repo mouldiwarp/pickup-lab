@@ -1,5 +1,6 @@
 {
   "sidebar.editAddress": "Change the Tonefinder's address. Home routers can give it a new one after a restart.",
+  "sidebar.deviceSoftware": "The software your Tonefinder reported when Pickup Lab last connected. Please include it when you report a problem.",
   "sidebar.statusLight": "Green: the last sync worked. Orange: the Tonefinder didn't answer. Red: the last sync failed. Gold: syncing now. Grey: no device set, or not synced yet.",
   "sidebar.networkAccessMac": "Asks macOS for Local Network permission. If you've blocked it before, opens System Settings so you can switch it on.",
   "sidebar.networkSettingsMac": "Open System Settings > Privacy & Security > Local Network.",
@@ -10,5 +11,6 @@
   "sidebar.testAddress": "Check that the Tonefinder answers at this address. Nothing is downloaded.",
   "sidebar.saveAndSync": "Save the address and sync straight away.",
   "sidebar.settingsWindows": "Settings (Ctrl+,).",
-  "sidebar.appVersion": "The version of Pickup Lab you are running. Please include it when you report a problem."
+  "sidebar.appVersion": "The version of Pickup Lab you are running. Please include it when you report a problem.",
+  "sidebar.tonewinder": "Pickup Lab is made in collaboration with Tonewinder, the makers of the Tonefinder. Opens tonewinder.es in your browser."
 }

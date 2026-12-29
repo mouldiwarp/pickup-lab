@@ -27,7 +27,7 @@
                             <TextBlock Text="Labels for PASS" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ContinueCommand}" ToolTip="{x:Static app:Tips.BatchContinue}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding CanContinue, Converter={StaticResource BoolToVisibility}}">
+                    <Button Command="{Binding ContinueCommand}" IsEnabled="{Binding App.FirmwareUsable}" ToolTip="{x:Static app:Tips.BatchContinue}" ToolTipService.ShowOnDisabled="True" Padding="10,4" Margin="0,0,6,6" Visibility="{Binding CanContinue, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE768;" Style="{StaticResource IconText}" Margin="0,0,6,0" />
                             <TextBlock Text="Continue batch" />

@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
              xmlns:controls="clr-namespace:PickupLab.App.Controls"
-             xmlns:app="clr-namespace:PickupLab.App">
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:views="clr-namespace:PickupLab.App.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="20,16,20,20" MaxWidth="1100">
             <DockPanel>
@@ -16,6 +17,11 @@
                     <TextBlock Text="{Binding Reference}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </DockPanel>
+
+            <!-- Only when it's too old: a batch under way isn't held up by a Tonefinder that is measuring or off. -->
+            <ContentControl Focusable="False" Margin="0,14,0,0" Visibility="{Binding App.FirmwareOutdated, Converter={StaticResource BoolToVisibility}}">
+                <views:FirmwareNotice DataContext="{Binding App}" />
+            </ContentControl>
 
             <!-- One square per pickup -->
             <ItemsControl ItemsSource="{Binding Squares}" Focusable="False" Margin="0,14,0,10" ToolTip="{x:Static app:Tips.BatchUnit}">
@@ -88,9 +94,9 @@
                         <TextBlock Text="{Binding Run.Notice}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,12,0,0"
                                    Visibility="{Binding Run.Notice, Converter={StaticResource NullToVisibility}}" />
                         <StackPanel Margin="0,16,0,0" Visibility="{Binding CanAct, Converter={StaticResource BoolToVisibility}}">
-                            <Button x:Name="Primary" Content="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" Style="{DynamicResource AccentButtonStyle}"
+                            <Button x:Name="Primary" Content="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding CanPrimary}" Style="{DynamicResource AccentButtonStyle}"
                                     HorizontalAlignment="Stretch" Padding="12,9" FontSize="14" ToolTip="{x:Static app:Tips.BatchMeasure}" />
-                            <Button Content="Measure again" Command="{Binding MeasureAgainCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                            <Button Content="Measure again" Command="{Binding MeasureAgainCommand}" IsEnabled="{Binding App.FirmwareOutdated, Converter={StaticResource InverseBool}}" HorizontalAlignment="Stretch" Margin="0,8,0,0"
                                     ToolTip="{x:Static app:Tips.BatchMeasureAgain}" Visibility="{Binding ShowResult, Converter={StaticResource BoolToVisibility}}" />
                             <TextBlock Text="{Binding Hint}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                         </StackPanel>

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Pickup Lab is a native macOS app (SwiftPM, Swift 6.2, macOS 15+, no Xcode project), with a Windows 10/11 version in
-`windows/`, for people who measure guitar pickups with a **Tonefinder** analyser: it syncs captures off the device over HTTP, keeps untouched backups, and
+Pickup Lab is a native app for macOS (SwiftPM, Swift 6.2, macOS 15+, no Xcode project) and Windows 10/11 (C#, in
+`windows/`), for people who measure guitar pickups with a **Tonefinder** analyser: it syncs captures off the device over HTTP, keeps untouched backups, and
 gives a library, comparisons, modelling tools and PDF reports. User docs are in `docs/` (start at `docs/README.md`);
 `docs/building.md` covers building, signing and releasing.
 
@@ -52,6 +52,10 @@ scripts/build-app.sh                       # dist/Pickup Lab.app + dist/PickupLa
                                            #  so quit the user's copy first)
 ```
 
+**Tonefinder software:** `shared/firmware.json` names the device firmware this version needs (`Firmware.swift` / `Firmware.cs`
+hold the same values). Any change that needs newer firmware must publish that file and be tested on a real Tonefinder before
+release: `scripts/check-firmware.sh [--release]`, see docs/building.md. Never set `testedOnDevice` unless the user says they tested it.
+
 Release (only when the user asks): changelog heading `## x.y.z` → `VERSION=x.y.z scripts/build-app.sh` →
 `cp dist/PickupLab-x.y.z.zip dist/PickupLab.zip` → `git tag vx.y.z && git push origin vx.y.z` →
 `gh release create vx.y.z dist/PickupLab-x.y.z.zip dist/PickupLab.zip --title "Pickup Lab x.y.z" --notes-file <notes>`.
@@ -81,12 +85,21 @@ changes `releases/latest`. See docs/building.md.
 
 ## Decisions worth remembering
 
+- **Made with Tonewinder.** Pickup Lab is made in collaboration with Tonewinder (tonewinder.es), who make the Tonefinder and
+  gave us their logo to show. It's in the sidebar and the About window; the agreed wording is in `Partner`
+  (`AboutWindow.swift`, `Services/Partner.cs`). Never go back to "independent" or "not affiliated".
 - **Device values are never changed.** User edits are overrides in `Pickup.construction`; clearing one goes back to
   the analyser's value. Raw capture files and backups stay untouched.
 - **The app may start measurements** with Tonefinder's three Direct Control commands (`DirectControl.swift`), and only when
   the user presses the button. A start is sent once and never repeated: a lost answer is resolved by asking for the status.
-  Reset, firmware upgrade and clock stay blocked, and `DeviceClient`'s own allow-list is unchanged. Tonefinder is happy
+  Reset and clock stay blocked, and `DeviceClient`'s own allow-list is unchanged. Tonefinder is happy
   for these commands to be public.
+- **Tonefinder software is checked first** on every connection. Direct Control and Batch Measurement are locked until the
+  device has reported a new enough version (`FirmwareState.isCurrent`); not knowing yet also counts as locked.
+- **The app may install Tonefinder software** (`FirmwareUpdate.swift` / `.cs`; the owner and Tonewinder agreed, 2026-12-29), only when the
+  user presses Update device and confirms. It sends only the file whose size and SHA-256 are built in, only over software
+  whose update code has been read (`updatesFrom`), once, never by itself. Read notes/tonefinder-update.md before changing
+  it. Never upload to the real Tonefinder yourself; test with `fakedevice.py --update=…`.
 - **Batches belong to Device → Batch Measurement**, not the Library, which leaves batch pickups out unless asked. Reports
   and Labels are under **Paperwork**: documents made from pickups, apart from working with them.
 - **Tone DNA of all 100s is "not rated"**, not real data (`Parser.swift`): such captures show Pickup Lab's estimate

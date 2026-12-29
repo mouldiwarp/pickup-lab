@@ -29,6 +29,8 @@
     <!-- The window icon and the sidebar logo, made by scripts/make-windows-icon.sh from the Mac icon's drawing. -->
     <Resource Include="Assets\PickupLab.ico" />
     <Resource Include="Assets\Logo.png" />
+    <!-- Tonewinder's logo, made by scripts/make-tonewinder-logo.swift. -->
+    <Resource Include="Assets\Tonewinder.png" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Help window's pages (built from docs/ by tools/HelpGen), in a Help folder next to PickupLab.exe,

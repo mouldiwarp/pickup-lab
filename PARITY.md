@@ -66,6 +66,8 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Report pickup page: chart first, small Tone DNA radar (optional), Quality Control pages, logo hint | ✅ | ✅ checked in the Windows test VM |
 | Tone DNA radars laid out as on the Tonefinder, small ones labelled, values on hover in the Library (app and PDF) | ✅ | ✅ checked in the Windows test VM |
 | Sidebar groups: Pickups, Explore, Paperwork (Reports, Labels), Device (Direct Control, Batch Measurement, Updates, Device Files, Sync Log) | ✅ | ✅ checked in the Windows test VM |
+| Tonefinder software check: asked first on every connection; Direct Control and Batch Measurement greyed out until it's TF_43 (Direct Control 3.0.2) or later; version shown in the connection box; update message with download and steps | ✅ | ✅ checked in the Windows test VM |
+| Update device: downloads the Tonefinder software, checks it against the built-in checksum, installs it and waits for the restart | ✅ worked on one real Tonefinder; Tonewinder's check to come | ✅ checked in the Windows test VM, not yet on a real Tonefinder |
 | Direct Control: check, start a pickup or guitar measurement, fetch the result; one start per press, lost answers resolved by status | ✅ | ✅ checked in the Windows test VM |
 | Batch Measurement: setup with reference, tolerances, names and details; measure, retest, space bar; carries on after the app was closed; previous batches | ✅ | ✅ checked in the Windows test VM |
 | Syncing, device deletes and address changes wait while a measurement runs; a warning before closing the app | ✅ | ✅ checked in the Windows test VM |
@@ -95,5 +97,6 @@ Status: ✅ done · 🟡 partial · ⏳ pending · — not started
 | Sync progress (time, checked, new) and Cancel; Settings / address change cancels | ✅ | ✅ |
 | Help window (bundled docs, search) | ✅ | ✅ |
 | Help menu | ✅ | ✅ |
+| Tonewinder logo in the sidebar; About window (Mac: app menu, Windows: ? menu) | ✅ | ✅ checked in the Windows test VM |
 | ? help buttons on each page | ✅ | ✅ |
 | Launch hooks (`PICKUPLAB_CONFIG`, `_SECTION`, `_OPEN_PICKUP`, `_COMPARE`, `_OPEN_BACKUP`, `_OPEN_BATCH`, `_REPORT_BATCH`, `_LABELS_BATCH`, `_POLL`) | ✅ | ✅ |

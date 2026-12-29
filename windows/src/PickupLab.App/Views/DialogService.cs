@@ -39,6 +39,19 @@ public sealed class DialogService(Window owner) : IDialogService
         HelpWindow.Open(topic, focusSearch, app.Ui, app.ShowToast);
     }
 
+    public void ShowAbout()
+    {
+        if (App is null) return;
+        new AboutWindow { Owner = owner, DataContext = App }.ShowDialog();
+    }
+
+    public void ShowFirmwareUpdate(FirmwareUpdateViewModel update)
+    {
+        var w = new FirmwareUpdateWindow { Owner = owner, DataContext = update };
+        update.Close = w.Close;
+        w.ShowDialog();
+    }
+
     public void EditDeviceAddress()
     {
         if (App is null) return;

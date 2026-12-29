@@ -51,7 +51,8 @@ follow this one.
   click the button themselves. Never widen the list of requests that `DeviceClient` allows: other pages on the device can
   reset it or change its firmware. Commands that Tonefinder, who make the device, designed for the
   app are different. The three Direct Control ones live in their own client (`DirectControl`), and starting a measurement
-  from the app is fine when the person asks for it. Any more need Tonefinder and @mouldiwarp to agree, and tests. Don't
+  from the app is fine when the person asks for it. Installing Tonefinder software is separate too (`FirmwareUpdater`): only
+  the person presses that button, never you, and `notes/tonefinder-update.md` comes first. Any more need Tonefinder and @mouldiwarp to agree, and tests. Don't
   remove such commands from Tonefinder's own work. Test with `tools/demo/fakedevice.py --direct`, not a real analyser.
 - **Commit private data:** real customer captures, device addresses, personal paths, `scripts/local.env`, or signing
   details. Check screenshots too.

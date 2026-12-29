@@ -19,12 +19,14 @@ public struct DirectStatus: Decodable, Sendable, Equatable {
     public var mode: DirectMode?
     public var file: String
     public var busy: Bool
+    /// The Tonefinder's software, "3.0.2". Empty when it doesn't say, as before 3.0.2.
+    public var version: String
 
-    public init(boot: String, state: State, id: String = "", mode: DirectMode? = nil, file: String = "", busy: Bool = false) {
-        self.boot = boot; self.state = state; self.id = id; self.mode = mode; self.file = file; self.busy = busy
+    public init(boot: String, state: State, id: String = "", mode: DirectMode? = nil, file: String = "", busy: Bool = false, version: String = "") {
+        self.boot = boot; self.state = state; self.id = id; self.mode = mode; self.file = file; self.busy = busy; self.version = version
     }
 
-    enum CodingKeys: String, CodingKey { case `protocol`, boot, state, id, mode, file, busy }
+    enum CodingKeys: String, CodingKey { case `protocol`, boot, state, id, mode, file, busy, version }
 
     /// Refuses anything that isn't exactly protocol 2, so another firmware is never sent a start.
     public init(from decoder: Decoder) throws {
@@ -36,6 +38,7 @@ public struct DirectStatus: Decodable, Sendable, Equatable {
         mode = (try? c.decodeIfPresent(String.self, forKey: .mode)).flatMap { DirectMode(rawValue: $0) }
         file = try c.decodeIfPresent(String.self, forKey: .file) ?? ""
         busy = try c.decode(Bool.self, forKey: .busy)
+        version = (try? c.decodeIfPresent(String.self, forKey: .version)) ?? ""
         guard DirectControl.isHex(boot, 16), state == .idle || (DirectControl.isHex(id, 32) && mode != nil),
               state != .completed || DirectControl.isCaptureFile(file) else { throw DirectControlError.unsupported }
     }
@@ -58,7 +61,7 @@ public enum DirectControlError: Error, LocalizedError, Equatable {
     case refused(String?)
     public var errorDescription: String? {
         switch self {
-        case .unsupported: "This Tonefinder needs the Direct Control firmware to be used from Pickup Lab."
+        case .unsupported: "Pickup Lab can't use Direct Control with this Tonefinder's software. Check that both are up to date."
         case .badName: DirectControl.nameRule
         case .refused(let why?): "The Tonefinder didn't start. It says: \(why)"
         case .refused(nil): "The Tonefinder refused to start. Check that the exciter is connected and the device is free."
@@ -120,15 +123,27 @@ public struct DirectControl: DirectControlling {
         return try await exchange(Self.acknowledgePath, "boot=\(boot)&id=\(id)")
     }
 
+    /// Which software the Tonefinder has: the first thing asked on connecting. Software without the page, or without a
+    /// version on it, is too old. Throws when the Tonefinder doesn't answer, which says nothing about its software.
+    public func firmware(timeout: Double = Self.timeout) async throws -> FirmwareState {
+        let raw = try await send(Self.statusPath, nil, timeout: timeout)
+        do { return FirmwareState.read(try RawHTTP.parseResponse(raw, label: Self.statusPath)) }
+        catch DeviceError.http(let status, _) where status < 500 { return .outdated("") }
+    }
+
     private func exchange(_ path: String, _ body: String?) async throws -> DirectStatus {
-        guard !host.isEmpty, (1...65535).contains(port), let p = NWEndpoint.Port(rawValue: UInt16(port)) else { throw DeviceError.noHost }
-        let head = "\(body == nil ? "GET" : "POST") \(path) HTTP/1.0\r\nHost: \(host)\r\nUser-Agent: PickupLab\r\nConnection: close\r\n"
-        let request = body.map { head + "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: \($0.utf8.count)\r\n\r\n" + $0 } ?? head + "\r\n"
-        let raw = try await RawHTTP.exchange(host: host, port: p, request: Data(request.utf8), timeout: Self.timeout, label: path)
+        let raw = try await send(path, body, timeout: Self.timeout)
         do { return try DirectStatus.read(RawHTTP.parseResponse(raw, label: path)) }
         // Older firmware has no such page.
         catch DeviceError.http(404, _) { throw DirectControlError.unsupported }
         catch DeviceError.http(let status, _) where status == 400 || status == 409 { throw DirectControlError.refused(Self.reason(raw)) }
+    }
+
+    private func send(_ path: String, _ body: String?, timeout: Double) async throws -> Data {
+        guard !host.isEmpty, (1...65535).contains(port), let p = NWEndpoint.Port(rawValue: UInt16(port)) else { throw DeviceError.noHost }
+        let head = "\(body == nil ? "GET" : "POST") \(path) HTTP/1.0\r\nHost: \(host)\r\nUser-Agent: PickupLab\r\nConnection: close\r\n"
+        let request = body.map { head + "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: \($0.utf8.count)\r\n\r\n" + $0 } ?? head + "\r\n"
+        return try await RawHTTP.exchange(host: host, port: p, request: Data(request.utf8), timeout: timeout, label: path)
     }
 }
 
@@ -177,6 +192,7 @@ public struct DirectMeasurement: Sendable {
     /// in the library: if the device still holds it, because the answer that it arrived was lost, it's cleared first.
     public func prepare(name: String, finishedJob: String? = nil) async throws -> Ready {
         var s = try await control.status()
+        guard Firmware.isEnough(s.version) else { return .problem(Firmware.short) }
         if let finishedJob, s.id == finishedJob, s.state == .completed || s.state == .failed {
             s = try await control.acknowledge(boot: s.boot, id: s.id)
         }

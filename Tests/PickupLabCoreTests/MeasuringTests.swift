@@ -24,8 +24,8 @@ actor Saved { var files: [String] = []; func add(_ f: String) { files.append(f) 
 @Suite struct MeasuringTests {
     static let boot = "0123456789abcdef", otherBoot = "fedcba9876543210"
     static let job = DirectJob(boot: boot, id: String(repeating: "a", count: 32), mode: .pickup, name: "STRAT_001")
-    static func status(_ s: DirectStatus.State, _ j: DirectJob = job, boot: String? = nil, busy: Bool = false) -> DirectStatus {
-        DirectStatus(boot: boot ?? j.boot, state: s, id: s == .idle ? "" : j.id, mode: j.mode, file: s == .completed ? j.name + ".txt" : "", busy: busy)
+    static func status(_ s: DirectStatus.State, _ j: DirectJob = job, boot: String? = nil, busy: Bool = false, version: String = Firmware.required) -> DirectStatus {
+        DirectStatus(boot: boot ?? j.boot, state: s, id: s == .idle ? "" : j.id, mode: j.mode, file: s == .completed ? j.name + ".txt" : "", busy: busy, version: version)
     }
     static func fixture(_ n: String) throws -> Data {
         try Data(contentsOf: #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil)).appending(path: n))
@@ -60,6 +60,38 @@ actor Saved { var files: [String] = []; func add(_ f: String) { files.append(f) 
                         (String(repeating: "x", count: 20), true), (String(repeating: "x", count: 21), false), ("A\n", false)] {
             #expect(DirectControl.isCaptureName(n) == ok, "\(n)")
         }
+    }
+
+    @Test func softwareVersion() throws {
+        #expect(["3.0.2", "3.0.10", "3.1", "4", "3.0.2.1"].allSatisfy(Firmware.isEnough))
+        for old in ["", "3.0.1", "3.0", "2.9.9", "TF_43", "3.0.2-beta", "3..2", "-3.0.2", "3.0.2 "] { #expect(!Firmware.isEnough(old), "\(old)") }
+        func read(_ s: String) -> FirmwareState { .read(Data(s.utf8)) }
+        let new = #"{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false,"firmware":"TF_43","version":"3.0.2","build":"Dec 29 2026 16:32:22"}"#
+        #expect(read(new) == .current("3.0.2", main: "TF_43") && read(new).name == Firmware.name && Firmware.name == "TF_43 (Direct Control 3.0.2)")
+        #expect(read(#"{"version":"3.0.2","firmware":"<b>"}"#).name == "Direct Control 3.0.2" && FirmwareState.outdated("").name == nil)
+        #expect(read(new).label == Firmware.name && FirmwareState.unknown.label == nil && FirmwareState.outdated("").label == "Older software (no version given)")
+        // Only a confirmed version unlocks the pages.
+        #expect(read(new).isCurrent && !FirmwareState.unknown.isCurrent && !FirmwareState.outdated("").isCurrent)
+        #expect(try DirectStatus.read(Data(new.utf8)).version == "3.0.2")
+        // 3.0.1 answers without a version.
+        #expect(read(#"{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false}"#) == .outdated(""))
+        #expect(read(#"{"version":"3.0.1"}"#) == .outdated("3.0.1"))
+        for other in ["<html>Tonefinder</html>", "", "[]", #"{"version":302}"#] { #expect(read(other) == .outdated("")) }
+    }
+
+    @Test func oldSoftwareIsNeverStarted() async throws {
+        for v in ["", "3.0.1"] {
+            let d = FakeTonefinder([.success(Self.status(.idle, version: v))])
+            #expect(try await DirectMeasurement(control: d, files: d).prepare(name: "STRAT_001") == .problem(Firmware.short))
+        }
+    }
+
+    /// shared/firmware.json is what the release check reads.
+    @Test func firmwareFileMatches() throws {
+        let url = GoldenTests.goldenDir.deletingLastPathComponent().appending(path: "firmware.json")
+        let o = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: String])
+        #expect(o["name"] == Firmware.name && o["version"] == Firmware.required && o["url"] == Firmware.download.absoluteString && o["file"] == Firmware.fileName)
+        #expect(o["sha256"] == Firmware.sha256 && o["size"] == "\(Firmware.size)" && Set((o["updatesFrom"] ?? "").split(separator: " ").map(String.init)) == Firmware.updatesFrom)
     }
 
     @Test func resultIsSavedThenAcknowledged() async throws {

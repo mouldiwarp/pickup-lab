@@ -43,10 +43,19 @@
 <li>Check the analyser is switched on and connected to the same Wi-Fi network as your computer.</li>
 <li>On Windows, check that Windows calls the network <strong>Private</strong>: Settings → Network &amp; internet → your connection → Network profile type.</li>
 <li>Check the address matches the IP address shown on the analyser's screen. Routers sometimes hand out a new address; reserving one for the analyser in your router stops that. To change it, click the address in the status panel at the bottom of the sidebar (or use <strong>Settings → Device</strong>), then <strong>Save and Sync</strong>.</li>
-<li>Press <strong>Test connection</strong>. A working connection shows &quot;Connected: N capture files on the device&quot;.</li>
+<li>Press <strong>Test connection</strong>. A working connection shows &quot;Connected: N capture files on the device&quot;, and which software the Tonefinder has.</li>
 <li>If the analyser is slow to answer, raise <strong>List timeout</strong> and <strong>Download timeout</strong>.</li>
 </ul>
 <p>Automatic checks that find the analyser switched off are shown in the sidebar but not logged, so leaving it off doesn't fill the Sync Log.</p>
+<h2 id="direct-control-and-batch-measurement-are-greyed-out">Direct Control and Batch Measurement are greyed out</h2>
+<p>They stay greyed out until your Tonefinder has said that its software is new enough.</p>
+<ul>
+<li><strong>&quot;Update your Tonefinder to use this page&quot;</strong>: press <strong>How to update…</strong>, then <strong>Update device</strong>. See <a href="device-and-sync.html#tonefinder-software">Tonefinder software</a>.</li>
+<li><strong>&quot;Connect to your Tonefinder to use this page&quot;</strong>: Pickup Lab hasn't reached the Tonefinder yet. Check that it's on and that its address is right, then press <strong>Sync now</strong>.</li>
+<li><strong>You've just updated it</strong>: wait until it has restarted, then press <strong>Sync now</strong>.</li>
+<li><strong>&quot;The upload was cut off&quot;</strong>, or the Tonefinder is back with its old software: nothing was installed. Move it closer to the Wi-Fi and press <strong>Update device</strong> again, or <a href="device-and-sync.html#update-it-yourself">update it yourself</a>.</li>
+<li><strong>It hasn't come back after an update</strong>: look at its screen. If it's running, its IP address may have changed. If it isn't, switch it off and on. If that doesn't help, write to info@tonewinder.es about recovering it.</li>
+</ul>
 <h2 id="macos-keeps-asking-for-documents-or-local-network-access-mac">macOS keeps asking for Documents or Local Network access (Mac)</h2>
 <p>macOS remembers these permissions per app signature. Builds that are only signed for your own Mac (&quot;ad-hoc&quot;) get a new signature every time, so macOS asks again after each rebuild. Downloaded releases are signed with a Developer ID and don't have this problem. If you build it yourself, sign with a stable identity (see <a href="https://github.com/mouldiwarp/pickup-lab/blob/main/docs/building.md#signing-and-notarisation">Building</a>).</p>
 <h2 id="pickup-lab-cant-be-opened-because-apple-cannot-check-it-for-malicious-software">&quot;Pickup Lab can't be opened because Apple cannot check it for malicious software&quot;</h2>
@@ -70,7 +79,7 @@
 <h2 id="something-went-wrong-after-a-change">Something went wrong after a change</h2>
 <p>Every change takes a backup first. Go to <strong>Settings → Maintenance → Restore…</strong> and choose the backup from just before the change.</p>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
-<p>Open an issue at <a href="https://github.com/mouldiwarp/pickup-lab/issues">https://github.com/mouldiwarp/pickup-lab/issues</a>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (<strong>Pickup Lab → About</strong> on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.</p>
+<p>Open an issue at <a href="https://github.com/mouldiwarp/pickup-lab/issues">https://github.com/mouldiwarp/pickup-lab/issues</a>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (<strong>Pickup Lab → About</strong> on a Mac; on Windows, it's shown at the bottom of the sidebar), the Tonefinder's software (under its address in the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.</p>
   </article>
 </main>
 </body>

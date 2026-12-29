@@ -4,6 +4,7 @@ import WebKit
 
 /// Help links that live outside the bundled help pages.
 enum HelpLinks {
+    static let project = URL(string: "https://github.com/mouldiwarp/pickup-lab")!
     static let onlineDocs = URL(string: "https://github.com/mouldiwarp/pickup-lab/tree/main/docs")!
     static let reportProblem = URL(string: "https://github.com/mouldiwarp/pickup-lab/issues/new")!
 

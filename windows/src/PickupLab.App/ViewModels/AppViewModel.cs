@@ -20,6 +20,8 @@ public sealed partial class SidebarItem(AppSection? section, string title, strin
     public bool IsHeader => Section is null;
     /// Count shown at the right (compare / report selections, hidden pickups, pending updates).
     [ObservableProperty] private string? _badge;
+    /// Greyed out until the Tonefinder has said its software is new enough. The page can still be opened, and says what to do.
+    [ObservableProperty] private bool _dimmed;
 }
 
 /// App-wide state, the Windows counterpart of AppModel.swift: settings, the loaded library, the selected
@@ -91,7 +93,7 @@ public sealed partial class AppViewModel : ObservableObject
         foreach (var (title, sections) in AppSections.Groups)
         {
             items.Add(new SidebarItem(null, title, ""));
-            items.AddRange(sections.Select(s => new SidebarItem(s, s.Title(), s.Glyph())));
+            items.AddRange(sections.Select(s => new SidebarItem(s, s.Title(), s.Glyph()) { Dimmed = NeedsFirmware(s) }));
         }
         SidebarItems = items;
         SelectedSidebarItem = items.First(i => i.Section == AppSection.Library);
@@ -111,6 +113,8 @@ public sealed partial class AppViewModel : ObservableObject
         CopyOldBatches();
         Reload();
         BatchRunner.Resume();
+        // Before any page shows: Batch Measurement looks at the Tonefinder itself, which would hold the sync off.
+        _ = Config.SyncOnLaunch && DeviceConfigured ? RunSync() : CheckFirmwareIfFree();
         // PICKUPLAB_OPEN_BACKUP=<file>: opens the Import backup review (nothing changes unless the user clicks Import).
         if (Environment.GetEnvironmentVariable("PICKUPLAB_OPEN_BACKUP") is { Length: > 0 } backup)
             _ = Backups.OpenBackupForImport(backup);
@@ -134,7 +138,6 @@ public sealed partial class AppViewModel : ObservableObject
         // PICKUPLAB_LABELS_BATCH=<folder name> opens Labels with the pickups that passed in a batch.
         if (Environment.GetEnvironmentVariable("PICKUPLAB_LABELS_BATCH") is { Length: > 0 } boxes && Library.Batch(boxes) is not null) OpenBatchLabels(boxes);
         ShowPage();
-        if (Config.SyncOnLaunch && DeviceConfigured) _ = RunSync();
         ScheduleAutoSync();
         ScheduleFullCheck();
     }
@@ -433,6 +436,9 @@ public sealed partial class AppViewModel : ObservableObject
     void SearchHelp() => _dialogs.ShowHelp(HelpTopics.Contents, focusSearch: true);
 
     [RelayCommand]
+    void ShowAbout() => _dialogs.ShowAbout();
+
+    [RelayCommand]
     static void OpenWebPage(string? url) { if (!string.IsNullOrEmpty(url)) Shell.Open(url); }
 
     [RelayCommand]
@@ -595,6 +601,9 @@ public sealed partial class AppViewModel : ObservableObject
         });
         try
         {
+            // First of all: is its software new enough? No answer is left for the sync itself to report.
+            try { await CheckFirmware(timeout: Config.ListTimeoutSeconds, ct: cts.Token); }
+            catch (Exception) { }
             SyncLogEntry r;
             try { r = await Service.SyncAsync(background, full, cts.Token, Progress); }
             catch (Exception e)
@@ -714,6 +723,7 @@ public sealed partial class AppViewModel : ObservableObject
             return false;
         }
         var foldersChanged = new DataPaths(cfg) != new DataPaths(Config);
+        var deviceChanged = HostKey(cfg) != HostKey(Config);
         Config = cfg;
         Service.UseConfig(cfg);
         LoadBackground();
@@ -721,6 +731,7 @@ public sealed partial class AppViewModel : ObservableObject
         ScheduleFullCheck();
         if (foldersChanged) { Reload(); BatchRunner.Resume(); }
         Direct.Changed();
+        if (deviceChanged) _ = DeviceChanged();
         OnPropertyChanged(nameof(DeviceConfigured));
         OnPropertyChanged(nameof(ShowSyncNow));
         OnPropertyChanged(nameof(DeviceAddressText));

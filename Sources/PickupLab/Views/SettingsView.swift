@@ -143,7 +143,7 @@ struct DeviceSettings: View {
                     }
                 }
             } header: { Text("Tonefinder") } footer: {
-                Text("Syncing only reads: the file list (/serverFiles) and individual .txt captures. Files are deleted from the device only when you do it on the Device Files page. The device's reset, upgrade and clock pages are never called, and no password is needed (the device login is only a browser-side check).")
+                Text("Syncing only reads: the file list (/serverFiles) and individual .txt captures. Files are deleted from the device only when you do it on the Device Files page. The device's reset and clock pages are never called, its upgrade page only when you press Update device, and no password is needed (the device login is only a browser-side check).")
             }
             SwiftUI.Section {
                 LabeledContent("Local network access") {

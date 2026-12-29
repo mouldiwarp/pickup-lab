@@ -25,10 +25,10 @@ public class MeasuringTests
 
     const string Boot = "0123456789abcdef", OtherBoot = "fedcba9876543210";
     static readonly DirectJob Job = new(Boot, new string('a', 32), DirectMode.Pickup, "STRAT_001");
-    static DirectStatus Status(DirectState s, DirectJob? j = null, string? boot = null, bool busy = false)
+    static DirectStatus Status(DirectState s, DirectJob? j = null, string? boot = null, bool busy = false, string version = Firmware.Required)
     {
         j ??= Job;
-        return new(boot ?? j.Boot, s, s == DirectState.Idle ? "" : j.Id, j.Mode, s == DirectState.Completed ? j.Name + ".txt" : "", busy);
+        return new(boot ?? j.Boot, s, s == DirectState.Idle ? "" : j.Id, j.Mode, s == DirectState.Completed ? j.Name + ".txt" : "", busy, version);
     }
     static Dictionary<string, byte[]> File1(string fixture) => new() { ["STRAT_001.txt"] = Shared.FixtureBytes(fixture) };
 
@@ -63,6 +63,43 @@ public class MeasuringTests
             $$"""{"protocol":2,"boot":"0123456789abcdef","state":"completed","id":"{{id}}","mode":"pickup","file":"../x.txt","busy":false}""",
         }) Assert.Throws<DirectControlUnsupportedException>(() => Read(bad));
         Assert.False(DirectControlClient.IsCaptureName("A\n"));
+    }
+
+    [Fact]
+    public void SoftwareVersion()
+    {
+        Assert.All(["3.0.2", "3.0.10", "3.1", "4", "3.0.2.1"], v => Assert.True(Firmware.IsEnough(v), v));
+        Assert.All(["", "3.0.1", "3.0", "2.9.9", "TF_43", "3.0.2-beta", "3..2", "-3.0.2", "3.0.2 "], v => Assert.False(Firmware.IsEnough(v), v));
+        static FirmwareState Read(string s) => FirmwareState.Read(Encoding.UTF8.GetBytes(s));
+        const string now = """{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false,"firmware":"TF_43","version":"3.0.2","build":"Dec 29 2026 16:32:22"}""";
+        Assert.True(Read(now) is { IsCurrent: true, IsOutdated: false, Version: "3.0.2", Main: "TF_43", Name: "TF_43 (Direct Control 3.0.2)" });
+        Assert.Equal((Firmware.Name, "Direct Control 3.0.2", null), ("TF_43 (Direct Control 3.0.2)", Read("""{"version":"3.0.2","firmware":"<b>"}""").Name, new FirmwareState("").Name));
+        Assert.Equal((Firmware.Name, null, "Older software (no version given)"), (Read(now).Label, FirmwareState.Unknown.Label, new FirmwareState("").Label));
+        Assert.Equal("3.0.2", DirectStatus.Read(Encoding.UTF8.GetBytes(now)).Version);
+        // 3.0.1 answers without a version.
+        Assert.True(Read("""{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false}""") is { IsOutdated: true, Version: "" });
+        Assert.True(Read("""{"version":"3.0.1"}""") is { IsOutdated: true, Version: "3.0.1" });
+        Assert.All(["<html>Tonefinder</html>", "", "[]", """{"version":302}"""], s => Assert.Equal(new FirmwareState(""), Read(s)));
+        Assert.False(FirmwareState.Unknown.IsCurrent || FirmwareState.Unknown.IsOutdated);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("3.0.1")]
+    public async Task OldSoftwareIsNeverStarted(string version)
+    {
+        var d = new FakeTonefinder([Status(DirectState.Idle, version: version)]);
+        Assert.Equal(new DirectReady(Problem: Firmware.Short), await new DirectMeasurement(d, d).PrepareAsync("STRAT_001"));
+    }
+
+    /// shared/firmware.json is what the release check reads.
+    [Fact]
+    public void FirmwareFileMatches()
+    {
+        var o = JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(Shared.RepoRoot, "shared", "firmware.json")))!;
+        Assert.Equal(Firmware.Name, (string)o["name"]!);
+        Assert.Equal((Firmware.Required, Firmware.Download, Firmware.FileName), ((string)o["version"]!, (string)o["url"]!, (string)o["file"]!));
+        Assert.Equal((Firmware.Sha256, Firmware.Size.ToString(), string.Join(" ", Firmware.UpdatesFrom)), ((string)o["sha256"]!, (string)o["size"]!, (string)o["updatesFrom"]!));
     }
 
     [Fact]

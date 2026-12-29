@@ -15,10 +15,20 @@ Then press **Sync now**.
 - Check the analyser is switched on and connected to the same Wi-Fi network as your computer.
 - On Windows, check that Windows calls the network **Private**: Settings → Network & internet → your connection → Network profile type.
 - Check the address matches the IP address shown on the analyser's screen. Routers sometimes hand out a new address; reserving one for the analyser in your router stops that. To change it, click the address in the status panel at the bottom of the sidebar (or use **Settings → Device**), then **Save and Sync**.
-- Press **Test connection**. A working connection shows "Connected: N capture files on the device".
+- Press **Test connection**. A working connection shows "Connected: N capture files on the device", and which software the Tonefinder has.
 - If the analyser is slow to answer, raise **List timeout** and **Download timeout**.
 
 Automatic checks that find the analyser switched off are shown in the sidebar but not logged, so leaving it off doesn't fill the Sync Log.
+
+## Direct Control and Batch Measurement are greyed out
+
+They stay greyed out until your Tonefinder has said that its software is new enough.
+
+- **"Update your Tonefinder to use this page"**: press **How to update…**, then **Update device**. See [Tonefinder software](device-and-sync.md#tonefinder-software).
+- **"Connect to your Tonefinder to use this page"**: Pickup Lab hasn't reached the Tonefinder yet. Check that it's on and that its address is right, then press **Sync now**.
+- **You've just updated it**: wait until it has restarted, then press **Sync now**.
+- **"The upload was cut off"**, or the Tonefinder is back with its old software: nothing was installed. Move it closer to the Wi-Fi and press **Update device** again, or [update it yourself](device-and-sync.md#update-it-yourself).
+- **It hasn't come back after an update**: look at its screen. If it's running, its IP address may have changed. If it isn't, switch it off and on. If that doesn't help, write to info@tonewinder.es about recovering it.
 
 ## macOS keeps asking for Documents or Local Network access (Mac)
 
@@ -55,4 +65,4 @@ Every change takes a backup first. Go to **Settings → Maintenance → Restore�
 
 ## Reporting a problem
 
-Open an issue at <https://github.com/mouldiwarp/pickup-lab/issues>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (**Pickup Lab → About** on a Mac; on Windows, it's shown at the bottom of the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.
+Open an issue at <https://github.com/mouldiwarp/pickup-lab/issues>. Say whether you're on a Mac or Windows and which version (macOS 15.2, Windows 11 24H2 and so on), the Pickup Lab version (**Pickup Lab → About** on a Mac; on Windows, it's shown at the bottom of the sidebar), the Tonefinder's software (under its address in the sidebar) and what you expected to happen. Don't attach your capture files unless you're happy for them to be public.

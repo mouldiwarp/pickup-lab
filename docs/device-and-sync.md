@@ -72,6 +72,7 @@ another pickup (after a split, say), it says so; use **Merge into this pickup** 
 The panel at the bottom of the sidebar shows:
 
 - the analyser's address, with a green dot when the last check reached it
+- the Tonefinder's software, for example "TF_43 (Direct Control 3.0.2)", once it has answered. Older software shows "Older software (no version given)"
 - the result of the last check (for example "0 new, 24 unchanged")
 - when it last checked and when it will check next
 - **N updates waiting**, when changed files are held for you (opens the Updates page)
@@ -79,20 +80,51 @@ The panel at the bottom of the sidebar shows:
 
 The capture count can be higher than the number of files on the analyser. Your library keeps captures whose files you've since deleted from the device, including hidden and archived ones.
 
+## Tonefinder software
+
+**Direct Control** and **Batch Measurement** need Tonefinder software **TF_43 (Direct Control 3.0.2) or later**. Each time Pickup Lab connects, it first asks the Tonefinder which software it has. Both pages are greyed out until it answers with a version that is new enough. Tonewinder calls the software TF_43. The second number counts its Direct Control releases, and it is the one Pickup Lab compares. Software from before 3.0.2 doesn't report a version, so it counts as too old. Everything else, including syncing, works with older software.
+
+If yours is too old, a message says so and offers the update. You see it once each time you open Pickup Lab; **How to update…** on either page opens it again.
+
+### Update device
+
+1. Sync first, so that your library has a copy of every capture. Keep the Tonefinder switched on, and close to the Wi-Fi.
+2. Press **Update device** in the message, then confirm.
+3. Wait. It takes a few minutes. **Don't switch the Tonefinder off**, and leave Pickup Lab open.
+
+Pickup Lab first checks that the Tonefinder is free and has software it knows how to update. Then it downloads the new software and compares it with a checksum built into the app. If the file isn't exactly the expected one, nothing is sent. The Tonefinder checks the file too before it uses it, then restarts by itself. Both pages are ready to use once it's back with the new version.
+
+If the upload is cut off, the Tonefinder keeps the software it had. The software is sent once each time you press the button, and never again by itself.
+
+> **Note:** Although the instructions expect the .bin and TFT versions to be the same, this is NOT required for this release.
+
+### Update it yourself
+
+1. Sync first, so that your library has a copy of every capture.
+2. Press **Download TF_43** in the message, or get the file from its [download page](https://github.com/mouldiwarp/pickup-lab/releases/tag/tonefinder-3.0.2). You need only this one file.
+3. Press **Open Tonefinder page** and sign in, as the Tonefinder's manual describes.
+4. Under **1-Tonefinder Soft. Upgrade**, press **1-Choose File**, choose the file you downloaded, then press **Update**.
+5. **Don't switch the Tonefinder off.** Wait until it has restarted, which can take a minute or two.
+6. Press **Check again** in the message, or **Sync now**. Both pages are then ready to use.
+
+If the Tonefinder doesn't start after an update, write to Tonewinder at info@tonewinder.es. There is a way to recover it.
+
 ## What Pickup Lab sends to the analyser
 
-The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never calls them. It can only send the six requests below, and refuses everything else in code. Syncing uses the first two.
+The analyser's web interface has pages for firmware upgrades, resets and clock changes. Pickup Lab never uses the reset and clock pages, and uses the upgrade page only when you press **Update device**. It can only send the eight requests below, and refuses everything else in code. Syncing uses the first two, after asking for the software version.
 
 | Request | Used for |
 | --- | --- |
 | `GET /serverFiles` | Reading the file list |
 | `GET /<name>.txt` | Downloading one capture |
 | `POST /delete` with one file name | Deleting a file, only from the Device Files page or when you clean up batches, after you confirm |
-| `GET /pickupLab/control` | Asking whether the Tonefinder is free, or what became of a measurement |
+| `GET /pickupLab/control` | Asking which software the Tonefinder has, whether it's free, or what became of a measurement |
 | `POST /pickupLab/start` | Starting one measurement, only when you press the button on Direct Control or Batch Measurement |
 | `POST /pickupLab/ack` | Telling the Tonefinder that a result has arrived |
+| `GET /firmware_status` | Asking exactly which software it has, only when you press **Update device** |
+| `POST /update` | Installing new Tonefinder software, only when you press **Update device** and confirm |
 
-The last three are Tonefinder's own Direct Control commands, made for Pickup Lab. They need its Direct Control firmware; with other firmware, Pickup Lab says so and starts nothing. A start is sent once and never repeated, even if the answer is lost.
+The three `/pickupLab` requests are Tonefinder's own Direct Control commands, made for Pickup Lab. They need [Tonefinder software TF_43 (Direct Control 3.0.2) or later](#tonefinder-software); with older software, Pickup Lab says so and starts nothing. A start is sent once and never repeated, even if the answer is lost.
 
 The analyser's login page is only checked inside the browser, so Pickup Lab sends no username or password.
 

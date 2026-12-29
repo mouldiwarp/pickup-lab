@@ -84,6 +84,14 @@
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="12" />
     </Style>
+    <!-- A card that is greyed out as a whole when it's disabled -->
+    <Style x:Key="LockableCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="InGuitarBadge" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource InGuitarBadgeBackground}" />
         <Setter Property="CornerRadius" Value="3" />

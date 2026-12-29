@@ -3,11 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:PickupLab.App.ViewModels"
              xmlns:controls="clr-namespace:PickupLab.App.Controls"
-             xmlns:app="clr-namespace:PickupLab.App">
+             xmlns:app="clr-namespace:PickupLab.App"
+             xmlns:views="clr-namespace:PickupLab.App.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="20,16,20,20" MaxWidth="1000">
             <TextBlock Text="Batch Measurement" Style="{StaticResource PageTitle}" />
             <TextBlock Text="Measure a run of pickups and check each one against a reference." Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,2,0,16" />
+
+            <views:FirmwareNotice DataContext="{Binding App}" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -15,7 +18,7 @@
                     <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}" Padding="16">
+                <Border Style="{StaticResource LockableCard}" IsEnabled="{Binding App.FirmwareUsable}" Padding="16">
                     <StackPanel>
                         <TextBlock Text="What to check against" Style="{StaticResource SectionHeader}" />
                         <TextBlock Text="Reference pickup" Style="{StaticResource Caption}" Margin="0,2,0,4" />
@@ -50,7 +53,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+                <Border Grid.Column="2" Style="{StaticResource LockableCard}" IsEnabled="{Binding App.FirmwareUsable}" Padding="16">
                     <StackPanel Background="Transparent" ToolTip="{x:Static app:Tips.BatchDetails}">
                         <TextBlock Text="Details for every pickup" Style="{StaticResource SectionHeader}" />
                         <ItemsControl ItemsSource="{Binding Lists}" Focusable="False">

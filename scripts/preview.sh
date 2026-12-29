@@ -26,6 +26,9 @@ if git rev-parse -q --verify "refs/tags/v$BASE" >/dev/null; then
   echo "v$BASE is already released. Give the next version, e.g. the one in the changelog you are working towards."; exit 1
 fi
 
+# The Tonefinder software this version asks for must be downloadable; warns if it hasn't been tried on a device.
+scripts/check-firmware.sh
+
 git fetch --tags --quiet origin || true
 N=1
 while git rev-parse -q --verify "refs/tags/v$BASE-preview.$N" >/dev/null; do N=$((N + 1)); done

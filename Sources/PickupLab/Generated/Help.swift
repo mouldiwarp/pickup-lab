@@ -137,6 +137,16 @@ enum Tips {
     static let compareOpenChip = "Double-click to open this pickup."
     /// `compare.remove`
     static let compareRemove = "Remove from Compare."
+    /// `device.checkSoftware`
+    static let deviceCheckSoftware = "Ask the Tonefinder which software it has now."
+    /// `device.downloadSoftware`
+    static let deviceDownloadSoftware = "Downloads the Tonefinder's software in your web browser."
+    /// `device.openPage`
+    static let deviceOpenPage = "Opens the Tonefinder's own page in your web browser, where its software is updated."
+    /// `device.updateNow`
+    static let deviceUpdateNow = "Downloads the new software, checks that it is exactly the expected file, and installs it on the Tonefinder over Wi-Fi."
+    /// `device.updateSoftware`
+    static let deviceUpdateSoftware = "Which Tonefinder software you need, where to download it and how to install it."
     /// `deviceFiles.archiveRecords`
     static let deviceFilesArchiveRecords = "Archive the pickups these files belong to. Nothing on the analyser changes."
     /// `deviceFiles.delete`
@@ -511,6 +521,8 @@ enum Tips {
     static let sidebarAppVersion = "The version of Pickup Lab you are running. Please include it when you report a problem."
     /// `sidebar.cancelSync`
     static let sidebarCancelSync = "Stop the sync after the file it's on. Captures already downloaded are kept, and the next sync picks up the rest."
+    /// `sidebar.deviceSoftware`
+    static let sidebarDeviceSoftware = "The software your Tonefinder reported when Pickup Lab last connected. Please include it when you report a problem."
     /// `sidebar.editAddress`
     static let sidebarEditAddress = "Change the Tonefinder's address. Home routers can give it a new one after a restart."
     /// `sidebar.networkAccessMac`
@@ -529,6 +541,8 @@ enum Tips {
     static let sidebarSyncNow = "Download any new captures from the Tonefinder now. Syncing only reads from the analyser."
     /// `sidebar.testAddress`
     static let sidebarTestAddress = "Check that the Tonefinder answers at this address. Nothing is downloaded."
+    /// `sidebar.tonewinder`
+    static let sidebarTonewinder = "Pickup Lab is made in collaboration with Tonewinder, the makers of the Tonefinder. Opens tonewinder.es in your browser."
     /// `sidebar.updatesWaiting`
     static let sidebarUpdatesWaiting = "Changed files on the Tonefinder, held until you accept them."
     /// `similar.compare`

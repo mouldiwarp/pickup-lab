@@ -44,7 +44,7 @@ If you deny Local Network access, macOS will not ask again. Press **Allow networ
 - **Pickups:** Library, Bulk Edit, Compare, Reports, Hidden & Archived
 - **Explore:** Tone Map, Find Similar, Sound Target, Load Simulator, Pickup Pairing
 - **Device:** Device Files, Sync Log
-- **Status panel** (bottom of the sidebar): device address (click it to change the address or port, test it and sync), result of the last check, when the next check is due, the **Sync now** button and the number of captures in your library.
+- **Status panel** (bottom of the sidebar): device address (click it to change the address or port, test it and sync), the Tonefinder's software version, result of the last check, when the next check is due, the **Sync now** button and the number of captures in your library.
 
 ## Help
 
@@ -56,5 +56,6 @@ The help pages, these documents, are built into the app, so they work without an
 - In Settings, the **?** at the bottom opens the help for the tab that's showing.
 - **Open in Browser** shows the page you're reading in your web browser. Links to websites open in your browser too.
 - **Online Documentation** and **Report a Problem…** open this project's pages on GitHub.
+- **About Pickup Lab** shows the version you're running and who makes the app. On a Mac it's in the **Pickup Lab** menu; on Windows it's in the **?** menu.
 
 Next: the [User guide](user-guide.md).

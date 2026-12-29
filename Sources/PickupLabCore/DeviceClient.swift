@@ -29,7 +29,8 @@ public enum DeviceError: Error, LocalizedError, Equatable {
 /// This client issues GET requests only for the file listing and for individual `.txt` captures.
 /// The single write it can make is deleting one named `.txt` capture (`deleteFile`), which the app
 /// only calls after the user confirms and a verified local backup exists. Upgrade, reset, OTA and
-/// clock sync are never called; any other path is refused before any network traffic happens.
+/// clock sync can't be called from here; any other path is refused before any network traffic happens.
+/// Installing Tonefinder software is separate: see FirmwareUpdate.swift.
 ///
 /// It speaks HTTP/1.0 over a raw TCP connection (Network.framework) rather than URLSession,
 /// because capture names may contain '#'. URL APIs treat '#' as a fragment or encode it as
