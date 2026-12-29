@@ -95,6 +95,46 @@ import Testing
         await #expect(throws: DeviceError.self) { try await u.send(Self.image(), progress: { _ in }) }
     }
 
+    // MARK: which software it has
+
+    /// Answers each page it has, and closes the connection without a word for any other, as a Tonefinder does.
+    static func check(_ pages: [String: String]) async throws -> FirmwareState {
+        let listener = try NWListener(using: .tcp, on: .any), queue = DispatchQueue(label: "pages")
+        listener.newConnectionHandler = { c in
+            c.start(queue: queue)
+            c.receive(minimumIncompleteLength: 1, maximumLength: 4096) { d, _, _, _ in
+                let path = String(decoding: d ?? Data(), as: UTF8.self).split(separator: " ").dropFirst().first.map(String.init) ?? ""
+                let answer = pages[path].map { "HTTP/1.1 200 OK\r\nContent-Length: \($0.utf8.count)\r\n\r\n\($0)" }
+                c.send(content: answer.map { Data($0.utf8) }, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in })
+            }
+        }
+        await withCheckedContinuation { r in
+            listener.stateUpdateHandler = { if case .ready = $0 { r.resume() } }
+            listener.start(queue: queue)
+        }
+        defer { listener.cancel() }
+        return try await DirectControl(host: "127.0.0.1", port: Int(listener.port!.rawValue)).firmware(timeout: 3)
+    }
+    static func installed(_ v: String) -> String { #"{"version":"\#(v)","running":"app1","boot":"app1"}"# }
+
+    @Test func olderSoftwareIsRecognised() async throws {
+        let old = #"{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false}"#
+        // TF_42 has no Direct Control page at all.
+        let v42 = try await Self.check(["/firmware_status": Self.installed("TF_42")])
+        #expect(v42.isOutdated && v42.name == "TF_42" && v42.label == "TF_42" && v42.text == "Your Tonefinder has software TF_42.")
+        let v301 = try await Self.check(["/pickupLab/control": old, "/firmware_status": Self.installed("TF_43_DIRECT_CONTROL_3_0_1")])
+        #expect(v301.isOutdated && v301.name == "TF_43 (Direct Control 3.0.1)")
+        #expect(try await Self.check(["/pickupLab/control": old]) == .outdated(""))
+        #expect(try await Self.check(["/serverFiles": "<html></html>"]) == .outdated(""))
+        #expect(try await Self.check(["/pickupLab/control": #"{"version":"3.0.2","firmware":"TF_43"}"#]).isCurrent)
+    }
+
+    @Test func silenceIsNotOlderSoftware() async throws {
+        await #expect(throws: DeviceError.self) { try await Self.check([:]) }
+        // New enough, but the page didn't answer this time: neither too old nor unlocked.
+        await #expect(throws: DeviceError.self) { try await Self.check(["/firmware_status": Self.installed("TF_43_DIRECT_CONTROL_3_0_2")]) }
+    }
+
     // MARK: the order of things
 
     final class Fake: FirmwareDevice, @unchecked Sendable {
@@ -130,7 +170,7 @@ import Testing
     @Test func nothingIsSentUnlessAllIsWell() async throws {
         let d = Fake()
         await #expect(throws: FirmwareUpdateError.wrongFile) { try await run(d, image: { throw FirmwareUpdateError.wrongFile }) }
-        d.free = false
+        (d.free, d.now.version) = (false, "TF_43_DIRECT_CONTROL_3_0_1")
         await #expect(throws: FirmwareUpdateError.busy) { try await run(d) }
         d.free = true; d.now.version = "TF_99"
         await #expect(throws: FirmwareUpdateError.notSupported("TF_99")) { try await run(d) }

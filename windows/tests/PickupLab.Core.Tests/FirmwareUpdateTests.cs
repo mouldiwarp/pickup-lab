@@ -97,6 +97,48 @@ public class FirmwareUpdateTests
     [Fact]
     public async Task NoConnectionSendsNothing() => await Assert.ThrowsAsync<DeviceException>(() => new FirmwareUpdater("127.0.0.1", 9).SendAsync(Image(), _ => { }));
 
+    /// Answers each page it has, and closes the connection without a word for any other, as a Tonefinder does.
+    static async Task<FirmwareState> Check(params (string Path, string Body)[] pages)
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        _ = Task.Run(async () =>
+        {
+            while (true)
+            {
+                using var c = await listener.AcceptTcpClientAsync();
+                var chunk = new byte[4096];
+                var n = await c.GetStream().ReadAsync(chunk);
+                var path = Encoding.ASCII.GetString(chunk, 0, n).Split(' ')[1];
+                foreach (var p in pages.Where(p => p.Path == path))
+                    await c.GetStream().WriteAsync(Encoding.UTF8.GetBytes($"HTTP/1.1 200 OK\r\nContent-Length: {p.Body.Length}\r\n\r\n{p.Body}"));
+            }
+        });
+        try { return await new DirectControlClient("127.0.0.1", ((IPEndPoint)listener.LocalEndpoint).Port).FirmwareAsync(3); }
+        finally { listener.Stop(); }
+    }
+    static (string, string) Installed(string v) => ("/firmware_status", $$"""{"version":"{{v}}","running":"app1","boot":"app1"}""");
+
+    [Fact]
+    public async Task OlderSoftwareIsRecognised()
+    {
+        var old = ("/pickupLab/control", """{"protocol":2,"boot":"0123456789abcdef","state":"idle","id":"","mode":"","file":"","busy":false}""");
+        // TF_42 has no Direct Control page at all.
+        Assert.True(await Check(Installed("TF_42")) is { IsOutdated: true, Name: "TF_42", Label: "TF_42", Text: "Your Tonefinder has software TF_42." });
+        Assert.True(await Check(old, Installed("TF_43_DIRECT_CONTROL_3_0_1")) is { IsOutdated: true, Name: "TF_43 (Direct Control 3.0.1)" });
+        Assert.Equal(new FirmwareState(""), await Check(old));
+        Assert.Equal(new FirmwareState(""), await Check(("/serverFiles", "<html></html>")));
+        Assert.True((await Check(("/pickupLab/control", """{"version":"3.0.2","firmware":"TF_43"}"""))).IsCurrent);
+    }
+
+    [Fact]
+    public async Task SilenceIsNotOlderSoftware()
+    {
+        await Assert.ThrowsAsync<DeviceException>(() => Check());
+        // New enough, but the page didn't answer this time: neither too old nor unlocked.
+        await Assert.ThrowsAsync<DeviceException>(() => Check(Installed("TF_43_DIRECT_CONTROL_3_0_2")));
+    }
+
     sealed class Fake : IFirmwareDevice
     {
         public DeviceSoftware Now = new("TF_42", "app1", "app1");
@@ -132,7 +174,7 @@ public class FirmwareUpdateTests
     {
         var d = new Fake();
         await Assert.ThrowsAsync<FirmwareUpdateException>(() => Run(d, () => Task.FromResult(new FirmwareImage(Bytes))));
-        d.Free = false;
+        (d.Free, d.Now) = (false, new("TF_43_DIRECT_CONTROL_3_0_1", "app1", "app1"));
         await Assert.ThrowsAsync<FirmwareUpdateException>(() => Run(d));
         (d.Free, d.Now) = (true, new("TF_99", "app1", "app1"));
         await Assert.ThrowsAsync<FirmwareUpdateException>(() => Run(d));

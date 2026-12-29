@@ -66,6 +66,17 @@ public struct DeviceSoftware: Decodable, Sendable, Equatable {
 
     public init(version: String, running: String, boot: String) { (self.version, self.running, self.boot) = (version, running, boot) }
 
+    /// Whether it has the Direct Control pages. Without them it can't say whether it's free, but it refuses an upload
+    /// itself while it's busy.
+    var hasDirectControl: Bool { version.contains("_DIRECT_CONTROL_") }
+
+    /// What Pickup Lab shows for software that is too old, "TF_42", or nil if it's new enough.
+    var tooOld: FirmwareState? {
+        guard let m = version.firstMatch(of: /^(TF_[0-9]{1,4})(?:_DIRECT_CONTROL_([0-9_]+))?$/) else { return .outdated("") }
+        let state = FirmwareState(version: (m.2.map(String.init) ?? "").replacingOccurrences(of: "_", with: "."), main: String(m.1))
+        return state.isCurrent ? nil : state
+    }
+
     /// Only over software whose update code has been read, and with nothing else waiting for a restart.
     public var canBeUpdated: Bool {
         Firmware.updatesFrom.contains(version) && ["app0", "app1"].contains(running) && running == boot
@@ -83,7 +94,7 @@ public enum FirmwareReply: Sendable, Equatable {
 
 public protocol FirmwareDevice: Sendable {
     func software() async throws -> DeviceSoftware
-    /// Whether it's free. Software without Direct Control can't say, and refuses an upload itself while it's busy.
+    /// Whether it's free. Only for software with Direct Control.
     func isFree() async throws -> Bool
     func firmware() async throws -> FirmwareState
     func send(_ image: FirmwareImage, progress: @escaping @Sendable (Double) -> Void) async throws -> FirmwareReply
@@ -105,16 +116,16 @@ public struct FirmwareUpdater: FirmwareDevice {
     public func firmware() async throws -> FirmwareState { try await control.firmware() }
 
     public func isFree() async throws -> Bool {
-        do {
-            let s = try await control.status()
-            return s.state == .idle && !s.busy
-        } catch DirectControlError.unsupported { return true }
+        let s = try await control.status()
+        return s.state == .idle && !s.busy
     }
 
-    public func software() async throws -> DeviceSoftware {
+    public func software() async throws -> DeviceSoftware { try await software(timeout: 10) }
+
+    func software(timeout: Double) async throws -> DeviceSoftware {
         guard !host.isEmpty, let p = NWEndpoint.Port(rawValue: UInt16(clamping: port)) else { throw DeviceError.noHost }
         let request = "GET \(Self.statusPath) HTTP/1.0\r\nHost: \(host)\r\nUser-Agent: PickupLab\r\nAccept: */*\r\nConnection: close\r\n\r\n"
-        let raw = try await RawHTTP.exchange(host: host, port: p, request: Data(request.utf8), timeout: 10, label: Self.statusPath)
+        let raw = try await RawHTTP.exchange(host: host, port: p, request: Data(request.utf8), timeout: timeout, label: Self.statusPath)
         do { return try JSONDecoder().decode(DeviceSoftware.self, from: RawHTTP.parseResponse(raw, label: Self.statusPath)) }
         catch DeviceError.http(let code, _) where code < 500 { throw FirmwareUpdateError.notSupported("") }
         catch is DecodingError { throw FirmwareUpdateError.notSupported("") }
@@ -234,7 +245,7 @@ public struct FirmwareInstall: Sendable {
         step(.checking)
         let now = try await device.software()
         guard now.canBeUpdated else { throw FirmwareUpdateError.notSupported(now.version) }
-        guard try await device.isFree() else { throw FirmwareUpdateError.busy }
+        if now.hasDirectControl, try await !device.isFree() { throw FirmwareUpdateError.busy }
         step(.downloading)
         let file = try await image()
         step(.sending(0))

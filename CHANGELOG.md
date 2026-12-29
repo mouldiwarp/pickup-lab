@@ -13,6 +13,8 @@ from 2.0.0 to 3.1.0 to avoid confusion with those builds.
   Pickup Lab asks for the version first whenever it connects, and keeps those two pages greyed out until it's new
   enough. If yours is too old, a message says so and offers the update. Everything else works as before.
   The version is shown under the Tonefinder's address in the sidebar, so you can quote it when you ask for help.
+- **Fixed: no update message for a Tonefinder with TF_42.** The two pages were greyed out, but the message with
+  **Update device** didn't open, because TF_42 doesn't answer the version question. (This was in preview 3.)
 - **Update device**: Pickup Lab can install that software for you. Press **Update device** in the message: it downloads the
   file, checks that it is exactly the expected one, sends it to the Tonefinder, and waits for it to restart. The
   download and the steps to do it yourself are still there.

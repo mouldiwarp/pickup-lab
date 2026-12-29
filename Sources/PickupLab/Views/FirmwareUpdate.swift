@@ -19,7 +19,7 @@ extension AppModel {
             // Once each time the app is opened, and not in the middle of an edit.
             if ask || (!firmwareAsked && !busyEditing) { firmwareAsked = true; firmwarePrompt = true }
         } else {
-            firmwarePrompt = false
+            (firmwarePrompt, firmwareAsked) = (false, false) // asks again if older software is put back
             if before.isOutdated { toast = "\(state.text) Direct Control and Batch Measurement are ready." }
             if !before.isCurrent {
                 // The batch page looks at the Tonefinder again once it's free.

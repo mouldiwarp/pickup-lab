@@ -62,6 +62,7 @@ public sealed partial class AppViewModel
         }
         else
         {
+            _firmwareAsked = false; // asks again if older software is put back
             if (before.IsOutdated) ShowToast($"{state.Text} Direct Control and Batch Measurement are ready.");
             if (!before.IsCurrent) _ = LookAgain();
         }
@@ -136,7 +137,8 @@ public sealed partial class FirmwareUpdateViewModel : ObservableObject
 
     public string Intro => $"{app.FirmwareText} Until then those two pages are greyed out. Everything else works as before.";
     public string DownloadText => $"Download {Firmware.FileName}.";
-    public string DownloadLabel => $"Download {Firmware.Main}";
+    /// Two underscores show one: a button takes a single one as a keyboard shortcut.
+    public string DownloadLabel => $"Download {Firmware.Main.Replace("_", "__")}";
     public bool CanUpdate => !Checking && !Updating && app.DeviceWork is null;
     public string UpdateNote => app.Syncing ? "Waiting for the sync to finish…"
         : $"Pickup Lab downloads {Firmware.Name}, checks it, installs it and waits for the Tonefinder to restart.";

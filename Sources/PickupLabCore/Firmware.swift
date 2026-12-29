@@ -9,7 +9,7 @@ public enum Firmware {
     public static let main = "TF_43"
     /// What users see: both of Tonewinder's names, never the number alone.
     public static let name = name(main, required)
-    static func name(_ main: String, _ version: String) -> String { main.isEmpty ? "Direct Control \(version)" : "\(main) (Direct Control \(version))" }
+    static func name(_ main: String, _ version: String) -> String { version.isEmpty ? main : main.isEmpty ? "Direct Control \(version)" : "\(main) (Direct Control \(version))" }
     public static let download = URL(string: "https://github.com/mouldiwarp/pickup-lab/releases/download/tonefinder-3.0.2/Tonefinder_43_DirectControl_302.ino.bin")!
     /// The only file Pickup Lab will install (FirmwareUpdate.swift). Built in, so a changed download is never used.
     public static let sha256 = "1572fdeac26650852b0b53bbd1c035dbcda4363aee51fe7b8c0fde69826b64ff"
@@ -70,7 +70,7 @@ public enum FirmwareState: Sendable, Equatable {
     /// The software's name, when the Tonefinder has given a version.
     public var name: String? {
         switch self {
-        case .unknown, .outdated("", _): nil
+        case .unknown, .outdated("", main: ""): nil
         case .outdated(let v, let main), .current(let v, let main): Firmware.name(main, v)
         }
     }
@@ -82,7 +82,7 @@ public enum FirmwareState: Sendable, Equatable {
     public var text: String {
         switch self {
         case .unknown: "The Tonefinder hasn't answered yet."
-        case .outdated("", _): "Your Tonefinder has older software, which doesn't report its version."
+        case .outdated("", main: ""): "Your Tonefinder has older software, which doesn't report its version."
         case .outdated: "Your Tonefinder has software \(name ?? "")."
         case .current: "Tonefinder software \(name ?? "")."
         }

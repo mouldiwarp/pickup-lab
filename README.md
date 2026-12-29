@@ -64,7 +64,8 @@ Syncing only reads from the analyser. The app is limited to these requests:
 - `GET /<name>.txt`: a single capture file
 - `POST /delete` with one file name: used only from the Device Files page or when you clean up batches, after you confirm, and only for files whose local copy has been checked byte for byte against the capture's hash. The device is re-listed afterwards to confirm the file has gone.
 - `GET /pickupLab/control`, `POST /pickupLab/start` and `POST /pickupLab/ack`: Tonefinder's own Direct Control commands, for measurements you start from the app. A start is sent once and never repeated.
-- `GET /firmware_status` and `POST /update`: installing new Tonefinder software, only when you press **Update device** and confirm. Only the exact file whose checksum is built into the app is ever sent, and it's sent once.
+- `GET /firmware_status`: which software an older Tonefinder has.
+- `POST /update`: installing new Tonefinder software, only when you press **Update device** and confirm. Only the exact file whose checksum is built into the app is ever sent, and it's sent once.
 
 Pickup Lab never sends anything else, so the device's reset and date-sync pages are never used.
 

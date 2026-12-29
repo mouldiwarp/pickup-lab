@@ -124,11 +124,28 @@ public struct DirectControl: DirectControlling {
     }
 
     /// Which software the Tonefinder has: the first thing asked on connecting. Software without the page, or without a
-    /// version on it, is too old. Throws when the Tonefinder doesn't answer, which says nothing about its software.
+    /// version on it, is too old. A Tonefinder closes the connection without a word when it doesn't have a page, so silence
+    /// here doesn't mean it's off: `/firmware_status`, which TF_42 has too, then says which software it is. That page only
+    /// ever shows that software is too old, never that it's new enough. Throws when the Tonefinder can't be reached.
     public func firmware(timeout: Double = Self.timeout) async throws -> FirmwareState {
-        let raw = try await send(Self.statusPath, nil, timeout: timeout)
-        do { return FirmwareState.read(try RawHTTP.parseResponse(raw, label: Self.statusPath)) }
-        catch DeviceError.http(let status, _) where status < 500 { return .outdated("") }
+        var silence: DeviceError?
+        do {
+            let raw = try await send(Self.statusPath, nil, timeout: timeout)
+            let state = FirmwareState.read(try RawHTTP.parseResponse(raw, label: Self.statusPath))
+            if state != .outdated("") { return state }
+        }
+        catch DeviceError.http(let status, _) where status < 500 {}
+        catch let e as DeviceError {
+            switch e { case .empty, .badResponse, .connection: silence = e; default: throw e }
+        }
+        if let installed = try? await FirmwareUpdater(host: host, port: port).software(timeout: timeout) {
+            if let older = installed.tooOld { return older }
+            if let silence { throw silence } // new enough, so the page is only missing for the moment
+        } else if let silence {
+            // Even older software may have neither page. If it lists its files, it's there.
+            guard case .empty = silence, (try? await DeviceClient(host: host, port: port, listTimeout: timeout).list()) != nil else { throw silence }
+        }
+        return .outdated("")
     }
 
     private func exchange(_ path: String, _ body: String?) async throws -> DirectStatus {

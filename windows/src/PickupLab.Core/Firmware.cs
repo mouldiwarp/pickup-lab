@@ -13,7 +13,7 @@ public static class Firmware
     public const string Main = "TF_43";
     /// What users see: both of Tonewinder's names, never the number alone.
     public const string Name = $"{Main} (Direct Control {Required})";
-    internal static string NameOf(string main, string version) => main.Length == 0 ? $"Direct Control {version}" : $"{main} (Direct Control {version})";
+    internal static string NameOf(string main, string version) => version.Length == 0 ? main : main.Length == 0 ? $"Direct Control {version}" : $"{main} (Direct Control {version})";
     public const string Download = "https://github.com/mouldiwarp/pickup-lab/releases/download/tonefinder-3.0.2/Tonefinder_43_DirectControl_302.ino.bin";
     /// The only file Pickup Lab will install (FirmwareUpdate.cs). Built in, so a changed download is never used.
     public const string Sha256 = "1572fdeac26650852b0b53bbd1c035dbcda4363aee51fe7b8c0fde69826b64ff";
@@ -78,7 +78,7 @@ public sealed record FirmwareState(string? Version, string Main = "")
     }
 
     /// The software's name, when the Tonefinder has given a version.
-    public string? Name => string.IsNullOrEmpty(Version) ? null : Firmware.NameOf(Main, Version);
+    public string? Name => Version is null || (Version.Length == 0 && Main.Length == 0) ? null : Firmware.NameOf(Main, Version);
 
     /// The line in the connection box, for support. Null until the Tonefinder has answered.
     public string? Label => Version is null ? null : Name ?? "Older software (no version given)";
@@ -87,7 +87,7 @@ public sealed record FirmwareState(string? Version, string Main = "")
     public string Text => Version switch
     {
         null => "The Tonefinder hasn't answered yet.",
-        "" => "Your Tonefinder has older software, which doesn't report its version.",
+        "" when Main.Length == 0 => "Your Tonefinder has older software, which doesn't report its version.",
         _ => IsCurrent ? $"Tonefinder software {Name}." : $"Your Tonefinder has software {Name}.",
     };
 }

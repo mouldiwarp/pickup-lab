@@ -5,7 +5,8 @@
 
 With --direct it behaves like the firmware TF_43_DIRECT_CONTROL_3_0_2, checked against 3.0.1 and the text in 3.0.2:
   - The status gives the firmware's version. --firmware=N gives another one, and --firmware=none leaves it out, as 3.0.1
-    does. Without --direct there is no status page at all, as in software from before Direct Control.
+    does. Without --direct there is no status page at all, as in TF_42.
+  - It closes the connection without a word for a page it doesn't have, as the real one does. It never sends a 404.
   - A start is checked in this order: boot (409), id and name (400), mode (400), an id already used (the same request
     again just gets the status, another mode 409), idle and free (409), exciter (409), room and name (409).
   - The job is "queued" for 0.4 s. Then the Wi-Fi goes off and nothing answers until about a second after the end, so
@@ -111,6 +112,10 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def missing(self):
+        """A real Tonefinder closes the connection without a word when it doesn't have a page."""
+        self.close_connection = True
+
     def off(self):
         """Wi-Fi off: drop the connection without an answer."""
         if wifi_off:
@@ -176,7 +181,7 @@ class H(http.server.BaseHTTPRequestHandler):
             items = "".join(f"<a href='/{f}' download>{f}&nbsp&nbspSize bits = {os.path.getsize(os.path.join(root, f))}</a><br>" for f in names())
             return self.reply(f"<html><body><h2>Files</h2>{items}</body></html>".encode(), "text/html")
         f = os.path.join(root, os.path.basename(p))
-        if not os.path.isfile(f): return self.send_error(404)
+        if not os.path.isfile(f): return self.missing()
         self.reply(open(f, "rb").read())
 
     def do_POST(self):
@@ -187,7 +192,7 @@ class H(http.server.BaseHTTPRequestHandler):
             f = os.path.join(root, os.path.basename(form.get("delete", "")))
             if f.endswith(".txt") and os.path.isfile(f): os.remove(f)
             return self.reply(b"OK")
-        if not direct or self.path not in ("/pickupLab/start", "/pickupLab/ack"): return self.send_error(404)
+        if not direct or self.path not in ("/pickupLab/start", "/pickupLab/ack"): return self.missing()
         with lock:
             if self.path == "/pickupLab/ack":
                 if form.get("boot") != job["boot"] or form.get("id") != job["id"] or job["state"] not in ("completed", "failed"):

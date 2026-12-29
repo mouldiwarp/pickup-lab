@@ -72,7 +72,7 @@ another pickup (after a split, say), it says so; use **Merge into this pickup** 
 The panel at the bottom of the sidebar shows:
 
 - the analyser's address, with a green dot when the last check reached it
-- the Tonefinder's software, for example "TF_43 (Direct Control 3.0.2)", once it has answered. Older software shows "Older software (no version given)"
+- the Tonefinder's software, for example "TF_43 (Direct Control 3.0.2)", once it has answered. Older software shows its own name, such as "TF_42", or "Older software (no version given)" if it doesn't say
 - the result of the last check (for example "0 new, 24 unchanged")
 - when it last checked and when it will check next
 - **N updates waiting**, when changed files are held for you (opens the Updates page)
@@ -82,7 +82,7 @@ The capture count can be higher than the number of files on the analyser. Your l
 
 ## Tonefinder software
 
-**Direct Control** and **Batch Measurement** need Tonefinder software **TF_43 (Direct Control 3.0.2) or later**. Each time Pickup Lab connects, it first asks the Tonefinder which software it has. Both pages are greyed out until it answers with a version that is new enough. Tonewinder calls the software TF_43. The second number counts its Direct Control releases, and it is the one Pickup Lab compares. Software from before 3.0.2 doesn't report a version, so it counts as too old. Everything else, including syncing, works with older software.
+**Direct Control** and **Batch Measurement** need Tonefinder software **TF_43 (Direct Control 3.0.2) or later**. Each time Pickup Lab connects, it first asks the Tonefinder which software it has. Both pages are greyed out until it answers with a version that is new enough. Tonewinder calls the software TF_43. The second number counts its Direct Control releases, and it is the one Pickup Lab compares. Software from before 3.0.2, such as TF_42, doesn't report a version there, so it counts as too old. Pickup Lab then asks for its name on another page, and shows you that. Everything else, including syncing, works with older software.
 
 If yours is too old, a message says so and offers the update. You see it once each time you open Pickup Lab; **How to update…** on either page opens it again.
 
@@ -121,7 +121,7 @@ The analyser's web interface has pages for firmware upgrades, resets and clock c
 | `GET /pickupLab/control` | Asking which software the Tonefinder has, whether it's free, or what became of a measurement |
 | `POST /pickupLab/start` | Starting one measurement, only when you press the button on Direct Control or Batch Measurement |
 | `POST /pickupLab/ack` | Telling the Tonefinder that a result has arrived |
-| `GET /firmware_status` | Asking exactly which software it has, only when you press **Update device** |
+| `GET /firmware_status` | Asking which software it has, when the request above doesn't say (software from before 3.0.2), and before **Update device** installs anything |
 | `POST /update` | Installing new Tonefinder software, only when you press **Update device** and confirm |
 
 The three `/pickupLab` requests are Tonefinder's own Direct Control commands, made for Pickup Lab. They need [Tonefinder software TF_43 (Direct Control 3.0.2) or later](#tonefinder-software); with older software, Pickup Lab says so and starts nothing. A start is sent once and never repeated, even if the answer is lost.

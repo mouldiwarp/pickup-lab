@@ -117,12 +117,35 @@ public sealed partial class DirectControlClient(string host, int port = 80) : ID
     }
 
     /// Which software the Tonefinder has: the first thing asked on connecting. Software without the page, or without a
-    /// version on it, is too old. Throws when the Tonefinder doesn't answer, which says nothing about its software.
+    /// version on it, is too old. A Tonefinder closes the connection without a word when it doesn't have a page, so silence
+    /// here doesn't mean it's off: `/firmware_status`, which TF_42 has too, then says which software it is. That page only
+    /// ever shows that software is too old, never that it's new enough. Throws when the Tonefinder can't be reached.
     public async Task<FirmwareState> FirmwareAsync(double timeout = Timeout, CancellationToken ct = default)
     {
-        var raw = await SendAsync(StatusPath, null, timeout, ct);
-        try { return FirmwareState.Read(RawHttp.ParseResponse(raw, StatusPath)); }
-        catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: < 500 }) { return new(""); }
+        DeviceException? silence = null;
+        try
+        {
+            var state = FirmwareState.Read(RawHttp.ParseResponse(await SendAsync(StatusPath, null, timeout, ct), StatusPath));
+            if (state.Version != "") return state;
+        }
+        catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: < 500 }) { }
+        catch (DeviceException e) when (e.Kind is DeviceErrorKind.Empty or DeviceErrorKind.BadResponse or DeviceErrorKind.Connection) { silence = e; }
+        DeviceSoftware? installed = null;
+        try { installed = await new FirmwareUpdater(Host, Port).SoftwareAsync(timeout, ct); }
+        catch (Exception e) when (e is DeviceException or FirmwareUpdateException) { }
+        if (installed is not null)
+        {
+            if (installed.TooOld is { } older) return older;
+            if (silence is not null) throw silence; // new enough, so the page is only missing for the moment
+        }
+        else if (silence is not null)
+        {
+            // Even older software may have neither page. If it lists its files, it's there.
+            if (silence.Kind != DeviceErrorKind.Empty) throw silence;
+            try { await new DeviceClient(Host, Port, listTimeout: timeout).ListAsync(ct); }
+            catch (DeviceException) { throw silence; }
+        }
+        return new("");
     }
 
     async Task<DirectStatus> ExchangeAsync(string path, string? body, CancellationToken ct)

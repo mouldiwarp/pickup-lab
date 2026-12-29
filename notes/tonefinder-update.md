@@ -26,6 +26,12 @@ Tonefinder before a release (`scripts/check-firmware.sh --release`).
 
 `GET /firmware_status` only reports: version, memory, and the slots running and selected (`running`, `boot`).
 
+## Pages it doesn't have
+
+A Tonefinder doesn't answer 404 for a page it doesn't have: it accepts the request, then closes the connection without sending
+anything. TF_42 does this for `/pickupLab/control`. So silence there doesn't mean the Tonefinder is off. Pickup Lab then asks
+`/firmware_status`, which all three versions have. (Seen on a real Tonefinder with TF_42 and 3.0.2, 2026-12-29.)
+
 ## What Pickup Lab does
 
 Checks the version, slots and that it's free → downloads (or reuses a copy) and checks size and SHA-256 → sends it once →

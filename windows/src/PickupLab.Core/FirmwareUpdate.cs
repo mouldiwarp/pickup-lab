@@ -72,6 +72,22 @@ public sealed class FirmwareUpdateException(string message) : Exception(message)
 /// What the Tonefinder says about its software at /firmware_status.
 public sealed record DeviceSoftware(string Version, string Running, string Boot)
 {
+    /// Whether it has the Direct Control pages. Without them it can't say whether it's free, but it refuses an upload
+    /// itself while it's busy.
+    internal bool HasDirectControl => Version.Contains("_DIRECT_CONTROL_", StringComparison.Ordinal);
+
+    /// What Pickup Lab shows for software that is too old, "TF_42", or null if it's new enough.
+    internal FirmwareState? TooOld
+    {
+        get
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(Version, @"\A(TF_[0-9]{1,4})(?:_DIRECT_CONTROL_([0-9_]+))?\z");
+            if (!m.Success) return new("");
+            var state = new FirmwareState(m.Groups[2].Value.Replace('_', '.'), m.Groups[1].Value);
+            return state.IsCurrent ? null : state;
+        }
+    }
+
     /// Only over software whose update code has been read, and with nothing else waiting for a restart.
     public bool CanBeUpdated => Firmware.UpdatesFrom.Contains(Version) && Running is ("app0" or "app1") && Running == Boot;
 
@@ -101,7 +117,7 @@ public sealed record FirmwareReply(FirmwareReplyKind Kind, string Reason = "");
 public interface IFirmwareDevice
 {
     Task<DeviceSoftware> SoftwareAsync();
-    /// Whether it's free. Software without Direct Control can't say, and refuses an upload itself while it's busy.
+    /// Whether it's free. Only for software with Direct Control.
     Task<bool> IsFreeAsync();
     Task<FirmwareState> FirmwareAsync();
     Task<FirmwareReply> SendAsync(FirmwareImage image, Action<double> progress);
@@ -121,17 +137,15 @@ public sealed class FirmwareUpdater(string host, int port) : IFirmwareDevice
 
     public Task<FirmwareState> FirmwareAsync() => _control.FirmwareAsync();
 
-    public async Task<bool> IsFreeAsync()
-    {
-        try { return await _control.StatusAsync() is { State: DirectState.Idle, Busy: false }; }
-        catch (DirectControlUnsupportedException) { return true; }
-    }
+    public async Task<bool> IsFreeAsync() => await _control.StatusAsync() is { State: DirectState.Idle, Busy: false };
 
-    public async Task<DeviceSoftware> SoftwareAsync()
+    public Task<DeviceSoftware> SoftwareAsync() => SoftwareAsync(10, default);
+
+    internal async Task<DeviceSoftware> SoftwareAsync(double timeout, CancellationToken ct)
     {
         if (_host.Length == 0) throw DeviceException.NoHost();
         var request = $"GET {StatusPath} HTTP/1.0\r\nHost: {_host}\r\nUser-Agent: PickupLab\r\nAccept: */*\r\nConnection: close\r\n\r\n";
-        var raw = await RawHttp.ExchangeAsync(_host, port, Encoding.UTF8.GetBytes(request), 10, StatusPath, default);
+        var raw = await RawHttp.ExchangeAsync(_host, port, Encoding.UTF8.GetBytes(request), timeout, StatusPath, ct);
         try { return DeviceSoftware.Read(RawHttp.ParseResponse(raw, StatusPath)) ?? throw FirmwareUpdateException.NotSupported(""); }
         catch (DeviceException e) when (e is { Kind: DeviceErrorKind.Http, Status: < 500 }) { throw FirmwareUpdateException.NotSupported(""); }
     }
@@ -238,7 +252,7 @@ public sealed class FirmwareInstall(IFirmwareDevice device, TimeSpan? settle = n
         step(FirmwareStep.Checking, 0);
         var now = await device.SoftwareAsync();
         if (!now.CanBeUpdated) throw FirmwareUpdateException.NotSupported(now.Version);
-        if (!await device.IsFreeAsync()) throw FirmwareUpdateException.Busy();
+        if (now.HasDirectControl && !await device.IsFreeAsync()) throw FirmwareUpdateException.Busy();
         step(FirmwareStep.Downloading, 0);
         var file = await image();
         step(FirmwareStep.Sending, 0);
