@@ -245,6 +245,8 @@ Paper size (A4 or US Letter), logo, company name, footer and sign-off are set in
 
 ## Labels and certificates
 
+![Labels](images/labels.png)
+
 Makes box labels with a QR code, or a certificate for each pickup, as a PDF to print. It works like a mail merge: choose the pickups, choose the sheet, and each pickup gets its own label.
 
 1. Under **Show**, choose a batch, or leave it on **All pickups**. For a batch, **Passed only** leaves out the rest.
@@ -404,6 +406,8 @@ Suggests sets of pickups that go well together, with a score, the output ratios 
 
 ### Direct Control
 
+![Direct Control](images/directcontrol.png)
+
 Starts a measurement on the Tonefinder from your computer and brings the result straight into your library. It needs [Tonefinder software TF_43 (Direct Control 3.0.2) or later](device-and-sync.md#tonefinder-software).
 
 This page and Batch Measurement are greyed out until Pickup Lab has reached your Tonefinder and checked its software.
@@ -450,6 +454,8 @@ The library is backed up once, before the batch's first result.
 **Previous batches** lists every batch you've measured. **Open** shows its summary, and **PDF report** opens its report. **Clean up…** [deletes batches you no longer need](#clean-up-batches).
 
 ### Batch summary
+
+![Batch summary](images/batch.png)
 
 - The totals, and which parameters were outside tolerance most often.
 - **Master** lists the values and tolerances the batch started with, the batch's average, and how many pickups are outside each tolerance. Later changes to the master don't change the results.

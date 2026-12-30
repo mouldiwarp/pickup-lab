@@ -16,6 +16,13 @@ P = [
  ("STRAT_BRIDGE_A5","SINGLE COIL","ALNICO 5",2.88,6650,98,1020,"2026-11-27","10:29:40",None,"8500","42 AWG","FORMVAR","NORTH"),
  ("G_NECK_PAF_A2","HUMBUCKER","ALNICO 2",4.18,7690,178,305,"2026-12-01","19:33:06",None,"","42 AWG","PLAIN ENAMEL","NORTH"),
 ]
+if "--batch" in sys.argv:  # a dozen of the same pickup: one out of tolerance, one measured twice (see batch.py)
+    P = []
+    for i in range(1, 13):
+        for name, high in [(f"TELE_{i:03d}", i in (5, 9))] + ([(f"TELE_{i:03d}_R2", False)] if i == 5 else []):
+            L = 2.95 * random.uniform(0.975, 1.025); R = 7150 * (1.085 if high else random.uniform(0.98, 1.02))
+            t = f"10:{i * 4 + 2 * name.endswith('R2'):02d}:10"
+            P.append((name,"TELE BRIDGE","ALNICO 5",round(L,3),round(R),95+i%3,970+i*2,"2026-12-14",t,(71,66,35,74,40),"8400","42 AWG","FORMVAR","SOUTH"))
 def curve(L, R, Cpf, Cload_pf=470, Rload=None):
     rows=[]
     C=Cpf*1e-12

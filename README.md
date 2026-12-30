@@ -150,7 +150,7 @@ xcrun notarytool store-credentials pickuplab --apple-id <apple-id> --team-id <TE
 SIGN_IDENTITY="Developer ID Application: <Name> (<TEAMID>)" \
 NOTARY_PROFILE=pickuplab \
 BUNDLE_ID=com.yourdomain.pickuplab \
-VERSION=2.0.0 \
+VERSION=3.1.0 \
 scripts/build-app.sh
 ```
 

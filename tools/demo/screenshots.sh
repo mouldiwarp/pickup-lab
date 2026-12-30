@@ -70,10 +70,24 @@ shot() {
     kill $pid 2>/dev/null; wait $pid 2>/dev/null || true
 }
 
+# launch <seconds>: opens the app just long enough to sync.
+launch() {
+    env PICKUPLAB_CONFIG="$work/config.json" "$app/Contents/MacOS/PickupLabDemo" > "$work/app.log" 2>&1 &
+    local pid=$!
+    sleep $1
+    kill $pid 2>/dev/null; wait $pid 2>/dev/null || true
+}
+
 # First launch syncs the demo captures into the scratch library.
 shot library 8 PICKUPLAB_SECTION=library
 
-all=(library bulkedit compare tonemap similar soundtarget loadsim pairing reports devicefiles)
+# Then a dozen more, as a finished batch. They're left out of the Library and the Explore tools.
+batch=2026-12-14_TELE
+python3 -I tools/demo/gen.py "$work/device" --batch >/dev/null
+launch 8
+python3 -I tools/demo/batch.py "$work/lib"
+
+all=(library bulkedit compare tonemap similar soundtarget loadsim pairing reports directcontrol batch labels devicefiles)
 for s in ${@:-$all}; do
     case $s in
         library)     ;;  # taken above
@@ -84,7 +98,10 @@ for s in ${@:-$all}; do
         soundtarget) shot soundtarget 4 PICKUPLAB_SECTION=soundTarget ;;
         loadsim)     shot loadsim 4 PICKUPLAB_SECTION=loadSim ;;
         pairing)     shot pairing 4 PICKUPLAB_SECTION=pairing ;;
-        reports)     shot reports 4 PICKUPLAB_SECTION=reports ;;
+        reports)     shot reports 7 PICKUPLAB_REPORT=neck-paf-a2,bridge-paf-a5,p90-bridge ;;
+        directcontrol) shot directcontrol 6 PICKUPLAB_SECTION=directControl ;;
+        batch)       shot batch 6 PICKUPLAB_OPEN_BATCH=$batch ;;
+        labels)      shot labels 6 PICKUPLAB_LABELS_BATCH=$batch ;;
         devicefiles) shot devicefiles 6 PICKUPLAB_SECTION=deviceFiles ;;
         *) echo "Unknown section $s" >&2 ;;
     esac

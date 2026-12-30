@@ -1,9 +1,9 @@
 # Changes from Tonefinder's 3.0.8, for Felix to review
 
 A running list of where the shared app differs from the Windows 3.0.8 build that Tonefinder sent us. Add a line here
-whenever we do something differently. Last updated 2026-12-29.
+whenever we do something differently. Last updated 2026-12-30.
 
-**Status:** *Built* is in both the Mac app and the shared Windows app, on a branch that isn't released.
+**Status:** *Built* is in both the Mac app and the shared Windows app, released in 3.1.0.
 *Planned* is agreed on our side and not built.
 
 ## Kept as Tonefinder made it
@@ -26,7 +26,7 @@ whenever we do something differently. Last updated 2026-12-29.
 | 1 | The next repeat number looks only in `versions/` | It also counts `NAME (2).txt` files from 2.0.0 | A library used with 2.0.0 keeps one clear order | Built |
 | 2 | Rebuilding from raw files sorts by path, so version 10 comes before version 2 | Sorts by day, name, then number | Versions could be numbered in the wrong order. The fault was already in our 2.0.0 | Built |
 | 3 | Radar size and position | Both apps work out the largest radar that fits its names, so some may differ slightly in size | The two apps draw text differently, and this keeps them alike | Built |
-| 4 | Version 3.0.8 | The shared release is 3.1.0 | Two different apps must not have the same number | Planned |
+| 4 | Version 3.0.8 | The shared release is 3.1.0 | Two different apps must not have the same number | Built |
 | 5 | Batch history is kept beside the settings, on one PC | Each batch is a folder in the library, with a copy of the master's measurement | It's then in backups, and opens on Mac and PC. Existing 3.0.x batches are copied in once | Built |
 | 6 | A batch opens from the history on the Batch page | The same place, with a summary page for each batch: its master, every pickup, retests and results, and a chart of how the readings are spread. Batch pickups are left out of the Library unless you include them or search | Go back to one pickup without the Library filling up | Built |
 | 7 | Batch pickups appear on every page | They are left out of the Explore pages (such as Find Similar and Tone Map) unless you include them | 50 nearly identical pickups would hide everything else | Built |

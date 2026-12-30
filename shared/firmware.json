@@ -7,5 +7,5 @@
   "sha256": "1572fdeac26650852b0b53bbd1c035dbcda4363aee51fe7b8c0fde69826b64ff",
   "size": "1318944",
   "updatesFrom": "TF_42 TF_43_DIRECT_CONTROL_3_0_1",
-  "testedOnDevice": ""
+  "testedOnDevice": "2026-12-29"
 }
